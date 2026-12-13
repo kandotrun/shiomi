@@ -6,6 +6,8 @@ import {farVS,farFS,rainVS,rainFS} from './weather.ts'
 import * as shader from './glsl.ts'
 import {P} from '../place/type.ts'
 import {stage} from '../place/index.js'
+import {projectScreens} from './screens.ts'
+import {probeCells} from './probecells.ts'
 import {volumes} from '../place/lightfield.ts'
 import {arms} from './body.js'
 import {parts,animate} from './scene.js'
@@ -107,7 +109,7 @@ export class Renderer{
   this.rooms=new Map();this.objects=new Map();this.quality=quality
   this.seaField=null;this.seaProgram=null;this.salt=null
   this.scene=shaderProgram(gl,shader.objectVS,shader.objectFS)
-  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment','wavesMap','wavesDir','wetMirror','heights'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
+  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment','wavesMap','wavesDir','wetMirror','heights','candidates'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
   this.temporal=shaderProgram(gl,shader.fullVS,shader.temporalFS)
   gl.uniform1i(this.temporal.u.currentColor,0)
   gl.uniform1i(this.temporal.u.depthImage,1)
@@ -289,6 +291,14 @@ export class Renderer{
    return tex
   }
   let tex=load(img),fieldMaps=field.length?[load(capture),load(moments)]:[]
+  if(field.length>=4){
+   const grid=gl.createTexture()
+   gl.bindTexture(t,grid)
+   gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
+   gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,gl.NEAREST)
+   gl.texImage2D(t,0,gl.RGBA8,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,probeCells(field))
+   fieldMaps.push(grid)
+  }
   g.field={count:field.length,centres:field.flatMap(v=>v.slice(0,3)),lo:field.flatMap(v=>v.slice(3,6)),hi:field.flatMap(v=>v.slice(6)),maps:fieldMaps}
   const geo={model:uploadStage(gl,g,this.geometry,()=>stage(id))}
   g.buf=g.indices=g.charts=null
@@ -376,7 +386,9 @@ export class Renderer{
    const tier=background?geo.model.compact:geo.model.select(level)
    if(!background&&!i&&!S.def.macro&&!S.def.mini)stats.level=tier.mode
    gl.uniformMatrix4fv(u.model,false,matrix)
-   drawPartition(gl,tier,clip,i?-1:1,u.refine||null,stats,background,worldPerPixel)
+   const masks=lists[i].g.screens
+   const gate=(!background&&masks.length&&!opt.noMasks)?projectScreens(place(c,i),masks):undefined
+   drawPartition(gl,tier,clip,i?-1:1,u.refine||null,stats,background,worldPerPixel,gate)
   }
   if(shadow){
    let u=this.use(this.shadows,this.shadow)
@@ -458,6 +470,9 @@ export class Renderer{
     gl.uniform1f(u.handed,i?-1:1)
     gl.uniform1i(u.envCount,rich?e.count:0)
     this.texture(6,rich?e.maps[0]:this.blank);this.texture(7,rich?e.maps[1]:this.blank)
+    const accelerate=!!(rich&&e.maps[2]&&!opt.noCells)
+    this.texture(12,accelerate?e.maps[2]:this.blank)
+    gl.uniform1i(u.shortlist,accelerate?1:0)
     if(rich){
      gl.uniform3fv(u.probePlace,e.centres)
      gl.uniform3fv(u.boxLo,e.lo)

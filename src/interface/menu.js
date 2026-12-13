@@ -29,7 +29,7 @@ export function optionsPage(o){
  const select=(key,label,entries)=>`<label><span>${label}</span><select data-opt="${key}">${entries.map(([value,text])=>`<option value="${value}" ${o[key]===value?'selected':''}>${text}</option>`).join('')}</select></label>`
  return pane('設定',`<div class="settings">
  ${select('quality','画質',[['auto','自動'],['ultra','最高画質'],['high','高画質'],['normal','標準'],['low','軽量']])}
- ${select('geometry','形状の細かさ<small>渡船場全体の面数。最高画質の自動設定は約3,000万面。</small>',[['auto','自動'],['compact','標準　約170万面'],['fine','高精細　約600万面'],['cinema','超高精細　約2,000万面'],['epic','最高　約3,000万面'],['archive','実験　約1億面']])}
+ ${select('geometry','形状の細かさ<small>渡船場全体の面数の目安。最高画質なら自動で約3,000万面。</small>',[['auto','自動'],['compact','標準　約170万面'],['fine','高精細　約600万面'],['cinema','超高精細　約2,000万面'],['epic','最高　約3,000万面'],['archive','実験　約1億面']])}
  ${select('cap','フレームレートの上限',[['native','制限なし'],['60','60 fps'],['30','30 fps']])}
  ${yes('performance','描画情報を表示','フレームレートと、描画する範囲に含まれる地形や建物の面数を表示。')}
  ${yes('temporal','輪郭のちらつきを抑える','高画質・最高画質で有効。動くものに残像が気になるときはオフ。')}

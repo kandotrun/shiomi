@@ -199,7 +199,8 @@ vec3 seaGlass(vec2 p,vec3 V){
  float speck=fbm(q*116.);
  return lit*(.4+.72*edge+speck*.16)+.011*smoothstep(.72,.9,speck);
 }
-uniform sampler2D envAtlas,lightMoment;
+uniform sampler2D envAtlas,lightMoment,candidates;
+uniform int shortlist;
 uniform int envCount,spheres;
 uniform float handed;
 uniform vec3 boxLo[8],boxHi[8],probePlace[8];
@@ -216,21 +217,39 @@ vec3 sampleProbe(int index,vec3 p,vec3 d,float lod){
  vec3 b=textureLod(envAtlas,center+vec2(.2,.0),0.).rgb;
  return (exp2(10.*mix(a,b,fract(lod)))-1.)*(1./32.);
 }
+float volumeWeight(int i,vec3 p){
+ vec3 delta=p-probePlace[i],outside=clamp(p,boxLo[i],boxHi[i])-p;
+ return 1./(.78+dot(delta,delta)+21.*dot(outside,outside));
+}
+void rankVolume(int i,vec3 p,inout vec3 scores,inout ivec2 indices){
+ float w=volumeWeight(i,p);
+ if(w>scores.x){indices=ivec2(i,indices.x);scores=vec3(w,scores.xy);}
+ else if(w>scores.y){indices.y=i;scores.yz=vec2(w,scores.y);}
+ else scores.z=max(w,scores.z);
+}
 vec3 localRadiance(vec3 ref,float rough){
  vec3 xform=vec3(handed,1.,handed);
  vec3 p=P*xform,d=ref*xform;
- // Blend the two closest bounded volumes. Clamp the receiver before box projection.
- float w0=0.,w1=0.,w2=0.;int i0=0,i1=0;
- for(int i=0;i<8;++i){
-  if(i>=envCount)break;
-  vec3 delta=p-probePlace[i];
-  vec3 outside=clamp(p,boxLo[i],boxHi[i])-p;
-  float w=1./(.78+dot(delta,delta)+21.*dot(outside,outside));
-  if(w>w0){i1=i0;i0=i;w2=w1;w1=w0;w0=w;}
-  else if(w>w1){i1=i;w2=w1;w1=w;}
-  else w2=max(w2,w);
- }
  float m=clamp(rough*4.62963,0.,3.999);
+ vec3 scores=vec3(0.);
+ ivec2 indices=ivec2(0);
+ ivec3 q=ivec3(floor((p+vec3(16.,4.,2.))*2.));
+ ivec4 ids=ivec4(255);
+ if(shortlist!=0&&all(greaterThanEqual(q,ivec3(0)))&&all(lessThan(q,ivec3(64,32,128)))){
+  ivec2 address=ivec2(q.x+(q.y&7)*64,q.z+(q.y>>3)*128);
+  ids=ivec4(texelFetch(candidates,address,0)*255.+.5);
+ }
+ if(ids.x==255){
+  for(int i=0;i<8;i++){if(i>=envCount)break;rankVolume(i,p,scores,indices);}
+ }else{
+  if(ids.w==254)return sampleProbe(ids.x,p,d,m);
+  rankVolume(ids.x,p,scores,indices);
+  rankVolume(ids.y,p,scores,indices);
+  rankVolume(ids.z,p,scores,indices);
+  if(ids.w!=255)rankVolume(ids.w,p,scores,indices);
+ }
+ float w0=scores.x,w1=scores.y,w2=scores.z;
+ int i0=indices.x,i1=indices.y;
  vec3 A=sampleProbe(i0,p,d,m);
  float k=(w1-w2)/max(.00001,w0-.67*w2);
  k=k*k;
@@ -665,30 +684,47 @@ void main(){
  }
  vec3 sp=vec3(0.);
  vec3 Hdir=vec3(0.);
+ // N.H and V.H follow from N.L, N.V and V.L. Avoid forming and
+ // normalizing a second half direction in every light iteration.
+ float nvSigned=dot(n,v);
+ float nv=sat(nvSigned);
+ bool probed=envCount>0&&dynamic==0;
+ float occlusionGain=.08+.92*smoothstep(.0,.42,aoStatic);
  for(int i=0;i<8;i++){
   if(i>=lights)break;
   vec3 d=lightPos[i].xyz-P;
-  float d2=dot(d,d);vec3 l=normalize(d);
-  float r=lightPos[i].w;
+  float d2=dot(d,d),along=dot(d,v);
+  float invR=inversesqrt(max(1e-9,d2));
+  vec3 l=d*invR;
+  vec3 energyI=energy[i].rgb;
+  float direct=energy[i].w;
   if(air.a>.008&&low==0&&i<5&&reflecting==0){
-   float along=dot(d,v);
    vec3 radial=d-v*clamp(along,0.,D);
    float scatter=1./(.576+dot(radial,radial));
    float path=smoothstep(-1.,.221,along)*smoothstep(-.50,.58,D-along);
-   scattering+=energy[i].rgb*min(1.,energy[i].w)*scatter*air.a*path*.089;
+   scattering+=energyI*min(1.,direct)*scatter*air.a*path*.089;
   }
   float nl=sat(dot(n,l));
   if(nl<=0.)continue;
-  vec3 power=energy[i].rgb/(d2+.128);
-  float size=r*inversesqrt(d2+.0001);
-  float s=min(.97,rough+size*.27);
-  float shadowing=1.;
-  if(envCount>0&&dynamic==0){
-   shadowing=.291+.71*directFraction*smoothstep(.143,.976,dot(l,incident));
-   shadowing*=.08+.92*smoothstep(.0,.42,aoStatic);
+  vec3 power=energyI/(d2+.128);
+  float r=lightPos[i].w;
+  float s=min(.97,rough+r*.27*inversesqrt(d2+.0001));
+  float mask=direct;
+  if(probed){
+   mask*=occlusionGain*(.291+.71*directFraction*smoothstep(.143,.976,dot(l,incident)));
+  }else{
+   Hdir+=power*(nl-.86*sat(dot(raw,l)));
   }
-  sp+=power*energy[i].w*spec(l,n,v,f0,s)*shadowing;
-  Hdir+=power*(nl-.86*sat(dot(raw,l)));
+  float hh=max(.0000004,2.+2.*along*invR);
+  float invH=inversesqrt(hh);
+  float nh=sat((nl+nvSigned)*invH);
+  float fres=pow5(1.-sat(.5*hh*invH));
+  float k=sq(1.+s)*.125;
+  float geom=max(.006,4.*mix(k,nl,1.-k)*mix(k,nv,1.-k));
+  float a2=sq(s*s);
+  float denom=sq(nh)*(a2-1.)+1.;
+  float gain=nl*a2/max(.000012,3.14159*sq(denom))/geom;
+  sp+=power*(mask*gain)*mix(f0,vec3(1.),fres);
  }
  if(dynamic==0){
   if(envCount==0)indirect*=clamp(vec3(.944)+Hdir*.158/(.12+indirect),.48,1.33);
@@ -736,7 +772,6 @@ void main(){
    sp+=f*spec(normalize(d),n,v,f0,max(.24,rough))*.47;
   }
  }
- float nv=sat(dot(n,v));
  vec3 fres=f0+(1.-f0)*pow5(1.-nv);
  vec3 light=c*indirect*(1.-metal*.296);
  light+=indirect*fres*(.068+.147*(1.-rough));

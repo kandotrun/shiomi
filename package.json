@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/server.mjs",
-    "test": "npm run typecheck && node tests/move.mjs && node tests/routes.mjs && node tests/survey.mjs && node tests/narrative.mjs && node tests/hearing.mjs && node tests/crossing.mjs && node tests/surface.mjs && node tests/cadence.mjs && node tests/geometry.mjs",
+    "test": "npm run typecheck && node tests/move.mjs && node tests/routes.mjs && node tests/survey.mjs && node tests/narrative.mjs && node tests/hearing.mjs && node tests/crossing.mjs && node tests/surface.mjs && node tests/cadence.mjs && node tests/geometry.mjs && node tests/probes.mjs",
     "benchmark": "node tools/measure.mjs",
     "typecheck": "tsc --pretty false"
   },

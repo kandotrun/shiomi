@@ -3,6 +3,7 @@
 // pass, so the height field has real silhouettes and parallax with no
 // coplanar copy. Shadow and reflection passes share the support mesh.
 import { stride, type Chart } from './mesh.ts'
+import { hidden, type Occlusion } from './screens.ts'
 import type { Stage } from '../place/stage.ts'
 import type { mat4 } from '../core/math.ts'
 const { min, max, sqrt, hypot, ceil, abs, round, floor, log2 } = Math
@@ -355,7 +356,15 @@ function coarseCells(g: Stage, w: Work, dst: Uint32Array, at: number) {
 }
 // Cluster once on room load. The camera and both reflection matrices can
 // independently cull each cluster; no readback from GPU is necessary.
-export function plan(g: Stage, rows: Item[], mode: Level, rate = spacing[mode]): Plan {
+// Broad roofs and long seabed strips occupy many more square metres than
+// the pier. Limit their detail density before tiling. Close objects retain
+// the hand-authored silhouette and radius constraints in every view.
+const sceneRates: Readonly<Record<string, Partial<Record<Level, number>>>> = {
+  post: { fine: 27.6, cinema: 67.1, epic: 99.1, archive: 398.9 },
+  ocean: { fine: 72, cinema: 151.7, epic: 184.4, archive: 373.6 },
+  air: { archive: 519 }
+}
+export function plan(g: Stage, rows: Item[], mode: Level, rate = sceneRates[g.id]?.[mode] ?? spacing[mode]): Plan {
   const { items, triangles, atoms, high } = partition(rows, mode, rate)
   const coarse = new Uint32Array((triangles - high) * 3)
   const payload = new Float32Array(atoms * patchWords)
@@ -566,7 +575,8 @@ export function drawPartition(
   relief: WebGLUniformLocation | null,
   stats: MeshStats,
   background = false,
-  worldPerPixel = 0
+  worldPerPixel = 0,
+  gate?: Occlusion
 ) {
   if (!background) stats.total += program.faces
   let last: WebGLVertexArrayObject | null = null
@@ -585,7 +595,7 @@ export function drawPartition(
     }
   }
   for (const { job: t, vao, runs } of program.calls) {
-    if (!visible(clip, t, flip)) continue
+    if (!visible(clip, t, flip) || (gate && hidden(t, gate))) continue
     if (last !== vao) {
       flush()
       gl.bindVertexArray(vao)

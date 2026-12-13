@@ -263,8 +263,12 @@ const api = {
   texStorage3D(t, mips, fmt, w, h, d) {
     Object.assign(mapTex[bind(t)], { fmt, mips, w, h, d })
   },
-  texImage2D(t, l, fmt, a, b, img) {
+  texImage2D(t, l, fmt, a, b, img, format, type, pixels) {
     let tx = mapTex[bind(t)]
+    if (pixels) {
+      Object.assign(tx, { fmt: 'RGBA8', mips: 1, w: a, h: b, d: 1, image: store(pixels) })
+      return
+    }
     Object.assign(tx, { fmt: 'RGBA8', mips: 1, w: img.width, h: img.height, d: 1 })
     tx.layers[0] = { path: img.path }
   },

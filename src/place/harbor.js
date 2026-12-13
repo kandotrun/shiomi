@@ -707,15 +707,19 @@ function pilotCabin(g){
  const y=2.624
  // The shallow house sits above an engine room battened shut for the weather.
  g.box(0,2.003,1.032,6.819,1.225,6.138,hullWhite)
+ g.screen(1,0,2.551,1.032,6.091,6.787)
  g.push(0,y,.0)
  deck(g,0,.0,.972,7.04,6.507,{tag:'hard',m:M(16,0x998879,1.299,.743),edgePaint:12,curb:false})
  g.block(.0,.983,7.032,6.486,1.232,-1.235,'climb')
  g.box(0,2.841,.872,7.439,.252,6.878,hullWhite,.053)
+ g.screen(1,0,2.811,.872,6.757,7.309)
  g.box(0,2.738,.883,7.491,.052,6.9,liner,.011)
  g.box(.0,2.733,1.094,6.537,.057,6.071,cream)
  for(let k of [-1,1]){
   let z=k<0?-1.976:4.003
   g.box(0,.541,z,6.661,1.102,.136,hullWhite)
+  g.screen(2,0,.541,z,6.613,1.056)
+  g.screen(2,0,2.401,z,6.609,.615)
   g.box(0,2.401,z,6.677,.662,.125,hullWhite)
   for(let i=0;i<=6;i++){
    g.box(i*1.088-3.264,1.58,z,.082,1.251,.124,sash)
@@ -733,6 +737,8 @@ function pilotCabin(g){
   g.block(0,z,6.715,.206,2.777)
   let x=k*3.243
   g.box(x,1.359,-.566,.141,2.725,2.78,hullWhite)
+  g.screen(0,x,1.359,-.566,2.66,2.716)
+  g.screen(0,x,1.361,3.528,2.662,.996)
   g.box(x,1.361,3.528,.141,2.722,1.049,hullWhite)
   g.block(x,-.566,.145,2.757,2.667)
   g.block(x,3.529,.145,1.051,2.667)

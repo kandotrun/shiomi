@@ -106,7 +106,7 @@ export class Lens{
   const avg=this.readings.reduce((a,b)=>a+b,0)/this.readings.length
   this.readings.length=0
   const perf=Number.isFinite(avg)&&avg>0?Math.round(1000/avg)+' fps　'+avg.toFixed(1)+' ms':'計測中'
-  const label={compact:'標準',fine:'高精細',cinema:'超高精細',epic:'最高',archive:'極細'}[level]
+  const label={compact:'標準',fine:'高精細',cinema:'超高精細',epic:'最高',archive:'実験'}[level]
   const n=x=>x.toLocaleString('ja-JP')
   out.textContent=label+'　'+px.w+' × '+px.h+'　'+perf+'\n固定物　描画範囲 '+n(submitted)+' ／ 全体 '+n(total)+' 面'
  }
