@@ -1,0 +1,266 @@
+import {layout,side,player,playerAt,rotatePlayer,farSide,nearest,walkAt,canStand} from './space.js'
+import {chapters} from '../story/index.js'
+import {titles,places,roomLine,roomName,phoneId} from '../story/places.js'
+import {has,mark,door,cut,tell,call,sound,entry,freeze} from '../story/language.js'
+import {PI,min,max,clamp,dist} from '../core/math.js'
+import {distract} from './hunt.js'
+export const SCHEMA=4
+export function fresh(){
+ return {
+  v:SCHEMA,chapter:1,flags:{},room:'home',link:null,player:null,contacts:[],history:[],known:[],visited:[],
+  time:0,walking:0,meters:0,calls:0,cuts:0,hooks:[],book:[],items:[],puzzles:{},outcomes:{},
+  tide:{},risk:null,threat:null,survivors:[],touched:{},warnings:[],log:[],entries:{},clues:[],memory:[],
+  ambient:{},q:[],trial:null,steps:0,stamp:0,ending:null,notesRead:{},stamped:{},guidance:null,mode:'story'
+ }
+}
+const addOnce=(a,k)=>{if(!a.includes(k))a.push(k)}
+export function flag(s,id){
+ if(id.startsWith('!'))delete s.flags[id.slice(1)]
+ else s.flags[id]=true
+}
+export function posOf(s,where){
+ let [r,point]=where.split('.')
+ let g=layout(r),p=g.points[point]||[0,1.26,.013]
+ return s.link===r?farSide(p):p
+}
+export function arrive(s,room){
+ addOnce(s.visited,room);addOnce(s.known,room)
+ s.lastSpot=room
+}
+export function known(s,...ids){
+ for(let id of ids)if(places[id]){addOnce(s.known,id);addOnce(s.contacts,id)}
+}
+// Apply at the end of closing, or at the start of opening, not gradually during transit.
+export function connect(s,id){
+ if(s.link){
+  let old=side(s),other=old===s.room?s.link:s.room
+  if(old===s.link){
+   rotatePlayer(s.player)
+   s.room=old
+  }
+  s.link=null
+  if(s.player.z<.51)s.player.z=.51
+  let g=layout(s.room)
+  if((!g.route||s.player.z<.74)&&!canStand(g,s.player.x,s.player.z)){
+   let p=nearest(g,playerAt(s))
+   s.player.x=p[0];s.player.z=p[2]
+  }
+  s.redial=other
+  known(s,old,other)
+  if(!id)s.cuts++
+ }
+ if(id&&id!==s.room){
+  s.link=id;s.redial=id;s.calls+=1
+  s.history.unshift({from:s.room,to:id,t:Math.round(s.time)})
+  if(s.history.length>80)s.history.length=80
+  known(s,s.room,id)
+ }
+}
+export function move(s,{room,point,look,child=false}){
+ s.room=room;s.link=null;s.redial=null
+ s.player=player(room,point,look,child)
+ arrive(s,room)
+}
+export function currentJobs(s,optional=false){
+ return (chapters[s.chapter].jobs||[]).filter(j=>!s.flags[j.id]&&(!j.optional||optional)&&has(s.flags,j.need)&&!(j.until&&has(s.flags,j.until)))
+}
+export function objective(s){
+ const jobs=currentJobs(s)
+ return jobs.find(j=>j.at.some(a=>a.startsWith(side(s)+'.')))||jobs[0]||null
+}
+export function jobAt(s,room,id){
+ let key=room+'.'+id,all=currentJobs(s,true)
+ return all.find(j=>!j.optional&&j.at.includes(key))||all.find(j=>j.at.includes(key))
+}
+export function automatic(s){
+ if(s.q.length||s.loss||s.player.legs?.grip||s.player.legs?.grounded===false)return false
+ let id=side(s),g=layout(id),k=s.link===id?-1:1,p=s.player
+ for(let j of currentJobs(s,true)){
+  if(!j.reach)continue
+  let target=j.at.find(v=>v.startsWith(id+'.'))
+  if(!target)continue
+  if(j.zRange&&(p.z*k<j.zRange[0]||p.z*k>j.zRange[1]))continue
+  let [x,y,z,r,dy]=j.reach
+  const head=p.legs?p.legs.base+(p.child?1.023:1.574):p.y
+  if(Math.abs(head-y)<(dy||2.5)&&Math.hypot(p.x*k-x,p.z*k-z)<=r){
+   // Conversation must not push a runner over the edge when they let go of the controls.
+   if(p.legs){p.legs.vx=p.legs.vz=p.legs.slide=0}
+   return respond(s,id,target.split('.')[1])
+  }
+ }
+ return false
+}
+export function phoneList(s){
+ let here=side(s),peer=s.room===here?s.link:s.room
+ let list=s.contacts.filter(id=>id!==here&&id!==peer)
+ return list.sort((a,b)=>Number(b===s.redial)-Number(a===s.redial))
+}
+export function canRecall(s){return !!(s.flags.adult&&s.redial&&s.redial!==side(s)&&s.contacts.includes(s.redial))}
+export function afford(s,room,id){
+ let j=jobAt(s,room,id)
+ if(j)return {label:j.action,job:j,active:!j.optional}
+ if((id===phoneId(room)||id==='@hook')&&s.flags.adult){
+  if(id==='@hook'){
+   if(s.link)return {label:'回線を切る'}
+   if(canRecall(s))return {label:roomName(s.redial)+'を呼び直す'}
+   return
+  }
+  if(s.contacts.length||s.link)return {label:s.link?'通話を切る':'電話をかける'}
+ }
+ const ch=chapters[s.chapter]
+ if(ch.afford){
+  let other=ch.afford(s,room,id)
+  if(other)return other
+ }
+ let ref=s.touched[room+'.'+id]
+ if(ref&&s.book.some(a=>a.id===ref))return {label:'もう一度読む',ref}
+}
+export function respond(s,room,id){
+ if(s.q.length||room!==side(s))return false
+ let a=afford(s,room,id)
+ if(!a)return false
+ if(a.job){
+  let j=a.job
+  s.active=j.id;s.source=room+'.'+id
+  if(j.id==='secondAnswer')s.touchedSeat=id==='gift'?8:0
+  s.q=[...j.program,{op:'done',id:j.id,optional:!!j.optional}]
+ }else if(a.ref){
+  let doc=s.book.find(a=>a.id===a.ref)
+  s.q=[{...doc,revisit:true}]
+ }else if(a.script)s.q=a.script.slice()
+ else if(s.link){
+  let key=side(s)
+  s.q=[cut()]
+  if(s.chapter===1&&s.flags.firstCall&&!s.flags.hang1&&s.flags.simmer&&key==='night')
+   s.q.push(mark('hang1'))
+ }else if(id==='@hook'&&canRecall(s))s.q=[door(s.redial,'redial')]
+ else s.q=[{op:'bookcall'}]
+ return true
+}
+export function appliedFlags(s,ids){for(let id of ids||[])flag(s,id)}
+export function firstState(mode='story'){
+ let s=fresh(),c=chapters[1]
+ s.mode=mode
+ s.q=c.intro.slice()
+ let [room,point,look,child]=c.start
+ move(s,{room,point,look,child})
+ return s
+}
+export function serial(s){
+ return JSON.stringify(s)
+}
+export function restore(v){
+ let s=typeof v==='string'?JSON.parse(v):structuredClone(v)
+ if(s.v!==SCHEMA||!chapters[s.chapter]||!s.player||!places[s.room]||!Array.isArray(s.q)||s.link&&!places[s.link])throw Error('この記録は読み込めません。')
+ return s
+}
+export function contactsFor(s,to){
+ let list=s.contacts.filter(k=>k!==side(s))
+ if(to&&!list.includes(to)&&s.known.includes(to))list.push(to)
+ if(to==='home')addOnce(list,to)
+ return list
+}
+function record(s,item){
+ if(item.op==='say'){
+  if(item.effect&&!item.text)return
+  s.log.unshift({chapter:s.chapter,who:item.who,text:item.text,key:item.key,filter:item.filter})
+  s.log.length=Math.min(s.log.length,210)
+ }else if(item.op==='note'){
+  if(!s.book.some(a=>a.id===item.id))s.book.unshift({...item,chapter:s.chapter})
+  if(s.source)s.touched[s.source]=item.id
+ }else if(item.op==='take'){
+  if(!s.items.some(a=>a.id===item.id))s.items.unshift({...item,chapter:s.chapter})
+ }
+}
+export function done(s,answer={}){
+ if(!s.q.length)return
+ const e=s.q.shift()
+ if(e.op==='option'){
+  let [_,steps]=e.choices[answer.index??0]
+  s.q.unshift(...steps)
+ }else if(e.op==='move'){
+  move(s,e)
+ }else if(e.op==='door'){
+  connect(s,e.to)
+ }else if(e.op==='puzzle'){
+  s.puzzles[e.id]={...s.puzzles[e.id],won:true,attempts:answer.attempts||1}
+  appliedFlags(s,answer.ids)
+ }else if(e.op==='trial'){
+  appliedFlags(s,answer.ids)
+  s.outcomes[e.id]=answer.outcome||'hold'
+  if(answer.cut&&s.link)s.q.unshift(cut('direct'))
+  if(answer.after)s.q.unshift(...answer.after)
+  s.trial=null
+ }else if(e.op==='bookcall'&&answer.to)s.q.unshift(door(answer.to))
+ else if(e.op==='say'||e.op==='note'||e.op==='take')record(s,e)
+}
+export function idle(s){
+ s.active=null;s.source=null
+}
+export function checkpointChapter(s,num){
+ const ch=chapters[num]
+ if(!ch)throw Error('Missing chapter '+num)
+ s.chapter=num
+ s.contacts=(ch.initial||[]).slice()
+ s.risk=null;s.threat=null;s.guidance=null
+ if(s.link)known(s,s.room,s.link)
+ else known(s,s.room)
+ if(s.redial&&!s.contacts.includes(s.redial))s.redial=null
+ s.q.unshift(...ch.intro)
+ s.active=null;s.source=null
+}
+export function pump(s,events=()=>{}){
+ // At most one blocking step (spoken line, physical action, clue, puzzle) is exposed per call.
+ for(let n=0;n<300;n++){
+  const e=s.q[0]
+  if(!e)return null
+  switch(e.op){
+   case 'sound':events(e);break
+   case 'mark':appliedFlags(s,e.ids);break
+   case 'know':known(s,...e.ids);break
+   case 'done':
+    s.flags[e.id]=true;s.steps+=1
+    if(!e.optional)s.guidance=null
+    events(e);idle(s);break
+   case 'if':
+    s.q.shift();s.q.unshift(...(has(s.flags,e.test)?e.yes:e.no));continue
+   case 'hazard':
+    s.risk=e.id?{id:e.id,...e.data}:null
+    events(e);break
+   case 'event':
+    if(e.id==='past'){s.contacts=[];s.known=[];s.history=[];s.visited=[];s.redial=null;s.calls=s.cuts=0;s.log=[];s.ambient={}}
+    if(e.id==='chain')s.ambient.chain=0
+    if(e.id==='sail')s.ambient.boat=0
+    if(e.id==='pageDesks')s.ambient.paging=0
+    if(e.id==='lastFoot')s.ambient.lastFoot={z:s.risk?.z??8.414,phase:s.risk?.gait||0,t:0}
+    if(e.id==='lightsBack')delete s.ambient.lastFoot
+    if(e.id==='rescue')addOnce(s.survivors,e.data)
+    if(e.id==='release')s.threat=null
+    if(e.id==='tide')Object.assign(s.tide,e.data)
+    if(e.id==='hunt')s.threat=structuredClone(e.data)
+    if(e.id==='bait')distract(s,e.data.point,e.data.seconds)
+    events(e);break
+   case 'next':
+    s.q.shift();checkpointChapter(s,e.number);events(e);continue
+   default:return e
+  }
+  s.q.shift()
+ }
+ throw Error('Story event loop')
+}
+export function disconnectReason(s){
+ const ch=chapters[s.chapter]
+ if(ch.checkCut)return ch.checkCut(s)
+}
+export function persistent(s){
+ // Small recovery states carry plot decisions but never embed a copy of another save.
+ return {chapter:s.chapter,play:s.time,room:side(s),steps:s.steps,at:Date.now(),payload:serial(s)}
+}
+export function canAbort(s){
+ const e=s.q[0]
+ return e&&(e.op==='bookcall'||e.op==='puzzle'||e.op==='dial')
+}
+export function abort(s){
+ if(!canAbort(s))return false
+ s.q=[];idle(s);return true
+}

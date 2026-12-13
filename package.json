@@ -1,0 +1,22 @@
+{
+  "name": "shiomi",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/server.mjs",
+    "test": "node tests/move.mjs && node tests/routes.mjs && node tests/survey.mjs && node tests/narrative.mjs && node tests/hearing.mjs && node tests/crossing.mjs",
+    "benchmark": "node tools/measure.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "gl-matrix": "3.4.4"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@noble/hashes": "2.0.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "sharp": "0.35.6"
+  }
+}

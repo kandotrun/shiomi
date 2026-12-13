@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09100f">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="水深46メートル。受話器を上げると、扉の先に十二年前の台所が現れる。通話中だけ部屋がつながる一人称パルクールホラー『水底の声』。PCで無料プレイ。">
+<meta property="og:title" content="水底の声 ｜ THE LINE BELOW">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://shiomi.2-38.com/assets/images/cover.jpg">
+<meta property="og:description" content="父の声を通すか。もう一人が来る前に、電話を切るか。">
+<link rel="icon" href="boat.svg">
+<title>水底の声 ｜ THE LINE BELOW</title>
+<link rel="stylesheet" href="src/interface/style.css">
+<link rel="stylesheet" href="src/interface/work.css">
+<link rel="stylesheet" href="src/interface/film.css">
+<link rel="stylesheet" href="src/interface/compose.css">
+<link rel="stylesheet" href="src/interface/loupe.css">
+</head>
+<body>
+<main id="stage">
+<canvas id="world" aria-label="水底の声　ゲーム画面"></canvas>
+<div id="frame"></div>
+<div id="flash"></div>
+<div id="hud"></div>
+<div id="caption" aria-live="polite"></div>
+<div id="toast" role="status"></div>
+<div id="action"></div>
+<div id="overlay"></div>
+<section id="cinema" aria-label="映像記録" hidden></section>
+<div id="loading"><div class="callmark">汐見海底放送局</div><div class="dialload"></div><span>回線をつないでいます</span><div class="track"><i></i></div></div>
+<noscript>遊ぶには JavaScript と WebGL 2 が必要です。</noscript>
+</main>
+<script>
+const pcOnly = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile|Windows Phone|webOS/i.test(navigator.userAgent) || ((/Mac/i.test(navigator.platform)||/Macintosh/i.test(navigator.userAgent))&&navigator.maxTouchPoints>1)
+if(pcOnly){
+ document.getElementById('stage').innerHTML='<section class="letter"><div class="pocketTitle">水底の声</div><h2>この先は、パソコンで。</h2><p>本作は、キーボードとマウスで遊ぶ<br>一人称パルクールホラーです。</p><span>shiomi.2-38.com</span></section>'
+}else{
+ let script=document.createElement('script');script.type='module';script.src='.game.js';document.body.appendChild(script)
+}
+</script>
+</body>
+</html>

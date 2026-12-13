@@ -1,0 +1,878 @@
+import {createCanvas,loadImage} from '@napi-rs/canvas'
+import {TAU,PI,cos,sin,rand,clamp,hypot,floor,abs} from '../src/core/math.js'
+import fs from 'node:fs'
+import sharp from 'sharp'
+const rng=rand(4005), N=512, manifest={}
+let ctx,c
+// Atlas layers are square, but the ink is laid out on the actual physical sheet.
+// Every type run uses an isotropic point size and can shrink as a whole to fit.
+const sheetRatios={
+ father:1.5,child:1.5,sunset:1.5,diver:1.5,
+ station:3.36,closed:2.451,calls:2,radio:2.6,access:2.6,power:2.6,lift:4.33,shift:3.347,archive:2.6,
+ caution:3.52,kitchen:2.6,change:2.6,press:3.04,sea:2.6,east:2.6042,alert:2.6,save:2.6,reel:2.62,
+ shaft:2.6042,crossing:2.028,phone:2.4027,shelter:2.6,danger:2.6,
+ tapeSide0:2.08427,tapeSide1:2.08427,ledger:.736,machine:1.38,meter:1,bunny:1,clock:1
+}
+const optics={}
+let aspect=1
+const cr=(a,b,c,d=1)=>`rgba(${a},${b},${c},${d})`
+const place=(x,y,a,fn,s=1)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(s,s);fn();ctx.restore()}
+function bg(f){box(0,0,N,N,f)}
+function box(x,y,w,h,f){ctx.fillStyle=f;ctx.fillRect(x,y,w,h)}
+function line(x,y,u,v,w,f){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=f;ctx.lineWidth=w;ctx.stroke()}
+function oval(x,y,w,h,f,r=0){ctx.beginPath();ctx.ellipse(x,y,w,h,r,0,TAU);ctx.fillStyle=f;ctx.fill()}
+function ring(x,y,r,w,f){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.lineWidth=w;ctx.strokeStyle=f;ctx.stroke()}
+const dot=(x,y,r,f)=>oval(x,y,r,r,f)
+function type(t,x,y,size,f,weight=600,font='Noto Sans CJK JP',align='center',maxWidth=510){
+ ctx.save()
+ ctx.translate(x,y);ctx.scale(1/aspect,1)
+ const setSize=h=>{ctx.font=weight+' '+h+'px "'+font+'"'}
+ ctx.fillStyle=f;setSize(size)
+ const natural=ctx.measureText(t).width
+ if(natural>maxWidth*aspect)setSize(Math.floor(size*maxWidth*aspect*10/natural)/10)
+ ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,0,0)
+ ctx.restore()
+}
+const dir='assets/prints/'
+fs.mkdirSync(dir,{recursive:true})
+async function make(name,draw,size=384,q=91){
+ if(name in manifest)throw Error(name)
+ let i=manifest[name]=Object.keys(manifest).length
+ aspect=sheetRatios[name]||1
+ if(sheetRatios[name])optics[i]=aspect
+ let hi=sheetRatios[name]?Math.max(2,Math.ceil(aspect)):1
+ c=createCanvas(N*hi,N*hi);ctx=c.getContext('2d');ctx.scale(hi,hi)
+ await draw()
+ if(sheetRatios[name]){size=512;q=96}
+ await sharp(c.toBuffer('image/png')).resize(size,size).webp({quality:q,alphaQuality:85,effort:4}).toFile(dir+i+'.webp')
+}
+const album=await loadImage('art/family-album.png')
+for(let i=0;i<4;i++){
+ await make(['father','child','sunset','diver'][i],()=>ctx.drawImage(album,3+(i%2)*768,3+floor(i/2)*512,762,506,0,0,512,512),512)
+ await sharp('art/family-album.png').extract({width:762,height:506,left:3+(i%2)*768,top:3+floor(i/2)*512}).webp({quality:94}).toFile('assets/images/album'+i+'.webp')
+}
+const tea='#332721',gold='#bd924f',burgundy='#912d1d',ivory='#ede3c5',cyan='#254d56',rust='#a3532b'
+await make('dial',()=>{
+ dot(256,256,254,ivory);ring(256,256,237,4,tea);ring(256,256,228,1,tea)
+ type('汐 見 町',256,137,49,tea)
+ line(55,187,457,187,4,tea);line(55,325,457,325,4,tea)
+ type('４',256,245,117,tea,800,'Noto Serif CJK JP')
+ type('内   線',256,377,52,burgundy);type('S-600',256,428,22,tea)
+})
+await make('exchange',()=>{
+ dot(256,256,255,'#0e0c0c')
+ for(let i=0;i<10;i++){
+  let a=TAU*(i-1.6)/12
+  dot(256+cos(a)*203,256+sin(a)*203,41,'#201f1d')
+  type(i===0?'0':String(10-i),256+cos(a)*203,253+sin(a)*203,54,'#f8f2d8',700)
+ }
+})
+await make('meter',()=>{
+ bg('#fff2cd')
+ for(let i=0;i<2;i++)for(let k=-20;k<=20;k++){
+  let a=k*.044,r=305-i*50,l=k%5===0?32:17
+  line(256+sin(a)*r,445-cos(a)*r,256+sin(a)*(r-l),445-cos(a)*(r-l),k%5===0?4:2,k>12?burgundy:tea)
+  if(!i&&k%5===0)type(String(k+20),256+sin(a)*(r+44),445-cos(a)*(r+44),32,k>12?burgundy:tea)
+ }
+ type('VU',256,300,58,tea);type('汐見電気計器',256,360,20,tea)
+ line(256,459,354,108,7,burgundy);dot(256,448,27,tea)
+})
+await make('ledger',()=>{
+ bg('#e5d7b8')
+ const names=['篠原','今井','岡村','相原','今井','高瀬','今井','今井','今井','高瀬','岡村','高瀬']
+ type('放 送 業 務 日 誌',248,30,25,'#3a3b39')
+ for(let i=0;i<20;i++)line(22,62+i*22,490,62+i*22,1,cyan)
+ for(let x of [22,63,122,374,424,490])line(x,62,x,480,1.5,cyan)
+ ;['月日','時間','放　送　内　容','扱者','確認印'].forEach((s,i)=>type(s,[42,93,244,398,455][i],72,11,cyan))
+ for(let [j,s] of ['試験放送  01','風波のお知らせ','海水浴場ご案内','昼の町内放送','お知らせ　帰港','定時放送','終業点検','送信　規定値','内線　雑音','送気ポンプ停止','転送  4'].entries()){
+  let y=95+j*22
+  type('8/30',42,y,10,tea);type((8+j)+':0'+floor(rng(0,9)),93,y,12,tea)
+  place(131,y,rng(-.029,.029),()=>type(s,0,0,rng(12,15),tea,500,'Noto Serif CJK JP','left'))
+  type(names[j],398,y,13,tea)
+  if(j<9)place(455,y,rng(-.5,.2),()=>{ring(0,0,11,1.6,burgundy);type(names[j],0,0,8,burgundy)})
+ }
+ for(let i=0;i<150;i++)dot(rng(0,N),rng(0,N),rng(1,7),'rgba(65,32,0,.05)')
+})
+await make('bunny',()=>{
+ dot(256,256,256,'#f5cf8b');dot(256,256,232,'#d96b36');ring(256,256,214,6,ivory)
+ for(let a=0;a<6.2;a+=TAU/16)dot(256+195*cos(a),256+195*sin(a),6,'#feda78')
+ for(let i of [-1,1]){oval(256+i*55,173,39,100,ivory,i*.19);oval(256+i*55,160,22,64,'#da987b',i*.19)}
+ oval(256,287,118,89,ivory)
+ for(let i of [-1,1]){dot(256+i*48,274,11,tea);oval(256+i*72,308,20,9,'#ef8c74')}
+ oval(256,296,12,9,tea);line(256,303,245,320,6,tea);line(256,302,269,320,6,tea)
+ type('み　お',256,402,36,ivory)
+})
+await make('clock',()=>{
+ dot(256,256,256,ivory)
+ for(let j=0;j<60;j++){
+  let a=TAU*j/60,l=j%5?235:215
+  line(256+sin(a)*246,256-cos(a)*246,256+sin(a)*l,256-cos(a)*l,j%5?3:6,tea)
+  if(j%5===0)type(String(j?j/5:12),256+sin(a)*182,255-cos(a)*182,52,tea,500)
+ }
+ type('S H I O M I',256,147,17,tea)
+ for(let [a,l,r,c] of [[2.29*TAU/12,117,16,tea],[17*TAU/60,178,8,tea],[.1,219,4,burgundy]])line(256-sin(a)*30,256+cos(a)*30,256+sin(a)*l,256-cos(a)*l,r,c)
+ dot(256,256,13,burgundy)
+})
+function floral(x,y,s,f){
+ place(x,y,.03,()=>{
+  for(let j=0;j<6;j++){
+   let a=TAU*j/6
+   oval(31*cos(a),31*sin(a),25,14,f,a)
+  }
+  dot(0,0,15,gold);dot(0,0,8,ivory)
+ },s)
+}
+await make('flowers',()=>{
+ bg('#f1d6af')
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+  let x=i*128+64,y=j*128+64
+  oval(x-38,y+28,23,8,'#82783f',-.46);oval(x+26,y-40,18,10,'#90945a',.62)
+  floral(x,y,(i+j)%2?.5:.85,(i+j)%2?'#b67650':'#c45221')
+  floral(x-48,y-46,.26,ivory)
+ }
+ for(let i=0;i<N;i+=3){line(0,i,N,i,.5,'#e6bb93');line(i,0,i,N,.65,'#cfa97b')}
+})
+await make('lace',()=>{
+ for(let x=-64;x<N+100;x+=128)for(let y=-64;y<N+100;y+=128){
+  for(let j=0;j<6;j++){
+   let a=j*TAU/6
+   ring(x+24*sin(a),y+24*cos(a),14,6,'#fff6dc')
+  }
+  ring(x,y,48,6,ivory);ring(x,y,12,6,ivory)
+  for(let u of [-1,1])line(x-64,y-u*64,x+64,y+u*64,4,'#fcf7ed')
+ }
+ for(let i=0;i<N;i+=8){line(0,i,N,i,2,'#f3ecdb');line(i,0,i,N,2,'#f4e7d6')}
+})
+await make('vinyl',()=>{
+ for(let x=0;x<512;x+=128)for(let y=0;y<512;y+=128){
+  box(x,y,128,128,(x+y)%256?'#dbc59f':'#e3cea8')
+  for(let i of [0,1,2]){let l=1+i*5;ctx.lineWidth=1.3;ctx.strokeStyle='#c0a582';ctx.strokeRect(x+l,y+l,128-2*l,128-2*l)}
+  place(x+64,y+64,PI/4,()=>{box(-20,-20,40,40,'#c98f6c');floral(0,0,.3,'#e1b890')})
+  for(let i of [-1,1])for(let j of [-1,1])dot(x+64+i*40,y+64+j*40,6,'#c99c70')
+ }
+ for(let j=0;j<9000;j++)dot(rng(0,N),rng(0,N),rng(.4,2),'rgba(113,76,47,.11)')
+})
+for(let foot of ['bare','boot'])await make(foot,()=>{
+ let col='#201d19'
+ if(foot==='bare'){
+  oval(245,177,115,86,col,-.2);oval(315,263,49,135,col,.1)
+  oval(252,401,79,84,col);oval(269,343,53,59,col)
+  for(let i=0;i<5;i++)oval([154,224,284,332,372][i],[61,38,46,64,105][i],38-i*5,45-i*6,col,-.2)
+ }else{
+  oval(250,156,126,151,col,-.16);box(138,141,232,148,col)
+  oval(250,414,105,85,col);box(146,340,208,85,col)
+  for(let i=0;i<11;i++)for(let s of [-1,1])line(250,i*41+46,250+126*s,i*41-8,12,'#77716d')
+  line(250,11,250,500,16,'#aba69b')
+ }
+ ctx.globalCompositeOperation='destination-out'
+ for(let i=0;i<2900;i++)dot(rng(0,N),rng(0,N),rng(.4,4),cr(0,0,0,rng(.1,.8)))
+ ctx.globalCompositeOperation='source-over'
+ for(let i=0;i<130;i++)dot(rng(66,426),rng(35,N),rng(.8,5),col)
+},256)
+await make('leaf',()=>{
+ oval(256,256,140,255,'#567333')
+ for(let i=0;i<19;i++){let y=(i+1)*24;for(let s of [-1,1])line(256,y,256+s*115*sin(i*.16),y-30,4,'#84934b')}
+ line(256,500,256,37,7,'#92a352')
+},192)
+await make('drip',()=>{
+ for(let i=0;i<140;i++){
+  let x=rng(0,N),y=rng(-36,55),w=rng(3,22),h=rng(65,505)
+  let col=ctx.createLinearGradient(0,y,0,h)
+  col.addColorStop(0,'#61341f');col.addColorStop(1,'#37261e00')
+  oval(x,y+h*.45,w,h*.55,col)
+ }
+ for(let i=0;i<6500;i++)dot(rng(0,N),rng(0,N)**2/N,rng(.5,4),'#39170594')
+},256)
+await make('rust',()=>{
+ for(let j=0;j<56;j++){
+  let x=rng(10,502),y=rng(15,490)
+  for(let i=0;i<40;i++){let a=rng(0,TAU);dot(x+sin(a)*rng(0,56),y+cos(a)*rng(0,24),rng(.5,9),i%2?'#974924cc':'#633822dd')}
+ }
+},256)
+await make('damp',()=>{
+ for(let i=0;i<16;i++){
+  let x=rng(134,378),y=rng(146,365)
+  oval(x,y,rng(40,138),rng(35,120),'#171c1cc4',rng(-.38,.38))
+  for(let j=0;j<80;j++)dot(x+rng(-115,115),y+rng(-130,130),rng(1,9),'#1a1e208f')
+ }
+},256)
+await make('grate',()=>{
+ for(let i=0;i<=512;i+=64)for(let s of [-1,1]){
+  for(let j=-512;j<513;j+=512)line(i+j,0,i+j+s*512,512,7,'#54504c')
+ }
+},128)
+function sign(a,b,bgcolor=cyan,fg=ivory,alert=false){
+ bg(bgcolor)
+ ctx.lineWidth=6;ctx.strokeStyle=fg;ctx.save();ctx.scale(1/aspect,1);ctx.strokeRect(21,21,512*aspect-42,470);ctx.restore()
+ type(a,256,182,184,fg,700,'Noto Sans CJK JP','center',438)
+ line(48,320,464,320,5,fg)
+ type(b,256,406,86,fg,500,'Noto Sans CJK JP','center',435)
+ for(let x of [28,484])for(let y of [52,460])dot(x,y,8,tea)
+ for(let i=0;i<190;i++)dot(rng(0,N),rng(0,N),rng(.6,4),cr(67,34,12,rng(.04,.5)))
+}
+const signs={
+ station:['汐見海底放送局','S H I O M I   /   B 4'],
+ closed:['撤去済','内　線　４',burgundy],calls:['内 線','0 1 2 3 4',tea],
+ radio:['放送中','ON AIR',burgundy],access:['立入禁止','関係者以外',burgundy],
+ power:['主電源','AC 100 V',tea],lift:['昇 降 機','L I F T　→'],shift:['当 直 室','NIGHT OFFICE'],archive:['録 音 庫','TAPE   ARCHIVE'],
+ caution:['注　意','足元 段差あり','#cb913a',tea],kitchen:['高 瀬','た か せ',ivory,tea],change:['切　替','音声　／　送話',ivory,tea],
+ press:['水 深 計','－４６ ｍ',tea],sea:['送気室','AIR SUPPLY'],east:['東 通 路','EAST   ROUTE'],
+ alert:['浸　水','FLOOD',burgundy],save:['非常用','Emergency',burgundy],reel:['汐見町内放送','３８ cm / sec',ivory,tea]
+}
+Object.assign(signs,{
+ shaft:['第四排水区','PUMP ROOM   04'],crossing:['避難通路','通行時　頭上注意','#d0a131',tea],phone:['非常電話','０４　場内専用',burgundy],
+ shelter:['高 台 へ','津波避難路   ↑','#15604c'],danger:['足元注意','関係者以外立入禁止','#c99e49',tea]
+})
+for(let [k,v] of Object.entries(signs))await make(k,()=>sign(...v),256)
+await make('stripe',()=>{
+ bg('#d4a640')
+ for(let i=-2;i<26;i++)line(i*43,0,i*43-42,N,23,'#1b2222')
+ for(let j=0;j<3300;j++)dot(rng(0,N),rng(0,N),rng(.2,4),cr(85,67,63,rng(.14,.99)))
+},256)
+for(let [n,v] of [['towards','↑'],['rightward','→'],['leftward','←'],['drop','↓'],['machine','04']])await make(n,()=>{
+ type(v,256,254,n==='machine'?391:443,'#ffdc8c',800,'Noto Sans CJK JP')
+ for(let j=0;j<7500;j++){
+  ctx.globalCompositeOperation='destination-out';dot(rng(0,N),rng(0,N),rng(.32,2.4),cr(3,17,8,rng(.17,1)))
+ }
+ ctx.globalCompositeOperation='source-over'
+},256)
+for(let i of [0,1]){
+ await make('tapeSide'+i,()=>{
+  bg('#ede5ca')
+  for(let j=0;j<3;j++)box(0,459+j*15,512,11,['#343735','#b0532d','#b78137'][j])
+  box(0,0,512,120,'#81291a');box(35,23,56,74,'#f1e7c6')
+  type(i?'B':'A',63,56,48,tea)
+  type('磁 気 録 音',155,61,36,ivory);type('C  –  6 0',426,57,46,ivory)
+  box(10,191,492,201,'#2e2420')
+  for(let j=0;j<7;j++)dot(rng(3,509),rng(15,504),rng(1,8),'#271c1522')
+  line(15,183,502,183,2,'#b1a78c')
+  place(254,155,i?.031:-.023,()=>type(i?'みお　  八月三十日':'湾内　  波　音',0,0,48,'#40342b',500,'Noto Serif CJK JP'))
+  for(let j=0;j<25;j++)line(133+j*10,404,133+j*10,j%4===0?429:417,1,'#30241b')
+  type('SHIOMI',56,424,17,tea);type('TYPE  1',455,422,16,tea)
+ })
+}
+await make('fingerstop',()=>{
+ dot(256,256,251,'#101113')
+ ring(256,256,244,2,gold)
+ for(let j=0;j<10;j++){
+  let a=-.318-j*TAU/13.2
+  let x=256+191*cos(a),y=256+191*sin(a)
+  dot(x,y,35.5,'#ede2c2')
+  type(String((j+1)%10),x,y-1,49,'#161513',700,'Noto Sans CJK JP')
+ }
+ type('600',291,448,22,ivory)
+},512)
+await make('watermark',()=>{
+ let A=ctx.createRadialGradient(256,256,19,256,256,256)
+ A.addColorStop(0,'#10100f');A.addColorStop(.48,'#30291e');A.addColorStop(.78,'#775e46');A.addColorStop(1,'#f7f0dc')
+ bg(A)
+},128)
+await make('memoDial',()=>{
+ dot(256,256,255,'#e6d9ad');ring(256,256,241,9,'#564930');ring(256,256,224,3,'#796747')
+ type('汐   見   町',256,138,44,tea,500,'Noto Serif CJK JP')
+ line(43,193,473,193,5,tea);line(43,324,473,324,3,tea)
+ type('防 災 専 用',256,255,57,burgundy)
+ type('構 内 交 換',256,380,33,tea)
+ for(let j=0;j<1662;j++)dot(rng(0,N),rng(0,N),rng(.19,3),cr(95,59,13,rng(.015,.19)))
+})
+for(let [name,fraction,...v] of [["store",3.72,"磯 辺 商 店","菓子　文具　切手　電話取次所","#efe4c9","#9b3529"],["wharf",3.9,"汐 見 渡 船 場","次の便までお待ちください","#1c4653"],["school",3.7,"汐見町立汐見小学校","通 用 口","#403627"],["music",2.61,"音 楽 室","二　階","#e2d4ab","#332219"],["shipName",3.23,"潮 路 丸","し お じ ま る","#f5ecdc","#1e3027"],["closedShop",1.67,"準備中","磯辺商店","#7d1b13"],["relay",2.68,"中 継 線","岬 通 り","#7e2413"],["mic",3.72,"汐見町内放送室","録音中はお静かに","#2f523e"],["mud",2.139,"徐 行","海水　冠水","#f09b1d","#261811"],["sweets",3.119,"み か ん 水","おいしい冷たい","#bd3421"],["produce",3.1,"○ 港 青 果","汐見町特産","#062a1f"],["cigs",3.55,"た ば こ","ＴＯＢＡＣＣＯ","#a43729"],["pawn",3.1,"旭 電 器","照明　ラジオ　電池","#224566"],["storm",2.71,"避 難 所","屋 上　↑","#265038"],["boarding",3.1,"乗 船 口","左 側 通 行","#204659"],["cargo",2.59,"要 冷 蔵","取 扱 注 意","#f5e3be","#952515"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+function speckle(n=727){
+ for(let k=0;k<n;k++){
+  let x=rng(0,512),y=rng(0,512),r=rng(.13,1.524)
+  dot(x,y,r,cr(74,33,13,rng(.02,.41)))
+ }
+}
+sheetRatios.ice=.764
+await make('ice',()=>{
+ bg('#fff2d4')
+ type('氷',256,209,316,'#ba1d1b',900,'Noto Serif CJK JP')
+ for(let row=0;row<8;row++)for(let i=0;i<600;i++)box(i,372+row*28+Math.sin(i*.04+row*.52)*13,1.1,24,row%2?'#fff6dc':'#195399')
+ speckle()
+})
+sheetRatios.highStreet=.283
+sheetRatios.photoShop=.283
+for(let [id,name,c] of [['highStreet','磯辺商店','#bc2818'],['photoShop','岬写真館','#18516e']])await make(id,()=>{
+ bg('#f2ddac')
+ let i=0
+ for(let k of name)type(k,256,73+119*i++,107,c,800,'Noto Serif CJK JP')
+ speckle()
+})
+sheetRatios.boxLetter=1.5
+await make('boxLetter',()=>{
+ bg('#ba9861')
+ for(let j=0;j<4;j++)line(42,263+j*45,463,263+j*45,3,'#a27249')
+ ctx.strokeStyle=tea;ctx.lineWidth=6;ctx.strokeRect(60,99,385,131)
+ type('磯 辺 商 店',252,163,83,tea,700)
+ type('汐 見 町　岬 通 り 二 丁 目',267,316,44,tea)
+ type('ご 不 在 連 絡 票',267,454,44,tea)
+ speckle()
+})
+sheetRatios.palette=2.572
+await make('palette',()=>{
+ bg('#c43829')
+ for(let i=0;i<5;i++)ring(67,99,52+i*17,10,ivory)
+ type('汐見ラムネ',292,229,169,ivory,800,'Noto Serif CJK JP')
+ type('ひやして おいしい　　湧 水 使 用',267,402,48,ivory)
+ speckle()
+})
+sheetRatios.deliveryList=.707
+await make('deliveryList',()=>{
+ bg('#efe2c6')
+ type('配 達 控',256,57,45,tea,600,'Noto Serif CJK JP')
+ for(let i=0;i<9;i++)line(27,99+i*41,487,99+i*41,1.1,'#53514e')
+ for(let i of [28,151,368,488])line(i,99,i,427,1.4,tea)
+ let a=['お届け先','小学校','東 様','高瀬様','今井様','岬写真館','高 瀬']
+ for(let i=0;i<a.length;i++){
+  type(a[i],89,119+i*41,15,tea)
+  type(['品  名','替えのリード','油差し','扇 風 機','電池（単三）','硝  子','折 り 紙'][i],244,119+i*41,16,tea)
+  type(['品数','三','一','一','十二','五','黄'][i],423,119+i*41,15,burgundy)
+ }
+ type('磯　辺　商　店',251,464,23,tea)
+ speckle()
+})
+sheetRatios.brochure=.69
+await make('brochure',()=>{
+ bg('#efe4c9')
+ box(18,15,476,481,'#173d44')
+ type('夏の渡船まつり',256,67,40,ivory,800,'Noto Serif CJK JP')
+ for(let k=0;k<3;k++){
+  let x=134+111*k,b=133+39*k
+  for(let i=0;i<36;i++){
+   let r=sin(i*63.1871)*18+58,h=cos(i*6.71)*56+55,a=i*2.638
+   line(x+cos(a)*18,b+sin(a)*11,x+cos(a)*r,b+sin(a)*r*.7,2,['#df5e34','#ef9c47',ivory][k])
+  }
+ }
+ for(let j=0;j<13;j++)line(48,327+j*5,468,327+j*5,4,j%3?'#497478':'#8aa38c')
+ box(148,277,219,44,'#b13b26');box(119,288,271,11,ivory);box(182,254,136,34,ivory);box(242,231,24,33,'#9d2932')
+ for(let j=0;j<5;j++)dot(193+j*27,266,8,tea)
+ type('八月三十日　午後六時',256,423,29,ivory)
+ type('汐 見 町　商 店 会',256,461,17,ivory)
+ speckle()
+})
+for(let [name,fraction,...v] of [["tender",2.781,"汐見潜水班","貸　与　品　　七","#b18e61","#231a14"],["hatch46",2.046,"－４６","第 五 観 測 室","#dac199","#351810"],["pump14",2.54,"第 四 排 水 区","局 線　 一 四","#762418","#ebdbb9"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+sheetRatios.canvasTag=2.644
+await make('canvasTag',()=>{
+ bg('#b4ad8a')
+ for(let j=0;j<89;j++){
+  let t=rng(0,512)
+  line(t,0,t+13,512,rng(.14,2.141),'#7a6d5933')
+ }
+ type('高　瀬',256,249,271,'#201e19',700,'Noto Serif CJK JP')
+ for(let j=0;j<50;j++){
+  for(let y of [21,491])line(j*10.24,y,j*10.24+7,y,2,'#53473d')
+ }
+ speckle(1783)
+})
+await make('seal',()=>{
+ let c='#dabd8d'
+ ring(256,256,238,19,c);ring(256,256,207,5,c)
+ type('七',256,248,274,c,700,'Noto Serif CJK JP')
+ ctx.globalCompositeOperation='destination-out'
+ for(let j=0;j<12000;j++)dot(rng(0,512),rng(0,512),rng(.32,2.411),cr(7,11,9,rng(.26,1)))
+ ctx.globalCompositeOperation='source-over'
+})
+sheetRatios.pager=.697
+await make('pager',()=>{
+ bg('#c3b38e')
+ type('空気供給記録',256,46,34,tea)
+ type('八月三十日　支援担当',256,91,19,tea)
+ for(let y=124;y<458;y+=33)line(35,y,477,y,1.2,tea)
+ for(let x of [36,196,364,477])line(x,124,x,454,1.2,tea)
+ for(let i=0;i<8;i++){
+  type('０'+(2+(i>>2))+'時'+String(17+i*4%15)+'分',119,143+33*i,15,tea)
+  if(i!==7)type(i%3?'正常':'低下',278,143+i*33,15,tea)
+  if(i<6)type('高 瀬',418,143+i*33,16,burgundy)
+ }
+ speckle()
+})
+
+for(let [id,labels] of [['patchshop',['音 楽 室','乗 り 場','町 内 局','予　備']],['patchjack',['イ','ロ','ハ','ニ']]]){
+ sheetRatios[id]=.298245614
+ await make(id,()=>{
+  bg('#28292c')
+  for(let j=0;j<4;j++){
+   let y=64+128*j
+   box(6,y-27,500,54,'#858782');box(22,y-24,468,48,'#171916')
+   box(27,y-22,458,44,j===3&&id=='patchshop'?'#b19872':'#e5d6b9')
+   type(labels[j],256,y+.6,id==='patchjack'?35:29,j===3&&id=='patchshop'?burgundy:tea,600,'Noto Serif CJK JP','center',418)
+   line(31,y-23,469,y-23,1.6,'#aaa')
+  }
+  speckle()
+ })
+}
+sheetRatios.polecap=4.435
+await make('polecap',()=>{
+ bg('#2f3d37')
+ box(8,18,495,474,'#d4c3a2');box(11,32,489,445,'#2f3d37')
+ type('汐見電話取次所',256,208,203,'#ddd6b9',600,'Noto Serif CJK JP')
+ type('切  替  盤　　　２ １ ８',256,377,72,'#e2ce9f',600)
+ speckle()
+})
+sheetRatios.schedule=.735
+await make('schedule',()=>{
+ bg('#e7e1bf');box(32,27,440,44,'#51766e')
+ type('夏 休 み　 電 話 教 室',254,49,27,'#fff7de',600)
+ type('まいごになったら',256,118,34,'#791f16',600)
+ for(let j=0;j<3;j++){
+  line(52,211+j*64,457,211+j*64,1,'#9c8c76')
+  type(['しろい でんわを さがす','じぶんの なまえを いう','むかえが くるまで まつ'][j],256,186+j*64,26,tea,500)
+ }
+ for(let j=0;j<4;j++){
+  place(88+j*112,387,rng(-.33,.33),()=>{
+   ctx.scale(1/aspect,1)
+   ring(0,0,29,2.34,burgundy);type('★',0,1,40,burgundy,500,'Noto Sans CJK JP','center',45)
+  })
+ }
+ type('汐 見 町　   防 災 係',256,461,18,tea)
+ speckle()
+})
+
+const seaAlbum=await loadImage('art/lost-summer.png')
+for(let i=0;i<4;i++){
+ const name=['mother','captain','lesson','summer'][i]
+ sheetRatios[name]=1.506
+ await make(name,()=>ctx.drawImage(seaAlbum,4+(i%2)*768,4+floor(i/2)*512,760,504,0,0,512,512))
+ await sharp('art/lost-summer.png').extract({width:760,height:504,left:4+(i%2)*768,top:4+floor(i/2)*512}).webp({quality:96}).toFile('assets/images/album'+(i+4)+'.webp')
+}
+sheetRatios.blackboard=3.85
+await make('blackboard',()=>{
+ bg('#263934')
+ for(let y=0;y<10;y++)place(rng(60,450),rng(60,450),rng(-.61,.46),()=>{
+  for(let i=0;i<70;i++)line(-42,rng(-22,22),rng(12,36),rng(-24,24),rng(1,4),cr(222,213,187,.016))
+ })
+ let w='#e1ddb9',b='#dd9e75',v='#afb8b1'
+ type('八月三十日 （日）',430,51,31,v,450,'Noto Serif CJK JP')
+ type('でんわの　れんしゅう',160,89,69,w,500,'Noto Serif CJK JP')
+ line(47,141,267,141,3.4,b)
+ for(let i=0;i<3;i++){
+  type(['① は っ き り と お 名 前 を','② ど こ に い ま す か ？','③ ひ と り で す か ？'][i],151,201+i*94,45.5,w,500,'Noto Serif CJK JP')
+ }
+ for(let i=0;i<5;i++){
+  line(294,287+31*i,477,287+31*i,2.3,v)
+ }
+ for(let [j,n] of [0,2,3,5].entries()){
+  let x=331+j*36,y=333.5+n*15.5
+  oval(x,y,5.67,16,w,.1)
+  line(x+5,y,x+5,y-74,1.9,w)
+ }
+ type('オ ル ガ ン の 合 図 で',381,145,36,b,600,'Noto Serif CJK JP')
+ type('「もしもし」と言いましょう',385,208,44,w,500,'Noto Serif CJK JP')
+ speckle(3300)
+})
+sheetRatios.songbook=.685
+await make('songbook',()=>{
+ bg('#c7be92');let w='#374443'
+ box(23,21,465,473,w);box(27,24,457,467,'#c7be92')
+ type('う た の ほ ん',252,91,52,w,500,'Noto Serif CJK JP')
+ for(let i=0;i<12;i++){
+  let x=i*31+72
+  type('♬',x,226+36*sin(i*.67),45+i%4*4,w,500,'Noto Serif CJK JP')
+  line(x,355,x+20,327-68*sin(i*.437),3,w)
+  oval(x+16,327-68*sin(i*.437),10,5,'#985140')
+ }
+ type('汐 見 小 学 校',252,434,23,w,500,'Noto Serif CJK JP')
+ speckle()
+})
+sheetRatios.summerAd=.684
+await make('summerAd',()=>{
+ bg('#efe3b9');let blue='#1e3d4c',ochre='#c73e29',teal='#10686c'
+ for(let i=0;i<7;i++)box(40+i*73,0,4,353,teal)
+ dot(262,181,151,ochre)
+ box(0,336,512,176,teal)
+ for(let i=0;i<16;i++)oval(i*38,336-7*sin(i*2),29,13,teal,-.2)
+ type('おかえり',248,118,56,'#f7eabc',700,'Noto Serif CJK JP')
+ type('汐見の夏',252,196,87,'#fff4ce',700,'Noto Serif CJK JP')
+ type('八 月　 夕 暮 れ 音 楽 会',252,291,29,blue,600)
+ type('みんなの　うたを　うみへ',252,396,23,'#fff4ce')
+ type('汐 見 町 立 汐 見 小 学 校',252,454,15,'#e0c981')
+ speckle()
+})
+sheetRatios.tonic=.755
+await make('tonic',()=>{
+ bg('#dc4321')
+ box(32,26,446,460,'#ffefd1')
+ type('みかん水',256,79,46,'#272f2b',700,'Noto Serif CJK JP')
+ for(let i of [-1,0,1])place(248+i*95,232+abs(i)*73,i*.19,()=>{
+  dot(0,0,98,'#f68e2a')
+  oval(38,-93,63,16,'#295239',-.35)
+ })
+ type('もう一本、島の夏。',256,441,32,'#ba3924')
+ speckle()
+})
+sheetRatios.junior=.392
+await make('junior',()=>{
+ bg('#e9ddad')
+ type('み せ の お て つ だ い',256,39,15,tea)
+ for(let j=0;j<5;j++){
+  let t=108+j*65
+  box(41,t-9,426,20,'#d1c48a')
+  type(['おつりをわたす','おみせをしめる','すみまでおそうじ','でんわにでる','はいたつ'][j],204,t,14.3,tea,600,'Noto Sans CJK JP','center',311)
+  if(j!==4)type('★',404,t,27,burgundy)
+ }
+ type('いそべ　すず',243,462,21,tea,400,'Noto Serif CJK JP')
+ speckle()
+})
+const guard=await loadImage('art/mukae-note.png')
+sheetRatios.guard=1
+await make('guard',()=>ctx.drawImage(guard,0,0,512,512))
+sheetRatios.guide=.704
+await make('guide',()=>{
+ bg('#ebd4aa')
+ box(12,8,488,494,'#123048')
+ type('でんわのそばで',256,47,41,'#f9dea7',600)
+ type('待ちましょう',256,108,48,'#ffd280',700)
+ ctx.drawImage(guard,25,151,462,325)
+ type('汐 見 町　　子 ど も 迎 え 係',256,490,12,'#f9d8a7',600)
+})
+await sharp('art/mukae-note.png').resize({width:819}).webp({quality:97}).toFile('assets/images/mukae.webp')
+sheetRatios.mobile=3.115
+await make('mobile',()=>{
+ bg('#213147')
+ box(8,20,496,466,'#f2dbb4');box(12,34,488,438,'#213147')
+ type('開　　演　　中',256,191,208,'#eae5c4',700,'Noto Serif CJK JP')
+ type('終 話 後 に お 通 り く だ さ い',256,388,71,'#ddb989')
+})
+sheetRatios.songHall=4.1064
+await make('songHall',()=>{
+ bg('#e6d8bb');box(6,18,500,476,'#32312e');box(9,30,494,452,'#e6d8bb')
+ type('夕 暮 れ 音 楽 会',256,192,186,'#333936',600,'Noto Serif CJK JP')
+ type('八 月 三 十 日　 汐 見 町 立 汐 見 小 学 校',256,376,61,'#30353b',600,'Noto Serif CJK JP')
+})
+for(let [name,fraction,...v] of [["kiln",3.231,"潮 路 丸","定 員　四 十 四 名","#25474c","#dfddbf"],["tally",3.13,"乗 船 札","一人一枚、お取りください","#293c48","#e2d8b8"],["boxOffice",3.397,"き っ ぷ う り ば","午前六時より","#d6c29a","#223b44"],["rescue",3.143,"救 助 船","後部からお乗りください","#8e2917","#f1eddd"],["lastLine",2.712,"最　終　便","きょうの運航はおしまいです","#222a37","#eaceaf"],["officeWindow",2.985,"信 号 室","無線・信号担当","#181c22","#eae1c9"],["portSide",2.839,"西 の り ば","Ｗ　 岬 町 方 面","#406772","#efe6c9"],["starboard",2.839,"東 の り ば","Ｅ　 診 療 所 前","#863922","#efe6c9"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+sheetRatios.starPier=1.886
+await make('starPier',()=>{
+ bg('#c6cba9');let p='#30434a',r='#873726'
+ for(let i=0;i<27;i++){
+  line(387,i*19,387,i*19+6.5,1.023,p)
+ }
+ type('汐 見 渡 船',194,86,65,p,600,'Noto Serif CJK JP')
+ line(18,139,362,139,3,p);line(18,349,362,349,2,p)
+ type('陸 橋 下　→　東 岸',191,228,63,p,700,'Noto Serif CJK JP')
+ type('当 日 限 り 有 効',189,309,36,p,600)
+ type('こども　　　６０円',153,400,41,p)
+ type('０４３',312,413,41,r)
+ for(let j=0;j<3;j++)type(['乗','船','券'][j],446,155+j*89,65,p,600,'Noto Serif CJK JP')
+ speckle(2366)
+})
+sheetRatios.timesOfDay=.706
+await make('timesOfDay',()=>{
+ bg('#ded5bb')
+ box(21,24,470,61,'#1e3945')
+ type('連 絡 渡 船　時 刻 表',256,53,28,'#eee4d2')
+ for(let i=0;i<10;i++){
+  let y=112+i*34.21
+  type(['発','6','7','8','9','10','12','14','16','17'][i],101,y,24,i===9?'#a34833':'#162d3a')
+  type(['東　　西　　岬','05　20　30','10　25　35','00　15　25','40　55　05','10　25　35','00　15　25','40　55　05','20　35　45','25　40　50'][i],318,y,22,'#162d3a')
+  line(48,y+15,466,y+15,1.269,'#4c5849')
+ }
+ line(178,92,178,449,2,'#4c5849')
+ type('風が強い日はお確かめください',262,473,19,'#89372d')
+ speckle(4376)
+})
+sheetRatios.tags=.981
+await make('tags',()=>{
+ bg('#242e31')
+ for(let h=0;h<6;h++)for(let w=0;w<8;w++){
+  let n=8*h+w+1
+  if(n>44)continue
+  let x=w*62.81+36.9,y=21+h*85.05
+  type(String(n).padStart(2,'0'),x,y,23,'#d9d0af',600)
+  dot(x,y+28,6,'#626153')
+ }
+ speckle(5400)
+})
+sheetRatios.tideBoard=.755
+await make('tideBoard',()=>{
+ bg('#363930')
+ type('風　向　日　誌',256,73,48,'#dfddc4',600,'Noto Serif CJK JP')
+ for(let k=0;k<8;k++)line(55,137+41*k,457,137+41*k,1.35,'#aeae98')
+ for(let i=0;i<6;i++){
+  type([' 南 東',' 東 ',' 東 ',' 東 ',' 北 東',' 北 '][i],251,199+i*41,24,'#cac6ac')
+  type(i+16+' 時',98,199+i*41,20,'#d1cfb7')
+  type([3,6,9,5,9,16][i]+' 米',407,199+i*41,20,'#d1cfb7')
+ }
+ type('備 考　八 月 三 十 日',260,466,22,'#dfddc4')
+ speckle(6781)
+})
+sheetRatios.lastTag=.927
+await make('lastTag',()=>{
+ type('44',251,239,288,'#782218',700,'Noto Serif CJK JP')
+ type('潮 路 丸',255,422,51,'#311911')
+})
+sheetRatios.logPier=.743
+await make('logPier',()=>{
+ bg('#ded4ae')
+ type('臨　時　運　航　日　誌',256,39,21,'#1b323a',600)
+ for(let i=0;i<14;i++)line(32,79+i*29,479,79+i*29,1.511,'#405969')
+ for(let i of [33,184,287,481])line(i,79,i,456,2,'#405969')
+ for(let j=1;j<=12;j++){
+  type('二 時 '+(12+j)+' 分',109,64+j*29,15,'#264350',500,'Noto Serif CJK JP')
+  if(j===5)continue
+  type(j<5?'待 機':'出 港',234,64+j*29,15,'#264350',500,'Noto Serif CJK JP')
+  type(j<5?'連 絡 な し':'悪 天 候',367,64+j*29,15,'#264350',500,'Noto Serif CJK JP')
+ }
+ place(197,204,-.03,()=>line(5,0,239,0,9,'#715d42'))
+ speckle(1897)
+})
+sheetRatios.fare=3.474
+await make('fare',()=>{
+ bg('#cacfae')
+ const l='#243c36',r='#832413'
+ for(let i=0;i<7;i++){
+  let y=42+i*64
+  for(let j=0;j<11;j++){
+   type('汐',21+46.6*j,y,56,'#b9c6a378',500,'Noto Serif CJK JP')
+  }
+ }
+ for(let x of [13,499])line(x,18,x,512,1.6,l)
+ for(let y of [22,182,476])line(13,y,499,y===476?484:y,3,l)
+ type('汐 見 渡 船　　小 児 往 復 乗 船 券',257,99,72,l,600,'Noto Serif CJK JP')
+ type('か え り',69,278,63,r,700)
+ type('￥６０',69,386,72,l)
+ type('昭 和 六 十 二 年　八 月 三 十 日',243,243,46,l,500,'Noto Serif CJK JP')
+ type('当 日 限 り　　途 中 下 船 可',244,347,49,l)
+ type('１ ９ ８ ７　　汐 見 町 営',241,431,29,l)
+ type('Ｎ° ０ ４ ４',437,237,42,r)
+ place(436,367,-.03,()=>{
+  ctx.scale(1/aspect,1)
+  ring(0,0,88,7,'#a63027bd')
+  ring(0,0,75,3,'#a63027da')
+  ctx.scale(aspect,1)
+  type('小 人',0,-7,46,'#a63027e0',700,'Noto Serif CJK JP')
+ })
+ for(let x of [126,369])line(x,193,x,464,.9,l)
+ speckle(4587)
+})
+sheetRatios.foghorn=3.207
+await make('foghorn',()=>sign('信　号　器','潮 路 丸　　昭 和 五 十 六 年','#372d1e','#debc7d'))
+sheetRatios.aboard=2.113
+await make('aboard',()=>sign('乗 船 券','一名につき一枚','#ded6bb','#202535'))
+for(let n=0;n<2;n++){
+ let a=n?'keikoEnd':'keiko'
+ sheetRatios[a]=2.721
+ await make(a,()=>{
+  bg('#f7dea6')
+  box(4,12,504,487,'#883025');box(8,23,496,465,'#f5d797')
+  box(10,28,492,455,'#974335');box(11,31,490,449,'#f9dea0')
+  type(n?'まいごに なったら':'し お み の　な つ',256,106,55,'#8c3328',700,'Noto Serif CJK JP')
+  let word=n?'でんわのまえで':'かもめのおむかえ'
+  ;[...word].forEach((ch,j)=>{
+   let x=256+(j-(word.length-1)*.5)*56,y=258-21*cos(.72*j)
+   type(ch,x+1.35,y+9,153,'#ccb280',900,'Noto Sans CJK JP')
+   type(ch,x,y,153,(j+(n===1?1:0))%3===1?'#ac3021':'#153f51',900,'Noto Sans CJK JP')
+  })
+  type(n?'お　し　ま　い':'汐 見 町　・　汐 見 小 学 校',256,403,49,'#723420',700,'Noto Serif CJK JP')
+  for(let k of [-1,1]){
+   type('★',256+158*k,105,51,'#b97924',700)
+   for(let v of [65,446]){ctx.save();ctx.translate(256+232*k,v);ctx.scale(1/aspect,1);dot(0,0,8,'#91402b');ctx.restore()}
+  }
+  speckle(1682)
+ })
+}
+sheetRatios.sunThread=1
+await make('sunThread',()=>{
+ let c='#f6d275'
+ type('★',254,231,452,c,600,'Noto Serif CJK JP')
+ speckle(130)
+})
+sheetRatios.flagTick=1.471
+await make('flagTick',()=>sign('いそべ','','#e6d09f','#154650'))
+sheetRatios.kamome=3.73
+await make('kamome',()=>sign('公 衆 で ん わ','','#875026','#f4dfbb'))
+sheetRatios.isobe=3.41
+await make('isobe',()=>sign('い そ べ の み せ','','#b43c2b','#f5e5c7'))
+sheetRatios.aperture=1
+await make('aperture',()=>{
+ dot(256,256,251,'#275769')
+ for(let j=0;j<10;j++){
+  let a=.74+j*.488,q=256+181*cos(a),v=256+181*sin(a)
+  dot(q,v,34,'#f1d995');dot(q-4,v+5,24,'#fff3da')
+ }
+ ring(256,256,106,5,'#d9bc78')
+ type('★',256,249,162,'#efd190',600)
+})
+sheetRatios.tailLamp=2.163
+await make('tailLamp',()=>sign('汐 見','し お み','#e7cf91','#47312a'))
+
+for(let [name,fraction,...v] of [["redAir",3.74,"放 送 中","","#af2115","#ffebc7"],["cutting",2.87,"編　集　室","汐見町　防災無線","#203530","#f2daa7"],["canRed",2.15,"おむかえ","教育映画　16 mm","#a6311f","#f0dbc4"],["canBlue",2.183,"声　原　盤","廃　棄　分","#173748","#f1d993"],["backstage",3.147,"操　演　台","足 元 注 意","#1e2e32","#f0d584"],["tug",3.28,"舞 台 照 明","吊物操作　１","#76412f","#f2dda8"],["reform",2.602,"訂 正 願","受　付　済","#ded6bc","#8d221a"],["quiet",3.408,"しずかに","録 音 す る ま え に","#c7b282","#433333"],["blurGate",3.55,"家 に 帰 っ た 子","夏 の 指 導 用　　昭 和 六 十 三 年 度","#daceb2","#262227"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+
+sheetRatios.splice=1.329
+await make('splice',()=>{
+ bg('#ded1b7')
+ type('吹　込　記　録',256,64,47,'#42372d',700,'Noto Serif CJK JP')
+ for(let j=0;j<9;j++)line(20,102+42*j,492,102+42*j,1.67,'#857b69')
+ for(let j of [22,118,376,491])line(j,102,j,439,1,'#776a5d')
+ for(let [k,t,u,m]of [[0,'時　間','内　　　　容','係'],[1,'00.00','部屋の音','今井'],[2,'00.05','時　報','今井'],[3,'00.12','もしもし','若林'],[4,'00.17','おうちだよ','本人'],[5,'00.22','転　換','今井'],[6,'00.26','針をあげる',''],[7,'','以　下　余　白','']]){
+  let y=124+k*42
+  type(t,68,y,24,'#43332a',500);type(u,248,y,26,'#433335',600);type(m,432,y,28,'#3a2924',500)
+ }
+ ctx.save();ctx.translate(422,296);ctx.rotate(.31)
+ ring(0,0,38,6,'#a23123');type('替',0,-3,41,'#8c241c',700,'Noto Serif CJK JP');ctx.restore()
+ type('昭和 六十三年 六月 一日　放送室',243,471,28,'#493634')
+ speckle(3981)
+})
+sheetRatios.caret=4.48
+await make('caret',()=>{
+ bg('#2a2524')
+ for(let j=0;j<51;j++){
+  let x=25+j*9.248
+  line(x,81,x,j%5===0?315:221,1.7,'#cdaf8b')
+  if(j%5===0)type(j/5+'',x,381,108,'#edddbf',600)
+ }
+})
+
+for(let [name,fraction,...v] of [["wetRoom",3.721,"潜水準備室","第 二 潜 水 班　　内線 １１","#13363b","#ede5c6"],["gown",3.107,"装具乾燥場","入 室 時　点 呼 厳 守","#78372a","#f7eaac"],["helmetBay",3.406,"頭　か　ぶ　と","洗 浄 ・ 防 錆 ・ 点 検","#ece5c4","#27231d"],["wetReturn",2.961,"返　納","送 気 係　保 管","#2a383a","#fff0dd"],["wetLure",2.016,"呼出し","３秒押す","#e2b257","#251617"],["takaCase",2.836,"高　瀬","特 二　／　十 六","#f2e3c3","#171820"],["strongLoss",3.829,"静かに歩け","音で合図が聞こえない","#721a0b","#e5dac2"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+sheetRatios.helmetLog=.696
+await make('helmetLog',()=>{
+ bg('#dfd6bc');type('海底線　潜 水 当 番 表',256,44,21,tea,700)
+ type('Ｓ ６２ 年　８月３１日　汐見海底局',256,78,12,tea,400)
+ const lines=[28,114,274,364,483]
+ for(let x of lines)line(x,111,x,418,1.33,tea)
+ const list=[['札','氏　名','降下','浮上'],['八','岡　本','０１：１０','０１：２４'],['九','東','０１：１０','０１：２９'],['十六','高　瀬','０２：１９',''],['','','',''],['','','','']]
+ for(let i=0;i<=list.length;i++){
+  let y=110+i*51
+  line(27,y,483,y,1.5,tea)
+  if(!list[i])continue
+  list[i].forEach((t,j)=>type(t,(lines[j]+lines[j+1])/2,y+25,i&&j===1?17:14,i===3?burgundy:tea,500,'Noto Serif CJK JP','center',lines[j+1]-8))
+ }
+ type('入室者は装具番号と氏名を記入のこと',242,455,13,tea)
+ type('送気係は必ず対で確認する',229,482,12,burgundy)
+ for(let x of [108,380])dot(x,10,4,'#897549')
+})
+
+for(let [i,title,bottom] of [
+ [0,'岡　本','八　／　０８'],[1,'東','九　／　０９'],[2,'高　瀬','十六　／　１６'],
+ [3,'古　川','三　／　０３'],[4,'米　田','五　／　０５'],[5,'小　島','七　／　０７']]){
+ sheetRatios['dryTag'+i]=1.91
+ await make('dryTag'+i,()=>{
+  bg(i===2?'#e9d1a0':'#e9e0c2')
+  for(let j=0;j<900;j++)dot(rng(0,512),rng(0,512),rng(.3,4),cr(79,39,10,rng(.02,.15)))
+  type(title,256,201,191,'#2b2017',700,'Noto Serif CJK JP','center',432)
+  line(60,332,451,332,4,burgundy)
+  type(bottom,256,402,70,'#443123',600,'Noto Sans CJK JP')
+ },256)
+}
+sheetRatios.lostDot=1
+await make('lostDot',()=>{
+ bg('#7e211c')
+ ring(256,256,231,10,'#f7db9a')
+ type('入水',256,246,161,ivory,600,'Noto Serif CJK JP')
+},192)
+sheetRatios.returnDry=1
+await make('returnDry',()=>{
+ bg('#eadcba');ring(256,256,234,9,'#35625a')
+ type('帰着',256,247,162,'#294238',600,'Noto Serif CJK JP')
+},192)
+
+for(let [name,fraction,...v] of [["airMain",3.23,"送 気 室","第二系統　　内 線 16","#163c37","#eddfab"],["listen16",2.58,"検　聴","送気前　耳 で 確認","#f6e9c2","#2d312b"],["contra",3.11,"釣 合 台","通話 中　手 前 が 上 が る","#8a2814","#ffe4b5"],["airExit",2.4,"連 絡 路","保線区　内 線 28","#164b58","#faedc4"],["airStop",3.23,"圧力調整","第二号　送気機　／　手動","#371f1a","#f6e0bc"],["exhale",2.65,"開　放","緊急用　弁","#912615","#fbddab"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+
+sheetRatios.tagDial=1
+await make('tagDial',()=>{
+ bg('#f9edcc');dot(256,256,244,'#e7d6a6')
+ for(let i=0;i<3000;i++)dot(rng(0,N),rng(0,N),rng(.4,2.3),cr(83,25,13,rng(.02,.13)))
+ ring(256,256,239,2,tea)
+ for(let j=0;j<=40;j++){
+  let a=(j-20)*.1021,c=j>=34?burgundy:'#281f13',u=j%5===0?175:194
+  line(256+sin(a)*u,256-cos(a)*u,256+sin(a)*209,256-cos(a)*209,j%5?2:5,c)
+  if(j%10===0)type(String(j/10),256+sin(a)*140,256-cos(a)*140,52,c,600)
+ }
+ type('送 気 圧',256,337,27,tea,500)
+ type('SHIOMI',256,405,16,tea,600)
+ for(let i of [-1,1]){dot(256+82*i,376,7,'#6f6246');line(251+82*i,380,261+82*i,372,2,tea)}
+})
+for(let [name,fraction,...v] of [["duct",3.51,"海底連絡路","北棟　　通話線 保線区","#283532","#f8e0ad"],["returnLine",2.92,"返 り 線","宿直棟まで　３１","#762215","#e8d7ba"],["observation",2.84,"観測窓","触 れ な い で","#daae39","#312622"],["oneWay",3.223,"点検通路","戻 る と き は 右 側 へ","#174344","#f2e4c4"],["boothTwo",2.088,"電話","お む か え","#832921","#f8dfb9"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+
+for(let [name,fraction,...v] of [["restName",3.321,"宿直棟","仮 眠 室 ・ 炊 事 場","#e8d6a7","#282727"],["curfew",3.34,"消 灯 中","お静かに願います","#1c3436","#ffc893"],["galley",2.615,"炊事場","食器は元の場所へ","#762213","#f4e5bf"],["iceLabel",2.66,"冷 凍 庫","手をはさまぬよう","#487067","#eae4cc"],["onWatch",3.25,"当 直 日 誌","宿 直 棟　第 三 班","#812d14","#f3e4ca"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+const restAlbum=await loadImage('art/peel.png')
+for(let i=0;i<4;i++){
+ const name=['cyclePath','palm','fairPair','stormShip'][i]
+ sheetRatios[name]=1.506
+ await make(name,()=>ctx.drawImage(restAlbum,4+(i%2)*768,4+floor(i/2)*512,760,504,0,0,512,512))
+ await sharp('art/peel.png').extract({width:760,height:504,left:4+(i%2)*768,top:4+floor(i/2)*512}).webp({quality:96}).toFile('assets/images/album'+(i+8)+'.webp')
+}
+await make('plaid',()=>{
+ bg('#944130')
+ for(let j=0;j<2;j++){
+  for(let k=-128;k<=512;k+=256){
+   box(k,0,112,512,'#172123a8')
+   box(k+9,0,7,512,'#c88854')
+   box(k+48,0,19,512,'#242129a3')
+   box(k+92,0,7,512,'#c88854')
+   box(k+129,0,7,512,'#39201a44')
+   box(k+168,0,27,512,'#ffd7ac55')
+   box(k+179,0,4,512,'#fffad2ce')
+  }
+  ctx.translate(512,0);ctx.rotate(PI*.5)
+ }
+ for(let j=0;j<42000;j++){
+  let x=rng(0,512),y=rng(0,512)
+  line(x,y,x+1.5,y+1.5,1.44,rng(0,1)>.45?'#2f201216':'#fff2db23')
+ }
+},512,92)
+for(let j=0;j<2;j++){
+ let id=j?'frostA':'frostB'
+ sheetRatios[id]=1
+ await make(id,()=>{
+  const accent=j?'#b83c16':'#255f6c'
+  bg('#f1e0b7')
+  for(let i=0;i<38;i++)place(256,256,TAU*i/38,()=>{
+   box(-11,187,22,59,i%2?accent:'#f6c567')
+  })
+  ring(256,256,194,8,'#f6edcc')
+  ring(256,256,177,3,accent)
+  for(let i=0;i<3;i++){
+   let x=151+105*i,y=344-19*(i%2)
+   dot(x,y,43,'#d9781c')
+   dot(x-8,y-1,36,'#ec942a')
+   for(let a=0;a<10;a++)dot(x+rng(-21,21),y+rng(-23,17),1.4,'#a352229a')
+   oval(x-15,y-36,23,7,'#31584c',.367)
+   oval(x+6,y-32,7,3,'#818431')
+  }
+  type('し お み',256,109,22,accent,700)
+  type('みかん氷',256,151,42,accent,900)
+  place(256,230,j?-.091:.065,()=>{
+   box(-162,-34,324,78,'#f6ebc9')
+   line(-152,42,155,42,2,accent)
+   type(j?'すず　上':'みお　下',0,4,56,'#192323',600,'Noto Serif CJK JP')
+  })
+  type('氷 菓',256,397,25,'#714022',500)
+  speckle()
+ })
+}
+for(let i=0;i<6;i++){
+ const art='berth'+i
+ sheetRatios[art]=1.82
+ await make(art,()=>{
+  bg('#504331');box(7,12,498,488,'#ede0b7');box(16,27,480,458,'#343c38')
+  type('第  '+(i+1)+'  床',256,246,189,'#ead7aa',600,'Noto Serif CJK JP')
+  type(['応　援','技　師','信　号','回　線','当　直','操　船'][i],256,383,57,'#d0b492',400)
+  speckle()
+ })
+}
+
+fs.writeFileSync('src/place/type.js','// Generated by tools/prints.mjs\nexport const P='+JSON.stringify(manifest)+'\nexport const physical='+JSON.stringify(optics)+'\n')
+console.log(manifest)

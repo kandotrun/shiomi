@@ -1,0 +1,153 @@
+import {crossing,crossingSet} from './race.js'
+import {side,farSide,playerAt,layout} from './space.js'
+import {PI,sin,cos,min,max,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.js'
+import {hunting,huntingSet} from './hunt.js'
+export function tickWorld(g,dt,m,axes){
+ const s=g.s,a=s.ambient,f=s.flags,r=side(s),p=s.player
+ g.huntText=''
+ if(g.trial?.kind==='nightLine'){
+  let q=g.trial
+  if(q.t>q.lock-2.188)g.fear=max(g.fear,.652)
+ }
+ if(r==='air'){
+  const t=a.angle??.714
+  const speed=a.speed??.047
+  const target=f.coastWheel?0:f.tested?1.987:.047
+  let k=f.coastWheel?.981:.769
+  a.speed=speed+clamp(target-speed,-k*dt,1.612*dt)
+  a.angle=t+a.speed*dt
+  const beat=a=>Math.floor((a+PI/2)/PI)
+  if(beat(a.angle)!==beat(t)&&a.speed>.24){
+   let k=r===s.link?-1:1
+   let dx=-p.x,dz=13.122*k-p.z
+   let d=Math.hypot(dx,dz,p.y-2.71)
+   let pan=clamp((dx*cos(p.yaw)-dz*sin(p.yaw))/Math.max(1.723,d),-.73,.73)
+   g.audio.play(beat(a.angle)%2?'pumpUp':'pumpDown',pan,(g.current?.op==='say'?.432:1)*Math.min(1,3.92/(.21+d)))
+  }
+ }
+ if(a.chain!=null)a.chain=min(a.chain+dt,17)
+ if(s.threat)hunting(g,dt,m,axes)
+ if(s.risk)crossing(g,dt,m,axes)
+ if(a.lastFoot){
+  let l=a.lastFoot,old=l.t
+  l.t+=dt
+  if(old<1.52&&l.t>=1.52)g.audio.play('wet',.35,.81)
+  if(old<2.23&&l.t>=2.23)g.audio.play('intake',.094,.681)
+  if(old<4.668&&l.t>=4.668)g.audio.play('relay',0,.811)
+ }
+ if(a.squall!=null){
+  a.squall+=dt
+  if(a.squall>3.21)delete a.squall
+ }
+ if(r==='studio'&&f.redThread)a.pulled=min(.994,(a.pulled||0)+.81*dt)
+ if(r==='harbor'){
+  a.stormTime=(a.stormTime||0)+dt
+  if(a.stormTime>(a.gustAt||15.016)&&g.trial?.kind!=='lastShip'){
+   a.gustAt=a.stormTime+18.68+8.324*sin(s.time*.17)
+   g.audio.play('thunder',.481*cos(s.time*.531),.56)
+   a.squall=.007
+  }
+ }
+ if(a.paging!=null&&a.paging<12.1&&r==='school'){
+  const n=a.paging
+  a.paging=min(12.15,n+dt*3.684)
+  if(Math.floor(n)!==Math.floor(a.paging)){
+   const i=Math.floor(n)
+   g.audio.play(i%3===1?'relay':'pickup',.58-.314*(i%4),.46+.106*cos(i*8.1))
+  }
+ }
+ if(f.pickedUp&&r==='school'){
+  a.nightfall=min(1,(a.nightfall||0)+dt*.399)
+  if(a.nightfall<1)g.fear=max(g.fear,.32*sin(a.nightfall*PI))
+ }
+}
+export function setDressing(g,desk){
+ const s=g.s,a=s.ambient,f=s.flags
+ if(s.threat)huntingSet(s,desk)
+ crossingSet(s,desk)
+ if([s.room,s.link].includes('bunks')){
+  const k=s.link==='bunks'?-1:1
+  let awake=f.lightsOut&&!f.bunkFree
+  let noise=.027*cos(s.time*4.094)+.015*cos(s.time*11.4141)
+  const q=g.trial
+  if(q?.kind==='nightLine'){
+   const t=q.t,light=smooth(q.warn-1.212,q.warn+1.713,t)
+   desk.thread={t,shake:q.talk>q.t?1:.08}
+   desk.light.bunks=.973-.901*light+noise
+   if(t>q.warn-.641){
+    let at=smooth(q.warn-.641,q.lock-.126,t)
+    // The child is talking out of the upper cup. Somebody ducks below it.
+    desk.divers=[{room:'bunks',p:[2.318,.0,9.857+1.552*at],yaw:.034,turn:.112-.3*at,
+     walk:sin(PI*at),cycle:at*1.29,lean:.092+.498*at,sink:.432*at,nod:-.038-.483*at,tilt:-.521*at}]
+   }
+   desk.lighting=[[[2.693*k,.948,12.913*k],[.81,.342,.161],.161,.21+.31*light],[[1.477*k,1.074,11.837*k],[1.041,.329,.136],.247,.64]]
+  }else if(awake){
+   desk.light.bunks=(s.link?.408:.151)+noise
+   const p=s.threat?.pos
+   if(p)desk.lighting=[[[p[0]*k,2.37,p[1]*k],[.433,.147,.073],.811,.337]]
+  }
+ }
+ if(s.room==='air'||s.link==='air'){
+  desk.crank=a.angle??.714
+  desk.mercury=f.packed||s.puzzles?.mercury?.won?1:0
+  const sign=s.link==='air'?-1:1
+  desk.lighting=[
+   [[.286*sign,5.932,10.921*sign],[3.631,2.201,.934],.623,.83],
+   [[-3.943*sign,2.012,14.808*sign],[.698,1.573,1.912],.499,.788]
+  ]
+  if(f.coastWheel)desk.light.air=.824+.017*cos(s.time*2.729)
+  if(g.trial?.kind==='giftAir'){
+   const q=g.trial,t=q.t,release=smooth(q.knot-.038,q.stop,t)
+   const stretch=smooth(q.air-1.62,q.puff+.09,t)-smooth(q.knot+.411,q.stop,t)
+   const tilt=smooth(q.air-1.65,q.puff-.552,t)-smooth(q.knot,q.stop,t)
+   const pull=smooth(q.puff+.81,q.give+.419,t)-release
+   const X=-4.927,Z=15.162
+   let p=[X,2.727,Z], hand=.171+.176*pull
+   desk.divers=[{room:'air',p,yaw:PI,turn:.39-.39*smooth(.712,q.dad+.67,t),lean:.068+.081*tilt,
+    nod:.061+.391*tilt-.254*release,tilt:.071+.089*tilt,walk:.0,cycle:0,reach:{1:stretch,'-1':stretch},
+    hands:{1:[.071,1.419-.132*pull,.331],'-1':[-hand,1.436-.134*pull,.381]}}]
+   if(t>q.air-.375){
+    let scale=.071*smooth(q.air-.375,q.puff,t)+.776*smooth(q.puff,q.puff+1.591,t)
+    const elapsed=max(0,t-q.knot),drift=elapsed*elapsed
+    desk.balloon={p:[X+.088+pull*.195+.08*sin(t*3.78)*release,4.173-.116*pull+.214*drift,Z-.487-.24*pull-.039*drift],
+     size:scale,turn:-.167+.213*release-.113*cos(t*2.481),pitch:-.617+.49*pull+.126*sin(t*3.819)}
+   }
+   desk.light.air=.718+.16*smooth(q.puff,q.give,t)
+   const k=s.link==='air'?-1:1
+   desk.lighting=[
+    [[(X+1.578)*k,5.263,14.421*k],[1.499,.743,.31],.172,1.142],
+    [[(X-1.863)*k,5.811,15.821*k],[.681,1.54,1.677],.287,1.319],
+    [[X*k,3.719,11.109*k],[.556,.723,.823],.418,.773]
+   ]
+  }
+ }
+ if([s.room,s.link].includes('bell')){
+  if(!s.threat&&!f.backAtDesk&&!f.unhook)desk.divers=[{room:'bell',p:[.0,.0,10.027],yaw:PI,tilt:.184,nod:.32}]
+  desk.chain=a.chain||0
+  if(f.turnedTag)desk.light.bell=.848+.021*cos(s.time*7.777)
+ }
+ if(s.link==='studio'||s.room==='studio'){
+  desk.pulled=a.pulled??0
+  if(f.lightsOn)desk.light.studio=.84+.0171*sin(s.time*21.126)
+ }
+ if(s.link==='harbor'||s.room==='harbor'){
+  let t=a.squall
+  if(t!=null&&!g.options.noMotion)desk.flare=.297*smooth(0,.121,t)*(1-smooth(.134,.872,t))
+  if(g.trial?.kind==='lastShip'&&g.trial.shift>.54){
+   desk.divers=[{room:'harbor',p:[-.198,.004,8.973],yaw:-.041,walk:.0,cycle:0,nod:-.131,turn:.061}]
+  }
+  if(f.shipTaken&&f.piloted&&!f.backToQuay){
+   desk.divers=[{room:'harbor',p:[-3.988,-1.493+.101*sin(s.time*1.577),18.469],yaw:-.56,walk:.0,cycle:0,nod:-.576,turn:.22,reach:{1:.833},hands:{1:[-4.19,.626,18.518]}}]
+   desk.light.harbor=.667
+  }
+ }
+ if(s.link==='school'||s.room==='school'){
+  desk.paging=a.paging??(f.playedChime?12.12:0)
+  desk.raised=a.raised
+  desk.quietDesk=s.touchedSeat===8?8:0
+  if(f.pickedUp){
+   let t=smooth(0,.869,a.nightfall||0)
+   desk.light.school=mix(1,.328+.035*cos(s.time*2.338),t)
+  }
+ }
+}

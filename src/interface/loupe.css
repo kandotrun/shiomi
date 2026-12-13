@@ -1,0 +1,210 @@
+/* Close-up controls occupy the same film plane as the physical objects.
+   Japanese is always composed in CSS pixels, independently of render scale. */
+.loupe{
+ --field:min(100vh,60vw);--tray-x:31%;--tray-y:49%;
+ position:absolute;inset:0;overflow:hidden;font:clamp(15px,min(1.36vw,2.37vh),36px)/1.81 var(--goth);
+ color:#f6f0e4;text-shadow:0 1px 3px #060505cd;letter-spacing:.046em;
+ background:linear-gradient(to left,#050604fb 0%,#070806f6 24%,#060605e8 36%,#0a0907a1 46%,transparent 66%),
+ linear-gradient(to top,#0b0805ac 0%,transparent 18%),radial-gradient(ellipse farthest-side at var(--tray-x) var(--tray-y),transparent 43%,#070604a8 96%)
+}
+.inhand{transition:background-color .28s}
+#action.acquiring .inhand,#action.blind .inhand{background-color:#10100f}
+#action.acquiring .tray{visibility:hidden}
+.loupe button{transition:color .22s,background-color .24s,text-shadow .25s;letter-spacing:inherit}
+.loupe .tray{position:absolute;top:var(--tray-y);left:var(--tray-x);width:var(--field);height:var(--field);translate:-50% -50%}
+.loupe .holdMenu{position:absolute;bottom:5.79%;left:var(--tray-x);width:max-content;max-width:55vw;translate:-50% 0;display:flex;align-items:center;justify-content:center;gap:3.194em;text-align:center;font:1.16em/1.61 var(--min)}
+.loupe .holdMenu span{font:.828em/1.73 var(--goth);letter-spacing:.033em;text-shadow:0 0 5px #000,1px 1px 2px black}
+.sidepage{position:absolute;left:62.3%;top:13.2%;bottom:13.2%;right:7.364%;display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.loupeTitle{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #d9cfa955;padding-bottom:1.63em;margin-bottom:1.81em}
+.loupeTitle>div>div{font:.856em/1.64 var(--goth);letter-spacing:.148em;color:#cfbf9b}
+.loupeTitle h2{font:1.918em/1.53 var(--min);letter-spacing:.12em;margin:.248em 0 0;text-wrap:pretty}
+.loupeTitle .icon{margin:.1em -.72em 0 0;font-size:.852em;opacity:.72}
+.loupe .workgrid{display:block;flex:1 1 0%;min-height:0;padding:.112em .63em 1em 0;margin-right:-.63em;scrollbar-color:#ece3d14d transparent;scrollbar-width:thin}
+.loupe .instruction{font:1em/2.08 var(--goth);letter-spacing:.051em;white-space:pre-line;text-wrap:pretty}
+.loupe .whisper{min-height:3.55em;margin:1.44em 0 .32em;color:#f3c989;font:.94em/1.784 var(--goth);letter-spacing:.057em;white-space:pre-line}
+.loupe .relief{display:flex;align-items:center;justify-content:flex-start;gap:1.84em;color:#d2c7b5;letter-spacing:.079em}
+.loupe .assist{margin:.69em 0 0;font:.912em/1.84 var(--goth);color:#e5dfd3;white-space:pre-line}
+.loupe .submitbar{display:flex;justify-content:flex-start;align-items:center;margin-top:1.24em;padding-left:1.8em}
+.loupe .vow,.loupe .stencil{display:flex;align-items:center;gap:.478em;padding:.34em .016em;text-align:start;position:relative;font:normal 1.043em/1.58 var(--min)}
+.loupe .vow{font-size:1.381em;letter-spacing:.125em;color:#fcf3de}
+.loupe .vow:before{content:'';position:absolute;right:calc(100% + .821em);height:.416em;width:.416em;background:#f6dca9;box-shadow:0 0 .6em #e64828;transform:rotate(45deg)}
+.loupe .stencil{border-bottom:1px solid #ecdbbb4f}
+.loupe .stencil svg,.loupe .vow svg{width:.98em;height:.98em}
+.loupe :is(.vow,.stencil,.inkPhone):hover,.loupe :is(.vow,.stencil,.inkPhone):focus-visible{color:#ffe4ad;text-shadow:0 0 .67em #f28f37,0 0 .61em #512010}
+.loupe .rotor{position:absolute;aspect-ratio:1;width:9.47%;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;cursor:grab}
+.loupe .rotor:active{cursor:grabbing}
+.loupe .rotor:hover,.loupe .rotor:focus-visible{box-shadow:0 0 .84em #fcdb8d,inset 0 0 .71em #ffd789bd}
+.rotor span{visibility:hidden}
+.blind .rotor span{visibility:visible;font:1.8em var(--min)}
+.blind .rotor{box-shadow:0 0 0 1px #e3d6c199}
+.loupe .linekey{display:flex;align-items:center;justify-content:space-between}
+.loupe output{font:2.147em/1.1 var(--min);letter-spacing:.283em;font-variant-numeric:tabular-nums}
+.loupe .linekey button{font-size:.852em}
+.work-dial .whisper{min-height:1.76em;margin:.91em 0 1.85em}
+.memoList h3,.memoList p{font:normal .82em/1.7 var(--goth);color:#b7b2a2;letter-spacing:.123em;margin:.61em 0}
+.memoList{padding-bottom:1em}
+.inkPhone{display:flex;justify-content:space-between;align-items:center;line-height:1.79;width:100%;padding:.186em .4em .186em 0;gap:.438em;text-align:left}
+.inkPhone b{font:1.34em/1.3 var(--min);letter-spacing:.269em}
+.loupe :is(.hitDish,.hitSticks,.hitCard){position:absolute;display:flex;align-items:center;justify-content:center;translate:-50% -50%}
+.loupe .hitDish{width:20%;height:20%;border-radius:50%}
+.loupe .hitSticks{width:28%;height:7.1%;border-radius:12%;rotate:-3.2deg}
+.far .hitDish{left:57.2%;top:28.1%}
+.near .hitDish{left:42.4%;top:71.9%}
+.far .hitSticks{left:48%;top:17.64%}
+.near .hitSticks{left:52%;top:85.8%}
+.sitting .orientation{position:absolute;background:radial-gradient(ellipse closest-side,#300e04b3 17%,transparent 99%);font:1.04em/1.72 var(--min);letter-spacing:.073em;left:3%;padding:.72em 2em;color:#fff7d8;text-shadow:1px 1px 2px #060301,0 0 4px #231004}
+.far .orientation{top:21%}
+.near .orientation{bottom:21%}
+.loupe .tray em{position:absolute;white-space:nowrap;visibility:hidden;padding:.24em .63em;font:normal .9em/1.59 var(--goth);letter-spacing:.067em;background:#150f07d9}
+.loupe .tray button:is(:hover,:focus-visible) em,.blind .tray button em{visibility:visible}
+.loupe .hitSticks em{rotate:3.2deg}
+.far .hitSticks em,.near .hitDish em{bottom:113%}
+.near .hitSticks em,.far .hitDish em{top:113%}
+.loupe .tray :is(.hitDish,.hitSticks):is(:hover,:focus-visible){box-shadow:0 0 1.1em #ffe48968,inset 0 0 1.6em #ffdc9770}
+.loupe .hitCard{width:74%;height:46%;top:47%;left:50%}
+.loupe .hitCard em{top:111%}
+.work-meal .holdMenu{bottom:1.85%}
+.work-meal .holdMenu span{font-size:.781em}
+.work-case .holdMenu{bottom:10%}
+.loupe.work-tape{background:linear-gradient(to top,#080604fa 0%,#050402d6 19%,transparent 34%),linear-gradient(to left,#050605ff 0%,#050602ed 35%,transparent 55%)}
+.scrub{position:absolute;bottom:5.9%;left:50%;width:94%;translate:-50% 0}
+.scrub .scanhead,.spools{display:flex;align-items:center;justify-content:center;gap:1em}
+.scrub .spools{gap:1.964em;margin-top:.733em}
+.scrub .scanhead output,.scrub .scanhead small{font:1.08em/1.51 var(--goth);letter-spacing:.076em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scrub .scanhead small{font-size:.842em;color:#d0ba98}
+.scrub .tapeMeter{flex:1;min-width:0;color:#f0dcb8;box-shadow:none;background:none;border:none;border-block:1px solid #f0dfb938;margin:0;padding:0}
+.scrub .wave{height:3.43em;filter:none}
+.scrub input{width:100%}
+.tapeMeter:has(:focus-visible){outline:2px solid #ffd88ba8}
+.onvelvet{background:radial-gradient(ellipse at 37% 32%,#101616ba,#050706f3 72%);backdrop-filter:blur(11px)}
+.onvelvet .tray{height:auto;max-height:86vh;overflow-y:auto;max-width:49vw;display:flex;flex-direction:column;align-items:stretch;gap:1em}
+.loupe .workctl{font-family:var(--min);background:transparent;border-color:transparent;border-bottom-color:#d4caaa4d}
+.loupe .workctl:hover,.loupe .workctl.chosen{color:#f3d2a6;background:radial-gradient(ellipse at center,#9d44273d,transparent 73%)}
+@media(max-width:1110px),(max-height:640px){
+ .sidepage{top:8.2%;bottom:8.9%;right:5.3%}
+ .loupeTitle{padding-bottom:1.13em;margin-bottom:1.071em}
+ .loupeTitle h2{font-size:1.68em}
+ .loupe .instruction{line-height:1.88}
+ .loupe .whisper{margin:.891em 0;min-height:1.796em}
+ .loupe .submitbar{margin-top:.55em}
+}
+@media(max-width:805px),(max-height:500px){
+ .sidepage{top:3.4%;bottom:3.4%;right:3.1%;left:60%}
+ .loupe{font-size:clamp(12px,2.8vmin,15px)}
+ .loupeTitle{padding-bottom:.751em;margin-bottom:.731em}
+ .loupeTitle h2{font-size:1.28em}
+ .loupe .instruction{line-height:1.74}
+ .loupe .relief{gap:.851em;flex-wrap:wrap}
+ .loupe .whisper{margin:.49em 0}
+ .loupe .vow{font-size:1.2em}
+ .loupe .submitbar{margin-top:.27em}
+ .loupe .holdMenu{font-size:1em}
+}
+@media(max-aspect-ratio:1/1){
+ .loupe{font-size:clamp(13px,1.79vmin,18px)}
+ .sidepage{top:17%;bottom:16%}
+ .loupe .holdMenu{bottom:16%;max-width:44vw}
+ .sitting .orientation{padding:.44em .68em;font-size:.756em}
+}
+.loupe.work-patch{--tray-y:47.3%}
+.loupe .tray .patchSpot{position:absolute;translate:-50% -50%;width:29%;height:11.65%;border-radius:.45em}
+.loupe .tray .patchSpot em{bottom:91%;left:50%;translate:-50% 0;z-index:2;pointer-events:none}
+.loupe .patchSpot:after{content:"";position:absolute;top:50%;translate:-50% -50%;width:28%;aspect-ratio:1;border-radius:50%;opacity:0;box-shadow:0 0 1em #ffe1a5cc,inset 0 0 .59em #ffe28ac9;transition:opacity .223s}
+.loupe .patchSpot.src:after{left:77.6%}
+.loupe .patchSpot.dst:after{left:22.4%}
+.loupe .patchSpot:is(.hot,:hover,:focus-visible):after{opacity:1}
+.loupe .patchSpot:is(:hover,:focus-visible){z-index:3}
+.loupe.work-piano{--tray-y:42.7%}
+.keyboard{position:absolute;left:11.36%;top:36.5%;width:77.28%;height:43.9%;display:grid;grid-template-columns:repeat(8,1fr);align-content:stretch}
+.whiteKey{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-shadow:none}
+.whiteKey span{position:absolute;top:68%;font:.912em/1 var(--min);color:#463421;font-weight:bold}
+.whiteKey:is(:hover,:focus-visible){background:linear-gradient(0deg,#ffab327e,transparent 53%)}
+.loupe .tray .whiteKey em{visibility:visible;top:106%;font:normal .713em/1.46 var(--goth);background:none;color:#f5d7a9;text-shadow:0 1px 5px #000}
+.loupe .tray .scorebook{position:absolute;top:12%;left:15%;width:70%;display:flex;justify-content:space-evenly;background:linear-gradient(90deg,transparent,#100805c1 27%,#100805c1 74%,transparent);padding:.38em 0}
+.loupe .tray .scorebook span{font:1.373em/1.446 var(--min);min-width:2.933em;text-align:center;color:#f7e6cc}
+@media(max-aspect-ratio:3/2){.loupe .tray .scorebook span{font-size:1.09em}}
+
+
+.work-ticket{--tray-y:42.2%}
+.work-ticket .holdMenu{bottom:auto;top:11.471%;opacity:.85}
+.work-ticket .holdMenu span{font:1.013em/1.59 var(--goth);letter-spacing:.13em}
+.work-horn{--tray-y:46.6%}
+.loupe .ticketstop,.loupe .hornbutton{position:absolute;translate:-50% 0;width:14.7%;top:51.9%;height:17.5%;color:#201d13;display:block;letter-spacing:.076em;text-shadow:none;font:600 calc(var(--field)*.0278)/1.33 var(--min)}
+.loupe .ticketstop:hover,.loupe .ticketstop:focus-visible{background:#dca34742;box-shadow:0 0 0 1.7px #7b2b25}
+.ticketstop b,.ticketstop i{position:absolute;top:7%;left:0;width:100%;font-weight:inherit;text-align:center}
+.ticketstop i{top:53%;left:69%;width:27%;font:600 1.013em/1.5 var(--goth);color:#5d241a;rotate:-6deg}
+.loupe .ticketstop.snipped b{color:#581610}
+.loupe .hornbutton{height:18%;width:18%;border-radius:50%;top:43.9%;font-size:calc(var(--field)*.0254)}
+.loupe .hornbutton:hover,.loupe .hornbutton:focus-visible{box-shadow:0 0 1em #fff8a495,inset 0 0 .312em #f0e2a686}
+.hornbutton b,.hornbutton i{position:absolute;top:135%;width:100%;left:0;text-align:center;font-weight:inherit}
+.hornbutton i{top:176%;color:#fff7df;font:normal .921em/1.441 var(--goth);text-shadow:0 0 .18em #090600}
+.airmarks{display:flex;gap:.421em;position:absolute;bottom:83.56%;width:100%;justify-content:center;align-items:center;filter:drop-shadow(0 0 .14em #fbab53)}
+.airmarks i{height:.24em;width:.24em;display:block;border-radius:50%;background:#ffefd9}
+.airmarks .thick{width:1.73em;border-radius:.031em}
+
+.work-splice .reels{position:absolute;bottom:12.4%;height:21%;width:87%;left:6.5%;display:flex;flex-direction:column;justify-content:flex-start}
+.greaseTape{background:#ebd29e;color:#301d11;box-shadow:0 1.2vh 2.5vh #120a03b0,inset .1em 0 .53em #69412266,inset -.21em .091em 1.56em #392b161a;position:relative;border:solid #3b271c55;border-width:1px 0;text-shadow:none}
+.greaseTape svg{width:100%;display:block;height:calc(.097 * var(--field));stroke:#946c47;fill:none}
+.greaseTape svg path+path{stroke:#4a3b31}
+.greaseTape #magnetic{position:absolute;top:-.35em;height:68%;width:.1em;background:#aa321a}
+.timeKeys{display:flex;justify-content:space-evenly}
+.loupe .tapePoint{width:16.66%;border:1px solid #4e22124f;border-width:1px 0 0 1px;display:grid;grid-template-columns:3fr 1fr;align-items:center;justify-content:center;min-height:2.2em;position:relative;color:#251706;text-align:center}
+.tapePoint b{font:500 .813em/1.25 var(--goth)}
+.greaseTape .tapePoint small{font:500 .716em/1.28 var(--goth);color:currentColor;opacity:.77}
+.tapePoint.playing,.tapePoint:hover,.tapePoint:focus-visible{color:#ffeeb5;background:#503622}
+.tapePoint:focus-visible{outline-color:#d39948}
+.tapePoint:before{content:'';position:absolute;right:100%;bottom:100%;height:calc(.097 * var(--field));border-width:0 0 0 1px;border-style:dashed;border-color:#3c201f6e}
+.tapePoint.marked:before{border-left:3px solid #842315;transform:rotate(5deg)}
+.tapePoint.marked:after{content:'';position:absolute;bottom:116%;left:.081em;width:.77em;height:.77em;border-radius:50%;background:#982516;outline:.095em solid #fff3bbde}
+.work-splice .holdMenu{bottom:5.286%;gap:2.217em;font-size:1.016em}
+.work-splice .holdMenu button{white-space:nowrap}
+
+.work-plates{--tray-y:46.4%}
+.loupe .plate{position:absolute;translate:-50% -50%;width:20.1%;height:23%;color:#f1e7cc;border:1px solid transparent;outline:none}
+.loupe .plate:hover,.loupe .plate:focus-visible{border-color:#ffe5a757;box-shadow:0 0 .77em #f69c5645,inset 0 0 .67em #f69c5645}
+.loupe .plate small{position:absolute;right:83%;bottom:4%;font:600 .874em/1 var(--min);opacity:.821;text-shadow:0 1px .2em #000}
+.loupe .plate span{display:none}
+.blind .plate span{display:block}
+.blind .plate[aria-pressed=true]{background:#772115}
+
+
+.work-trumpet,.work-manifold{--tray-y:46.8%}
+.loupe .spigot{position:absolute;width:17.46%;height:17.46%;top:67.62%;border-radius:50%;translate:-50% -50%;display:block;color:#f6e8c8;text-shadow:0 .06em .1em #000,0 .137em .44em #13120f;font:500 calc(var(--field)*.024)/1 var(--goth);cursor:pointer;transition:box-shadow .21s ease}
+.work-trumpet .spigot{top:44.31%;width:19.9%;height:19.9%}
+.spigot:hover,.spigot.on,.spigot:focus-visible{box-shadow:0 0 1em #fff8a471,inset 0 0 .312em #f0e2a688}
+.spigot b,.spigot span{position:absolute;bottom:-1.18em;color:inherit;left:50%;translate:-50% 0;font:bold 1em/1 var(--min);letter-spacing:.05em;text-shadow:0 .08em .172em #000}
+.spigot b{font:500 .891em/1 var(--goth)}
+.spigot span{bottom:-2.58em}
+.work-trumpet .spigot span,.work-trumpet .spigot b{bottom:-1.649em;left:64%}
+.work-trumpet .spigot span{left:32%;font-size:.891em}
+.work-trumpet .spigot.on b{color:#ffd18b}
+
+
+/* Keep the paper and every control within the sightline at 16:9.
+   Small desktop windows may use the journal scroll instead of shrinking type. */
+.loupe:not(.work-dial) .sidepage{bottom:9.3%;top:10.5%}
+.loupe:not(.work-dial) .loupeTitle{margin-bottom:1.36em;padding-bottom:1.31em}
+.loupe:not(.work-dial) .instruction{line-height:1.956}
+.loupe:not(.work-dial) .whisper{margin-top:.95em}
+@media (max-height:710px) or (max-aspect-ratio: 3/2){
+ .loupe:not(.work-dial) .sidepage{bottom:6.3%;top:7.2%;right:5.2%}
+ .loupe:not(.work-dial) .loupeTitle{margin-bottom:.94em;padding-bottom:.937em}
+ .loupe:not(.work-dial) .loupeTitle h2{text-wrap:balance;line-height:1.416;font-size:1.641em}
+ .loupe:not(.work-dial) .submitbar{margin-top:.67em}
+ .loupe:not(.work-dial) .whisper{min-height:2em}
+}
+
+
+.loupe.work-knot{--tray-y:45.9%}
+.loupe .wireTag,.loupe .drawPin{position:absolute;translate:-50% -50%;text-align:center;font:500 calc(.026*var(--field))/1.2 var(--goth);letter-spacing:.088em}
+.loupe .wireTag{top:19.36%;color:#372409;font-weight:600;min-width:9.548%;text-shadow:none;background:linear-gradient(to right,transparent,#cfb68ac9 12%,#d9bd8fc9 89%,transparent)}
+.loupe.work-knot{background:linear-gradient(to left,#050604fa 0%,#070806ee 28%,#060605d8 36%,#0a090739 48%,transparent 59%),linear-gradient(to top,#0b0805ad 0%,transparent 21%),radial-gradient(ellipse farthest-side at var(--tray-x) var(--tray-y),transparent 58%,#0706049b 99%)}
+.loupe .drawPin{top:79.17%;border-radius:50%;width:10.15%;height:10.15%;color:#fff4d1;text-shadow:0 .09em .23em #070401}
+.loupe .drawPin small,.loupe .drawPin b{position:absolute;left:50%;translate:-50% -50%;top:121%;font:inherit}
+.loupe .drawPin b{top:54%;font-size:1.35em;font-weight:600;text-shadow:0 0 .12em black}
+.loupe .drawPin:hover,.loupe .drawPin:focus-visible{box-shadow:0 0 .741em #ffd37278,inset 0 0 .681em #fffdeb8f}
+
+.loupe.work-frost{--tray-y:47.8%}
+.loupe canvas.iceLid{position:absolute;translate:-50% -50%;top:50%;left:29.341%;width:31.586%;height:31.586%;border-radius:50%;touch-action:none;cursor:grab;user-select:none;box-shadow:inset 0 0 .62em #fffffa5e}
+.loupe .iceLid[data-cup="1"]{left:70.659%}
+.loupe .iceLid:active{cursor:grabbing}

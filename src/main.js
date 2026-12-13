@@ -1,0 +1,393 @@
+import {thaw} from './interface/frost.js'
+import {clamp,smooth,dist,mix,angleDiff,abs,min,max,PI,cos,sin,lookAt,lookDir,sub,dot,norm} from './core/math.js'
+import {runMotion,lessonFor,restartAt} from './play/runner.js'
+import {propStage} from './graphics/closeup.js'
+import {Cinema} from './cinema/screen.js'
+import {Lens} from './graphics/lens.js'
+import {Input,directionAt} from './play/controls.js'
+import {Sound} from './audio/mix.js'
+import {timing} from './audio/timing.js'
+import {side,rot,layout,walk,playerAt,walkAt,farSide} from './play/space.js'
+import {pump,done,connect,automatic,posOf,objective,respond,arrive,canAbort,disconnectReason,flag,afford} from './play/director.js'
+import {startTrial,tickTrial,endTrial} from './play/trials.js'
+import {tickWorld,setDressing} from './play/drama.js'
+import {freshPuzzle} from './play/puzzles.js'
+import * as slots from './play/save.js'
+import {chapters} from './story/index.js'
+import {phoneId,roomName} from './story/places.js'
+import {cut} from './story/language.js'
+import {Panels} from './interface/panels.js'
+import {Hud,showLine,slate} from './interface/hud.js'
+import {work,dialPage,documentPage,takePage} from './interface/work.js'
+import {$,showFatal,esc,popup,choice,shotButton as btn} from './interface/common.js'
+const cap=n=>clamp(n,-1.451,1.451)
+import {resetRace} from './play/race.js'
+import {resetHunt} from './play/hunt.js'
+class Game extends Panels{
+ constructor(){
+  super()
+  this.options=slots.options()
+  this.pages=[]
+  this.audio=new Sound()
+  this.input=new Input(this);this.lens=new Lens(this);this.hud=new Hud(this)
+  this.cinema=new Cinema(this)
+  this.reset()
+ }
+ reset(){
+  if(this.cinema.active)this.cinema.clear()
+  this.huntText=''
+  this.s=this.current=this.tool=this.trial=this.target=null
+  this.busy=this.modal=this.ended=this.interrupted=this.pendingSave=this.ringing=false
+  this.lastFrame=this.duration=this.walked=this.bounce=this.fear=this.stride=this.swing=this.under=0
+  this.lastRing=-10;this.lastKey='';this.pages=[]
+  this.input.reset();this.input.release();this.input.run=false
+  this.lens.open=1;this.lens.fov=64;this.lens.scope=null
+  $('action').className=''
+  this.alpha=1;this.black=false;this.lastSave=0
+  $('hud').replaceChildren();$('action').replaceChildren();$('caption').replaceChildren();$('frame').className=''
+  $('hud').hidden=true;$('hud').inert=false
+  $('flash').style.opacity='0'
+  this.audio.stopVoice()
+ }
+ async init(){
+  this.applySettings()
+  await this.lens.init()
+  this.view()
+  window.addEventListener('resize',()=>{this.lens.refresh=true})
+  this.frame=stamp=>{
+   try{
+    let d=this.lastFrame?max(0,(stamp-this.lastFrame)*.001):.016
+    this.lastFrame=stamp
+    if(!document.hidden){
+     this.lens.performance(d)
+     let dt=min(.273,d)
+     if(this.cinema.active){this.cinema.update(d);this.cinema.paint()}
+     else if(this.s&&!this.paused&&!this.busy&&!this.ended)this.play(dt,d)
+     if(!this.cinema.active)this.lens.render(dt)
+    }
+   }catch(e){this.fatal(e)}
+   if(!this.stopped)requestAnimationFrame(this.frame)
+  }
+  requestAnimationFrame(this.frame)
+ }
+ fatal(e){
+  if(this.stopped)return
+  this.stopped=true;this.input.release();this.audio.pause(true)
+  showFatal(e)
+ }
+ enableSound(){
+  if(!this.audio.ctx)this.audio.start(this.options)
+  else if(this.audio.ctx.state!=='running')this.audio.pause(false)
+  if(!this.s&&!this.cinema.active)this.audio.playMusic('depths')
+ }
+ async load(a,b,then=()=>{}){
+  this.busy=true
+  let tag=this.loadTag={}
+  clearTimeout(this.callTimer)
+  this.callTimer=setTimeout(()=>{
+   if(this.busy&&this.loadTag===tag)popup('回線をつないでいます……',3.1)
+  },1021)
+  try{
+   await this.lens.load(a,b)
+   if(this.loadTag!==tag)return
+   this.busy=false;this.lastFrame=0;this.lens.refresh=true
+   then()
+  }catch(e){this.fatal(e)}
+  finally{if(this.loadTag===tag)clearTimeout(this.callTimer)}
+ }
+ home(){
+  this.autosave()
+  this.reset();this.audio.playMusic('depths')
+  this.load('night','home',()=>this.view())
+ }
+ begin(s,first=false){
+  this.reset();this.s=s;this.enableSound()
+  this.load(s.room,s.link,()=>{
+   this.lens.select(s);this.hud.mount();this.view()
+   this.updateQueue()
+   if(first)slots.save(s,'chapter1')
+   this.autosave()
+  })
+ }
+ autosave(){
+  if(!this.s||this.ended||this.s.ending||this.busy)return
+  this.pendingSave=false
+  this.lastSave=this.s.time
+  if(!slots.save(this.s)&&!this.warned){
+   this.warned=true;popup('自動保存ができません。この画面を閉じると記録が失われます。',7)
+  }
+ }
+ wave(x,z,f=.843){this.lens.disturb(x,z,f)}
+ event(e){
+  if(e.op==='sound')this.audio.play(e.id)
+  else if(e.op==='done'){this.pendingSave=true;this.hud.start()}
+  else if(e.op==='next'){this.saveChapter=e.number;this.pendingSave=true}
+  else if(e.op==='event'){
+   if(e.id==='black')this.black=true
+   if(e.id==='past'){this.black=false;this.alpha=.018}
+   if(e.id==='track')this.audio.playMusic(e.data)
+   if(e.id==='sail')this.wave(.071,.219,1.29)
+   if(e.id==='flash')this.fear=.98
+   if(e.id==='face')this.look(e.data)
+  }
+ }
+ look(where){
+  let p=this.s.player
+  ;[p.yaw,p.pitch]=lookAt(playerAt(this.s),posOf(this.s,where))
+ }
+ voice(e){
+  if(e.sound)this.audio.play(e.sound)
+  showLine(e,this.options)
+  let hold=timing[e.key]||0,secs=hold/(e.filter==='deep'?.908:1)
+  this.until=max(secs+.381,(1.351+(e.text?.length||0)*.081)*this.options.speed)
+  if(e.key){
+   this.waitVoice=true
+   this.audio.speak(e.key,e.filter).finally(()=>{if(this.current===e)this.waitVoice=false})
+  }
+ }
+ updateQueue(){
+  if(this.busy||!this.s)return
+  const s=this.s
+  this.current=null;this.duration=0;this.until=0;this.waitVoice=false
+  let e=pump(s,ev=>this.event(ev))
+  if(this.saveChapter){
+   slots.save(s,'chapter'+this.saveChapter);this.saveChapter=null
+  }
+  if(this.pendingSave)this.autosave()
+  if(!e)return
+  if(e.op==='move'){
+   done(s);this.alpha=.01;this.lens.select(s)
+   this.load(s.room,s.link,()=>{this.pendingSave=true;this.updateQueue()})
+   return
+  }
+  if(e.op==='door'&&s.link&&e.to&&s.link!==e.to){
+   s.q.unshift(cut('switch'));return this.updateQueue()
+  }
+  if(e.op==='door'&&((!e.to&&!s.link)||(s.link===e.to&&s.room!==e.to))){
+   s.q.shift();return this.updateQueue()
+  }
+  if(e.op==='door'&&e.to&&e.to!==s.room&&this.lens.b?.id!==e.to){
+   this.load(s.room,e.to,()=>this.updateQueue());return
+  }
+  this.current=e
+  this.audio.preload(s.q.slice(0,7).map(e=>e.key))
+  let content=''
+  switch(e.op){
+   case 'film':this.cinema.begin(e.id);return
+   case 'slate':
+    this.until=e.time*this.options.speed
+    content=slate(e);break
+   case 'say':this.voice(e);break
+   case 'note':this.audio.play('folio');content=documentPage(e);break
+   case 'take':this.audio.play('paper');content=takePage(e);break
+   case 'focus':{
+    let p=s.player,origin=playerAt(s)
+    let dest=posOf(s,e.where),[y,x]=lookAt(origin,dest)
+    this.motion=[p.yaw,p.pitch,angleDiff(y,p.yaw),x,this.lens.fov]
+    this.until=e.len
+    if(e.beat)this.audio.play(e.beat)
+    break
+   }
+   case 'door':{
+    const op=!!e.to
+    this.until=op?1.046:e.how==='direct'?.368:e.how==='switch'?.372:.731
+    this.lens.open=op?0:1
+    if(!op&&abs(s.player.z)<.467){
+     let d=s.player.z<0?-1:1;s.player.z=.47*d
+    }
+    this.audio.play(op?'connected':'hook');this.audio.play(op?'hinge':'slam',0,.762)
+    this.wave(0,.1,1.393)
+    break
+   }
+   case 'option':
+    content=choice(esc(e.title),esc(e.text),e.choices.map(([label],i)=>btn('answer',esc(label),'plain','data-index="'+i+'"')).join(''));break
+   case 'bookcall':case 'dial':
+    this.audio.play('pickup');this.tool={numbers:'',reply:''};content=dialPage(s,e,this.tool);break
+   case 'puzzle':{
+    this.tool=freshPuzzle(e.id);content=work(this.tool);break
+   }
+   case 'trial':startTrial(this,e);break
+   case 'end':this.finish();return
+   default:throw Error('unhandled action '+e.op)
+  }
+  this.modal=!!content
+  if(content){
+   $('frame').classList.toggle('framed',e.op==='slate')
+   $('hud').hidden=true
+   this.input.reset();this.input.release()
+   $('action').innerHTML=content
+   thaw(this.tool)
+   $('action').className=propStage(this.tool)?'acquiring':''
+   this.lens.examine(this.tool)
+   $('hud').inert=true
+  }
+ }
+ advance(ans){
+  if(!this.current||this.paused||this.busy)return
+  const e=this.current,s=this.s
+  if(e.op==='film'&&this.cinema.active){this.cinema.finish();return}
+  if(e.op==='say'||e.op==='trial'){
+   this.audio.stopVoice();showLine(null)
+  }
+  if(e.op==='puzzle')this.audio.stopVoice()
+  if(e.op==='focus')this.focus(1)
+  done(s,ans)
+  if(e.op==='door'){
+   this.lens.select(s);this.hud.start();this.pendingSave=true
+   if(!s.link){this.lens.wave=[100,100,0,0];this.lens.lastWave=this.lens.wave}
+  }
+  if(this.modal){
+   this.modal=false;$('action').replaceChildren();$('hud').inert=false
+   this.lens.refresh=true
+  }
+  this.tool=null;this.trial=null;this.lens.scope=null;$('action').className=''
+  this.updateQueue()
+ }
+ focus(t){
+  let a=this.motion,p=this.s.player,e=this.current,k=smooth(0,.936,t)
+  if(this.options.noMotion)k=t>.4?1:0
+  p.yaw=a[0]+a[2]*k;p.pitch=cap(mix(a[1],a[3],k))
+  this.lens.fov=mix(a[4],e.fov,k)
+ }
+ tickWorld(dt,m,axes){tickWorld(this,dt,m,axes)}
+ setDressing(desk){setDressing(this,desk)}
+ trialCanMove(){return this.trial?.move||this.current?.op==='door'&&!this.s.active&&this.s.flags.adult}
+ stopTrial(){endTrial(this)}
+ activate(x,y){
+  if(this.busy||this.paused||!this.s||this.ended||this.s.loss)return false
+  this.enableSound()
+  const e=this.current
+  if(e){
+   if(e.op==='say'||e.op==='slate'||e.op==='note'||e.op==='take'){
+    if(this.duration>.127||e.op!=='say')this.advance()
+   }else if(e.op==='trial')this.stopTrial()
+   else if(e.op==='focus'&&this.duration>.26)this.advance()
+   return true
+  }
+  const cam=this.lens.cam
+  if(!cam)return
+  let hit
+  if(x!=null)hit=this.hud.actionAt(cam.pos,directionAt(cam,x,y),this.input.touch)
+  if(!hit)hit=this.hud.actionAt(cam.pos,lookDir(cam.ry,cam.rx),this.input.touch)
+  if(!hit)return false
+  return this.interact(hit.room,hit.id)
+ }
+ interact(r,id){
+  if(!respond(this.s,r,id))return false
+  this.updateQueue();return true
+ }
+ play(dt,raw){
+  let s=this.s,o=this.options,e=this.current,a=s.ambient
+  s.time+=min(raw,.834)
+  const room=side(s),g=layout(room),p=s.player
+  if(this.modal&&e?.op!=='slate')return
+  if(s.loss){this.resurface(dt);return}
+  if(a.boat!==undefined&&a.boat<5)a.boat+=dt
+  this.alpha=mix(this.alpha,this.black?.002:1,1-Math.exp(-dt*3))
+  this.fear*=Math.exp(-dt*1.615)
+  if(!e||e.op!=='focus')this.lens.fov=mix(this.lens.fov,64,1-Math.exp(-dt*3))
+  $('frame').classList.toggle('framed',!!(e&&['focus','move','slate'].includes(e.op)))
+  // A starter cord is in the free hand: using it must not arrest a jump in mid-air.
+  let handCall=e?.op==='door'&&!s.active&&s.flags.adult
+  let axes=this.input.motion(dt),moving=!e||handCall||e.op==='trial'&&this.trialCanMove(),looking=moving||e?.op==='say'
+  if(looking){p.yaw+=axes.yaw;p.pitch=cap(p.pitch+axes.pitch)}
+  if(!moving){axes.x=axes.z=0;axes.duck=axes.jump=axes.hold=axes.slide=false}
+  let m=runMotion(s,dt,axes,this.lens.open,this.speed??1,o.assist)
+  this.lesson=(!s.flags.runIn||s.chapter>1)?lessonFor(s,o):''
+  if(s.flags.runIn&&!s.flags.woke&&side(s)==='shaft'&&!e){this.fear=.4;this.lesson='扉の向こうへ'}
+  for(let impact of m.effects)this.moved(impact)
+  if(s.loss)return
+  this.running=!!(m.distance&&axes.run&&!p.child)
+  const stride=p.child?.441:axes.run?.777:.609
+  this.bounce=mix(this.bounce,m.steps>.005?1:0,1-Math.exp(-dt*9))
+  this.stride+=m.steps/stride
+  this.walked+=m.steps
+  if(m.distance>.001){s.walking+=dt;s.meters+=m.distance}
+  if(this.walked>stride){
+   this.walked%=stride
+   this.swing=this.swing?0:1
+   let wet=m.ground==='wet'||(s.tide[room]||-.1)>.003
+   this.audio.play(wet?'wet':m.ground,this.swing?.173:-.173,axes.duck?.224:p.child?.422:.637)
+   if(wet||g.isSea)this.wave(p.x+(this.swing?.087:-.087),p.z,axes.run?1.09:.69)
+  }
+  if(room!==m.space){
+   arrive(s,m.space);this.autosave()
+   this.audio.play('line',0,.32)
+  }
+  this.ambience(dt)
+  if(!this.current&&automatic(s)){this.updateQueue();return}
+  this.tickWorld?.(dt,m,axes)
+  if(this.current!==e||s.loss)return
+  if(e){
+   let real=min(raw,1)
+   this.duration+=e.op==='focus'||e.op==='door'?dt:real
+   if(e.op==='say'&&this.waitVoice&&this.duration<3)this.until+=real
+   if(e.op==='trial'){tickTrial(this,min(.536,raw));return}
+   let t=this.duration/max(.1,this.until)
+   if(e.op==='focus')this.focus(t)
+   if(e.op==='door')this.lens.open=e.to?smooth(.12,1,t):1-smooth(0,.92,t)
+   if(this.until&&t>=1)this.advance()
+  }else if(s.time-this.lastSave>31)this.autosave()
+ }
+ moved(e){
+  const s=this.s,a=this.audio,m=s.player.legs
+  s.athletics||={}
+  if(e.type==='anchor'){
+   this.pendingSave=true
+   if(!this.current)this.autosave()
+   return
+  }
+  if(['jump','vault','climb','slide','fall'].includes(e.type))s.athletics[e.type]=(s.athletics[e.type]||0)+1
+  if(['jump','vault','climb'].includes(e.type))this.input.buffer=0
+  if(e.type==='slide')this.input.crouchPress=0
+  if(e.type==='land'){
+   a.play(m.last||'boot',0,e.strength+.192)
+   if(layout(side(s)).isSea)this.wave(s.player.x,s.player.z,e.strength)
+   return
+  }
+  if(e.type==='fall'){
+   a.play('splash');a.play('pressure',0,.89);this.input.reset()
+  }else a.play(e.type)
+ }
+ resurface(dt){
+  let s=this.s,l=s.loss
+  l.t+=dt
+  if(l.caught){
+   this.fear=.887;this.under=smooth(.019,.318,l.t)
+   this.alpha=1-smooth(.081,.398,l.t)
+   if(l.t<.946)return
+  }
+  if(l.t<.49){
+   this.under=smooth(0,.28,l.t);this.alpha=1-smooth(.094,.49,l.t)
+   s.player.y-=dt*1.42
+  }else{
+   this.input.reset()
+   if(s.risk?.id==='relayRun'&&(!s.safe||!(s.safe.duct>=3))){s.safe||={};s.safe.duct=3}
+   restartAt(s)
+   resetHunt(s)
+   resetRace(s)
+   if(l.race)popup('先に受話器を取られた。低い扉を抜けたらＱで台を呼び戻そう。',4.23)
+   else if(l.caught&&s.athletics.caught<4)popup(s.athletics.caught===1?'しゃがんで移動すると、靴音を聞きつけられない。':'Ｑで回線をつなぐと、電話の鳴る場所へ向かう。',4.2)
+   this.under=0;this.alpha=.064;this.fear=.22
+   this.stride=0;this.walked=0;this.audio.play('breath',0,.593)
+   if((s.athletics?.fall||0)===3&&!this.options.assist)popup('設定の「探索を優先する」で、遠くの縁もつかめます。',4.8)
+  }
+ }
+ ambience(dt){
+  let s=this.s,a=this.audio,h=side(s),g=layout(h),f=s.flags,r=s.q.length===0,old=s.time-this.lastRing
+  let ring=(!f.runIn&&h==='shaft')||(!f.adult&&f.keepsake&&!f.learnHook&&!f.up)||(f.replay&&!f.firstCall)
+  if(ring&&r&&old>(h==='shaft'?4.87:6.1)){
+   this.lastRing=s.time
+   let pos=posOf(s,h+'.'+phoneId(h))
+   let v=norm(sub(pos,playerAt(s))),p=s.player
+   a.play('ring',.84*(v[0]*cos(p.yaw)-v[2]*sin(p.yaw)),.762)
+  }
+  this.ringing=ring
+  a.space(g.isSea,s.link?smooth(3,.32,abs(s.player.z)):0,this.fear,this.under,g.outdoor)
+  const track=chapters[s.chapter]?.music?.(s,h)??(!f.adult?'kitchen':s.chapter===1?(f.powerOn&&!f.firstCall?'signal':f.retry?'':'depths'):'')
+  if(this.trial?.kind!=='feet')a.playMusic(track||null)
+ }
+}
+const game=new Game()
+game.init().catch(e=>game.fatal(e))
+if(typeof __TEST__!=='undefined'&&__TEST__)window.game=game

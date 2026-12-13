@@ -1,0 +1,446 @@
+"""Physical and acousmatic foley for the optical reels.
+
+No media from other films or games. All the non-verbal sounds and the
+score are synthesized here. Use a new fixed seed per reel so cuts can
+be printed in any order. Separate stems in game preserve audio settings.
+"""
+from score import piano,space,chime,hz,drone,times,envelope,butter,S
+import numpy as np
+import soundfile as sf
+import subprocess,sys
+from math import pi as p
+from scipy import signal
+from pathlib import Path
+import json
+dest=Path('assets/sounds')
+out=Path('.work/film');out.mkdir(exist_ok=True)
+def low(a,f):return butter(a,f)
+def high(a,f):return butter(a,f,'highpass')
+def smooth(a,n=96):
+ return signal.fftconvolve(a,signal.windows.hann(n)/(n*.5),'same')
+def norm(a,k=1):return k*a/(.0000001+np.amax(np.abs(a)))
+def unit(a,v=.5):
+ level=np.sqrt(np.mean(a*a)+1e-10)
+ return np.tanh(a*(v/level))
+def rattle(t,F,cut=220):
+ n=rng.standard_normal(len(t))
+ f=signal.sosfilt(signal.butter(2,[F,F+cut],btype='bandpass',fs=S,output='sos'),n)
+ return f/(np.sqrt(np.mean(f**2))+.00001)
+def metal(f,k=1,life=1,hard=.54):
+ t=times(life)
+ a=0
+ for i,ratio in enumerate([1,1.009,1.842,2.631,2.782,4.154,6.1483,7.537,9.6394,10.771]):
+  freq=f*ratio*(1+r(-.001,.001))
+  if freq>15410:continue
+  a+=np.sin(2*p*t*freq+r(-.2,.2))*envelope(t,(6.637+i*.55)/life,980)*hard**(i*.43)
+ a+=high(rng.standard_normal(len(t)),1723)*envelope(t,171,1003)*.321
+ return norm(a,k)
+def air(L,band=426,strength=.64):
+ t=times(L);w=rng.standard_normal(len(t))
+ x=low(w,band)
+ x=high(x,53)
+ pulse=low(rng.standard_normal(len(t)),4)
+ a=(norm(x)*.819+norm(low(w,band*3.7))*.171)*(.827+.897*norm(pulse))
+ return a*np.sin(p*t/L)**strength
+def slap(x,delay=.177,atten=.41,count=4):
+ y=np.zeros(len(x)+int(delay*S*count+1))
+ for i in range(count+1):
+  j=int(i*S*delay);y[j:j+len(x)]+=x*atten**i
+  x=low(x,3214/(1+i))
+ return y
+def gear(L=.371):
+ a=times(L)*0
+ for i in range(17):
+  x=i/17
+  j=int((x**.746)*L*S)
+  k=metal(r(570,1263),r(.26,.88),.068,.786)
+  a[j:j+len(k)]+=k[:len(a)-j]
+ return a
+def clang(note,L=3.15):
+ t=times(L);b=metal(note,.441,L)
+ return b+.117*envelope(t,4/L,170)*np.sin(2*p*t*note*(1.011-.036*t/L))
+def boom(L=3.1,f=53):
+ t=times(L)
+ a=np.sin(2*p*(f*t*.761+1.077*(1-np.exp(-t*43))+.084*np.sin(2*p*3.16*t)))
+ b=np.sin(2*p*(f*1.219*t+t*np.exp(-t*7.74)*58))
+ return (a*.519+.273*b)*envelope(t,6.18/L,142)+norm(low(rng.standard_normal(len(t)),373))*envelope(t,35,519)*.539
+def breath(L=1.2,interior=True,inhale=True):
+ t=times(L)
+ period=t/L
+ q=period if inhale else 1-period
+ key=np.sin(p*(q**1.172))**.735
+ n=rattle(t,370 if interior else 641,417)
+ w=rattle(t,1672 if interior else 2250,1696)
+ mod=norm(low(rng.standard_normal(len(t)),8))*.169+1+.014*np.sin(t*70)
+ sound=.328*key*mod*((.636+.423*q)*n+(.313+.458*q**1.022)*w)
+ sound+=.047*envelope(t,5.32,25)*np.sin(t*2*p*(114+t*3))
+ if interior:sound=slap(sound,.018,.622,4)
+ return norm(sound)
+def beads(L=.9,N=37,deep=False):
+ a=times(L+.32)*0
+ for i in range(N):
+  j=int(S*r(0,L))
+  f=r(86,314) if deep else r(305,2281)
+  t=times(.18);v=2*p*(f*(t+1.897*t*t))
+  k=(np.sin(v)+.33*np.cos(2*v))*envelope(t,r(53,168),1567)
+  a[j:j+len(k)]+=k*r(.056,.669)
+ return norm(a)
+def hush(L=2.4):
+ t=times(L)
+ return norm(np.sin(t*2*p*(26+52*(t/L)**3))*.37+low(rng.standard_normal(len(t)),384)*1.793)*np.sin(p*t/L)**1.143
+def grind(L=.53,f=96):
+ t=times(L)
+ h=rattle(t,f,2.4*f)
+ k=np.cos(2*p*t*(f*.931+f*.083*np.sin(5.141*t)))*np.sin(t*2*p*f*.082)
+ a=h*.211+rattle(t,1513,1683)*.067+k*.569
+ return norm(a*np.sin(p*t/L)**.717)
+def swell(L=4.68,base=141):
+ t=times(L)
+ y=0
+ for j in range(9):
+  f=base*r(.878,1.146)
+  y+=np.cos(2*p*f*t*(.613+.16*(t/L)**1.351+.000671*np.sin(t*6.143)))
+ y*=np.sin(p*t/L)**1.861
+ return norm(y)
+def ping(f=411,life=1.61):
+ t=times(life)
+ return np.sin(2*p*f*t+.346*np.sin(3.63*t))*envelope(t,7/life,72)
+def call(L=1.39):
+ # Two uneven bells, each with separately damped partials.
+ y=times(L+.884)*0
+ for j in range(int(17*L)):
+  a=int((j/17+r(.001,.005))*S)
+  x=metal(876 if j%2==0 else 1227,.793 if j%2==0 else .654,.86,.896)
+  y[a:a+len(x)]+=x
+ return norm(y)
+class Dub:
+ def __init__(self,id,d,seed):
+  global rng,r
+  rng=np.random.default_rng(seed);r=rng.uniform
+  import score
+  score.rng=np.random.default_rng(seed+11);score.rnd=score.rng.uniform
+  self.id=id
+  self.d=d
+  self.buses={k:np.zeros((2,int(S*d))) for k in ('scene','play','cast')}
+  self.verb=np.zeros((2,int(S*d)))
+  self.autom=[]
+ def put(self,at,wave,v=1,pan=0,echo=.0,bus='scene'):
+  N=int(at*S)
+  if N>=int(S*self.d):return
+  a=wave[max(0,-N):max(0,int(S*self.d)-N)]*v
+  N=max(0,N)
+  for c in range(2):
+   # Small ITD and equal power pan.
+   p=(2*c-1)*pan
+   m=N+int(S*abs(min(0,p))*.00053)
+   l=min(int(S*self.d)-m,len(a))
+   if l<1:continue
+   self.buses[bus][c,m:m+l]+=a[:l]*np.sqrt(1+p)
+   if echo>0:self.verb[c,m:m+l]+=a[:l]*echo
+ def score(self,t,a,v=.27,p=0,echo=.316):
+  self.put(t,a,v,p,echo,'play')
+ def vocal(self,t,id,v=1,pan=0,wire=.1,echo=.2,delay=0):
+  k,sr=sf.read(dest/'lines'/(id+'.mp3'))
+  n=signal.resample_poly(k,S,sr)
+  w=high(low(n,3741),251)
+  n=n*(1-wire)+1.08*w*wire
+  n+=.153*wire*high(low(np.tanh(6*w),2761),853)
+  n=low(n,7421-wire*1197)
+  self.put(t,n,v,pan,0,'cast')
+  # Separate voice echo so turning speech off is silence.
+  ir=space(1.44)
+  room=signal.fftconvolve(n,ir)
+  self.put(t+.071,room,echo*v,-pan*.789,0,'cast')
+  if delay>0:self.put(t+.349,slap(low(w,1160),.298,.394,2),delay*v,-pan,0,'cast')
+ def step(self,t,p,v=.689,wet=True):
+  self.put(t,boom(1.332,97),v,p,.472)
+  self.put(t+.041,metal(147,v*.957,.331,.71),.564,p,.859)
+  self.put(t+.069,grind(.163,481),v*.36,p,.47)
+  if wet:
+   self.put(t-.023,air(.262,2216,.436),v*.66,p,.634)
+   self.put(t+.013,beads(.31,62),v*.317,p,.636)
+ def ring(self,t,l=1.218,v=.325,p=.0,f=6648):
+  self.put(t,low(call(l),f),v,p,.49)
+ def automate(self,track,keys):self.autom.append((track,keys))
+ def end(self,level=.903):
+  irs=[space(2.538),space(2.821)]
+  for i in range(2):self.buses['scene'][i]+=signal.fftconvolve(self.verb.mean(0),irs[i])[:self.verb.shape[1]]*.826
+  for track,keys in self.autom:self.buses[track]*=np.interp(np.arange(self.verb.shape[1])/S,*zip(*keys))
+  mix=0
+  for k,b in self.buses.items():
+   x=signal.sosfilt(signal.butter(2,31,btype='highpass',fs=S,output='sos'),b)
+   l=int(S*.062);x[:,:l]*=np.linspace(0,1,l);x[:,-l:]*=np.linspace(1,0,l)
+   x=.936*np.tanh(x*level*1.147)
+   print(k,20*np.log10(np.sqrt((x*x).mean())+1e-11),abs(x).max())
+   if abs(x).max()<.0001:continue
+   mix+=x
+   save(str(dest/('reel-'+self.id+'-'+k+'.mp3')),x,'144k' if k!='play' else '112k')
+  save(str(out/(self.id+'.wav')),.944*np.tanh(mix*1.177))
+def save(name,arr,rate=None):
+ args=['-codec:a','libmp3lame','-b:a',rate] if rate else ['-codec:a','pcm_s16le']
+ subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(S),'-ac','2','-i','-','-map_metadata','-1',*args,name],input=arr.T.astype('float32').tobytes(),check=True)
+
+
+def eye():
+ d=Dub('eye',38.5,1024)
+ fx=d.put
+ music=d.score
+ fx(.027,air(6.8,237,.665),.507,-.092)
+ d.ring(1.196,1.062,.257,.284,964)
+ fx(.229,breath(1.764),.292,.135,.353)
+ fx(.093,beads(4.991,36,True),.123,-.677,.381)
+ fx(1.811,slap(low(beads(.774,23),782),.383,.421,3),.067,-.511,.386)
+ fx(2.13,metal(144,.117,1.639),.786,.324,.381)
+ d.vocal(2.678,'knock',.969,.071,.42,.171,.046)
+ music(.298,drone([26,33,44],8.319,True),.288,.0,.56)
+ fx(4.918,air(.74,1854),.113,.322)
+ fx(5.624,gear(1.36),.237,-.171,.221)
+ fx(7.036,metal(508,.27,.53),.812,-.029,.33)
+ fx(6.974,boom(.611,107),.261,-.228,.23)
+ fx(7.333,air(3.615,2732),.071,.356)
+ d.vocal(7.516,'through',.891,-.112,.68,.136)
+ music(7.618,piano(62,.691),.274,-.126,.381)
+ music(8.728,piano(69,.561),.236,.124,.36)
+ fx(9.063,clang(849,1.18),.059,.316,.471)
+ fx(9.797,air(.63,1621),.083,-.481)
+ music(10.611,piano(67,.583),.136,.231,.734)
+ fx(10.878,high(beads(.733,9),703),.136,.425,.417)
+ fx(10.885,slap(metal(287,.531,1.341),.167,.488,4),.329,.57,.33)
+ fx(10.883,boom(3.347,59),.281,.062,.417)
+ fx(11.159,beads(2.42,43,True),.163,-.41,.27)
+ music(11.71,chime(64,.419),.21,-.236,.986)
+ d.vocal(13.318,'blind',1,-.056,.222,.124)
+ fx(14.053,metal(471),.131,-.217,.041)
+ fx(14.124,metal(171,.67,.36),.146,.166,.218)
+ fx(14.35,breath(1.676),.334,.132,.222)
+ # A breath is cut off by pressure. No compressor release across the cut.
+ for k in ('scene','play','cast'):
+  d.automate(k,[(0,1),(15.147,1),(15.189,0),(16.37,0),(16.611,1),(26.841,1),(26.876,0),(28.135,0),(28.346,1),(38.252,1),(38.423,0)])
+ fx(16.669,boom(4.736,62),.841,-.057,.482)
+ fx(16.716,slap(low(metal(93,.687,2.421),1251),.213,.512,3),.539,-.241,.717)
+ fx(16.718,beads(.762,62,True),.296,.211,.62)
+ fx(16.664,air(4.93,332,.412),.498,-.166,.412)
+ music(16.616,drone([27,34,53],10.436,True),.446,-.116,.418)
+ d.step(17.889,.46,.45)
+ d.step(18.61,.391,.39)
+ fx(19.033,gear(.7),.153,-.043,.21)
+ for j in range(10):fx(19.043+.0698*j,metal(684,.532,.212),.158,-.366,.211)
+ d.step(19.598,.388,.679)
+ d.step(20.351,-.131,.783)
+ d.step(21.082,.053,.821)
+ fx(20.08,breath(1.097,True,False),.169,.264,.314)
+ fx(21.581,slap(metal(688,.839,.28),.066,.463),.281,-.34,.774)
+ fx(21.971,metal(936,.82,.132),.219,-.311,.517)
+ music(21.703,piano(62,.713),.201,-.287,.47)
+ d.vocal(22.312,'inside',1.02,.105,.181,.426,.116)
+ fx(22.916,air(3.112,351),.317,.392,.137)
+ music(22.871,swell(4.346,87),.289,.089)
+ fx(23.78,grind(1.912,87),.365,-.051,.428)
+ fx(24.016,metal(612,.6,2.81,.656),.152,-.21,.37)
+ fx(25.586,gear(.584)[::-1],.443,.227,.199)
+ fx(26.183,gear(.414),.378,-.366,.116)
+ fx(26.213,metal(851,.67,.244),.287,-.591,.184)
+ fx(26.179,breath(1.29),.524,.116)
+ fx(26.612,metal(342,.683,.576),.651,.24,.122)
+ fx(28.226,breath(1.429,True,False),.196,-.07,.211)
+ fx(27.811,air(4.591,289,.96),.439,.041,.226)
+ fx(28.424,beads(2.419,14,True),.119,-.331,.418)
+ music(28.01,hush(4.722),.39,.013,.82)
+ for at,f in [(29.659,261),(29.956,318),(30.551,271)]:
+  fx(at,slap(low(metal(f,.511,1.137),1641),.267,.41,3),.395,-.16,.284)
+  fx(at,boom(.63,171),.186,.044,.211)
+ fx(30.463,air(.989,2282),.239,.119,.241)
+ d.ring(31.502,.961,.53,-.032,6021)
+ fx(31.51,boom(3.948,55),.836,.021,.363)
+ fx(31.624,metal(93,.641,2.327,.72),.431,.041,.32)
+ fx(32.27,air(5.153,516,.494),.682,-.092,.266)
+ for j in range(3):
+  start=32.352+j*1.307
+  fx(start,low(air(.962,2374,.673),1542),.251,j*.54-.562,.18)
+  fx(start+.212,beads(.712,23),.049,j*.56-.532,.271)
+ music(30.19,drone([26,33,38,45],8.73,True),.636,.0,.719)
+ fx(33.958,boom(2.455,72),.384,.211,.43)
+ fx(34.996,metal(182,.679,2.138),.411,-.123,.897)
+ fx(35.137,slap(gear(.663),.171,.286),.176,-.337,.531)
+ fx(35.438,breath(1.144,False,True),.224,.118,.173)
+ d.ring(36.085,.781,.264,-.62,1761)
+ fx(37.574,boom(.571,77),.556,.026,.097)
+ fx(37.554,grind(.236,64),.249,.097,.171)
+ d.end()
+
+def glass():
+ d=Dub('glass',46.125,38112)
+ fx=d.put;music=d.score
+ fx(.041,air(15,513),.153,-.326,.126)
+ fx(.216,metal(361),.16,.091,.424)
+ fx(.697,gear(.663),.11,-.06,.18)
+ fx(.807,grind(2.612,241),.113,.152)
+ for t in np.arange(.963,3.563,.343):fx(t,gear(.334)[::-1],.186,.123,.17)
+ fx(3.679,metal(223),.381,.078,.419)
+ fx(3.784,beads(1.241,34,True),.138,-.264,.216)
+ fx(3.823,breath(1.548),.169,.025,.296)
+ d.vocal(4.596,'knock',.923,.071,.42,.171,.046)
+ d.vocal(9.336,'through',.862,-.112,.68,.136)
+ d.vocal(13.844,'blind',1,-.056,.222,.117)
+ d.vocal(17.011,'here',1.016,.104,.071,.183,.053)
+ d.vocal(21.125,'diver',1,-.246,.891,.228,.017)
+ d.vocal(25.282,'deny',1.01,.181,.672,.472,.116)
+ music(.332,drone([26,33,49],11.181,True),.238,.021,.493)
+ music(7.647,piano(62,.753),.235,-.15)
+ music(8.937,piano(69,.691),.234,.181)
+ music(10.7,piano(67,.578),.195,.006)
+ music(12.086,chime(64,.51),.173,.243)
+ fx(8.904,gear(2.489),.231,.163,.027)
+ fx(11.52,metal(317),.136,.29,.284)
+ fx(11.89,low(slap(metal(917),.362,.44),833),.319,.25,.876)
+ fx(11.426,air(6.532,199),.228,-.167,.276)
+ fx(12.07,beads(3.497,77,True),.129,.292,.216)
+ music(12.018,hush(5.697),.314,-.081,.369)
+ fx(15.718,boom(3.79,46),.764,.057,.591)
+ fx(15.897,clang(114,4.371),.648,-.221,.491)
+ fx(16.274,breath(1.671),.261,.017,.277)
+ for at,f in [(16.34,261),(16.637,318),(17.232,271)]:
+  fx(at,slap(low(metal(f,.511,1.137),1641),.267,.41,3),.331,-.16,.184)
+  fx(at,boom(.63,171),.169,.044,.137)
+ fx(19.869,air(9.422,441),.349,.291,.179)
+ fx(20.271,beads(5.329,139,True),.133,-.52,.23)
+ fx(20.757,gear(.439),.14,-.321,.374)
+ music(19.697,drone([21,33,47,53],9.384,True),.416,.029,.571)
+ fx(23.971,breath(1.322,True,False),.138,-.26,.29)
+ fx(25.974,grind(2.718,83),.248,.216,.492)
+ fx(26.948,slap(metal(162,.817,1.441,.93),.334,.378),.358,.217,.627)
+ fx(27.631,beads(1.162,41),.114,.472,.344)
+ fx(28.276,boom(.61,51),.397,-.034,.867)
+ music(29.491,drone([23,36,48],8.842,True),.287,.06,.619)
+ fx(29.782,breath(1.361),.237,.027,.382)
+ fx(30.21,air(12.174,261,.724),.366,.164,.68)
+ for at,f in [(31.615,261),(31.912,318),(32.507,271)]:
+  fx(at,slap(metal(f,.542,1.137),.267,.451,3),.479,.311,.512)
+  fx(at,boom(.63,171),.371,.063,.281)
+ music(33.152,swell(4.211,119),.279,.026,.466)
+ fx(33.482,boom(2.416,96),.265,-.117,.523)
+ fx(34.373,breath(2.263),.352,.129,.162)
+ fx(36.723,slap(metal(422,.94,.431,.873),.197,.26),.763,-.142,.41)
+ fx(37.118,grind(2.819,54),.531,-.179,.431)
+ fx(37.226,air(3.02,1621,.339),.379,.22,.361)
+ fx(38.113,beads(5.812,136,True),.257,-.311,.327)
+ fx(38.869,beads(5.314,39),.171,.347,.142)
+ fx(39.668,slap(metal(152),.313,.281),.717,-.403,.467)
+ fx(40.049,low(breath(1.491),1112),.186,.053,.313)
+ music(37.461,drone([27,34,37,56],9.018,True),.396,-.016,.514)
+ d.ring(41.411,.691,.29,.021,2311)
+ fx(42.349,breath(2.116,True,False),.416,-.051,.361)
+ fx(44.426,gear(.287),.317,.135,.274)
+ fx(44.694,metal(397),.188,.063,.27)
+ fx(44.72,boom(1.113,73),.379,.019,.416)
+ d.end(.873)
+
+
+def rabbit(d,start,v=.291):
+ # Matching rhythm, uneven axle and both partials of the wonky bell
+ # in the home telephone scene (src/audio/mix.js).
+ def tick(dt,f,L,a):
+  t=times(L)
+  u=2*p*np.cumsum(f*(97/f)**np.minimum(t/L,1))/S
+  sig=signal.sawtooth(u,.5)*envelope(t,16,741)+norm(rattle(t,237,195))*envelope(t,37,1120)
+  d.put(start+dt,sig,a,0,.114)
+  d.put(start+dt+.017,norm(rattle(t,1849,876))*envelope(t,67,1637),a*.64,.05,.012)
+ for j,t in enumerate([0,.063,.129,.21,.31,.446]):
+  tick(t,184-t*72,.147,v*(1-.042*j))
+ for at,f,lv in [(.515,1538,.429),(.518,1544,.254),(.521,3414,.142)]:
+  t=times(.476)
+  d.put(start+at,np.sin(t*2*p*f)*envelope(t,14,672),v*lv,.051,.133)
+
+def bird():
+ d=Dub('bird',52,415)
+ fx=d.put
+ t=times(52)
+ # Old optical soundtrack, machine wheel running and fluttering under threshold
+ v=np.cumsum(24*(1+.0021*np.cos(t*17.38)+.0026*np.sin(t*3.143)-.213*np.exp(-t*7)))/S
+ wheel=(.321*np.sin(2*p*v*4)+.191*np.cos(2*p*v*8)+.329*rattle(t,97,149))*(.497+.503*np.cos(2*p*v)**6)
+ core=wheel+rattle(t,2600,1587)*.237*np.power(.5+.5*np.sin(v*2*p),9)+rattle(t,221,559)*.07
+ fx(.0,norm(core),.109,-.171)
+ fx(.0,norm(core),.078,.073)
+ fx(.033,gear(.27),.23,.11,.413)
+ # Cutout percussion is part of the melody. The four notes match the lesson.
+ def pop(at,n,l=.7,v=.239,bell=True):
+  t=times(l)
+  f=hz(n)
+  u=2*p*f*t+.0093*np.sin(t*7*p)+.167*np.sin(t*.7*p)
+  z=np.sin(u)+np.sin(2*u)*.247+np.sin(3*u)*.067
+  if bell:
+   z+=.617*np.sin(u*2.005)*np.exp(-t*17)+.316*np.sin(3.89*u)*np.exp(-t*11)
+  else:z+=np.sin(u*.502)*.33
+  z*=envelope(t,5.31/l,448 if bell else 76)
+  z+=norm(rattle(t,1093,1142))*envelope(t,96,967)*.238
+  d.score(at,norm(z),v,(n-70)*.007,.173)
+ def jingle(at,b=0):
+  for i,(n,l) in enumerate([(72,1),(69,1),(67,1),(64,2),(67,2),(69,2),(72,4)]):
+   u=at+[0,.25,.5,.75,1.19,1.72,2.26][i]
+   pop(u,n+b,.45*l,.201)
+   if i in [0,3,4,6]:pop(u,n+b+12,.31*l,.066)
+  for i,n in enumerate([48,55,53,55,48]):
+   u=at+i*.563
+   pop(u,n+b,.899,.112,False)
+   pop(u+.242,n+12+b,.483,.077,False)
+ jingle(.326)
+ for i,n in enumerate([(72,64),(69,65),(67,64),(64,60),(59,55),(60,55)]):
+  for j in [0,1]:pop(3.722+i*.244,n[j],1.41,.105-.044*j)
+ fx(.823,grind(.781,146),.163,-.118,.133)
+ fx(1.252,metal(401,.6,.47,.57),.117,.047,.163)
+ fx(4.987,air(1.67,746,.39),.212,-.139,.146)
+ # Wooden heels on the miniature floor
+ for i in range(7):
+  a=5.869+i*.466
+  fx(a,boom(.21,266),.221,-.116,.179)
+  fx(a+.012,metal(918,.5,.117,.33),.116,-.091,.07)
+ # Storm on a tin tray. A harmless stage thunder-sheet.
+ fx(5.57,air(8.741,716,.431),.306,.117,.231)
+ fx(7.5,air(7.037,1396,.46),.231,-.23,.211)
+ fx(8.856,clang(71,1.417),.217,.171,.314)
+ fx(9.488,grind(.64,411),.113,-.2,.231)
+ fx(10.641,boom(1.924,141),.167,.142,.323)
+ for i,n in enumerate([64,67,72,69,76,79]):
+  pop(10.049+i*.443,n,.79,.111,False)
+ fx(12.811,air(3.549,1321,.853),.261,.321,.387)
+ for i in range(4):
+  fx(13.503+i*.569,air(.641,271,.737),.289-i*.03,.116,.2)
+ jingle(15.168)
+ d.ring(19.024,.837,.238,.111,3811)
+ fx(20.087,gear(.196),.171,-.089,.123)
+ fx(20.349,metal(418,.87,.461),.113,.12,.091)
+ fx(23.766,metal(211,.52,.151),.147,-.12,.1)
+ rabbit(d,23.914,.131)
+ fx(27.864,gear(.25),.095,.0,.3)
+ # The character exits without her footsteps.
+ fx(28.382,grind(1.45,211),.197,-.229,.33)
+ fx(29.457,air(4.841,783),.281,.244,.197)
+ for j in range(5):pop(29.838+j*.763,[69,65,64,60,54][j],1.838,.072,False)
+ fx(31.635,grind(2.778,521),.111,.166,.161)
+ fx(32.309,air(5.861,1026),.439,-.061,.215)
+ fx(33.995,beads(2.49,214,True),.24,.073,.239)
+ fx(34.718,boom(2.647,73),.374,.117,.34)
+ fx(35.1,air(3.736,246,.284),.317,.0,.124)
+ fx(38.285,grind(.291,154),.213,.0,.13)
+ fx(38.527,boom(.735,121),.423,.061,.26)
+ fx(38.59,metal(569,.811,.35,.671),.153,.039,.273)
+ fx(39.556,air(1.354,1621),.103,-.117,.109)
+ fx(40.654,gear(.239),.121,.041,.124)
+ fx(41.104,metal(519,.673,.64),.146,-.151,.212)
+ jingle(41.784)
+ for j,n in enumerate([67,72,74,76,77,74,71,67,72]):
+  pop(44.887+j*.357,n,.561 if j<8 else 1.32,.176)
+  if j%2==0:
+   pop(44.887+j*.357,48+j%6,1.261,.126,False)
+   pop(44.887+j*.357,64 if j==8 else 60,1.47,.076)
+ fx(49.428,gear(.164),.299,.0,.38)
+ fx(49.509,boom(.49,198),.241,-.151,.09)
+ fx(50.36,metal(617,.81,.489),.147,.104,.573)
+ fx(50.514,breath(.882,True,False),.111,-.05,.132)
+ for at,id in [(1.741,'psaBell'),(6.01,'psaGirl'),(11.235,'psaBench'),(15.629,'psaSafe'),(20.808,'psaWhere'),(24.761,'homeAnswer'),(28.274,'psaAfter'),(35.638,'psaNoreturn'),(40.819,'psaLock'),(44.377,'psaWave')]:
+  d.vocal(at,id,1.077 if id in ['homeAnswer','psaWhere'] else .989,.0,.76 if id in ['homeAnswer','psaWhere'] else .421,.076)
+ d.automate('scene',[(0,1),(1.331,.813),(19,.975),(23.816,1.176),(24.618,.7),(29,1),(35.294,1),(35.67,.542),(38.176,.7),(38.543,1),(48,1),(49.478,1.3),(49.731,.23),(50.148,.731),(51.413,.62),(52,0)])
+ d.end(.944)
+
+if __name__=='__main__':
+ for n in sys.argv[1:] or ['eye']:globals()[n]()

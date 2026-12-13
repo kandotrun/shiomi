@@ -1,0 +1,77 @@
+// Record controller input, never set coordinates while playing a route.
+import {connect} from '../src/play/director.js'
+import {tester} from './move.mjs'
+import {strict as assert} from 'node:assert'
+const routes={}
+export function walk(id,steps,cp,starting=0){
+ routes[id+(!starting?'':'_'+starting)]=(fps=60,assist=false)=>{
+  const a=tester(id,starting,fps,assist),{s,P,result,go,aim,once,pause,hop}=a
+  const use=(axis,sign,target,spec={})=>go(p=>(p[axis]-target)*sign>=0,spec)
+  function exec(code){
+   for(const row of code){
+    if(Array.isArray(row)){aim(...row);continue}
+    const [op,ch]=row,spd=ch==='+'?1:-1
+    if(op===':')s.flags[row.slice(1)]=true
+    else if(op==='_')delete s.flags[row.slice(1)]
+    else if(op==='#'){connect(s,s.link?null:row.slice(1)||'home');pause(.068)}
+    else if(op==='x'||op==='z')use(op,spd,Number(row.slice(2)),row.includes('d')?{duck:true}:{})
+    else if(op==='j')hop()
+    else if(op==='w')pause(Number(row.slice(1))||.231)
+    else if(op==='c')once({slide:true,duck:true})
+    else if(op==='d')use(ch,row[2]==='+'?1:-1,Number(row.slice(3)),{duck:true})
+    else if(op==='a')aim(...JSON.parse('['+row.slice(1)+']'))
+    else if(op==='p')pause(Number(row.slice(1))||.721)
+    else throw Error(row)
+   }
+  }
+  exec(steps.trim().split(/\s+/))
+  if(s.safe?.[id]!==cp)throw Error('expected cp'+cp+' '+JSON.stringify(result()))
+  return a
+ }
+}
+walk('post',`
+a0,10 z+9.38 w a5.39,10.2 x+2.62 j x+4.82 w
+a5.34,22 z+11.88 j z+16.48 j z+19.26 j z+26.41 j z+28.88 w
+a-9.25,29.434 x-3.33 j x--.059 c dx--2.179 x--3.41 j x--8.31 w
+a-8.818,10.41 z-27.28 j z-22.23 j z-19.327 j z-15.451 j z-10.72 w
+`,10)
+walk('school',`
+:playedChime #post a3.362,38 z+14.002 j z+20.583 j z+25.203 j z+27.081 j z+29.507 w
+# a3.11,37 z+31.829 j z+36.013 w a-4.206,36.455 x--3.651 w
+:pickedUp #post a-4.091,13.562 z-34.703 j z-27.861 j z-21.181 j z-17.349 c dz-15.127 z-10.804 w.75
+`,8,1)
+walk('harbor',`
+:embark a5.153,15.535 z+14.721 j z+21.482 j z+26.603 j z+30.003 j z+34.173 w a-6,34.545 x-4.217 j x-.55 w
+:piloted #post a-5.892,34.543 x--5.487 w a-5.826,12 z-33.489 c dz-30.41 z-28.156 j z-21.973 j z-15.817 j z-8.548 w
+`,3,2)
+walk('studio',`
+:lightsOn a4.814,17 z+6.15 j z+9.373 j z+11.971 j z+14.669 c dz+16.18 z+16.854 w
+a-0.71,16.883 x-4.262 j x-1.031 w
+:flown a0.23,21 z+18.92 w a-5.121,18.17 x--4.196 w
+:cuedReturn #school a-4.817,7 z-18.832 j z-12.488 j z-10.127 j z-5.797 w
+`,6,1)
+walk('air',`
+:tested #bell a4.936,17 z+5.785 j z+11.091 j z+15.490 w
+# a4.936,30 z+16.945 j z+22.259 j z+26.373 w
+a-4.936,26.514 x-2.646 j x--1.37 w
+:stopped a-4.936,26.514 x--4.476 w
+a-4.936,16 z-25.148 j z-19.926 j z-15.804 w
+#bell a-4.956,4 z-14.497 j z-9.066 j z-4.783 w
+`,7,1)
+walk('duct',`
+:alarms a1.721,3 z-41.834 j z-35.852 c dz-33.78 z-31.663 w
+#air a1.719,4 z-28.813 j z-23.337 j z-17.273 j z-12.886 j z-4.625 w
+`,5,3)
+// end routes
+export {routes}
+if(process.argv[1]?.endsWith('/routes.mjs')){
+ let fails=0
+ for(let [id,test] of Object.entries(routes)){
+  if(process.argv.length>2&&!process.argv.includes(id))continue
+  for(let k of (process.env.ONCE?[60]:[60,90,144,30,24,15,10]))for(let choice of (process.env.ONCE?[false]:[false,true])){
+   try{let a=test(k,choice);console.log(id,k,choice,a.result().where,k===60&&!choice?a.result().log:'ok')}
+   catch(e){console.log(id,k,choice,e.message.slice(process.env.ONCE?0:-137));fails++}
+  }
+ }
+ if(fails)process.exitCode=1
+}

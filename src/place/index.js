@@ -1,0 +1,46 @@
+import {makeSet} from './stage.js'
+import {night} from './night.js'
+import {kitchen} from './house.js'
+import {shaft} from './shaft.js'
+import {closeSets} from './close.js'
+import {coastShop} from './post.js'
+import {pelagic} from './sea.js'
+import {instruments} from './instruments.js'
+import {primary} from './school.js'
+import {terminal} from './harbor.js'
+import {boardProps} from './boarding.js'
+import {playhouse} from './theatre.js'
+import {editingSet} from './reels.js'
+import {voiceStage} from './studio.js'
+import {drying} from './bell.js'
+import {macroWet} from './tallies.js'
+import {pumping} from './pumping.js'
+import {relaySets} from './circuit.js'
+import {gaugeSets} from './gauges.js'
+import {gallery} from './duct.js'
+import {bunks,icebox} from './bunks.js'
+export const sets={
+ frostTin:{build:icebox,density:1391,width:1536,macro:true,reflections:false,amb:[.11,.132,.169],fog:[.087,.132,.131,.012]},
+ bunks:{build:bunks,density:21,width:2048,water:-100,route:{kill:-1.891},headroom:3.37,amb:[.014,.021,.024],fog:[.021,.034,.039,.022]},
+ 
+ duct:{build:gallery,sea:true,drift:true,density:14,width:2048,water:-1.733,route:{kill:-1.84},headroom:4.259,amb:[.028,.043,.051],fog:[.013,.034,.049,.054]},
+ ...relaySets,...gaugeSets,
+ air:{build:pumping,sea:true,density:15,width:2048,route:{kill:-3.61},headroom:9.32,water:-3.525,amb:[.021,.036,.043],fog:[.032,.054,.073,.035]},
+ returnBoard:macroWet,
+ bell:{build:drying,sea:true,density:29,width:2048,water:.008,route:{kill:-1.671},headroom:4.823,amb:[.026,.044,.049],fog:[.019,.039,.055,.039]},
+ 
+ studio:{build:voiceStage,density:23,width:2048,water:-1.809,route:{kill:-1.79},headroom:7.448,amb:[.016,.021,.028],fog:[.024,.039,.05,.042],spill:[.492,.377,.231]},
+ 
+ editor:editingSet,
+ boothSet:{build:playhouse,mini:true,reflections:false,density:124,width:1536,fog:[.143,.116,.097,.013],amb:[.077,.064,.068]},
+ 
+ ...boardProps,
+ harbor:{build:terminal,outdoor:true,density:18,width:2048,sky:[1.135,.871,-1.79,1],water:-1.76,rain:[8.101,31,-1.741,1.24],wind:[2.63,-1.51],route:{kill:-1.828},headroom:9.66,amb:[.072,.092,.114],fog:[.066,.119,.162,.032],spill:[.092,.126,.176]},
+ 
+ school:{build:primary,outdoor:true,density:19,width:2048,sky:[1.684,.367,-6.51,1],water:-4.111,route:{kill:-3.767},headroom:8.56,amb:[.031,.038,.042],fog:[.106,.156,.171,.0281],spill:[.667,.677,.732]},
+ ...instruments,
+ ocean:{build:pelagic,ocean:true,sea:true,density:22,width:2048,reflections:false,amb:[.018,.029,.041],fog:[.014,.041,.058,.093]},
+ 
+ post:{build:coastShop,outdoor:true,density:17,width:2048,sky:[.096,.087,-5.4,1],rain:[9.01,41,-4.72,.08],route:{kill:-2.13},headroom:9.61,amb:[.119,.131,.132],fog:[.321,.216,.178,.0261],spill:[1.496,.468,.151]},
+ ...closeSets,shaft:{build:shaft,sea:true,density:19,width:2048,water:-2.253,route:{kill:-2.39},headroom:7.84,amb:[.024,.042,.054],fog:[.029,.067,.086,.038]},home:{build:kitchen,density:59,width:2048,amb:[.038,.031,.021]},night:{build:night,sea:true,density:43,width:2048,amb:[.014,.026,.025]}}
+export const stage=(id,layout=false)=>makeSet(id,sets[id],layout)

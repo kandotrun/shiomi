@@ -1,0 +1,166 @@
+import {inspect,propStage} from './closeup.js'
+import {Renderer,camera} from './render.js'
+import {clamp,PI,sin,cos,lookDir,lookAt,smooth,angleDiff,blend,mix,floor,round,min,max,abs,sqrt,hypot} from '../core/math.js'
+import {playerAt,layout,side,farSide} from '../play/space.js'
+import {$,popup} from '../interface/common.js'
+
+const prints=Array.from({length:8},(_,j)=>['night',.038+.082*(j%2)-.168*floor(j/2),.261+.315*j,j%2,2.993])
+ .concat(Array.from({length:7},(_,j)=>['home',-.112+.099*(j%2)-.106*floor(j/2),.287+.408*j,j%2,0]))
+const radians=d=>d*PI/180
+export class Lens{
+ constructor(game){
+  this.game=game
+  this.t=0;this.queued=false
+  this.quality=0
+  this.auto=0;this.frames=[];this.tick=0;this.cam=null;this.open=1;this.fov=64
+  this.wave=[100,100,0,0];this.lastWave=this.wave
+  this.lastDraw=0;this.ready=false;this.hidden=0;this.override=false
+ }
+ async init(){
+  let canvas=$('world')
+  this.renderer=new Renderer(canvas,{quality:this.setting()})
+  canvas.addEventListener('webglcontextlost',e=>{
+   e.preventDefault();this.game.autosave()
+   this.game.fatal(Error('映像が途切れました。記録から再開できます。'))
+  })
+  let meter=document.querySelector('#loading .track i')
+  await this.renderer.init(v=>{meter.style.width=Math.floor(v*88)+'%'})
+  await this.load('night','home');this.ready=true
+  meter.style.width='100%'
+  this.render(.01,true)
+  $('loading').className='dismiss'
+  window.setTimeout(()=>{if($('loading').classList.contains('dismiss'))$('loading').hidden=true},520)
+ }
+ setting(){
+  let q=this.game.options.quality
+  return q==='high'||q==='ultra'?0:q==='normal'?1:q==='low'?2:clamp(this.auto+this.quality,0,2)
+ }
+ async load(a,b){
+  let render=this.renderer
+  let n=this.loading=(this.loading||0)+1
+  const [first,second]=await Promise.all([render.load(a),b?render.load(b):null])
+  if(n!==this.loading)return
+  this.a=first;this.b=second
+  render.prune([a,b])
+  this.skip=7;this.frames=[];this.refresh=true
+ }
+ select(s){
+  if(s.room===this.b?.id)[this.a,this.b]=[this.b,this.a]
+  if(!s.link)this.b=null
+  this.open=s.link?1:0
+ }
+ disturb(x,z,f){
+  this.lastWave=this.wave;this.wave=[x,z,0,f]
+ }
+ size(ratio){
+  let q=this.setting(),W=innerWidth,H=innerHeight
+  if(ratio){W=min(W,ratio*H);H=W/ratio}
+  const ultra=this.game.options.quality==='ultra'
+  let density=ultra?min(2.3,max(1.36,devicePixelRatio||1)):min(devicePixelRatio||1,[1.82,1.33,1.11][q])
+  let limit=(ultra?8300000:[3870000,1630000,829000][q])*
+    (this.game.options.quality==='auto'&&this.auto>2?.64:1)
+  let scale=min(density,sqrt(limit/(W*H)))
+  if(typeof __TEST__!=='undefined'&&__TEST__&&window.__scale)scale=window.__scale
+  const w=max(16,round(W*scale)),h=max(16,round(H*scale))
+  let primary=this.game.options.quality
+  if((primary==='high'||ultra||primary==='auto'&&this.boost)&&!this.renderer.hd&&!this.renderer.pendingHD&&!this.renderer.failedHD){
+   this.renderer.highDetail().then(ok=>{if(!ok)popup('高精細素材の読み込みに失敗しました。標準の素材で続けます。');this.refresh=true})
+  }
+  this.renderer.resize(w,h,q)
+  this.aspect=w/h
+ }
+ performance(dt){
+  let g=this.game
+  if(this.skip){this.skip--;return}
+  if(g.options.quality!=='auto'||!g.s||g.blocked||g.busy||dt<=0||dt>.71)return
+  this.frames.push(dt)
+  if(this.frames.length<68)return
+  let median=this.frames.sort((a,b)=>a-b)[34]
+  if(median<.027&&this.auto===0)this.boost=true
+  if(median>.043&&this.auto<3){this.auto++;this.skip=20}
+  this.frames=[]
+ }
+ hero(){
+  let motion=this.game.options.noMotion?0:1,t=this.t,aspect=this.aspect
+  let portrait=smooth(1.32,.51,aspect)
+  let p=[-1.11+portrait*.43+sin(t*.197)*.046*motion,1.236+portrait*.111+.024*cos(t*.357)*motion,3.703+sin(t*.224)*.066*motion+portrait*.28]
+  let cam=camera(p,.049-portrait*.207+.016*cos(t*.14)*motion,-.106+portrait*.028+.013*sin(t*.253)*motion,radians(57.5+portrait*25),aspect)
+  return {cam,o:{time:t,exposure:.881*this.game.options.light,open:1,boat:[.463,1.559],feet:prints,ripple2:[.463,1.559,(t+.56)%2.69,.76]}}
+ }
+ play(dt){
+  let g=this.game,s=g.s,t=this.t,p=s.player,r=side(s),o=g.options,a=s.ambient,flags=s.flags
+  let bob=g.input.run||g.running?1.25:1
+  const walk=g.stride||0,amp=o.noMotion?0:(g.bounce||0)*bob
+  let x=p.x+cos(p.yaw)*sin(walk*PI)*.018*amp
+  let y=p.y+sin(walk*PI*2+.84)*.018*amp+(o.noMotion?0:.004)*sin(t*2.179)
+  let z=p.z-sin(p.yaw)*sin(walk*PI)*.018*amp
+  let m=p.legs,weight=o.noMotion||!m?0:1
+  this.sprint=mix(this.sprint||0,g.running?1:0,1-Math.exp(-dt*6.72))
+  let f=this.fov+weight*(this.sprint*3.47+(m?.slide?1.82*smooth(0,.321,m.slide):0))
+  let tall=smooth(1.25,.422,this.aspect)
+  let bank=weight*((m?.lean||0)*.61+sin(walk*PI+.373)*.0065*amp)
+  let nod=weight*(-.221*(m?.land||0)-.029*(m?.hand||0)+.0027*cos(walk*PI*2)*amp)
+  let cam=camera([x,y,z],p.yaw,p.pitch+nod,radians(f+tall*21),this.aspect,.036,67,bank)
+  let fear=g.fear||0,lights={},wet=s.tide
+  if(!flags.powerOn)lights.night=.79
+  if(flags.firstCall&&!flags.ship)lights.night=.871+.044*cos(t*.711)
+  let current=s.link&&this.open>.03
+  let hook={[s.room]:!!current,[s.link]:!!current}
+  if(flags.up)hook.home=true
+  let desk={flags,time:t,open:this.open,placed:!!flags.placed,offhook:hook,simmer:!flags.noSteam,lamp:(s.lamp&&flags.adult)?1:0,exposure:.881*o.light,water:wet,light:lights,
+   ripple:this.wave,ripple2:this.lastWave,feet:a.feet,alpha:g.alpha??1,fear:o.noMotion?fear*.15:fear,
+   surface:wet[r],under:g.under||0}
+  if(a.boat!==undefined&&!s.items.some(i=>i.id==='ship')&&s.chapter===1){
+   let d=smooth(.2,3.271,a.boat)
+   desk.boat=[.373*d+.156*sin(PI*d),1.578*d+.109*(1-d)]
+  }
+  if(!p.child){
+   let q=p.legs
+   this.run=mix(this.run||0,(g.running?1:0)*(g.bounce||0),1-Math.exp(-dt*8))
+   desk.body={m:q,run:this.run,stride:g.stride,flash:!!desk.lamp}
+  }
+  g.setDressing?.(desk)
+  return {cam,o:desk}
+ }
+ async examine(u){
+  this.scope=null;this.onStand=true;this.refresh=true
+  const id=propStage(u)
+  if(!id)return
+  const serial=this.loading
+  const active=()=>u===this.game.tool&&this.game.modal&&serial===this.loading
+  try{
+   let shape=await this.renderer.load(id)
+   if(!active())return
+   this.scope={u,shape}
+   this.refresh=true
+   this.render(.001,true)
+   $('action').classList.remove('acquiring','blind')
+  }catch(err){
+   if(!active())return
+   console.warn('Closeup:',err)
+   $('action').className='blind'
+   this.scope=null;this.refresh=true
+  }
+ }
+ render(dt,force=false){
+  if(this.game.cinema?.active){this.game.cinema.paint(force);return}
+  if(!this.ready||!this.a||document.hidden)return
+  if(typeof __TEST__!=='undefined'&&__TEST__&&window.__freeze&&!force)return
+  const g=this.game
+  if(g.busy&&!force)return
+  const menu=!g.s,paused=!menu&&g.paused
+  this.t+=paused?0:dt
+  if(!paused){this.wave[2]+=dt;if(this.lastWave!==this.wave)this.lastWave[2]+=dt}
+  const skip=Date.now()-this.lastDraw
+  const close=this.scope&&g.tool===this.scope.u&&g.modal&&propStage(g.tool)
+  let target=paused?1573:menu?35:close?(this.onStand?0:163):g.modal?411:0
+  if(skip<target&&!force&&!this.refresh)return
+  this.lastDraw=Date.now();this.refresh=false
+  this.size()
+  let {cam,o}=menu?this.hero():close?inspect(this,dt):this.play(dt)
+  this.cam=cam
+  o.temporal=g.options.temporal&&!g.modal&&!paused
+  this.renderer.draw(cam,close?this.scope.shape:this.a,close?null:this.b,o)
+  if(!menu&&!paused)g.hud.update(cam,dt)
+ }
+}

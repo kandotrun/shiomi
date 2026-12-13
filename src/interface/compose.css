@@ -1,0 +1,70 @@
+/* Japanese master typography. The character cell is isotropic at any display size.
+   Use actual font weights, keep the notebook stationary after the page turn. */
+html{font-synthesis:none;text-size-adjust:100%;-webkit-text-size-adjust:100%;line-break:strict;word-break:normal;overflow-wrap:break-word}
+button,body,h1,h2,h3,p,span{font-stretch:normal}
+.cover .inscription{--size:min(13.53vh,10.7vw);display:flex;height:auto;flex-direction:column;align-items:center;gap:.115em;top:8.44%;left:10.34%;width:1em;font:normal var(--size)/1.064 var(--min);letter-spacing:0;filter:drop-shadow(.017em .026em .056em #000);color:#f5f2e7}
+.inscription span{position:relative;text-align:center;display:block;white-space:nowrap;text-shadow:0 0 .32em #dbe9e92b}
+.inscription span:nth-child(1){color:#f4f3e9}
+.inscription span:nth-child(2){margin-top:-.076em}
+.inscription span:nth-child(3){font-size:.698em;line-height:1.17;margin-top:-.05em}
+.inscription span:nth-child(4){margin-top:-.011em}
+.cover nav{gap:clamp(38px,5.318vw,144px)}
+.reelList{font-size:clamp(17px,2.47vmin,36px)}
+.reel{letter-spacing:.164em}
+.pauseList .reel{letter-spacing:.116em}
+.reel small{letter-spacing:.076em}
+.breaking{letter-spacing:.061em}
+.warningSlate{letter-spacing:.079em}
+.pocketTitle{font:9vmin/1 var(--min);writing-mode:vertical-rl;letter-spacing:.18em;color:#f5f0df}
+.slate h2{letter-spacing:.177em;padding-left:.177em;text-wrap:balance}
+.slate p,.slate .season{letter-spacing:.098em;text-wrap:balance}
+#caption .speech{letter-spacing:.035em;max-width:min(90vw,38em);line-height:1.66;font-size:calc(var(--caption)*clamp(18px,2.77vmin,40px))}
+#caption .speech>div{padding:.19em 1.55em .412em;text-wrap:balance}
+#caption .speaker{font:normal .748em/1.5 var(--min);color:#fff0d9;letter-spacing:.091em;margin-left:.091em}
+#keys,#prompt{letter-spacing:.047em}
+#loc,.notice{letter-spacing:.085em}
+.evidence p,.manual .instruction{font-size:clamp(16px,2.13vmin,29px);letter-spacing:.033em;line-height:1.925;text-align:start}
+.evidence h2{letter-spacing:.097em}
+.evidence .source{letter-spacing:.046em}
+.desc,.choice p,.settings label,.tag{letter-spacing:.053em}
+.deskBook{transform:none;font-size:clamp(15px,min(1.61vw,2.529vh),30px)}
+.folioWrap{filter:none}
+.sheets{font-family:Klee,var(--min);line-height:1.64;letter-spacing:.015em;inset:10.1% 8.75% 13%}
+.leaf{padding:.21em .23em .21em .16em}
+.leaf header{gap:.29em}
+.leaf header span{font-size:.783em;letter-spacing:.035em}
+.leaf h2{font:1.096em/1.45 var(--min);letter-spacing:.016em}
+.leaf h3{font-size:1.117em;color:#762415}
+.leaf p{font-size:1.02em;line-height:1.762;letter-spacing:0}
+.scribble,.redink,.handnote,.leaf .lineDigits,.quoted{font-weight:400}
+.handnote{transform:none;color:#3e3931}
+.redink{font-family:Klee,var(--min);font-size:.986em}
+.nib{height:2.19em;line-height:2.114}
+.ribbon{font-size:max(13px,.798em);letter-spacing:.022em}
+.belowBook{letter-spacing:.068em;font-family:var(--goth);font-size:max(12px,.716em)}
+@media (max-width:870px),(max-height:583px){
+ .deskBook{font-size:clamp(12px,min(1.8vw,2.83vh),16px)}
+ .leaf p{line-height:1.59}.leaf header span{display:none}
+ .ribbon{font-size:.834em;height:3.36em}
+}
+@media (orientation:portrait){.cover .inscription{--size:min(10.5vh,18vw)}.cover nav{gap:.32em}}
+@media(max-height:492px){.reelList{font-size:clamp(13px,3.8vh,18px)}}
+
+/* Prefer the player's own Japanese system faces. No proprietary font is shipped. */
+:root{
+ --min:"Hiragino Mincho ProN","ヒラギノ明朝 ProN","Hiragino Mincho Pro","ヒラギノ明朝 Pro",Mincho,"Yu Mincho",serif;
+ --goth:"Hiragino Sans","ヒラギノ角ゴシック","Hiragino Kaku Gothic ProN","ヒラギノ角ゴ ProN",MizuGothic,"Yu Gothic",sans-serif;
+ --hand:"Hiragino Sans","ヒラギノ角ゴシック","Hiragino Kaku Gothic ProN","ヒラギノ角ゴ ProN",Klee,var(--min)
+}
+#caption .speech{font-family:var(--goth);font-weight:400;letter-spacing:.021em;line-height:1.637;max-width:min(89vw,37.1em)}
+#caption .speaker{font-family:var(--goth);font-weight:500;font-size:.71em;letter-spacing:.067em}
+#caption .speech>div.effect{font-family:var(--min);font-size:.921em}
+#keys,#prompt,#callStatus small,#loc,.notice,.belowBook,.speaker,.manual .instruction{font-family:var(--goth);font-weight:400}
+.sheets,.leaf h3,.nib,.redink,.ribbon,.leaf .handnote,.pencil{font-family:var(--hand)}
+.sheets{font-size:.953em}
+.leaf h2{font-size:1.183em}
+.leaf h3{font-size:1.044em}
+.quoted,.scribble,.handnote{font-weight:400}
+.mounted figcaption,.handnote,.leaf .lineDigits,.scribble{font-family:var(--min)}
+
+.heavyStep{font:400 .96em/1.62 var(--min);letter-spacing:.081em;color:#e9e8dfde;text-shadow:0 0 .43em #070d0d,0 .07em .25em #000;animation:enter .218s ease-out}

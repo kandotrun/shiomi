@@ -1,0 +1,88 @@
+import {mat4,mat,pose,pt,PI,TAU,half,sin,cos,rand,clamp,max,min,X,Y,Z,zero} from '../core/math.js'
+import {boardingParts,boardingMotion} from '../place/boarding.js'
+import {harborParts} from '../place/harbor.js'
+import {schoolParts} from '../place/school.js'
+import {phaseTravel} from '../play/phase.js'
+import {M,lamp,solid,trace,decal} from './mesh.js'
+import {doorLeaf} from '../place/fittings.js'
+import {boat,receiver,stool,cordOn,cordOff} from '../place/objects.js'
+import {P} from '../place/type.js'
+import {hands} from './body.js'
+import {instrumentMotion,instrumentParts} from '../place/instruments.js'
+import {closeMeshes,closeParts} from '../place/close.js'
+import {diverMeshes,bellman} from '../cinema/bellman.js'
+import {puppetMeshes,puppetShow} from '../cinema/puppets.js'
+import {theatreParts} from '../place/theatre.js'
+import {editMeshes,editMotion} from '../place/reels.js'
+import {studioParts,castDolls} from '../place/studio.js'
+import {tallyParts,tallyMotion} from '../place/tallies.js'
+import {pendant} from '../place/bell.js'
+import {airParts,pistonShow} from '../place/pumping.js'
+import {traceMotion,relayParts} from '../place/circuit.js'
+import {gaugeMotion,gaugeParts} from '../place/gauges.js'
+import {driftParts,estuary} from '../place/littoral.js'
+import {bunkParts,talkThrough} from '../place/bunks.js'
+import {passageParts} from '../place/duct.js'
+export const parts={...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+ bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
+ receiver,boat,stool,
+ sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
+ cord:cordOn,shortcord:cordOn,loose:cordOff,
+}
+for(let j=0;j<4;j++){
+ parts['foot'+j]=g=>g.print(0,0,0,j<2?.214:.269,.347,M(32+(j<2?P.bare:P.boot),0xffffff,1,.158,.23,0,5),j%2?X:[-1,0,0],[0,0,-1])
+}
+function offset(m,p,y=0,x=0,z=0,s=1){return pose(p,y,x,z,s,mat4.clone(m))}
+export function animate(g,i,opt){
+ let a=[],t=opt.time||0,open=opt.open??0,up=opt.offhook?.[g.id]??(open>0),k=g.id==='home',w=opt.water?.[g.id]??g.water
+ const obj=(mesh,matrix,ex)=>a.push({mesh,matrix,...ex})
+ for(let a of opt.extra||[])if(a.room===g.id)obj(a.mesh,pose(a.p,a.yaw,a.pitch,a.roll,a.size),a.flags)
+ for(let l of g.phases){
+  if(!l.mesh)continue
+  let n=phaseTravel(l.test,opt.flags,open)
+  if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
+ }
+ if(g.def.macro){traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ for(let {id,mesh,matrix:m} of g.actors){
+  if(id.startsWith('glass')||id==='hisPhoto'&&opt.flags?.photograph)continue
+  if(id==='wirePair'){talkThrough(obj,m,opt);continue}
+  if(id.startsWith('classRing')){
+   let i=Number(id.slice(9))
+   const p=opt.paging||0
+   let active=i===12?opt.raised:(!opt.flags?.secondAnswer||i!==(opt.quietDesk||0))&&(opt.flags?.pickedUp||p>i)
+   let w=active?Math.min(1,(p>i?(p-i)*2:1)):0
+   w=w*w*(3-2*w)
+   obj(mesh,offset(m,[.022*w,.151*sin(w*PI)-.116*w,.238*w],-.419*w,.252*w,1.97*w))
+  }else if(id==='pendant'){
+   let t=opt.chain||0
+   obj(mesh,offset(m,[0,0,0],0,-.19*sin(t*3.827)*Math.exp(-.286*t),.75*sin(t*3.827)*Math.exp(-.214*t)))
+  }else if(id==='hook'){
+   if(!up)obj(mesh,opt.cradle?offset(m,[0,opt.cradle,.0],0,0,opt.cradle*2):m)
+   else if(!k)obj(mesh,offset(m,[-.05,-.107,.462],.323,.718,.017))
+  }else if(id==='cord'){
+   if(!up||mesh==='shortcord')obj(mesh,m)
+   else obj('loose',m)
+  }else if(id==='hatch'){
+   if(!i&&open<.999)obj(mesh,offset(m,[0,open*2.48,0]))
+  }else if(id==='step'){
+   let p=opt.placed?g.points.placed:null
+   obj(mesh,p?pose(p,.16):m)
+  }else obj(mesh,m)
+ }
+ pistonShow(g,obj,opt)
+ puppetShow(g,obj,opt)
+ castDolls(g,obj,opt)
+ if(!i&&!g.def.mini&&g.id!=='night'&&!g.actors.some(q=>q.id==='hatch')&&open<.999)obj(g.isSea?'bulkhead':'shutter',pose([0,2.48*open,.021]))
+ if(opt.boat&&g.id==='night'){
+  let [x,z]=opt.boat
+  obj('boat',pose([x,max(.003,w)+sin(t*3)*.004,z],-.516+sin(t*.7)*.09,.054*sin(t*1.88),.043*sin(t*2.03)))
+ }
+ for(let d of opt.divers||[])if(d.room===g.id)bellman(obj,d,t)
+ for(let f of opt.feet||[])if(g.id===f[0]){
+  let [_,x,z,n,r=0]=f
+  obj('foot'+n,pose([x,k?.082:.002,z],r),{noShadow:true,noMirror:true})
+ }
+ estuary(g,obj,opt)
+ for(let part of g.actors)if(part.id.startsWith('glass'))obj(part.mesh,part.matrix,{translucent:true,noShadow:true,noMirror:true})
+ return a
+}

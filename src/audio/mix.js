@@ -1,0 +1,494 @@
+import {TAU,PI,sin,cos,rand,clamp,mix,dist,hypot,min,max,dot,sub,norm} from '../core/math.js'
+import {timing} from './timing.js'
+const r=rand(50177)
+const titles=['kitchen','depths','return','signal','quay']
+export class Sound {
+ constructor(){
+  this.cache=new Map()
+  this.id=0;this.options={volume:.78,score:.59,voices:1,effects:.83,mute:false}
+ }
+ start(opts){
+  if(this.ctx){
+   this.ctx.resume().catch(()=>{});this.set(opts);return
+  }
+  const Audio=window.AudioContext||window.webkitAudioContext
+  if(!Audio)return
+  const c=this.ctx=new Audio()
+  const out=this.bus(1,c.destination)
+  const limiter=c.createDynamicsCompressor()
+  limiter.threshold.value=-13;limiter.knee.value=13;limiter.ratio.value=5
+  limiter.attack.value=.004;limiter.release.value=.23;limiter.connect(out)
+  this.master=out
+  this.voice=this.bus(1,limiter);this.fx=this.bus(.84,limiter)
+  this.bed=this.bus(.72,this.fx)
+  this.score=this.bus(1,limiter)
+  this.room=c.createConvolver()
+  let ir=c.createBuffer(2,Math.floor(c.sampleRate*2.13),c.sampleRate)
+  for(let i=0;i<2;i++){
+   let data=ir.getChannelData(i)
+   for(let j=0;j<data.length;j++){
+    let t=j/c.sampleRate
+    data[j]=r(-1,1)*Math.exp(-t*4.03)*(t<.014?0:.92)
+   }
+  }
+  this.room.buffer=ir;this.room.connect(this.bus(.261,this.fx))
+  let white=this.white=c.createBuffer(1,Math.floor(c.sampleRate*5.11),c.sampleRate),data=white.getChannelData(0)
+  for(let i=0;i<data.length;i++)data[i]=r(-1,1)
+  this.set(opts)
+  this.environ={}
+  this.paused=false
+  this.ctx.resume().catch(()=>{})
+  this.tension=0
+ }
+ bus(v,out){
+  let b=this.ctx.createGain()
+  b.gain.value=v
+  if(out)b.connect(out)
+  return b
+ }
+ level(node,value,t=.053){
+  let p=node.gain,c=this.ctx.currentTime
+  p.cancelScheduledValues(c);p.setTargetAtTime(value,c,t)
+ }
+ set(opts={}){
+  Object.assign(this.options,opts)
+  if(!this.ctx)return
+  let o=this.options
+  this.level(this.master,o.mute?0:o.volume)
+  this.level(this.voice,o.voices)
+  this.level(this.fx,o.effects)
+  this.level(this.score,o.score*.47)
+ }
+ pause(flag){
+  this.paused=flag
+  if(!this.ctx)return
+  if(flag)this.ctx.suspend().catch(()=>{})
+  else this.ctx.resume().catch(()=>{})
+ }
+ pos(pan,out=this.fx,verb=.3){
+  let p=this.ctx.createStereoPanner?.()||this.bus(1)
+  if(out===this.fx&&this.cup){out=this.cup;verb=0}
+  if(p.pan)p.pan.value=clamp(pan,-1,1)
+  p.connect(out)
+  if(verb)p.connect(this.bus(verb,this.room))
+  return p
+ }
+ filter(type,f,q=1){
+  let n=this.ctx.createBiquadFilter()
+  n.type=type;n.frequency.value=f;n.Q.value=q
+  return n
+ }
+ getFile(k){
+  if(typeof __CAST__!=='undefined'&&!__CAST__&&/^(lines\/|index-)|-cast$/.test(k))return Promise.resolve(null)
+  if(this.cache.has(k))return this.cache.get(k)
+  const audio=this.ctx
+  const p=fetch('./assets/sounds/'+k+'.mp3').then(r=>{
+   if(!r.ok)throw Error(k)
+   return r.arrayBuffer()
+  }).then(bytes=>audio.decodeAudioData(bytes)).catch(()=>null)
+  this.cache.set(k,p)
+  if(this.cache.size>28)for(let old of this.cache.keys()){
+   if(old.startsWith('lines/')){this.cache.delete(old);break}
+  }
+  return p
+ }
+ preload(keys){
+  if(!this.ctx)return
+  for(let k of keys)if(k&&timing[k])this.getFile('lines/'+k)
+ }
+ async playMusic(track,how=.63){
+  if(!this.ctx||this.now===track)return
+  this.now=track
+  if(this.music){
+   this.level(this.music.volume,0,how)
+   this.music.node.stop(this.ctx.currentTime+max(.1,how*5))
+   this.music=null
+  }
+  if(!track)return
+  let buffer=await this.getFile(track)
+  if(!buffer||this.now!==track)return
+  let n=this.ctx.createBufferSource(),volume=this.bus(.001,this.score)
+  n.buffer=buffer;n.loop=true;n.connect(volume)
+  this.music={node:n,volume}
+  n.start();this.level(volume,.64,how)
+ }
+ stopVoice(){
+  if(this.lastCup){this.level(this.lastCup,0,.009);this.lastCup=null}
+  this.id++
+  if(this.v){
+   this.level(this.v.amp,0,.018)
+   try{this.v.node.stop(this.ctx.currentTime+.098)}catch{}
+   this.v=null
+  }
+  if(this.music)this.level(this.music.volume,.65,.58)
+ }
+ async slice(sample,offset=0,length=5){
+  if(!this.ctx)return
+  this.stopVoice()
+  const id=this.id,b=await this.getFile(sample)
+  if(id!==this.id||!b||offset>b.duration)return
+  const a=this.ctx,s=a.createBufferSource(),amp=this.bus(0,this.voice),now=a.currentTime
+  s.buffer=b;s.connect(amp)
+  const life=min(length,b.duration-offset)
+  amp.gain.setValueAtTime(0,now)
+  amp.gain.linearRampToValueAtTime(.768,now+.009)
+  amp.gain.setValueAtTime(.768,now+max(.01,life-.023))
+  amp.gain.linearRampToValueAtTime(0,now+life)
+  this.v={node:s,amp};s.start(now,offset,life)
+ }
+ async speak(key,filter='call',pan=0){
+  if(!this.ctx)return
+  this.stopVoice()
+  if(!timing[key])return
+  let id=this.id
+  let buffer=await this.getFile('lines/'+key)
+  if(!buffer||id!==this.id)return
+  let n=this.ctx.createBufferSource();n.buffer=buffer
+  const phone=filter==='call'||filter==='deep'
+  let pitch=filter==='deep'?.908:filter==='child'?1.049:1
+  n.playbackRate.value=pitch
+  let h=this.filter('highpass',phone?267:filter==='tape'?153:83,.57)
+  let l=this.filter('lowpass',phone?3270:filter==='tape'?5830:9691,.79)
+  let amp=this.bus(phone?.967:.847,this.pos(pan,this.voice,filter==='room'?.384:.107))
+  n.connect(h);h.connect(l);l.connect(amp)
+  if(phone){
+   let delay=this.ctx.createDelay(.5);delay.delayTime.value=filter==='deep'?.217:.039
+   l.connect(delay);delay.connect(this.bus(filter==='deep'?.416:.102,amp))
+   this.noise(.023,buffer.duration/pitch,0,1663,pan,.15,.72)
+  }
+  if(filter==='tape')this.noise(.028,buffer.duration,0,3920,pan,.12,.46)
+  if(this.music)this.level(this.music.volume,.19,.21)
+  this.v={node:n,amp};n.start(this.ctx.currentTime)
+  n.onended=()=>{if(this.id===id&&this.music)this.level(this.music.volume,.64,.7)}
+ }
+ tone(f,A,D,t=0,end=f,pan=0,shape='sine',attack=.005,verb=.36){
+  if(!this.ctx)return
+  const c=this.ctx,start=c.currentTime+t,o=c.createOscillator()
+  o.type=shape
+  o.frequency.setValueAtTime(f,start);o.frequency.exponentialRampToValueAtTime(max(5,end),start+D)
+  const b=this.bus(.00001,this.pos(pan,this.fx,verb))
+  b.gain.setValueAtTime(.00001,start);b.gain.linearRampToValueAtTime(A,start+min(D*.35,attack))
+  b.gain.exponentialRampToValueAtTime(.00001,start+D)
+  o.connect(b);o.start(start);o.stop(start+D+.01)
+ }
+ noise(A,D,t=0,f=1150,pan=0,verb=.37,q=1.17,attack=.004,fall=true){
+  if(!this.ctx)return
+  let c=this.ctx,n=c.createBufferSource(),start=c.currentTime+t
+  n.buffer=this.white;n.loop=true
+  let fil=this.filter('bandpass',f,q)
+  let b=this.bus(.00001,this.pos(pan,this.fx,verb))
+  b.gain.setValueAtTime(.00001,start)
+  b.gain.linearRampToValueAtTime(A,start+min(D*.6,attack))
+  if(!fall)b.gain.setValueAtTime(A,start+D*.91)
+  b.gain.exponentialRampToValueAtTime(.00001,start+D)
+  n.connect(fil);fil.connect(b);n.start(start,r(.01,3.02));n.stop(start+D+.01)
+ }
+ field(which,out,vol,freq,whichWave='bandpass',q=.78){
+  let c=this.ctx,b=this.bus(.0001,out)
+  if(whichWave==='sine'){
+   let h=c.createOscillator();h.frequency.value=freq;h.connect(b);h.start()
+  }else{
+   let h=c.createBufferSource(),f=this.filter(whichWave,freq,q)
+   h.buffer=this.white;h.loop=true;h.playbackRate.value=r(.76,1.112);h.connect(f);f.connect(b);h.start(0,r(0,1))
+  }
+  this.environ[which]={node:b,v:vol}
+ }
+ space(sea,mixWet=0,tension=0,flood=0,wide=false){
+  if(!this.ctx)return
+  if(!this.environ.motor){
+   this.field('motor',this.bed,.047,49.43,'sine')
+   this.field('beat',this.bed,.016,50.49,'sine')
+   this.field('air',this.bed,.086,582,'lowpass')
+   this.field('surf',this.bed,.158,169,'bandpass',.59)
+   this.field('closed',this.bed,.053,3147,'bandpass',1.08)
+   this.field('shore',this.bed,.062,4851,'bandpass',4.4)
+   this.field('out',this.bed,.047,1531,'bandpass',.76)
+   this.field('fear',this.bed,.063,37,'sine')
+   this.field('flood',this.bed,.37,378,'bandpass',.53)
+  }
+  let t=this.ctx.currentTime
+  if(this.last&&t-this.last<.235)return
+  this.last=t
+  const m=sea?1-mixWet*.21:mixWet*.24,w=1-m,sw=.81+.18*cos(t*.37)+.111*sin(t*.813)
+  const levels={motor:m,beat:m,air:m*sw,surf:sw*(wide?.9:m*.547),closed:m*.221,shore:w*(.38+.22*sin(5.6*t)),out:w*sw,fear:tension,flood:flood}
+  for(let [id,x] of Object.entries(levels)){
+   let n=this.environ[id];this.level(n.node,n.v*x,.37)
+  }
+  if(!this.drip||t>this.drip){
+   this.drip=t+r(2.336,6.11)
+   if(sea){
+    if(r()<.61)this.play('drip',r(-.8,.8),.394+r(0,.21))
+    else this.tone(r(103,111),r(.044,.071),r(2.18,4.127),0,92,r(-.61,.61),'sine',.33,1.83)
+   }else if(wide)this.play('bird',r(-.61,.61),.36)
+   else this.noise(.016,2.6,0,1611,r(-.61,.61),.193,.98,.84)
+  }
+ }
+ play(id,pan=0,gain=1){
+  if(!id||!this.ctx||this.options.mute)return
+  const tone=(f,a,d,t=0,to=f,v=.41,k='sine',attack=.005)=>this.tone(f,gain*a,d,t,to,pan,k,attack,v)
+  const hit=(a,d,f,t=0,v=.356,q=1.2,attack=.003)=>this.noise(gain*a,d,t,f,pan,v,q,attack)
+  const click=(t=0,v=1)=>{hit(.259*v,.089,1431,t);tone(670,.058*v,.162,t+.001,317);hit(.087*v,.044,4566,t+.011)}
+  const drop=(t=0,a=1)=>{
+   let p=r(714,948)
+   tone(p,.043*a,.178,t,p*2.6,1.48);hit(.081*a,.169,3489,t+.014,.82)
+  }
+  if(id.startsWith('ivory')){
+   const f=[261.6256,293.665,329.628,349.228,391.995,440,493.883,523.251][Number(id.at(-1))]
+   for(let [n,a] of [1,.39,.27,.154,.067,.031].entries()){
+    let p=f*(n+1)
+    tone(p,.128*a,1.463,0,p*.995,1.482,'sine',.052)
+    tone(p*1.002,.041*a,1.411,.016,p*.998,1.315,'sine',.067)
+   }
+   hit(.138,.316,377,.003,.611,.55,.068);hit(.072,.148,2014,.004,.192)
+   tone(317,.031,.12,.251,141,.637,'triangle')
+   return
+  }
+  switch(id){
+   case 'iceAnswer':case 'extraAnswer':case 'manAnswer':{
+    // Each cup has its own resonance and a momentary contact with the pipe.
+    // Fade the old contact even when notes are still scheduled.
+    if(this.lastCup)this.level(this.lastCup,0,.007)
+    const mix=this.cup=this.lastCup=this.bus(1,this.fx)
+    mix.connect(this.bus(.443,this.room))
+    let k=id==='extraAnswer'?1:id==='manAnswer'?2:0
+    let f=[.932,1.112,1][k]
+    const pattern=[[.049,.312,.697],[.034,.273,.491,.824],[.044,.343,.753]][k]
+    for(let j=0;j<pattern.length;j++){
+     let t=pattern[j]
+     if(k&&j===pattern.length-1){
+      hit(.337,.581,1994,t,.718,1.947,.071)
+      hit(.114,.419,5323,t+.087,.34,2.122,.036)
+      for(let n=0;n<10;n++)hit(.19,.063,478+119*n,t+.026*n,1.01,1.4)
+      tone(891*f,.089,.432,t,1517*f,1.191,'triangle',.038)
+      tone(714*f,.052,.638,t,623*f,.48,'sine',.043)
+     }else{
+      hit(.617,.093,861*f,t,.591,.673)
+      tone(159*f,.187,.147,t,101*f,1.33)
+      for(let [m,p] of [451,1038,1639,3153].entries())tone(p*f,.116/(1+m*.31),.517/(1+m*.23),t+.008,p*f*.972,1.313)
+     }
+    }
+    this.cup=null
+    break
+   }
+   case 'sigh':
+    hit(.201,1.11,884,0,.49,.682,.192);hit(.211,.743,1841,.012,.722,.981,.089)
+    tone(409,.088,1.042,.019,342,1.176,'sine',.187);break
+   case 'spigot':
+    hit(.264,.442,1731,.0,.531,.66,.031)
+    tone(974,.092,.21,.0,671,.51,'triangle',.019)
+    tone(202,.118,.29,.052,99,.512)
+    hit(.213,.136,813,.149,.49,.79);break
+   case 'pumpUp':case 'pumpDown':{
+    let up=id==='pumpUp'
+    hit(.203,.167,132,.031,.921,1.7)
+    hit(.236,.644,up?609:2414,.027,.419,.89,.127)
+    tone(up?124:148,.124,.347,.036,51,.83)
+    tone(up?71:102,.112,1.61,.0,up?63:58,.431,'sine',.061)
+    if(up){hit(.159,.116,1941,.114);tone(761,.063,.653,.09,552,.64)}
+    break
+   }
+   case 'swallow':
+    hit(.108,.528,1784,.032,.863,.647,.347)
+    hit(.093,.226,912,.429,.449,.813,.064)
+    tone(454,.037,.144,.471,278,.578,'triangle',.036)
+    hit(.063,.298,4082,.513,.364,.417,.038)
+    break
+   case 'sealAir':
+    hit(.144,1.463,1964,.037,.841,.45,.179)
+    for(let [i,f] of [251,538,789].entries())tone(f,.067/(1+i),1.673,.068,f*1.441,.689,'sine',.412)
+    hit(.179,.068,1671,1.329)
+    break
+   case 'ding':
+    hit(.211,.181,1013);hit(.166,.446,1637,.041,.611,.416)
+    for(let v of [531,821,1381,1458,2257,4661])tone(v,.088*1100/v,2.38,0,v*.999,1.783)
+    break
+   case 'clackHigh':case 'clackLow':
+    hit(.23,.113,1063);tone(539,.067,.23,0,271);hit(.279,.122,3617,.091)
+    tone(id==='clackHigh'?871:481,.076,.326,.084,id==='clackHigh'?864:478,.51)
+    break
+   case 'soleR':case 'soleL':{
+    const d=id==='soleR'?1:.904
+    hit(.393,.278,138*d,.032,.961,.89)
+    hit(.179,.104,2184*d,.073,.721,.68)
+    hit(.086,.718,601*d,.029,.921,1.43,.06)
+    tone(152*d,.259,.383,.013,53*d,.736,'sine',.032)
+    for(let [i,f] of [96,317,578,786,1536,3702].entries())tone(f*d/(1+i*.017),.128/(1+i*.68),.933/(1+i*.273),.031+i*.007,.97*f*d/(1+i*.017),.881)
+    drop(.183,.62)
+    break
+   }
+   case 'grateMask':
+    hit(.262,.74,3587,0,.768,.69,.039)
+    tone(111,.088,.812,.009,71,.612,'triangle')
+    for(let j=0;j<2;j++)for(let f of [722,1343,2547])tone(f,.048,.63,.073*j,1.059*f,1.218)
+    break
+   case 'intake':case 'catchHiss':{
+    let v=id==='catchHiss'?1:.55
+    hit(.193,.653,469,.015,.677,.584,.096)
+    hit(.143,.852,1461,.036,.411,.413,.187)
+    hit(.094,.428,3691,.113,.266,.892,.193)
+    tone(724,.045*v,.458,.122,687,.733,'sine',.061)
+    tone(139,.098*v,.641,.006,83,.96,'sine',.208)
+    if(v===1)for(let q of [0,.102,.206]){hit(.185,.147,1681,q);tone(584,.07,.71,q,583,.83)}
+    break
+   }
+   case 'applause':
+    for(let j=0;j<95;j++)hit(r(.033,.226),r(.078,.136),r(329,3468),.016*j,.741,r(.343,1.616))
+    for(let j=0;j<4;j++)hit(.182,.191,313+j*131,1.714+j*.308,.68)
+    break
+   case 'knockSmall':
+    for(let t of [.0,.169,.832,1.516,1.771]){
+     tone(396,.069,.117,t,292);hit(.107,.183,1314,t);tone(1216,.027,.092,t+.014,1191)
+    }
+    break
+   case 'jump':
+    hit(.24,.19,138,.016,.63);hit(.097,.26,741,.031);hit(.087,.399,1950,.062,.11,1,.081);tone(134,.088,.281,0,49)
+    break
+   case 'slide':
+    hit(.33,.824,473,.014,.397,.43,.063);hit(.139,.69,1911,.029,.393,1.89,.037)
+    for(let t of [.165,.376,.503])tone(171,.093,.314,t,65);break
+   case 'vault':case 'climb':
+    hit(.228,.311,332);hit(.16,.254,1352,.105,.36,.887)
+    hit(.149,.546,979,.147,.35,1.01,.19);tone(178,.104,.282,0,76)
+    if(id==='climb'){hit(.173,.291,212,.24);hit(.091,.584,641,.189,.51,.56,.13)}
+    break
+   case 'frost':
+    hit(.108,.246,3216,.0,.236,.91,.035);hit(.086,.142,1447,.027,.13,.51,.009)
+    for(let i=0;i<8;i++)hit(.033,.151,2143+317*i,.013*i,.041,1.76,.003)
+    break
+   case 'folio':case 'paper':
+    for(let j=0;j<5;j++)hit(.077,.21,2044+j*542,.044*j,.082,.89,.045)
+    hit(.124,.362,596);break
+   case 'clock': tone(1266,.051,.067);hit(.11,.128,2633);break
+   case 'relay':case 'pickup':case 'hook':
+    click(0,1.3);click(id==='hook'?.106:.053,1.44)
+    tone(id==='hook'?231:353,.14,.289,0,73)
+    hit(.3,.231,297,.021,1.12)
+    if(id==='hook')hit(.139,.223,846,.125,.61)
+    break
+   case 'dial':
+    for(let j=0;j<5;j++)click(j*.057,.54)
+    tone(791,.019,.39,0,237,.12,'triangle');break
+   case 'line':case 'connected':
+    tone(411,.042,.69);tone(423,.04,.74,.008,413);click(.531);hit(.11,.59,2237,.19);break
+   case 'error':case 'break':
+    for(let t of [0,.304]){tone(395,.072,.326,t,395,.1,'triangle');tone(410,.051,.337,t)}
+    break
+   case 'ring':case 'lure':
+    for(let i=0;i<13;i++){
+     let t=.067*i,f=i%2?807:695
+     for(let [m,v] of [[1,.052],[1.014,.033],[2.664,.056],[3.881,.019],[5.49,.012]])tone(m*f,v,.463,t,m*f,1.09)
+     hit(.027,.058,2930,t)
+    }
+    break
+   case 'drip':drop();if(r()<.4)drop(.19,.4);break
+   case 'sea':case 'wind':case 'quiet':
+    hit(.287,1.73,id==='sea'?289:517,.04,.615,.49,.511);break
+   case 'water':case 'splash':
+    for(let j=0;j<10;j++)drop(.058*j,r(.12,.47))
+    hit(id==='splash'?.55:.264,.841,343,.016,1.17,.63,.08)
+    hit(.103,.533,2371,.068,.744,.75,.12);tone(122,.068,.774,0,51)
+    break
+   case 'bare':case 'wet':case 'foot':case 'boot':case 'vinyl':case 'hard':case 'wood':case 'rim':
+    {
+     let hard=id==='boot'||id==='rim'||id==='hard',wet=id==='wet'||id==='bare',seed=r(.832,1.196)
+     let strength=hard?1.3:.832
+     tone((hard?102:136)*seed,.117*strength,.251,0,48,.57)
+     hit(.332*strength,.176,171*seed,0,.326,.531)
+     hit(hard?.179:.082,.144,791*seed,.059,.427,.78)
+     if(hard){tone(443*seed,.05,.314,.008,352*seed);hit(.177,.104,2287,0)}
+     if(wet){
+      hit(.217,.251,946*seed,.043,.389,.65,.06)
+      for(let j=0;j<4;j++)drop(r(.064,.182),r(.087,.272))
+     }
+     if(id==='wood')tone(270*seed,.064,.352,.026,191,.27,'triangle')
+    }break
+   case 'snip':{
+    click(.088,1.052);hit(.163,.052,3279,.101,.322,.72)
+    tone(612,.069,.223,.094,564,.75)
+    hit(.119,.079,1178,.161,.122)
+    tone(2603,.031,.166,.135,1631,1.52);click(.22,.374)
+    break
+   }
+   case 'toot':case 'lowHorn':case 'seacall':{
+    const one=(t,long,far)=>{
+     const d=long?.912:.289,v=far?.733:1
+     for(let f of [151,202,304,464,604,817]){
+      tone(f*(far?1.023:1),.106*v/(1+f/403),d*1.92,t,f*1.031,.947,'triangle',long?.112:.044)
+      tone(f*1.025,.066*v/(1+f/273),d*1.57,t+.011,f*.991,1.42,'sine',long?.271:.063)
+     }
+     hit(.082*v,d*1.48,746,t+.02,.864,.788,.053)
+    }
+    if(id==='seacall')for(let [t,len] of [[.0,0],[.493,0],[.98,1],[2.14,0]])one(t,len,true)
+    else{click(.0,.861);one(.027,id==='lowHorn',false)}
+    break
+   }
+   case 'thunder':
+    for(let i of [0,.231,.366,.49]){
+     hit(.581-i*.42,3.18-i,108+i*143,i,.932,.872,.079)
+     tone(67+i*44,.094,3.589,i+.224,36,.781,'triangle',.372)
+    }
+    hit(.117,.627,721,0,.571,.641);break
+   case 'whistle':
+    for(let t of [.017,.943]){
+     for(let f of [138,173,207,277,349,559])tone(f,.075/(1+f/470),.98,t,f*1.019,1.413,'triangle',.11)
+     hit(.126,.73,411,t+.02,.735,.62,.187)
+    }
+    tone(1269,.047,.77,1.875,698,.681,'triangle',.18)
+    break
+   case 'musicRoom':
+    for(let [i,f] of [523.25,440,392,329.62].entries()){
+     let t=i*.414
+     hit(.088,.184,197,t,.67,.824,.034)
+     for(let p of [1,2,3,4,6]){
+      tone(f*p,.068/p,.97,t,p*f*(i===3?.941:1),.836,'triangle',.07)
+      tone(f*p+1,.054/p,.974,t,p*f*(i===3?.972:1),.96,'sine',.092)
+     }
+    }
+    break
+   case 'timeMark':
+    for(let t of [0,.382,.764])tone(440,.089,.215,t,440,.13)
+    tone(880,.102,1.412,1.146,880,.59);break
+   case 'bunny':
+    // An uneven wheel, a pause and the bell inside the rabbit's ear.
+    for(let t of [0,.063,.129,.21,.31,.446]){
+     hit(.112,.09,343,t,.134,.8)
+     tone(184-t*72,.071,.147,t,97,.242,'triangle');hit(.066,.053,2313,t+.017)
+    }
+    tone(1538,.034,.475,.515,1533,.17);tone(1544,.022,.49,.518,1544,.16);tone(3414,.012,.331,.521,3417,.16)
+    break
+   case 'scrape':case 'hinge':
+    hit(.37,.719,352,.011,.73,.66,.093)
+    for(let j=0;j<6;j++)tone(227+(j%3)*9,.045,.29,j*.08,252+j*16,.65,'triangle',.038)
+    click(.573);break
+   case 'tapGlass':for(let j=0;j<3;j++){let t=[0,.35,1.17][j];hit(.16,.095,472,t);tone(851,.049,.447,t,721,2);tone(298,.081,.251,t,214)}break
+   case 'chime':case 'bird':case 'bike':case 'china':case 'pot':
+    {
+     let f=id==='chime'?1423:id==='bird'?2713:id==='bike'?1177:921
+     for(let j=0;j<3;j++){
+      let t=j*(id==='pot'?.293:.135),p=f*r(.922,1.114)
+      hit(.078,.166,1933,t)
+      tone(p,.049,id==='pot'?.204:1.1,t,id==='bird'?p*.591:p,1.586)
+      tone(p*2.68,.017,.518,t);tone(p*.5,.034,.453,t)
+     }
+    }break
+   case 'tape':case 'power':click();hit(.101,1.121,2312,.06,.36,.57,.131);tone(66,.064,.62,0,103);break
+   case 'breath':
+    hit(.16,.976,727,0,.888,.58,.312);hit(.146,1.322,1676,.273,.7,.53,.418);break
+   case 'breach':case 'pressure':case 'slam':
+    tone(74,.252,1.83,0,31,1.43)
+    tone(146,.107,1.742,0,59,1.43,'triangle',.047)
+    hit(.312,1.49,214,.078,1.669,.573,.171)
+    hit(.128,.8,932,.071,1.2)
+    if(id==='breach'){tone(291,.049,2.817,.153,189,1.93,'sine',.4);click(.659)}
+    break
+   case 'pulse':
+    tone(87,.144,.392,0,39,.12)
+    tone(71,.126,.349,.169,45,.17);break
+   case 'found':
+    hit(.336,.522,815,.015,2.001,.51,.032);tone(134,.194,1.19,0,42,.97)
+    tone(1143,.047,1.41,.089,839,1.1,'sine',.086);break
+   case 'ok':tone(587,.057,.659);tone(880,.046,.889,.097);click(0,.34);break
+   default:click(0,.69)
+  }
+ }
+}

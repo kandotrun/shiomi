@@ -1,0 +1,288 @@
+import {pulses} from '../story/pulses.js'
+import {say,cue,tell,note,take,mark,cut,door,show} from '../story/language.js'
+import {lookAt,PI,angleDiff,sin,cos,mix,smooth,clamp,max,min} from '../core/math.js'
+import {side,farSide,playerAt} from './space.js'
+import {showLine} from '../interface/hud.js'
+import {timing} from '../audio/timing.js'
+export function trialName(id){return id==='count'?'三つで切る':'受話器を置く'}
+export function startTrial(g,e){
+ const s=g.s,p=s.player
+ let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
+ g.hookText=trialName(e.id)
+ g.trialInfo='';g.ringing=false
+ if(q.kind==='count'){
+  g.audio.preload(['one','two','three'])
+  g.trialInfo='お父さんといっしょに三つ数えて、受話器を置く。'
+ }else if(q.kind==='nightLine'){
+  g.hookText='糸をゆるめる'
+  g.trialInfo='糸がぴんと張ると、上の段とつながる。'
+  q.cues=[]
+  let start=1.691
+  for(let [name,extra] of [['goodMio',.415],['goodSuzu',.347],['soundSleep',2.411],['goHomeShip',.896],['smallCaptain',1.869],['withRadio',3.133],['nineMore',1.18]]){
+   q.cues.push([name,start])
+   start+=(timing[name]||2.36)/(name==='nineMore'?.908:1)+extra
+  }
+  q.told=q.cues[4][1]+.729
+  q.warn=q.cues[5][1]
+  q.lock=q.cues[6][1]
+  q.stop=start
+  g.audio.preload(q.cues.map(([n])=>n))
+  g.audio.play('paper')
+ }else if(q.kind==='giftAir'){
+  g.audio.preload(['listenMio','listenTime','airTake','airGive'])
+  g.trialInfo='受話器の向こうで、どこかに空気を送る音。'
+  g.hookText='電話を切る'
+  q.dad=1.784
+  q.fare=q.dad+(timing.listenMio||2.93)/.908+1.051
+  q.air=q.fare+(timing.listenTime||4.03)/.908+1.337
+  q.puff=q.air+(timing.airTake||2.52)+.441
+  q.give=q.puff+2.213
+  q.knot=q.give+(timing.airGive||2.442)+.515
+  q.stop=q.knot+3.682
+  g.audio.play('pickup')
+ }else if(q.kind==='lastShip'){
+  g.audio.preload(['foundFare','myFinger','roofSea','underKeel'])
+  g.trialInfo='……無線の声を、聞き続ける。'
+  g.hookText='切る'
+  q.fare=1.184
+  q.firstWord=q.fare+(timing.foundFare||2.649)+.741
+  q.den=q.firstWord+(timing.myFinger||3)+.494
+  q.answer=q.den+1.58
+  q.floor=q.answer+(timing.roofSea||2.238)/.908+.383
+  q.stop=q.floor+(timing.underKeel||1.56)+.51
+  q.shift=0
+  g.audio.play('pressure',0,.316)
+ }else if(q.kind==='lineup'){
+  g.audio.preload(['waitDesk','ifRain','justHook'])
+  g.trialInfo='練習が済んだら、受話器を置く。'
+  q.rain=.243+(timing.waitDesk||2.86)+1.062
+  q.teacher=q.rain+(timing.ifRain||2.73)+.963
+  q.knock=q.teacher+(timing.justHook||3.41)+.749
+  g.s.ambient.raised=true
+ }else if(q.kind==='feet'){
+  g.audio.preload(['cutThere','behind','stop2'])
+  s.ambient.feet=[];q.start=true
+  g.hookText='今、切る'
+  g.trialInfo='水たまりから、二つの足音。'
+  g.audio.play('pressure')
+  g.audio.playMusic(null,.3)
+ }
+}
+export function beat(q,key,t){
+ if(q.beats[key]||q.t<t)return false
+ q.beats[key]=true;return true
+}
+export function live(g,q,item,hold=0){
+ showLine(item,g.options,true)
+ g.audio.play(item.sound)
+ if(item.key)g.audio.speak(item.key,item.filter)
+ q.talk=q.t+(hold||timing[item.key]||2.21)
+ if(item.key||item.who){
+  g.s.log.unshift({chapter:g.s.chapter,who:item.who,text:item.text,key:item.key,filter:item.filter})
+  g.s.log.length=Math.min(g.s.log.length,210)
+ }
+}
+export function panTo(g,q,where,length){
+ let p=g.s.player,a=lookAt(playerAt(g.s),where)
+ let t=g.options.noMotion?1:smooth(0,length,q.t)
+ p.yaw=q.first[0]+angleDiff(a[0],q.first[0])*t
+ p.pitch=mix(q.first[1],a[1],t)
+}
+export function stepTrail(g,r,z,x,b,n,turn=0){
+ const s=g.s
+ let x1=x+(n%2?.093:-.093)
+ let p=r===s.link?farSide([x1,.021,z]):[x1,.021,z]
+ let pan=clamp((p[0]-s.player.x)*.47,-.76,.76)
+ let trail=s.ambient.feet||=[]
+ trail.push([r,x1,z,n%2+(b?2:0),turn+.041*(n%2?1:-1)])
+ if(trail.length>42)trail.shift()
+ g.audio.play(b?'boot':'bare',pan,b?1.09:.87)
+ g.wave(p[0],p[2],b?1.13:.82)
+}
+export function tickTrial(g,dt){
+ let s=g.s,q=g.trial
+ q.t+=dt
+ if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
+ switch(q.kind){
+  case 'count':{
+   let i=q.t<.539?-1:q.t<2.13?0:q.t<3.75?1:q.t<6.26?2:3
+   if(i===3){
+    if(beat(q,'wait',6.254)){
+     g.audio.play('hook',.37,.58)
+     g.trialInfo='……電話の向こうは静かになった。\n<b>受話器を置く</b>'
+     g.hookText='切る'
+    }
+   }else if(i>=0&&q.last!==i){
+    q.last=i
+    live(g,q,pulses[['one','two','three'][i]])
+    g.trialInfo='<b>'+['一　・　・','一　二　・','一　二　三'][i]+'</b>\n'+(i===2?'いっしょに切る':'三つ数えて、受話器を置く。')
+   }
+   break
+  }
+  case 'nightLine':{
+   let k=s.link==='bunks'?-1:1,focus=smooth(.021,2.82,q.t)
+   const shift=smooth(2.648,3.6,q.t)-smooth(4.321,5.63,q.t)
+   const hush=smooth(q.told-1.109,q.warn+.144,q.t)
+   const final=smooth(q.warn+.269,q.lock-1.327,q.t)
+   const little=smooth(8.73,12.222,q.t)-smooth(14.416,19.173,q.t)
+   let height=1.377+.373*focus-.967*shift-.073*hush-.621*final-.408*little
+   panTo(g,q,[(2.189+.209*hush-.24*final+.16*little)*k,height,(12.614-.236*final)*k],2.949)
+   g.lens.fov=g.options.noMotion?53:mix(64,46.224,focus)+shift*6.94-8*hush-5.357*little
+   for(let [id,time] of q.cues)if(beat(q,id,time)){
+    live(g,q,pulses[id])
+    g.trialInfo=id==='withRadio'?'見つかる前に、糸をゆるめる。':''
+   }
+   if(beat(q,'shake',.951))g.audio.play('knockSmall',.36,.663)
+   if(beat(q,'cloth',q.cues[3][1]-1.191))g.audio.play('frost',-.201,.674)
+   if(beat(q,'step',q.warn-.851))g.audio.play('soleL',-.826,.743)
+   if(beat(q,'boot',q.warn+.936))g.audio.play('soleR',-.538,.874)
+   if(beat(q,'draw',q.lock-2.086)){
+    g.fear=.879
+    g.audio.play('intake',-.617,.944)
+    g.trialInfo='声が、下の段からも。'
+   }
+   if(beat(q,'catch',q.lock-.413)){g.fear=.969;g.audio.play('catchHiss',-.368,.684)}
+   if(q.t>=q.stop)endTrial(g,true)
+   break
+  }
+  case 'giftAir':{
+   let a=s.link==='air'?-1:1,j=smooth(q.knot-.454,q.stop,q.t)
+   panTo(g,q,[(-4.94+.19*j)*a,4.061+.526*j,15.213*a],1.917)
+   g.lens.fov=g.options.noMotion?33:mix(64,14.71,smooth(.576,q.dad+2.16,q.t))+j*14.216
+   if(beat(q,'turn',.891))g.audio.play('sigh')
+   if(beat(q,'dad',q.dad)){live(g,q,pulses.listenMio);g.trialInfo=''}
+   if(beat(q,'reach',q.fare-.646))g.audio.play('knockSmall',.471,.642)
+   if(beat(q,'fare',q.fare)){live(g,q,pulses.listenTime)}
+   if(beat(q,'hold',q.air-.438))g.audio.play('breath',.2,.778)
+   if(beat(q,'girl',q.air))live(g,q,pulses.airTake)
+   if(beat(q,'puff',q.puff)){
+    g.audio.play('sealAir',.189)
+    live(g,q,cue('ほっぺたをふくらませて、長く息を吹く音。'),1.897)
+   }
+   if(beat(q,'answer',q.give))live(g,q,pulses.airGive)
+   if(beat(q,'gone',q.knot)){
+    g.fear=.677
+    g.audio.play('hook',-.26,.726)
+    g.trialInfo='向こうから、切った。'
+   }
+   if(q.t>=q.stop)endTrial(g,true)
+   break
+  }
+  case 'lastShip':{
+   panTo(g,q,s.link==='harbor'?farSide([-.198,1.447,8.973]):[-.198,1.447,8.973],1.103)
+   g.lens.fov=g.options.noMotion?55:62-28.1*smooth(.4,q.den+.12,q.t)
+   if(beat(q,1,q.fare)){
+    live(g,q,pulses.foundFare);g.trialInfo=''
+   }
+   if(beat(q,2,q.firstWord))live(g,q,pulses.myFinger)
+   if(beat(q,3,q.den)){
+    g.audio.play('thunder',-.371,.91)
+    g.s.ambient.squall=.01;g.fear=.76
+    live(g,q,cue('閃光。向こう岸に、人影が立っている。'),1.43)
+   }
+   q.shift=smooth(q.den-.137,q.den+.101,q.t)*(1-smooth(q.floor-.08,q.floor+.021,q.t))
+   if(beat(q,4,q.answer)){
+    live(g,q,pulses.roofSea)
+    g.trialInfo='舟が、ひとり分沈んだ。';g.fear=.819
+   }
+   if(beat(q,5,q.floor)){live(g,q,pulses.underKeel);g.audio.play('boot',.547,.98)}
+   if(q.t>=q.stop)endTrial(g,true)
+   break
+  }
+  case 'lineup':{
+   if(beat(q,'lesson',.243))live(g,q,pulses.waitDesk)
+   if(beat(q,'good',q.rain-.997)){
+    g.audio.play('relay',.2,.49)
+    g.trialInfo='星形のハンコを押す音。'
+   }
+   if(beat(q,'rain',q.rain)){live(g,q,pulses.ifRain);g.trialInfo=''}
+   if(beat(q,'static',q.teacher-.82))g.audio.play('tape',-.146,.67)
+   if(beat(q,'teacher',q.teacher))live(g,q,pulses.justHook)
+   for(let j=0;j<3;j++)if(beat(q,'tap'+j,q.knock+j*.437)){
+    g.audio.play('wood',.356,.615+j*.051)
+    g.trialInfo='幕の裏から、もう一度。'
+   }
+   if(beat(q,'breath',q.knock+1.303)){g.audio.play('breath',.5,.832);g.fear=.88}
+   if(q.t>q.knock+2.582)endTrial(g,true)
+   break
+  }
+  case 'feet':{
+   let d=s.link==='night'?-1:1
+   if(q.t<1.454)panTo(g,q,[0,.368,-.15*d],1.379)
+   else q.move=true
+   if(beat(q,1,.512))live(g,q,pulses.cutThere)
+   if(beat(q,2,3.298)){live(g,q,pulses.behind);g.trialInfo='靴と、裸足。どちらが父だろう。'}
+   if(beat(q,3,6.097)){live(g,q,pulses.stop2);g.audio.play('pulse')}
+   if(beat(q,4,8.891)){live(g,q,cue('すぐ耳元で、水が滴る。','drip'));g.audio.play('breath')}
+   for(let i=0;i<12;i++){
+    if(beat(q,'a'+i,.631+i*.594)){
+     let z=2.786-.394*i
+     stepTrail(g,z>0?'home':'night',Math.abs(z),z>0?-.342:.352,true,i,z>0?0:PI)
+    }
+    if(beat(q,'b'+i,2.72+i*.488)){
+     let z=2.807-.361*i
+     stepTrail(g,z>0?'home':'night',Math.abs(z),z>0?.38:-.392,false,i,z>0?0:PI)
+    }
+   }
+   g.fear=smooth(2.47,9.682,q.t)*.91
+   if(q.t>10.231)endTrial(g,true)
+   break
+  }
+ }
+}
+export function endTrial(g,timeout=false){
+ let q=g.trial
+ if(!q||q.t<.259)return
+ let result
+ if(q.kind==='count'){
+  let key=q.t<3.75?'early':q.t<5.532?'three':'late'
+  result={outcome:key,ids:[key==='early'?'childFirst':key==='three'?'sameTime':'listened']}
+ }else if(q.kind==='nightLine'){
+  let ids=[]
+  if(q.t>q.told)ids.push('nightCaptain')
+  ids.push(q.t<q.warn?'looseThread':q.t<q.lock?'hidCup':'spokeBack')
+  result={outcome:ids.at(-1),ids}
+  g.audio.play('paper',.29,.581)
+ }else if(q.kind==='giftAir'){
+  let ids=[]
+  if(q.t>q.fare+.726)ids.push('heardAir')
+  else ids.push('refusedAir')
+  if(q.t>q.air+.383)ids.push('hearSuzu')
+  if(q.t>=q.knot)ids.push('inflated')
+  if(!timeout)g.audio.play('hook',-.42,.773)
+  if(!ids.includes('inflated')&&q.t>q.puff)g.audio.play('sigh',.572,.867)
+  result={outcome:ids.at(-1),ids}
+ }else if(q.kind==='lastShip'){
+  let ids=[]
+  if(q.t>q.fare+.948)ids.push('heardPromise')
+  if(q.t>q.den+.22)ids.push('sawOnshore')
+  if(q.t>q.answer+.248)ids.push('shipTaken')
+  if(!ids.length)ids.push('quietWater')
+  if(!g.s.link)g.audio.play('hook',0,.781)
+  if(ids.includes('shipTaken'))g.audio.play('breach',-.36,.638)
+  g.lens.fov=64
+  result={outcome:ids.at(-1),ids}
+ }else if(q.kind==='lineup'){
+  delete g.s.ambient.raised
+  let ids=[]
+  if(q.t>=q.rain+.365)ids.push('girlHeard')
+  if(q.t>=q.teacher+.44)ids.push('teacherEdits')
+  if(!ids.length)ids.push('schoolSilent')
+  if(q.t>=q.knock+1.327)ids.push('fourthBeat')
+  g.audio.play(timeout?'slam':'hook')
+  result={ids,outcome:ids.at(-1),after:ids.includes('teacherEdits')?[tell('先生の返事は、録音しなかったのかな。')]:ids.includes('girlHeard')?[tell('すずちゃんは、二度目のお迎えを頼んだのかな。')]:[]}
+ }else if(q.kind==='feet'){
+  let key=q.t<5.381?'shut':q.t<6.619?'one':'both'
+  let ids=key==='both'?['heardBoth','letSole']:key==='one'?['letSole']:['safeFirst']
+  let after=[]
+  if(key==='one')after.push(cue('重い靴が片方、床に落ちる。','boot'),take('heel','靴底のゴム','「東」の字が裏返しに切り抜いてある。'))
+  if(timeout){ids.push('fell');g.audio.play('found')}
+  result={cut:true,outcome:key,ids,after}
+ }
+ if(!result)return
+ g.hookText='';g.trialInfo='';g.ringing=false;g.trial=null
+ if(result.cut&&g.s.link&&result.after?.length){
+  result.cut=false;result.after.unshift(cut('direct'))
+ }
+ g.advance(result)
+}

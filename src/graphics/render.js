@@ -1,0 +1,549 @@
+import {mat4,mat,pose,dir,pt,lookDir,lookAt,add,sub,dot,norm,mad,mul,PI,abs,min,max,floor,round,clamp,hypot,dist,zero,X,Y,Z,TAU,sin,cos} from '../core/math.js'
+import {stride,Mesh,M,solid} from './mesh.js'
+import {farVS,farFS,rainVS,rainFS} from './weather.js'
+import * as shader from './glsl.js'
+import {P} from '../place/type.js'
+import {stage} from '../place/index.js'
+import {volumes} from '../place/lightfield.js'
+import {arms} from './body.js'
+import {parts,animate} from './scene.js'
+function shaderProgram(gl,vsrc,fsrc){
+ const prog=gl.createProgram()
+ for(let [type,src] of [[gl.VERTEX_SHADER,vsrc],[gl.FRAGMENT_SHADER,fsrc]]){
+  const s=gl.createShader(type)
+  gl.shaderSource(s,src);gl.compileShader(s)
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s)+'\n'+src.split('\n').map((s,i)=>(i+1)+' '+s).join('\n'))
+  gl.attachShader(prog,s);gl.deleteShader(s)
+ }
+ gl.linkProgram(prog)
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
+ let u={}
+ for(let i=0;i<gl.getProgramParameter(prog,gl.ACTIVE_UNIFORMS);i++){
+  let name=gl.getActiveUniform(prog,i).name
+  u[name.replace(/\[0\]$/,'')]=gl.getUniformLocation(prog,name)
+ }
+ gl.useProgram(prog)
+ return {prog,u}
+}
+const pattern=[[-.375,.125],[.125,-.375],[.375,.375],[-.125,-.125],[.125,.375],[-.375,-.375],[-.125,.125],[.375,-.125]]
+const resources='./assets/'
+function picture(path){
+ return new Promise((res,rej)=>{
+  let i=new Image()
+  i.onload=()=>res(i);i.onerror=()=>rej(Error('画像を読み込めません　'+path))
+  i.src=resources+path+'.webp'
+ })
+}
+function target(gl,w,h,hdr,depth=false,isShadow=false){
+ const f=gl.createFramebuffer()
+ gl.bindFramebuffer(gl.FRAMEBUFFER,f)
+ function make(z){
+  let tex=gl.createTexture(),t=gl.TEXTURE_2D
+  gl.bindTexture(t,tex)
+  gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,z&&!isShadow?gl.NEAREST:gl.LINEAR)
+  gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,z&&!isShadow?gl.NEAREST:gl.LINEAR)
+  gl.texParameteri(t,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(t,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+  if(isShadow){
+   gl.texParameteri(t,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE)
+   gl.texParameteri(t,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL)
+  }
+  gl.texStorage2D(t,1,z?gl.DEPTH_COMPONENT24:hdr?gl.RGBA16F:gl.RGBA8,w,h)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,z?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0,t,tex,0)
+  return tex
+ }
+ let tex=isShadow?null:make(false),z=depth?make(true):null
+ if(isShadow){gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)}
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('WebGL framebuffer unavailable')
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+ return {f,tex,z,w,h,dispose(){if(tex)gl.deleteTexture(tex);if(z)gl.deleteTexture(z);gl.deleteFramebuffer(f)}}
+}
+function buffer(gl,data){
+ const {buf,indices}=data,vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer()
+ gl.bindVertexArray(vao)
+ gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW)
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW)
+ let pos=0
+ for(let [i,n] of [3,3,2,2,3,1,4].entries()){
+  gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,pos*4);pos+=n
+ }
+ gl.bindVertexArray(null)
+ const len=indices.length
+ return {vao,len,dispose(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}}
+}
+// Conservatively rank complete shafts rather than the room's first four emitters.
+// Blend across the cutoff to prevent a shaft popping into view during a turn.
+export function visibleBeams(view,items,turn,limit){
+ if(!limit||items.length<=limit)return limit?items:[]
+ const fwd=lookDir(view.ry,view.rx)
+ let draw=items.map(item=>{
+  let a=place(item.a,turn),b=place(item.b,turn)
+  let d=sub(b,a),v=sub(view.pos,a),p=mad(a,d,clamp(dot(d,v)/max(.001,dot(d,d))))
+  let nearest=dist(view.pos,p)
+  let inFront=max(...[a,b,p].map(x=>dot(fwd,norm(sub(x,view.pos)))))
+  let width=item.w+item.h,exposure=max(...item.c)
+  return {item,w:(.031+clamp((inFront+.19+.517*width/(.5+nearest))*1.33))*Math.sqrt(width*exposure)/(.891+nearest)}
+ }).sort((a,b)=>b.w-a.w)
+ let gate=draw[limit].w
+ return draw.slice(0,limit).map(({item,w})=>({...item,c:mul(item.c,clamp((w-gate)/(.35*gate+.00001))) }))
+}
+function place(p,turn){return turn?[-p[0],p[1],-p[2]]:p}
+function flip(m,turn){return turn?mat4.multiply(mat(),rot,m):m}
+const identity=mat(),rot=pose(null,PI)
+export function camera(pos,ry,rx,fov,aspect,near=.036,far=67,roll=0){
+ let view=mat4.lookAt(mat(),pos,add(pos,lookDir(ry,rx)),Y),proj=mat4.perspective(mat(),fov,aspect,near,far)
+ if(roll)mat4.multiply(view,pose(null,0,0,-roll),view)
+ return {roll,view,proj,vp:mat4.multiply(mat(),proj,view),pos,ry,rx,aspect,fov}
+}
+export class Renderer{
+ constructor(canvas,{quality=1}={}){
+  this.canvas=canvas
+  const gl=this.gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance',alpha:false,stencil:false,preserveDrawingBuffer:false,depth:false,desynchronized:false})
+  if(!gl)throw Error('WebGL 2 を使える環境が必要です。')
+  this.hdr=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
+  this.aniso=gl.getExtension('EXT_texture_filter_anisotropic')
+  this.rooms=new Map();this.objects=new Map();this.quality=quality
+  this.scene=shaderProgram(gl,shader.objectVS,shader.objectFS)
+  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
+  this.temporal=shaderProgram(gl,shader.fullVS,shader.temporalFS)
+  gl.uniform1i(this.temporal.u.currentColor,0)
+  gl.uniform1i(this.temporal.u.depthImage,1)
+  gl.uniform1i(this.temporal.u.prev,2)
+  this.historyFrame=0;this.history=[]
+  this.bloom=shaderProgram(gl,shader.fullVS,shader.bloomFS)
+  this.ambient=shaderProgram(gl,shader.fullVS,shader.aoFS)
+  this.final=shaderProgram(gl,shader.fullVS,shader.finalFS)
+  gl.uniform1i(this.final.u.bloom,1);gl.uniform1i(this.final.u.sceneDepth,2);gl.uniform1i(this.final.u.occlusion,3)
+  this.sparks=shaderProgram(gl,shader.shineVS,shader.shineFS)
+  this.background=shaderProgram(gl,farVS,farFS)
+  this.raining=shaderProgram(gl,rainVS,rainFS)
+  this.shadows=shaderProgram(gl,shader.shadowVS,shader.shadowFS)
+  this.shadow=target(gl,1024,1024,false,true,true)
+  this.glowArray=gl.createVertexArray()
+  gl.bindVertexArray(this.glowArray)
+  this.glowBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.glowBuffer)
+  for(let [i,n] of [3,3,2].entries()){
+   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,12*i);gl.vertexAttribDivisor(i,1)
+  }
+  gl.bindVertexArray(null)
+  this.blank=gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D,this.blank);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,1,1)
+  gl.clearDepth(1)
+ }
+ array(w,count){
+  const gl=this.gl,t=gl.TEXTURE_2D_ARRAY,id=gl.createTexture()
+  gl.bindTexture(t,id)
+  gl.texStorage3D(t,1+floor(Math.log2(w)),gl.RGBA8,w,w,count)
+  gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+  gl.texParameteri(t,gl.TEXTURE_WRAP_S,gl.REPEAT)
+  gl.texParameteri(t,gl.TEXTURE_WRAP_T,gl.REPEAT)
+  return id
+ }
+ async fetchLayers(first,last,jobs,each){
+  let at=first
+  async function load(){
+   while(at<last)await each(at++)
+  }
+  await Promise.all(Array.from({length:jobs},load))
+ }
+ mipmaps(items,anisotropy){
+  const gl=this.gl,t=gl.TEXTURE_2D_ARRAY,E=this.aniso
+  for(let item of items){
+   gl.bindTexture(t,item)
+   gl.generateMipmap(t)
+   if(E)gl.texParameterf(t,E.TEXTURE_MAX_ANISOTROPY_EXT,min(gl.getParameter(E.MAX_TEXTURE_MAX_ANISOTROPY_EXT),anisotropy))
+  }
+  gl.bindTexture(t,null)
+ }
+ async init(progress=()=>{},hd=false){
+  const gl=this.gl,small=this.quality>=2,t=gl.TEXTURE_2D_ARRAY
+  const A=small?256:512,B=small?320:512,L=Object.keys(P).length
+  this.surfaces=[this.array(A,24),this.array(A,24),this.array(B,L)]
+  let n=0
+  const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
+  const upload=(s,img,i,w,y=0)=>{
+   let source=img
+   if(img.width!==w||img.height!==w){
+    canvas.width=canvas.height=w
+    c.imageSmoothingQuality='high'
+    c.drawImage(img,0,y,img.width,img.width,0,0,w,w)
+    source=canvas
+   }
+   gl.bindTexture(t,this.surfaces[s])
+   gl.texSubImage3D(t,0,0,0,i,w,w,1,gl.RGBA,gl.UNSIGNED_BYTE,source)
+  }
+  await this.fetchLayers(0,L+24,6,async i=>{
+   if(i<24){
+    let img=await picture('surfaces/'+i)
+    upload(0,img,i,A);upload(1,img,i,A,img.width)
+   }else upload(2,await picture('prints/'+(i-24)),i-24,B)
+   progress(++n/(L+24+(hd?48:0)))
+  })
+  this.mipmaps(this.surfaces.slice(0,2),small?1:2)
+  this.mipmaps(this.surfaces.slice(2),small?2:4)
+  if(hd)await this.highDetail(()=>progress(++n/(L+24+48)))
+ }
+ async highDetail(report=()=>{}){
+  if(this.hd||this.pendingHD||this.failedHD)return this.pendingHD
+  const gl=this.gl,t=gl.TEXTURE_2D_ARRAY
+  let images=[this.array(1024,24),this.array(1024,24)]
+  if(gl.getError()!==gl.NO_ERROR){
+   this.failedHD=true;images.forEach(img=>gl.deleteTexture(img));return false
+  }
+  const task=this.pendingHD=(async()=>{
+   await this.fetchLayers(0,48,3,async n=>{
+    let i=n>>1,a=n%2,img=await picture('materials/'+i+(a?'n':''))
+    if(this.failedHD)return
+    gl.bindTexture(t,images[a])
+    gl.texSubImage3D(t,0,0,0,i,1024,1024,1,gl.RGBA,gl.UNSIGNED_BYTE,img)
+    gl.bindTexture(t,null)
+    report(n)
+   })
+   this.mipmaps(images,4)
+   if(gl.getError()!==gl.NO_ERROR)throw Error('HD texture allocation failed')
+   for(let i=0;i<2;i++){
+    gl.deleteTexture(this.surfaces[i])
+    this.surfaces[i]=images[i]
+   }
+   this.hd=true;this.historyFrame=0;return true
+  })().catch(()=>{
+   this.failedHD=true
+   images.forEach(img=>gl.deleteTexture(img));return false
+  }).finally(()=>this.pendingHD=null)
+  return task
+ }
+ resize(w,h,quality=this.quality){
+  if(this.main&&this.canvas.width===w&&this.canvas.height===h&&this.quality===quality)return
+  this.quality=quality
+  this.canvas.width=w;this.canvas.height=h
+  let gl=this.gl
+  for(let b of [this.main,this.refl,this.b1,this.b2,this.ao,...this.history])b?.dispose()
+  this.history=[];this.historyFrame=0
+  let q=quality===0?.65:quality===1?.4375:.175
+  this.main=target(gl,w,h,this.hdr,true)
+  this.refl=target(gl,max(4,round(w*q)),max(4,round(h*q)),this.hdr,true)
+  this.ao=target(gl,max(4,w>>1),max(4,h>>1),this.hdr)
+  this.b1=target(gl,max(4,w>>2),max(4,h>>2),this.hdr)
+  this.b2=target(gl,max(4,w>>2),max(4,h>>2),this.hdr)
+ }
+ async load(id){
+  if(this.rooms.has(id))return this.rooms.get(id)
+  let promise=this._load(id).catch(e=>{this.rooms.delete(id);throw e})
+  this.rooms.set(id,promise);return promise
+ }
+ async sky(){
+  if(!this.dome)this.dome=picture('images/sky').then(img=>{
+   let gl=this.gl,t=gl.TEXTURE_2D,tex=this.daylight=gl.createTexture()
+   gl.bindTexture(t,tex)
+   gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+   gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+   gl.texParameteri(t,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+   gl.texParameteri(t,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+   gl.texImage2D(t,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+   gl.generateMipmap(t)
+   gl.bindTexture(t,null)
+  }).catch(err=>{this.dome=null;throw err})
+  return this.dome
+ }
+ async _load(id){
+  const gl=this.gl,t=gl.TEXTURE_2D
+  let g=stage(id),field=volumes(g)
+  let [img,moments,capture]=await Promise.all([picture('light/'+id),...field.length?[picture('light/'+id+'-d'),picture('light/'+id+'-e')]:[]])
+  if(g.def.sky)await this.sky()
+  const d=g.finish()
+  if(img.width!==d.size[0]||img.height!==d.size[1])throw Error(id+' / light map mismatch '+img.width+'x'+img.height+' vs '+d.size)
+  const load=source=>{
+   let tex=gl.createTexture()
+   gl.bindTexture(t,tex)
+   gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+   gl.texParameteri(t,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(t,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+   gl.texImage2D(t,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
+   return tex
+  }
+  let tex=load(img),fieldMaps=field.length?[load(capture),load(moments)]:[]
+  g.field={count:field.length,centres:field.flatMap(v=>v.slice(0,3)),lo:field.flatMap(v=>v.slice(3,6)),hi:field.flatMap(v=>v.slice(6)),maps:fieldMaps}
+  let geo=buffer(gl,d)
+  g.buf=g.indices=g.charts=null
+  return {id,g,geo,tex,dispose(){geo.dispose();gl.deleteTexture(tex);fieldMaps.forEach(t=>gl.deleteTexture(t))}}
+ }
+ prune(ids){
+  for(let [id,p] of this.rooms)if(!ids.includes(id)){
+   this.rooms.delete(id)
+   p.then(r=>r.dispose()).catch(()=>{})
+  }
+ }
+ instance(key){
+  if(!this.objects.has(key)){
+   if(!parts[key])throw Error('Undefined mesh: '+key)
+   let g=new Mesh(0);parts[key](g)
+   if(g.stack.length)throw Error('Unbalanced prop: '+key)
+   this.objects.set(key,buffer(this.gl,g.finish()))
+  }
+  return this.objects.get(key)
+ }
+ texture(i,t,arr=false){
+  let gl=this.gl;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(arr?gl.TEXTURE_2D_ARRAY:gl.TEXTURE_2D,t)
+ }
+ use(prog,rt,clear=true){
+  let gl=this.gl
+  gl.useProgram(prog.prog)
+  gl.bindFramebuffer(gl.FRAMEBUFFER,rt?.f||null)
+  gl.viewport(0,0,rt?.w||this.main.w,rt?.h||this.main.h)
+  if(clear)gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  return prog.u
+ }
+ optician(){
+  if(this.movie)return this.movie
+  const gl=this.gl,u=(this.movie=shaderProgram(gl,shader.fullVS,shader.opticalFS)).u
+  gl.uniform1i(u.bloom,1);gl.uniform1i(u.sceneDepth,2);gl.uniform1i(u.occlusion,3);gl.uniform1i(u.beamMask,5)
+  return this.movie
+ }
+ draw(view,sideA,sideB,opt={}){
+  const gl=this.gl,c=view.pos,t=opt.time||0,lamp=opt.lamp||0,Q=this.quality
+  let sides=[sideA,sideB].filter(Boolean),S=sideA.g
+  if(!this.main)this.resize(this.canvas.width,this.canvas.height)
+  const useHistory=this.hdr&&Q===0&&!!opt.temporal&&!S.def.macro
+  const key=sideA.id+'|'+(sideB?.id||'')
+  const unjittered=view.vp
+  if(!useHistory||this.key!==key||this.previousTime>t||t-this.previousTime>.161)this.historyFrame=0
+  if(useHistory&&this.historyFrame){
+   const halton=pattern[this.historyFrame%8]
+   let proj=mat4.clone(view.proj)
+   proj[8]+=halton[0]*1.61/this.main.w
+   proj[9]+=halton[1]*1.61/this.main.h
+   view={...view,proj,vp:mat4.multiply(mat(),proj,view.view)}
+  }
+  this.key=key;this.previousTime=t
+  let lists=sides.map(({g,geo,tex},i)=>{
+   let actors=animate(g,i,opt).map(a=>[this.instance(a.mesh),flip(a.matrix,i),a])
+   let mat=i?rot:identity
+   let l=g.lights.filter(l=>!l.sun&&l.specular>0).map(l=>({...l,p:place(l.p,i)})).sort((a,b)=>dist(c,a.p)-dist(c,b.p)).slice(0,8)
+   if(opt.lighting?.length)l=[...opt.lighting.map(([p,c,r=.22,specular=.98])=>({p,c,r:[r],specular})),...l].slice(0,8)
+   return {g,geo,tex,actors,mat,i,l}
+  })
+  gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE)
+  gl.depthFunc(gl.LEQUAL)
+  let rY=opt.surface??(c[2]<0&&sideB?sideB:sideA).g.water
+  if(rY< -48)rY=.075
+  let refl=mat4.multiply(mat(),view.vp,pose([0,2*rY,0],0,0,0,[1,-1,1]))
+  let camDir=lookDir(view.ry,view.rx),hand=mad(c,lookDir(view.ry-1.46,0),.095)
+  hand[1]-=.092
+  let shadow=lamp>0&&Q<2
+  let heading=view.ry,pitch=view.rx
+  if(opt.torch){
+   hand=opt.torch[0]
+   ;[heading,pitch]=lookAt(hand,opt.torch[1]);camDir=lookDir(heading,pitch)
+  }
+  let beamColor=opt.torch?.[2]||[1.73,1.59,1.28]
+  let lightCam=shadow?camera(hand,heading,pitch,1.47,1,.032,31):null
+  function drawMesh(geo,matrix,u){
+   gl.bindVertexArray(geo.vao)
+   gl.uniformMatrix4fv(u.model,false,matrix)
+   gl.drawElements(gl.TRIANGLES,geo.len,gl.UNSIGNED_INT,0)
+  }
+  if(shadow){
+   let u=this.use(this.shadows,this.shadow)
+   gl.uniformMatrix4fv(u.vp,false,lightCam.vp)
+   for(let {geo,mat,actors} of lists){
+    drawMesh(geo,mat,u)
+    for(let [obj,m,attr] of actors)if(!attr.noShadow)drawMesh(obj,m,u)
+   }
+  }
+  let glows=[]
+  const here=c[2]<0&&lists[1]?lists[1]:lists[0]
+  const horizon=here.g.def.sky?here:lists.find(z=>z.g.def.sky)
+  const weather=horizon?.g.def
+  const flash=opt.flare||0
+  this.surfaces.forEach((a,i)=>this.texture(i,a,true));this.texture(5,this.shadow.z)
+  for(let pass=(Q<2&&S.reflections&&rY<c[1]-.02)?1:0;pass>=0;pass--){
+   const surface=pass?this.refl:this.main
+   const vp=pass?refl:view.vp
+   gl.clearColor(.015,.019,.022,1)
+   let u=this.use(this.scene,surface)
+   gl.uniform1i(u.reflecting,pass)
+   gl.uniform1i(u.low,Q)
+   gl.uniformMatrix4fv(u.vp,false,vp)
+   gl.uniformMatrix4fv(u.mirrorVP,false,refl)
+   gl.uniform3fv(u.eye,pass?[c[0],2*rY-c[1],c[2]]:c)
+   gl.uniform3f(u.fxTime,t,0,0)
+   gl.uniform4f(u.hand,...hand,lamp)
+   gl.uniform3fv(u.cameraDir,camDir);gl.uniform3fv(u.flashColor,beamColor)
+   gl.uniform1i(u.useShadow,shadow&&!pass?1:0)
+   if(shadow)gl.uniformMatrix4fv(u.shadowVP,false,lightCam.vp)
+   gl.uniform1f(u.cutPlane,rY-.036)
+   gl.uniform1f(u.openDoor,sideB?(opt.open??1):0)
+   gl.uniform4fv(u.waterA,opt.ripple||[100,100,0,0])
+   gl.uniform4fv(u.waterB,opt.ripple2||[100,100,0,0])
+   this.texture(4,pass?this.blank:this.refl.tex)
+   for(let {g,geo,tex,actors,mat,i,l} of lists){
+    let other=lists[1-i]?.g
+    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,0)
+    gl.uniform4fv(u.air,g.fog)
+    const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
+    gl.uniform1i(u.lanterns,cones.length)
+    if(cones.length){
+     gl.uniform4fv(u.lampStart,cones.flatMap(o=>[...place(o.a,i),o.w]))
+     gl.uniform4fv(u.lampEnd,cones.flatMap(o=>[...place(o.b,i),o.h]))
+     gl.uniform4fv(u.lampBleed,cones.flatMap(o=>[...o.c,o.ripple]))
+    }
+    gl.uniform1i(u.sea,g.isSea?1:0)
+    gl.uniform3fv(u.spill,other?.def.spill||(other?.isSea?[.173,.256,.33]:[1.527,.662,.214]))
+    gl.uniform1f(u.tideY,opt.water?.[g.id]??g.water)
+    gl.uniform1f(u.fadeLight,(opt.light?.[g.id]??1)*(g.def.sky?1+flash*.796:1))
+    gl.uniform2fv(u.atlas,g.size)
+    gl.uniform1i(u.lights,l.length)
+    if(l.length){
+     gl.uniform4fv(u.lightPos,l.flatMap(a=>[...a.p,max(...a.r)]))
+     gl.uniform4fv(u.energy,l.flatMap(a=>[...a.c,a.specular]))
+    }
+    const e=g.field
+    const rich=e.count&&Q<2&&!pass
+    gl.uniform1f(u.handed,i?-1:1)
+    gl.uniform1i(u.envCount,rich?e.count:0)
+    this.texture(6,rich?e.maps[0]:this.blank);this.texture(7,rich?e.maps[1]:this.blank)
+    if(rich){
+     gl.uniform3fv(u.probePlace,e.centres)
+     gl.uniform3fv(u.boxLo,e.lo)
+     gl.uniform3fv(u.boxHi,e.hi)
+    }
+    const shadows=actors.filter(v=>v[2].occluder).slice(0,6)
+    gl.uniform1i(u.spheres,shadows.length)
+    if(shadows.length)gl.uniform4fv(u.occluder,shadows.flatMap(([,m,o])=>[...pt(m,...o.occluder.slice(0,3)),o.occluder[3]]))
+    this.texture(3,tex)
+    gl.uniform1i(u.dynamic,0);gl.uniform1i(u.kind,0)
+    drawMesh(geo,mat,u)
+    gl.uniform1i(u.dynamic,1)
+    for(let [obj,m,o] of actors){
+     if(pass&&o.noMirror||o.translucent)continue
+     gl.uniform1i(u.kind,o.kind||0)
+     drawMesh(obj,m,u)
+    }
+    if(actors.some(v=>v[2].translucent)){
+     gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+     for(let [obj,m,o] of actors)if(o.translucent&&!(pass&&o.noMirror)){
+      gl.uniform1i(u.kind,o.kind||0)
+      drawMesh(obj,m,u)
+     }
+     gl.disable(gl.BLEND);gl.depthMask(true)
+    }
+    if(!pass)for(let a of g.glows)glows.push(...place(a.p,i),...mul(a.c,opt.light?.[g.id]??1),a.r,a.style)
+   }
+   if(horizon){
+    gl.bindVertexArray(null)
+    let a=this.use(this.background,surface,false)
+    gl.uniformMatrix4fv(a.inv,false,mat4.invert(mat(),vp))
+    gl.uniform3fv(a.pos,pass?[c[0],2*rY-c[1],c[2]]:c)
+    gl.uniform4fv(a.dome,opt.skies?.[horizon.g.id]||weather.sky)
+    gl.uniform1f(a.turn,horizon.i?-1:1)
+    gl.uniform1f(a.tick,t)
+    gl.uniform1f(a.flash,flash)
+    this.texture(6,this.daylight);gl.uniform1i(a.atlas,6)
+    gl.drawArrays(gl.TRIANGLES,0,3)
+    gl.useProgram(this.scene.prog)
+   }
+  }
+  if(weather?.rain&&Q<2){
+   gl.bindVertexArray(null)
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false)
+   let w=this.use(this.raining,this.main,false)
+   gl.uniformMatrix4fv(w.vp,false,view.vp)
+   gl.uniform3fv(w.eye,c)
+   gl.uniform4fv(w.climate,weather.rain)
+   gl.uniform2fv(w.wind,weather.wind||[.694,-.449])
+   gl.uniform3f(w.right,cos(view.ry),0,-sin(view.ry))
+   gl.uniform1f(w.clock,t);gl.uniform1f(w.signZ,horizon.i?-1:1)
+   gl.uniform1f(w.glare,flash)
+   let heavy=(opt.rain??1)*weather.rain[3]
+   if(heavy>0)gl.drawArraysInstanced(gl.TRIANGLES,0,3,Math.floor((Q===0?4800:2444)*heavy))
+   gl.disable(gl.BLEND);gl.depthMask(true)
+   gl.useProgram(this.scene.prog)
+  }
+  if(opt.body){
+   const body=arms(opt.body,view)
+   if(body.length){
+    const u=this.scene.u
+    const world=mat4.invert(mat(),view.view)
+    gl.uniform1i(u.kind,4);gl.uniform1i(u.dynamic,1)
+    gl.uniform4f(u.hand,0,0,0,0)
+    gl.uniform1f(u.tideY,-100)
+    gl.depthRange(0,.227)
+    for(let part of body)drawMesh(this.instance(part.mesh),mat4.multiply(mat(),world,part.matrix),u)
+    gl.depthRange(0,1)
+   }
+  }
+  if(opt.glows)glows.push(...opt.glows)
+  if(Q!==2)for(let {g,i} of lists){
+   // Volumetric dust in the threshold and steam drifting out of the saucepan.
+   if(g.points.steam&&opt.simmer!==false){
+    let [x,y,z]=place(g.points.steam,i)
+    for(let j=0;j<22;j++){
+     let k=(t*.41+j/22)%1,f=.059*sin(k*PI)*(opt.steam??1)
+     glows.push(x+sin(t*.77+j)*.029-.096*k,y+.092+k*.41,z+.036*cos(j*TAU*.37),f,f*.89,f*.74,.088+.146*k,0)
+    }
+   }
+   if(sideB&&i===0)for(let j=0;j<(Q?64:182);j++){
+    let x=1.47*sin(j*456.2231+t*.019)+.04*sin(j+t),y=(1.488+j*4.33519+.013*t)%2.54,z=2.45*cos(29.1397*j)-.941
+    let f=(.081+.074*sin(j+t*.708))*(opt.open??1)
+    glows.push(x,y,z,f,f*.843,f*.624,.0035+Math.abs(sin(j))*.0031,0)
+   }
+  }
+  if(glows.length){
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false)
+   let u=this.use(this.sparks,this.main,false)
+   gl.uniformMatrix4fv(u.vp,false,view.vp);gl.uniform2f(u.proj,view.proj[0],view.proj[5])
+   gl.bindVertexArray(this.glowArray);gl.bindBuffer(gl.ARRAY_BUFFER,this.glowBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(glows),gl.STREAM_DRAW)
+   gl.drawArraysInstanced(gl.TRIANGLES,0,3,glows.length/8)
+   gl.disable(gl.BLEND);gl.depthMask(true)
+  }
+  gl.bindVertexArray(null)
+  gl.disable(gl.DEPTH_TEST)
+  let source=this.main
+  if(useHistory){
+   if(!this.history.length){
+    for(let i=0;i<2;i++)this.history.push(target(gl,this.main.w,this.main.h,true))
+   }
+   const prev=this.history[(this.historyFrame+1)%2]
+   source=this.history[this.historyFrame%2]
+   const u=this.use(this.temporal,source,false)
+   this.texture(0,this.main.tex);this.texture(1,this.main.z);this.texture(2,prev.tex)
+   gl.uniform2f(u.size,source.w,source.h)
+   gl.uniform1f(u.valid,this.historyFrame>0?1:0)
+   const xform=this.historyFrame===0?identity:mat4.multiply(mat(),this.prevVP,mat4.invert(mat(),unjittered))
+   gl.uniformMatrix4fv(u.toPrevious,false,xform)
+   gl.drawArrays(gl.TRIANGLES,0,3)
+   this.prevVP=unjittered;this.historyFrame++
+  }
+  for(let [i,rt,img,x,y] of [[1,this.b1,source,1.21,1.21],[0,this.b2,this.b1,1,0],[0,this.b1,this.b2,0,1]]){
+   let u=this.use(this.bloom,rt,false)
+   this.texture(0,img.tex);gl.uniform2f(u.stepUV,x/img.w,y/img.h);gl.uniform1i(u.threshold,i)
+   gl.drawArrays(gl.TRIANGLES,0,3)
+  }
+  const aoActive=Q===0&&!(typeof __TEST__!=='undefined'&&__TEST__&&opt.skipAO)
+  if(aoActive){
+   const u=this.use(this.ambient,this.ao,false)
+   this.texture(0,this.main.z);gl.uniform2f(u.pixel,1/this.main.w,1/this.main.h)
+   gl.uniform2f(u.project,view.proj[0],view.proj[5]);gl.uniform2f(u.offset,view.proj[8],view.proj[9])
+   gl.drawArrays(gl.TRIANGLES,0,3)
+  }
+  const film=opt.cine
+  const u=this.use(film?this.optician():this.final,null,false)
+  if(film){
+   gl.uniform1f(u.printFilm,opt.printFilm||0)
+   gl.uniform1i(u.quality,Q);gl.uniform3fv(u.eye,c);gl.uniform3fv(u.torch,hand)
+   gl.uniform3fv(u.lampColor,beamColor)
+   this.texture(5,this.shadow.z)
+   gl.uniformMatrix4fv(u.inverseVP,false,mat4.invert(mat(),view.vp))
+   gl.uniformMatrix4fv(u.beamVP,false,lightCam?.vp||identity)
+   gl.uniform4f(u.glass,film.focus??1,film.iris??.0072,film.curve??.024,film.edge??2.25)
+   gl.uniform4f(u.grade,film.sun??-.146,film.tide||0,film.chroma??.814,film.stain??.34)
+   gl.uniform4f(u.flash,shadow?lamp:0,film.mist??.039,film.red??0,film.halo??.853)
+  }
+  gl.uniform1i(u.aoEnabled,aoActive?1:0)
+  this.texture(2,this.main.z);this.texture(3,this.ao.tex)
+  this.texture(0,source.tex);this.texture(1,this.b1.tex)
+  gl.uniform4f(u.knobs,t,opt.exposure||.881,opt.bloom??.19,opt.alpha??1)
+  if(!film)gl.uniform4f(u.distress,opt.fear||0,opt.under||0,0,0)
+  gl.uniform2f(u.stepUV,1/this.main.w,1/this.main.h)
+  gl.drawArrays(gl.TRIANGLES,0,3)
+ }
+}
