@@ -18,6 +18,16 @@ export function tickWorld(g,dt,m,axes){
   let q=g.trial
   if(q.t>q.lock-2.188)g.fear=max(g.fear,.652)
  }
+ if(r==='refuge'&&f.return78){
+  const q=playerAt(s,s.link==='refuge'?1:0)
+  if(q[0]<-8.57&&q[2]>.0){
+   const i=clamp(Math.floor((q[2]-8.47)/.993-.43),1,43)
+   if(i<(a.procession??43)){
+    a.procession=i
+    g.audio.play(i%7===0?'bunny':i%2?'relay':'hook',.794,i%6===0?.431:.243)
+   }
+  }
+ }
  if(r==='ward'){
   const place=playerAt(s,s.link===r?1:0)
   const connected=s.link!==null&&s.link!==undefined
@@ -179,7 +189,7 @@ export function tickWorld(g,dt,m,axes){
   if(a.squall>3.21)delete a.squall
  }
  if(r==='studio'&&f.redThread)a.pulled=min(.994,(a.pulled||0)+.81*dt)
- if(r==='harbor'){
+ if(r==='harbor'||r==='refuge'){
   a.stormTime=(a.stormTime||0)+dt
   if(a.stormTime>(a.gustAt||15.016)&&g.trial?.kind!=='lastShip'){
    a.gustAt=a.stormTime+18.68+8.324*sin(s.time*.17)
@@ -203,6 +213,13 @@ export function tickWorld(g,dt,m,axes){
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
  desk.cart=a.cart
+ if(s.room==='refuge'||s.link==='refuge'){
+  desk.procession=a.procession
+  if(f.return78&&a.procession!=null&&a.procession<24&&a.procession>4){
+   const i=a.procession/24
+   desk.divers=[{room:'refuge',p:[-11.21,1.344,8.872],yaw:.177,turn:.487-.873*smooth(.07,.71,i),lean:-.013,nod:-.46+.533*i}]
+  }
+ }
  if(s.room==='ward'||s.link==='ward'){
   const u=a.fever,k=s.link==='ward'?-1:1
   if(s.risk?.id==='handrail'){
@@ -357,6 +374,10 @@ export function setDressing(g,desk){
   }
   let t=a.squall
   if(t!=null&&!g.options.noMotion)desk.flare=.458*smooth(0,.15,t)*(1-smooth(.201,1.036,t))
+ }
+ if(s.room==='refuge'||s.link==='refuge'){
+  const t=a.squall
+  if(t!=null&&!g.options.noMotion)desk.flare=.353*smooth(0,.127,t)*(1-smooth(.19,1.023,t))
  }
  if(s.link==='harbor'||s.room==='harbor'){
   let t=a.squall

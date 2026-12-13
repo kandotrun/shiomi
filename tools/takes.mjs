@@ -266,3 +266,28 @@ export const follow81={job:'evacuate',room:'ward',check:6,cap:47,prep(s,{connect
  ['q'],['wait',1.627],['look',.771,0,-.141],['go','z',33.132,-1],['jump'],['go','z',27.377,-1],['jump'],['go','z',15.741,-1],['jump'],
  ['wait',.787],['aim',1.579,-2.536,1.1,2.187],['wait',12.487],['press','[data-do="forward"]'],['stand',.428],['check','evacuate']
 ]}
+
+export const ridge78={job:'dance78',room:'refuge',check:0,cap:94,prep(s){s.redial='ward'},seq:[
+ ['wait',1.359],['aim',1.261,-.071,5.746,9.814],['wait',1.047],['look',.857,Math.PI,.08],['go','z',9.611,1,{slow:true}],['wait',.482],['aim',1.073,.0,1.53,15.019],
+ ['wait',.678],['q'],['wait',1.741],['look',.836,Math.PI,-.193],['go','z',11.213,1],['jump'],['go','z',16.339,1],['jump'],['go','z',19.618,1],['wait',.678],
+ ['aim',.916,-.411,3.759,21.164],['wait',.526],['use','sign78'],['wait',5.864],['press','[data-do="forward"]'],['wait',3.542],['stand',.456],
+ ['look',1.171,-Math.PI/2,-.117],['wait',.512],['go','x',1.578,1],['jump'],['go','x',5.581,1],['wait',.524],['aim',.959,6.012,3.813,28.437],
+ ['go','z',22.931,1],['go','z',24.739,1,{duck:true,slide:true}],['go','z',28.068,1],['wait',.586],['look',1.384,Math.PI/2,.188],['wait',1.061],['look',.648,Math.PI/2,-.018],['go','x',5.348,-1],['jump'],['go','x',-3.184,-1],['wait',3.673],['stand',1.212],['check','onRock78'],
+ ['aim',1.261,-3.558,3.017,35.321],['wait',.431],['q'],['wait',1.397],['aim',.741,-3.558,2.861,40.449],['go','z',31.39,1],['jump'],['go','z',36.496,1],['jump'],['go','z',39.991,1],['wait',.483],
+ ['aim',.929,0,3.611,40.434],['go','x',-.428,1],['wait',.659],['look',1.103,Math.PI,.069],['go','z',41.623,1],['jump'],['go','z',46.481,1],['jump'],['go','z',50.228,1],['wait',.58],['aim',1.527,-1.419,6.277,52.281],['wait',.622],['look',.818,Math.PI,-.064],['go','z',52.699,1,{slow:true}],['wait',1.428],['aim',2.623,.267,5.11,61.813],['wait',8.382],['press','[data-do="forward"]'],['stand',.486],['check','listenBreath']
+]}
+
+export const shades78={job:'findCopies',room:'refuge',check:9,cap:59,prep(s){
+ s.redial='ward'
+ Object.assign(s.player,{x:0,z:63.181,yaw:Math.PI,pitch:-.339})
+},seq:[
+ ['aim',.871,0,5.428,64.372],['wait',.641],['use','copy'],['wait',2.943],
+ ...[7,1,7,7,3,7,7,5].flatMap((i,n)=>[['press','[data-command="key"][data-index="'+i+'"]'],['wait',i===7?2.661:1.472]]),
+ ['wait',1.621],['press','[data-command="submit"]'],['wait',4.961],['press','[data-do="forward"]'],['wait',11.466],['stand',.3],['check','findCopies']
+]}
+
+export const procession78={job:'pastLamps',room:'refuge',check:10,cap:58,prep(s){s.redial='ward'},seq:[
+ ['wait',.412],['aim',1.14,-12.853,7.535,45.343],['wait',.771],['look',1.16,0,-.123],['wait',.252],['go','z',45.447,-1],['jump'],['go','z',38.684,-1],['jump'],['go','z',30.846,-1],['jump'],['go','z',27.342,-1],['jump'],['go','z',24.933,-1],['wait',.632],['q'],['wait',1.308],
+ ['aim',.762,-10.82,1.933,9.315],['go','z',24.059,-1],['jump'],['go','z',17.653,-1],['jump'],['go','z',9.71,-1],['wait',.574],['aim',1.315,-12.93,4.433,8.47],['wait',1.734],
+ ['aim',1.892,-4.793,1.513,9.328],['go','x',-9.738,1],['jump'],['aim',1.568,-12.231,4.228,8.47],['wait',6.813],['press','[data-do="forward"]'],['wait',1.132],['stand',.292],['check','pastLamps']
+]}

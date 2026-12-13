@@ -36,6 +36,7 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'carbon':return d.options.slice(0,6).map((opt,i)=>ctl('key',i,'<b>'+d.keys[i]+'</b>','reportRow',0,'aria-label="'+opt+'" aria-pressed="'+!!(v[2]&(1<<i))+'" style="top:'+(54.23+(i-2.5)*7.716)+'%"')).join('')
   case 'wrist':
    return d.options.map((opt,i)=>{
     const id=v.slice(0,4).indexOf(i),name=['波多野真白','水島先生','高瀬春子','夜間外来の子'][id]
@@ -137,9 +138,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='carbon')return ctl('key',6,'Ａ　上の行','stencil')+ctl('key',7,'Ｄ　下の行','stencil')+'<span>丸をつける　１ 〜 ６</span>'
  if(d.type==='wrist')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>名札を取る　１ 〜 ４</span>'
  if(['chart','bearing'].includes(d.type))return ctl('undo',0,'ひとつ戻す','stencil')+d.options.slice(4).map((who,i)=>ctl('key',i+4,(i+1)+'　'+who,'nail',0,'aria-pressed="'+(u.values[2]===i)+'"')).join('')
  if(d.type==='stamp')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>はんこを選ぶ　　１ 〜 ３</span>'

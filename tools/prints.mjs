@@ -1694,5 +1694,137 @@ await make('pairs81',()=>{
 })
 
 
+
+// Four generations of ramification down to individually lit needle pairs.
+// Black pines and cedar sprays use different leaf lengths and branch angles.
+for(let a=0;a<3;a++) await make(['cryptomeria','stormPine','bambooLeaf'][a],()=>{
+ const r=rand(7618+a),pine=a===1,blade=a===2
+ ctx.lineCap='round'
+ function limb(x,y,b,l,k,temp,ext){
+  const steps = k===0? (blade?6:pine?17:27):k===1?9:14
+  const bend=(r()-.44)*.69
+  for(let i=0;i<steps;i++){
+   const t=i/steps
+   b+=bend/steps+(r()-.5)*.137
+   let u=x+l*sin(b)/steps,v=y-l*cos(b)/steps
+   const base=k>0?114:98
+   let f=cr(base+136*temp,base+26+91*temp,base-23+85*temp)
+   line(x,y,u,v,(k===2?11:k===1?5:2.21)*(1-.81*t),f)
+   x=u;y=v
+   if(k>0&&i>=(k===2?1:0)){
+    for(let j=0;j<2;j++){
+     const sign=j?1:-1
+     if(r()>.923&&i>2)continue
+     const len=(.69+.34*r())*ext*(k===2?.59-.37*t:.516-.28*t)
+     const sub=pine?.36:.589
+     limb(x,y,b+sign*(.484+r()*.599-sub*t),len,k-1,r()*.427+.18*t+.211*temp,k===2?max78(len,107):l)
+    }
+   }else if(k===0){
+    for(let side of [-1,1]){
+     const q=b+side*(.236+.512*r()+.39*(1-t)),d=(.54+.46*r())*(pine?35:blade?64:21)
+     let lt=90+temp*112+42*r()+t*32
+     let f=cr(lt,lt+13+r()*15,lt*.819)
+     let width=(blade?7:pine?1.724:2.188)*(.74+r()*.331)
+     line(x,y,x+sin(q)*d*.56,y-cos(q)*d*.56,width*1.16,f)
+     line(x+sin(q)*d*.56,y-cos(q)*d*.56,x+sin(q+.083*side)*d,y-cos(q+.083*side)*d,width*.522,f)
+    }
+   }
+  }
+ }
+ function max78(x,y){return x>y?x:y}
+ ctx.translate(256,486)
+ ctx.scale(.785,.826)
+ limb(0,0,a===2?-.323:.047,428,2,.117,418)
+},512,96)
+const c78='#58291c',p78='#f0dfb0',green78='#26423c'
+Object.assign(sheetRatios,{route78:3.2,routeTree78:1.74,shelter78:3.5,copper78:.389,clock78:2.75,noStone78:3.27,pineDoor78:2.11,entrance78:2.01,ink78:.739,press78:.711,box78:1.88,ring78:2.4,chair78:2.7})
+function plaque78(name,s,sub='',color=green78,l=p78,fs=222){return make(name,()=>{
+ bg(color);box(9,23,494,466,l);box(12,31,488,450,color)
+ type(s,256,sub?198:256,sub?182:fs,l,700,'Noto Serif CJK JP','center',451)
+ if(sub)type(sub,256,384,81,l,600,'Noto Sans CJK JP','center',448)
+})}
+await plaque78('route78','避 難 所　←','手すりが切れています',c78)
+await plaque78('routeTree78','高 台 へ','うかい路　→')
+await plaque78('shelter78','臨 時 避 難 所','汐見町役場　夜間受付',p78,c78)
+await make('copper78',()=>{
+ bg('#352722');box(12,6,488,500,'#c09561');box(24,12,464,488,'#503320')
+ for(let i=0;i<3;i++)type('社務所'[i],256,107+151*i,129,'#ffdc91',700,'Noto Serif CJK JP')
+})
+await plaque78('clock78','調　査　中','八 月 三 十 一 日',p78,c78)
+await plaque78('noStone78','足 も と 注 意','正 面 通 行 止',c78)
+await plaque78('pineDoor78','社 務 所','海抜　二十四米',p78,green78)
+await plaque78('entrance78','直通　七八','汐 見 町',c78)
+for(let k=0;k<2;k++)await make(k?'press78':'ink78',()=>{
+ bg(k?'#55667f':'#e1d4b8')
+ let col=k?'#dbdfdc':'#70473a'
+ type(k?'汐 見 町　写':'聞　取　票',256,42,39,col,600,'Noto Serif CJK JP')
+ for(let j=0;j<16;j++)line(37,73+25*j,476,73+25*j,j===0||j===15?2:1.1,col)
+ line(36,73,36,448,1.86,col);line(476,73,476,448,1.86,col)
+ let pos=0
+ for(let t of ['第　四十二　番','高 瀬　春 子','町立診療所','東　桟　橋','平成 十 一 年 複写']){
+  type(t,50,86+pos*66.6,20,col,500,'Noto Serif CJK JP','left')
+  pos+=1.5
+ }
+ ring(392,408,38,4,k?'#cae2fe':'#c9381d')
+ type('済',392,411,36,k?'#cae2fe':'#c9381d',700)
+})
+await plaque78('box78','白 灯 台','九 〇 番　連 絡 用')
+await plaque78('ring78','綱 を 引 く','渡り廊下　鐘の下',p78,c78)
+await plaque78('chair78','毛布返却所','受付係にお返しください',p78,green78)
+
+
+
+
+
+sheetRatios.shelterNumbers=1.4
+await make('shelterNumbers',()=>{
+ bg('#f3e8c7')
+ const w=512/7
+ for(let n=0;n<43;n++){
+  const x=n%7*w,y=floor(n/7)*w,k=n===42?'#af351c':'#2e362e'
+  box(x+4,y+5,w-8,w-10,k);box(x+5.5,y+7,w-11,w-14,'#f7e6ba')
+  type(String(n+1).padStart(2,'0'),x+w*.5,y+w*.5,43,k,700,'Noto Serif CJK JP','center',w-21)
+ }
+})
+sheetRatios.chairRelated=2.71
+await plaque78('chairRelated','係 員 席')
+
+
+
+const {evidence}=await import('../src/play/testimony.ts')
+Object.assign(sheetRatios,{townProof:4.64,carbonProof:4.64,tab78:2.717})
+await plaque78('townProof','町 の 報 告','九 月 三 日　放送係',green78,p78)
+await plaque78('carbonProof','聞取票　本人控','第 四 十 二 番　高 瀬 春 子','#553626',p78)
+await plaque78('tab78','書 類 照 合','内　部　用',p78,c78)
+for(let i=0;i<6;i++)for(let k=0;k<3;k++){
+ const id=['report78','trace78','read78'][k]+i,warm=k===2
+ sheetRatios[id]=5.08
+ await make(id,()=>{
+  const r=rand(2768+36*i+k),col=k===0?'#392a23':warm?'#322b38':'#504c69'
+  bg(k===0?'#dfd1ad':warm?'#fff2b6':'#38374b')
+  if(k>0)for(let j=0;j<4300;j++)oval(r()*512,r()*512,r()*2.7,r()*8,'rgba(38,34,52,.071)')
+  for(let a of [31,480])line(0,a,512,a,4.2,k===0?'#b29377':warm?'#d6a86e':'#343141')
+  if(k===0){
+   line(64,32,64,477,1.33,'#81624a')
+   type(''+(i+1),33,255,163,'#914726',600,'Noto Serif CJK JP')
+  }
+  type(evidence[i][k===0?1:0],k===0?77:23,265,163,col,600,k===0?'Noto Serif CJK JP':'Noto Sans CJK JP','left',k===0?416:469)
+ })
+}
+await make('pencil78',()=>{
+ const r=rand(7381)
+ for(let j=0;j<6;j++){
+  ctx.beginPath()
+  for(let k=0;k<=99;k++){
+   let t=k/99,a=t*6.93+.177*j-.76
+   ctx.lineTo(255+201*cos(a)+17*sin(a*2)+r()*12,269+184*sin(a)+18*cos(a*3.7)+r()*13)
+  }
+  ctx.lineWidth=6+r()*6;ctx.strokeStyle='rgba(193,27,8,.65)';ctx.stroke()
+ }
+},256)
+
+
+
+
 fs.writeFileSync('src/place/type.ts','// Generated by tools/prints.mjs\nexport const P='+JSON.stringify(manifest)+'\nexport const physical='+JSON.stringify(optics)+'\n')
 console.log(manifest)

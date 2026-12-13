@@ -4,7 +4,7 @@ import {gradient} from '../play/exposure.ts'
 import {PI,TAU,mat,mat4,clamp,sin,cos,min,max,mix,smooth,abs} from '../core/math.ts'
 import {camera} from './render.js'
 export const macroType=u=>u?.numbers!=null?'dial':u?.def?.type
-export const propStage=u=>u?.id==='tape1'?'casclose':({wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
+export const propStage=u=>u?.id==='tape1'?'casclose':({carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
 export const travel=(digit)=>.859+((Number(digit)||10)-1)*TAU/13.2
 export function turnKnob(u,digit,t,reduced=false){
  let n=travel(digit)
@@ -72,6 +72,10 @@ export function inspect(lens,dt){
    m.values=v
    for(let j=0;j<3;j++)m.twist[j]=mix(m.twist[j],u.roll?.[j]||0,glide)
   }
+ }else if(w==='carbon'){
+  cam=camera([0,.947,1],0,-PI*.5+.000001,2*Math.atan(sizeFor(asp,.661)*.5/.9),asp)
+  m.real=V;m.values=v
+  m.busy=Math.abs(V[0]-v[0])>.001
  }else if(w==='wrist'){
   cam=camera([0,.947,1],0,-PI*.5+.000001,2*Math.atan(sizeFor(asp,.819)*.5/.869),asp)
   m.real=V;m.values=v

@@ -23,6 +23,7 @@ uniform int refine;
 uniform mat4 model,vp;
 uniform vec2 atlas;
 uniform vec3 fxTime;
+uniform float openDoor;
 out vec3 P,N;
 out vec2 U,T;
 flat out vec3 color;
@@ -87,6 +88,32 @@ void main(){
   s.x+=delay*(.106*sin(phase+2.384*y)-.11*y);
   s.z+=delay*.079*cos(phase*.92+y*3.112);
   p=model*vec4(s,1.);
+ }
+ if(params.w>35.97&&params.w<36.03){
+  // Forty-two blankets share a breath. A shallow lifting front moves
+  // under each hem. The child's place never moves.
+  float t=fxTime.x*1.268-(p.z*.118+.16*abs(p.x));
+  float arc=.5+.5*sin(t);
+  float lift=.024*arc+.039*arc*arc+openDoor*.139*(.211+.789*arc);
+  vec2 s=uv-vec2(.546,.481);
+  float pulse=exp(-dot(s*vec2(19.42,12.21),s));
+  vec2 hems=sin(uv*3.14159);
+  float distend=lift*hems.x*hems.y*pulse;
+  p.y+=distend;
+  vec2 deriv=vec2(38.84,24.42)*s*distend;
+  normal=normalize(normal+vec3(deriv.x/.851,.002,-deriv.y/1.581));
+  uv*=vec2(3.41,6.42);
+ }
+ if(params.w>34.97&&params.w<35.03){
+  // Travelling gust on evergreen sprays. Keep the stem fixed, move the
+  // tip with the outer crown. The lag is continuous across crossed fans.
+  float a=dot(p.xz,vec2(.39,-.131))+.074*p.y-fxTime.x*1.84;
+  float gust=.18+.82*pow(max(0.,sin(.79*a+.37)),2.);
+  float len=smoothstep(.019,.944,uv.y);
+  float w=gust*(.074+.115*smoothstep(-3.,11.,p.y));
+  float wave=sin(a+2.19*len)+.321*sin(a*3.017+1.87*len);
+  p.xyz+=w*len*vec3(.296+.747*wave,-.174-.213*wave,-.28+.471*cos(a));
+  normal=normalize(normal+len*w*vec3(.449*wave,.81*cos(a+len),.311*wave));
  }
  if(params.w>33.97&&params.w<34.03){
   // Along the unheated ward, each curtain follows the pressure wave with
@@ -722,7 +749,15 @@ void main(){
    float corner=1.-dot(st-.5,st-.5)*.397;
    texel=vec4((vec3(.144,.151,.174)+emulsion*vec3(.885,.822,.692)+dust)*corner,1.);
   }
-  if(texel.a<(mode==4?.623:.508))discard;
+  float cutout=mode==4?.623:.508;
+  // Minified needles have sparse coverage. Keep the larger branch masses
+  // in the fog while filtering away isolated subpixel twigs.
+  if(mode==35){
+   cutout=mix(.479,.277,smoothstep(.003,.043,pixelUV));
+   n=normalize(mix(n,vec3(.034,.96,.162),.46));
+   scattering+=color*(.0024+.034*pow(sat(dot(v,vec3(-.37,-.55,.68))),3.));
+  }
+  if(texel.a<cutout)discard;
   c*=texel.rgb*texel.rgb;
   grain=texel.r;
   if(mode==16){
@@ -1015,6 +1050,14 @@ void main(){
   float spark=noise(P.xz*146.);
   light=light*.524+vec3(.018,.017,.014)+smoothstep(.703,.941,spark)*(.36*indirect+.26*sp);
   if(sea==1)light+=vec3(.012,.023,.013);
+ }
+ if(mode==35){
+  // Triangular sprays in the lee of a branch get a fraction of the
+  // incident light through the other side, even as they turn away.
+  float vein=pow(sat(1.-dot(n,v)),2.41);
+  float gust=1.-smoothstep(-7.,5.,P.y);
+  light=mix(light,light*.36+vec3(.007,.014,.016)*(.61+grain),.512*gust);
+  light+=vec3(.004,.008,.011)*(.86*grain+.592*vein);
  }
  if(mode==4)light+=.11*c;
  if(mode==21){

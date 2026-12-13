@@ -275,3 +275,8 @@
 .loupe .tray .bandKey[aria-pressed=true]{border-color:#fbe09bc9;box-shadow:0 0 1.249em #e7381424}
 .loupe .tray .bandKey[aria-pressed=true] b{color:#f7c176}
 .loupe.work-wrist .holdMenu{bottom:4.2%}
+.loupe .tray .reportRow{position:absolute;left:7.7%;width:39.5%;height:7.61%;translate:0 -50%;border:1px solid transparent;background:none;cursor:pointer}
+.loupe .tray .reportRow:hover,.loupe .tray .reportRow:focus-visible{box-shadow:inset 0 0 .69em #a3430c44;border-color:#812a1175}
+.loupe .tray .reportRow b{position:absolute;right:106%;top:50%;translate:0 -50%;font:.879em var(--mono,monospace);color:#f3dfbc;text-shadow:0 2px 4px #130801}
+.loupe .tray .reportRow[aria-pressed=true] b{color:#df7239}
+.loupe.work-carbon .holdMenu{bottom:6%;gap:2.23em}

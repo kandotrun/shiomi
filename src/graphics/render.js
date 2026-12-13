@@ -516,7 +516,7 @@ export class Renderer{
     }
     if(limit){gl.enable(gl.SCISSOR_TEST);gl.scissor(...limit.rect)}
     let other=lists[1-i]?.g
-    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'?2:g.id==='harbor'?1:g.id==='festival'?.25:0)
+    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'?2:g.id==='harbor'||g.id==='refuge'?1:g.id==='festival'?.25:0)
     gl.uniform4fv(u.air,g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
     gl.uniform1i(u.lanterns,cones.length)

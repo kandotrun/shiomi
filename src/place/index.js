@@ -28,14 +28,18 @@ import {familyRoom} from './tatami.ts'
 import {inkTest,paperTrace} from './proof.ts'
 import {petition} from './receipt.ts'
 import {floodRoom} from './reservoir.ts'
+import {sanctuary} from './refuge.ts'
 import {ward} from './ward.ts'
+import {questionDesk} from './carbon.ts'
 import {registerTray} from './tagtray.ts'
 import {alidadeTable} from './alidade.ts'
 import {chart} from './chart.ts'
 import {westGate} from './west.ts'
 export const sets={
+ refuge:{build:sanctuary,outdoor:true,precise:true,density:17,width:3584,sky:[.376,.977,-24,1],water:-24,rain:[3.555,51.916,-6.287,1.356],wind:[3.17,-1.284],route:{kill:-3.414},headroom:17.154,amb:[.032,.049,.067],fog:[.041,.076,.098,.031],spill:[.276,.206,.094]},
  pier:{build:westGate,outdoor:true,precise:true,density:18,width:2560,sky:[.251,.998,-1.372,1],water:-1.372,rain:[4.548,49,-1.41,1.49],wind:[3.337,-1.621],route:{kill:-1.712},headroom:12.52,amb:[.034,.053,.071],fog:[.041,.079,.099,.039],spill:[.081,.103,.162]},
  ward:{build:ward,precise:true,density:25,width:3584,water:-1.341,route:{kill:-1.759},headroom:8.11,amb:[.014,.023,.032],fog:[.028,.056,.074,.039],spill:[.376,.641,.777]},
+ questionDesk:{build:questionDesk,macro:true,density:1248,width:2048,reflections:false,amb:[.116,.121,.123],fog:[.041,.041,.037,.013]},
  tagtray:{build:registerTray,macro:true,density:1162,width:2560,reflections:false,amb:[.095,.124,.121],fog:[.046,.045,.037,.012]},
  sighting:{build:alidadeTable,macro:true,density:1277,width:2048,reflections:false,amb:[.078,.12,.11],fog:[.067,.073,.058,.012]},
  chart:{build:chart,macro:true,density:871,width:2048,reflections:false,amb:[.101,.077,.069],fog:[.082,.06,.038,.013]},

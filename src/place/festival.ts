@@ -172,7 +172,7 @@ const fountain = M(1, 0x214a52, 0.573, 0.146, 0.328)
 const clearLamp = M(1, 0xffe497, 0.287, 0.23, 0.071, 3.27)
 const blackTea = M(1, 0x613114, 0.134, 0.18, 0.217)
 const qr = rand
-function chochin(g: Stage, x: number, y: number, z: number, size: number, style = 0, yaw = 0, power = 1) {
+export function chochin(g: Stage, x: number, y: number, z: number, size: number, style = 0, yaw = 0, power = 1) {
   g.push(x, y, z, yaw, 0, 0, size).detail(8)
   const c = style === 1 ? redGlow : lightGold
   const m = M(
@@ -199,7 +199,7 @@ function chochin(g: Stage, x: number, y: number, z: number, size: number, style 
   if (power > 1.113) g.glow(0, -0.074, -0.191, c, 0.669 * size, 0.31 * power)
   g.pop()
 }
-function wire(g: Stage, from: V3, to: V3, h: number, n: number, scale = 1, style = 0) {
+export function wire(g: Stage, from: V3, to: V3, h: number, n: number, scale = 1, style = 0) {
   const pos = (f: number): V3 => {
     const p = blend(from, to, f)
     p[1] -= f * (1 - f) * 4 * h
@@ -216,7 +216,7 @@ function wire(g: Stage, from: V3, to: V3, h: number, n: number, scale = 1, style
     chochin(g, x, y - l - 0.29 * scale, z, scale, color, angle + 0.341 * sin(k * 3.03), k % 3 !== 0 ? 0.846 : 1.161)
   }
 }
-function shimenawa(g: Stage, w: number, h = 0.263) {
+export function shimenawa(g: Stage, w: number, h = 0.263) {
   const p = (t: number, j: number, r: number): V3 => {
     const a = TAU * (t * 9.116 + j * 0.3333)
     let f = 4 * t * (1 - t)
@@ -269,7 +269,7 @@ function shimenawa(g: Stage, w: number, h = 0.263) {
     g.pop()
   }
 }
-function torii(g: Stage, x: number, y: number, z: number, s = 1) {
+export function torii(g: Stage, x: number, y: number, z: number, s = 1) {
   g.push(x, y, z, 0, 0, 0, s)
   for (let n of [-1, 1]) {
     let r = 2.839 * n
@@ -310,7 +310,7 @@ function torii(g: Stage, x: number, y: number, z: number, s = 1) {
   g.pop()
 }
 const mahoganyTrim = M(14, [1.137, 0.81, 0.56], 0.932, 0.411)
-function stoneLight(g: Stage, x: number, y: number, z: number, off = false, s = 1) {
+export function stoneLight(g: Stage, x: number, y: number, z: number, off = false, s = 1) {
   g.push(x, y, z, 0, 0, 0, s)
   g.block(0, 0, 0.623, 0.623, 1.981)
   g.box(0, 0.107, 0, 0.686, 0.214, 0.686, stone, 0.038)
@@ -726,7 +726,7 @@ function paperRaft(g: Mesh) {
     g.box(0, -0.732, n * 1.051, 2.368, 0.168, 0.752, silk, 0.009)
   }
 }
-function fox(g: Mesh, redFace: boolean) {
+export function fox(g: Mesh, redFace: boolean) {
   const m = redFace ? scarlet : creamWax
   const accent = redFace ? oldRice : shinyRed
   g.ball(0, 0, 0, 0.111, 0.132, 0.069, m, 27, 17)

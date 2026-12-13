@@ -54,6 +54,7 @@ export const moving: number[] = [
   P.negative3,
   P.emptyStool,
   P.lipstick,
+  P.paperCream,
   P.summerDot,
   P.woodenHen,
   P.petition,
@@ -69,5 +70,12 @@ export const moving: number[] = [
   P.names812,
   P.listen812,
   P.names813,
-  P.listen813
+  P.listen813,
+  P.read780,
+  P.read781,
+  P.read782,
+  P.read783,
+  P.read784,
+  P.read785,
+  P.pencil78
 ]
