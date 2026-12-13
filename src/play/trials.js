@@ -1,6 +1,6 @@
 import {pulses} from '../story/pulses.js'
 import {say,cue,tell,note,take,mark,cut,door,show} from '../story/language.js'
-import {lookAt,PI,angleDiff,sin,cos,mix,smooth,clamp,max,min} from '../core/math.js'
+import {lookAt,PI,angleDiff,sin,cos,mix,smooth,clamp,max,min} from '../core/math.ts'
 import {side,farSide,playerAt} from './space.js'
 import {showLine} from '../interface/hud.js'
 import {timing} from '../audio/timing.js'

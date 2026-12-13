@@ -1,6 +1,6 @@
 import {layout,visible,walkAt,gridOf,canStand,playerAt,hit} from '../src/play/space.js'
 import {sets} from '../src/place/index.js'
-import {min,max,abs,dist,round,lookAt,sin,cos} from '../src/core/math.js'
+import {min,max,abs,dist,round,lookAt,sin,cos} from '../src/core/math.ts'
 export function audience(g,a,child=false){
  let h=child?1.023:1.574,k=null,n=0
  for(let y of (child?[h]:[h,.901])){

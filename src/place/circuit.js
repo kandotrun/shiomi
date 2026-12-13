@@ -1,12 +1,12 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
 import {P} from './type.js'
 import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,toll,drum,ropeDrop,festoon,routeSign} from './routes.js'
 import {aqua,bare,oxide,chalky,contact,creamCord,tin,jar,vinyl,cementGreen,rind,signed,cage,coil,chain,wallSeam,handwheel,switches,breaker,snare,toolbox,boots,glassBottle,gasBottle,shipLocker} from './deepsea.js'
-import {pose} from '../core/math.js'
+import {pose} from '../core/math.ts'
 // The five cloth cords climb over each other in three courses. A real gap at
 // each crossing matters: their occlusion is itself the clue.
 const inherited=M(1,0x533a25,.128,.53,.38),thread=M(10,0x9c7a47,.048,.628,.016)

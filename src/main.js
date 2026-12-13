@@ -1,10 +1,11 @@
 import {thaw} from './interface/frost.js'
-import {clamp,smooth,dist,mix,angleDiff,abs,min,max,PI,cos,sin,lookAt,lookDir,sub,dot,norm} from './core/math.js'
+import {clamp,smooth,dist,mix,angleDiff,abs,min,max,PI,cos,sin,lookAt,lookDir,sub,dot,norm} from './core/math.ts'
 import {runMotion,lessonFor,restartAt} from './play/runner.js'
 import {propStage} from './graphics/closeup.js'
 import {Cinema} from './cinema/screen.js'
 import {Lens} from './graphics/lens.js'
 import {Input,directionAt} from './play/controls.js'
+import {Swash} from './audio/shore.ts'
 import {Sound} from './audio/mix.js'
 import {timing} from './audio/timing.js'
 import {side,rot,layout,walk,playerAt,walkAt,farSide} from './play/space.js'
@@ -308,7 +309,7 @@ class Game extends Panels{
    this.swing=this.swing?0:1
    let wet=m.ground==='wet'||(s.tide[room]||-.1)>.003
    this.audio.play(wet?'wet':m.ground,this.swing?.173:-.173,axes.duck?.224:p.child?.422:.637)
-   if(wet||g.isSea)this.wave(p.x+(this.swing?.087:-.087),p.z,axes.run?1.09:.69)
+   if(wet||g.isSea||room==='harbor')this.wave(p.x+(this.swing?.087:-.087),p.z,axes.run?1.09:.69)
   }
   if(room!==m.space){
    arrive(s,m.space);this.autosave()
@@ -342,7 +343,7 @@ class Game extends Panels{
   if(e.type==='slide')this.input.crouchPress=0
   if(e.type==='land'){
    a.play(m.last||'boot',0,e.strength+.192)
-   if(layout(side(s)).isSea)this.wave(s.player.x,s.player.z,e.strength)
+   if(layout(side(s)).isSea||side(s)==='harbor')this.wave(s.player.x,s.player.z,e.strength)
    return
   }
   if(e.type==='fall'){
@@ -381,6 +382,10 @@ class Game extends Panels{
    let pos=posOf(s,h+'.'+phoneId(h))
    let v=norm(sub(pos,playerAt(s))),p=s.player
    a.play('ring',.84*(v[0]*cos(p.yaw)-v[2]*sin(p.yaw)),.762)
+  }
+  if(h==='harbor'){
+   this.swash??=new Swash()
+   this.swash.play(this.lens.t,s.player,s.room===h?1:-1,a)
   }
   this.ringing=ring
   a.space(g.isSea,s.link?smooth(3,.32,abs(s.player.z)):0,this.fear,this.under,g.outdoor)

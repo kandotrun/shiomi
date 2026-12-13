@@ -1,9 +1,10 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
 import {P} from './type.js'
+import {boarding,quay,panelFloor} from './surfaces.ts'
 export const cement=M(9,0xabaeac,3.4,.72),pool=M(0,0x3b6a78,2.42,.241,.51,0,6)
 export const faded=M(2,[1.368,.914,.363],1.33,.408,.241),rope=M(17,[1.1,.89,.63],.09,.85),pedal=M(7,[.842,1.017,1.067],1.184,.384,.433),cat=M(22,[1.45,1.58,1.62],1.804,.48,.51)
 export const yellow=M(2,[1.52,1.143,.462],.66,.33,.21,.046)
@@ -47,17 +48,20 @@ export function rails(g,x,y,z,w,angle=0,height=1.01,style='rail',m=faded){
  if(style)g.block(0,0,w+.031,.092,height+.03,0,style)
  g.pop()
 }
-export function deck(g,x,y,z,w,d,{m=pedal,tag='wet',edgePaint=0,support=0,thick=.226,throat=false,curb=true}={}){
+export function deck(g,x,y,z,w,d,{m=pedal,tag='wet',edgePaint=0,support=0,thick=.226,throat=false,curb=true,surface=null}={}){
  g.push(x,y,z)
  g.floor(0,0,w,d,0,tag)
- g.plane(0,0,0,w,d,m,X,back)
- g.box(0,-thick*.5-.008,0,w,thick,d,hull)
+ if(surface==='wood')boarding(g,w,d,1729)
+ else if(surface==='quay')quay(g,w,d,m)
+ else if(surface==='plate')panelFloor(g,w,d,m)
+ else g.plane(0,0,0,w,d,m,X,back)
+ g.box(0,-thick*.5-(surface?.024:.008),0,w,thick,d,hull,surface?.017:0)
  g.block(0,0,w,d,thick-.002,-thick,'climb')
  for(let k of [-1,1]){
   let dx=k*(w/2-.063)
-  g.box(dx,-.117,0,.116,.207,d+.021,zinc)
-  if(curb)g.box(dx,.002,0,.071,.008,d-.014,rail)
-  g.box(0,-.084,d/2*k,w,.166,.042,fuse)
+  g.box(dx,-.117,0,.116,.207,d+.021,zinc,.009)
+  if(curb)g.box(dx,.002,0,.071,.008,d-.014,rail,.002)
+  g.box(0,-.084,d/2*k,w,.166,.042,fuse,.006)
   if(support){
    g.push().detail(9)
    for(let s of [-1,1]){

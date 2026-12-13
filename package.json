@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/server.mjs",
-    "test": "node tests/move.mjs && node tests/routes.mjs && node tests/survey.mjs && node tests/narrative.mjs && node tests/hearing.mjs && node tests/crossing.mjs",
-    "benchmark": "node tools/measure.mjs"
+    "test": "npm run typecheck && node tests/move.mjs && node tests/routes.mjs && node tests/survey.mjs && node tests/narrative.mjs && node tests/hearing.mjs && node tests/crossing.mjs && node tests/surface.mjs",
+    "benchmark": "node tools/measure.mjs",
+    "typecheck": "tsc --pretty false"
   },
   "dependencies": {
     "fflate": "0.8.4",
@@ -15,8 +16,13 @@
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",
     "@noble/hashes": "2.0.1",
+    "@types/node": "22.20.8",
+    "@webgpu/types": "0.1.74",
     "esbuild": "0.28.2",
     "playwright": "1.63.0",
-    "sharp": "0.35.6"
+    "prettier": "3.10.2",
+    "sharp": "0.35.6",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
   }
 }

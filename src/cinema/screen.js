@@ -1,5 +1,5 @@
 import {reels,movieWords,movieShot} from './film.js'
-import {lookAt,min,max,clamp,round,PI} from '../core/math.js'
+import {lookAt,min,max,clamp,round,PI} from '../core/math.ts'
 import {camera} from '../graphics/render.js'
 import {$,popup,esc,displayTime,shotButton as btn} from '../interface/common.js'
 import * as slots from '../play/save.js'

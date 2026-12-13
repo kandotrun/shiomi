@@ -1,7 +1,8 @@
-import {mat4,mat,pose,dir,pt,lookDir,lookAt,add,sub,dot,norm,mad,mul,PI,abs,min,max,floor,round,clamp,hypot,dist,zero,X,Y,Z,TAU,sin,cos} from '../core/math.js'
-import {stride,Mesh,M,solid} from './mesh.js'
-import {farVS,farFS,rainVS,rainFS} from './weather.js'
-import * as shader from './glsl.js'
+import {mat4,mat,pose,dir,pt,lookDir,lookAt,add,sub,dot,norm,mad,mul,PI,abs,min,max,floor,round,clamp,hypot,dist,zero,X,Y,Z,TAU,sin,cos} from '../core/math.ts'
+import {stride,Mesh,M,solid} from './mesh.ts'
+import {Breakwater,oceanVS,oceanFS,sprayVS,sprayFS} from './sea.ts'
+import {farVS,farFS,rainVS,rainFS} from './weather.ts'
+import * as shader from './glsl.ts'
 import {P} from '../place/type.js'
 import {stage} from '../place/index.js'
 import {volumes} from '../place/lightfield.js'
@@ -102,8 +103,9 @@ export class Renderer{
   this.hdr=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
   this.aniso=gl.getExtension('EXT_texture_filter_anisotropic')
   this.rooms=new Map();this.objects=new Map();this.quality=quality
+  this.seaField=null;this.seaProgram=null;this.salt=null
   this.scene=shaderProgram(gl,shader.objectVS,shader.objectFS)
-  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
+  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment','wavesMap','wavesDir','wetMirror'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
   this.temporal=shaderProgram(gl,shader.fullVS,shader.temporalFS)
   gl.uniform1i(this.temporal.u.currentColor,0)
   gl.uniform1i(this.temporal.u.depthImage,1)
@@ -214,13 +216,15 @@ export class Renderer{
  }
  resize(w,h,quality=this.quality){
   if(this.main&&this.canvas.width===w&&this.canvas.height===h&&this.quality===quality)return
+  if(this.quality!==quality){this.seaField?.release();this.seaField=null}
   this.quality=quality
   this.canvas.width=w;this.canvas.height=h
   let gl=this.gl
-  for(let b of [this.main,this.refl,this.b1,this.b2,this.ao,...this.history])b?.dispose()
+  for(let b of [this.main,this.refl,this.quay,this.b1,this.b2,this.ao,...this.history])b?.dispose()
   this.history=[];this.historyFrame=0
   let q=quality===0?.65:quality===1?.4375:.175
   this.main=target(gl,w,h,this.hdr,true)
+  this.quay=null
   this.refl=target(gl,max(4,round(w*q)),max(4,round(h*q)),this.hdr,true)
   this.ao=target(gl,max(4,w>>1),max(4,h>>1),this.hdr)
   this.b1=target(gl,max(4,w>>2),max(4,h>>2),this.hdr)
@@ -245,8 +249,22 @@ export class Renderer{
   }).catch(err=>{this.dome=null;throw err})
   return this.dome
  }
+ prepareSea(){
+  const gl=this.gl
+  this.seaProgram??=shaderProgram(gl,oceanVS,oceanFS)
+  this.salt??=shaderProgram(gl,sprayVS,sprayFS)
+  this.seaField??=new Breakwater(gl,this.seaProgram,this.hdr,this.quality)
+  return this.seaField
+ }
  async _load(id){
   const gl=this.gl,t=gl.TEXTURE_2D
+  // Submit the first wave field before the CPU starts on the pier geometry.
+  // Do not put shader compilation or texture allocation on the first jump.
+  if(id==='harbor'&&!this.seaField){
+   this.prepareSea().advance(-1)
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+   gl.flush()
+  }
   let g=stage(id),field=volumes(g)
   let [img,moments,capture]=await Promise.all([picture('light/'+id),...field.length?[picture('light/'+id+'-d'),picture('light/'+id+'-e')]:[]])
   if(g.def.sky)await this.sky()
@@ -354,30 +372,46 @@ export class Renderer{
   const horizon=here.g.def.sky?here:lists.find(z=>z.g.def.sky)
   const weather=horizon?.g.def
   const flash=opt.flare||0
+  const shore=lists.find(({g})=>g.id==='harbor')
+  if(shore){
+   const {move,normal}=this.prepareSea().advance(t)
+   this.texture(8,move);this.texture(9,normal)
+  }else{
+   this.texture(8,this.blank);this.texture(9,this.blank)
+   if(this.seaField){this.seaField.release();this.seaField=null}
+  }
   this.surfaces.forEach((a,i)=>this.texture(i,a,true));this.texture(5,this.shadow.z)
-  for(let pass=(Q<2&&S.reflections&&rY<c[1]-.02)?1:0;pass>=0;pass--){
-   const surface=pass?this.refl:this.main
-   const vp=pass?refl:view.vp
+  const wet=shore&&Q===0&&c[1]>.061&&here===shore
+  const wetLine=shore?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
+  const mirror=wet?mat4.multiply(mat(),view.vp,pose([0,2*wetLine,0],0,0,0,[1,-1,1])):null
+  if(wet&&!this.quay)this.quay=target(gl,max(4,round(this.main.w*.59)),max(4,round(this.main.h*.59)),this.hdr,true)
+  for(let pass=wet?2:(Q<2&&S.reflections&&rY<c[1]-.02)?1:0;pass>=0;pass--){
+   const surface=pass===2?this.quay:pass?this.refl:this.main
+   const vp=pass===2?mirror:pass?refl:view.vp
+   const line=pass===2?wetLine:rY
    gl.clearColor(.015,.019,.022,1)
    let u=this.use(this.scene,surface)
-   gl.uniform1i(u.reflecting,pass)
+   gl.uniform1i(u.reflecting,pass?1:0)
+   gl.uniform1i(u.wetPass,wet&&!pass?1:0)
+   if(mirror)gl.uniformMatrix4fv(u.wetVP,false,mirror)
+   this.texture(10,!pass&&wet?this.quay.tex:this.blank)
    gl.uniform1i(u.low,Q)
    gl.uniformMatrix4fv(u.vp,false,vp)
    gl.uniformMatrix4fv(u.mirrorVP,false,refl)
-   gl.uniform3fv(u.eye,pass?[c[0],2*rY-c[1],c[2]]:c)
+   gl.uniform3fv(u.eye,pass?[c[0],2*line-c[1],c[2]]:c)
    gl.uniform3f(u.fxTime,t,0,0)
    gl.uniform4f(u.hand,...hand,lamp)
    gl.uniform3fv(u.cameraDir,camDir);gl.uniform3fv(u.flashColor,beamColor)
    gl.uniform1i(u.useShadow,shadow&&!pass?1:0)
    if(shadow)gl.uniformMatrix4fv(u.shadowVP,false,lightCam.vp)
-   gl.uniform1f(u.cutPlane,rY-.036)
+   gl.uniform1f(u.cutPlane,pass===2?line+.019:line-.036)
    gl.uniform1f(u.openDoor,sideB?(opt.open??1):0)
    gl.uniform4fv(u.waterA,opt.ripple||[100,100,0,0])
    gl.uniform4fv(u.waterB,opt.ripple2||[100,100,0,0])
    this.texture(4,pass?this.blank:this.refl.tex)
    for(let {g,geo,tex,actors,mat,i,l} of lists){
     let other=lists[1-i]?.g
-    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,0)
+    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='harbor'?1:0)
     gl.uniform4fv(u.air,g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
     gl.uniform1i(u.lanterns,cones.length)
@@ -432,7 +466,7 @@ export class Renderer{
     gl.bindVertexArray(null)
     let a=this.use(this.background,surface,false)
     gl.uniformMatrix4fv(a.inv,false,mat4.invert(mat(),vp))
-    gl.uniform3fv(a.pos,pass?[c[0],2*rY-c[1],c[2]]:c)
+    gl.uniform3fv(a.pos,pass?[c[0],2*line-c[1],c[2]]:c)
     gl.uniform4fv(a.dome,opt.skies?.[horizon.g.id]||weather.sky)
     gl.uniform1f(a.turn,horizon.i?-1:1)
     gl.uniform1f(a.tick,t)
@@ -441,6 +475,18 @@ export class Renderer{
     gl.drawArrays(gl.TRIANGLES,0,3)
     gl.useProgram(this.scene.prog)
    }
+  }
+  if(shore&&Q<2){
+   gl.bindVertexArray(null);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false)
+   let u=this.use(this.salt,this.main,false)
+   gl.uniformMatrix4fv(u.vp,false,view.vp)
+   gl.uniform3fv(u.eye,c)
+   gl.uniform3f(u.right,cos(view.ry),0,-sin(view.ry))
+   gl.uniform1f(u.signZ,shore.i?-1:1);gl.uniform1f(u.seaLevel,shore.g.water)
+   gl.uniform1f(u.clock,t)
+   gl.drawArraysInstanced(gl.TRIANGLES,0,3,Q===0?4992:2400)
+   gl.disable(gl.BLEND);gl.depthMask(true)
+   gl.useProgram(this.scene.prog)
   }
   if(weather?.rain&&Q<2){
    gl.bindVertexArray(null)

@@ -1,6 +1,6 @@
 // Shiomi Town, Emergency Measures Subcommittee, August 1988.
 // Remade on the empty stage whenever the optical sound is played.
-import {PI,TAU,half,sin,cos,min,max,abs,atan2,blend,mix,smooth,clamp} from '../core/math.js'
+import {PI,TAU,half,sin,cos,min,max,abs,atan2,blend,mix,smooth,clamp} from '../core/math.ts'
 
 const R='boothSet'
 export function birdFilm(reel,prop,pulse,blackout){

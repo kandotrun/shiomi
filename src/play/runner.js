@@ -2,7 +2,7 @@
 // Simulation substeps keep thin rails solid at low display rates. Feet and grip ledges
 // are tested against the same boxes and floor planes the level artists use.
 import {phaseSet,bindPhases} from './phase.js'
-import {PI,TAU,cos,sin,hypot,smooth,mix,min,max,clamp,abs,dist,angleDiff,lookAt,ceil} from '../core/math.js'
+import {PI,TAU,cos,sin,hypot,smooth,mix,min,max,clamp,abs,dist,angleDiff,lookAt,ceil} from '../core/math.ts'
 import {radius,hit,layout,walkAt,playerAt,side,nearest,rotatePlayer,canStand,walk} from './space.js'
 const H=1.574,skin=.014,stepHeight=.289
 const decay=(k,dt)=>1-Math.exp(-k*dt)

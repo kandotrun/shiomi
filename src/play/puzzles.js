@@ -1,7 +1,7 @@
 import {cleanIce} from './frost.js'
 import {games} from '../story/cases.js'
 import {roomLine,roomName} from '../story/places.js'
-import {clamp,mix,max,min,abs,round,floor,dist,hypot} from '../core/math.js'
+import {clamp,mix,max,min,abs,round,floor,dist,hypot} from '../core/math.ts'
 export const seq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i])
 export const stamp=s=>String(floor(s/60)).padStart(2,'0')+'′'+String(s%60).padStart(2,'0')+'″'
 export function freshPuzzle(id){

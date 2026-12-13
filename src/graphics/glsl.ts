@@ -1,4 +1,5 @@
-export const objectVS=`#version 300 es
+import { oceanFetch, surfaceOptics } from './sea.ts'
+export const objectVS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 layout(location=0)in vec3 position;
@@ -16,16 +17,11 @@ out vec2 U,T;
 flat out vec3 color;
 flat out vec4 K;
 flat out int layer;
+${oceanFetch}
 void main(){
  vec4 p=model*vec4(position,1);
- // Swell displaces the tide in world space. A crossed pair of shorter
- // waves breaks the long ridges. Set the two sides of a call in phase.
- if(params.w>11.98&&params.w<12.02){
-  float t=fxTime.x;
-  vec3 w=vec3(dot(p.xz,vec2(.79,1.46))+1.67*t,dot(p.xz,vec2(-1.19,1.844))+1.913*t,dot(p.xz,vec2(2.47,.923))-2.411*t);
-  p.y+=dot(sin(w),vec3(.116,.059,.046))+.014*sin(w.x)*sin(w.x);
-  p.xz+=vec2(.021,.036)*cos(w.x);
- }
+ bool swell=params.w>11.98&&params.w<12.02;
+ if(swell)p=model*vec4(position+seaOffset(position.xz),1.);
  if(params.w>12.97&&params.w<13.03){
   // A local pulse travels down the bell and sweeps the oral arms behind it.
   float phase=fxTime.x*2.172+model[3].x*.483+model[3].z*.271;
@@ -44,9 +40,9 @@ void main(){
  P=p.xyz;
  mat3 rot=mat3(model);
  N=rot*(normal/max(vec3(.0000001),vec3(dot(rot[0],rot[0]),dot(rot[1],rot[1]),dot(rot[2],rot[2]))));
- U=uv;T=uv2/atlas;color=base;K=params;layer=int(tex);
+ U=swell?position.xz:uv;T=uv2/atlas;color=base;K=params;layer=int(tex);
 }`
-const noise=`
+const noise = `
 float sat(float x){return clamp(x,0.,1.);}
 float sq(float a){return a*a;}
 float pow5(float a){return a*a*a*a*a;}
@@ -57,7 +53,7 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){return .54*noise(p)+.28*noise(p*2.02)+.13*noise(p*4.1)+.05*noise(p*8.1);}
 `
-export const objectFS=`#version 300 es
+export const objectFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 precision highp sampler2DArray;
@@ -70,7 +66,9 @@ flat in int layer;
 uniform sampler2DArray sheets,details,prints;
 uniform sampler2D lightMap,mirror;
 uniform sampler2DShadow shadowMap;
-uniform mat4 shadowVP,mirrorVP;
+uniform mat4 shadowVP,mirrorVP,wetVP;
+uniform sampler2D wetMirror;
+uniform int wetPass;
 uniform vec4 lightPos[8],energy[8],air,hand,waterA,waterB;
 uniform int lanterns;
 uniform vec4 lampStart[8],lampEnd[8],lampBleed[8];
@@ -80,6 +78,8 @@ uniform int lights,kind,sea,dynamic,reflecting,useShadow,low;
 uniform float tideY,cutPlane,openDoor,pulse,fadeLight;
 out vec4 outColor;
 ${noise}
+${oceanFetch}
+${surfaceOptics}
 // Intersection of a finite camera ray with a cone of projected light.
 // Integrate around the closest approach. The visible object's depth is the
 // far clip, so a foreground rail can obscure part of the beam.
@@ -283,7 +283,7 @@ void main(){
   outColor=vec4(water,1.);
   return;
  }
- if(layer>=0&&layer<32){
+ if(layer>=0&&layer<32&&mode!=12){
   vec3 uvw=vec3(st,float(layer));
   // Limit directional under-sampling of fine gratings. Keep broad wear and
   // stains, attenuating only the frequency beyond the screen's Nyquist range.
@@ -409,8 +409,27 @@ void main(){
   outColor=vec4(seaGlass(U,v),1.);return;
  }
  if(mode==9)discard;
+ float rainCoat=.0;
+ bool pier=fxTime.z>0.&&raw.y>.211&&(mode==1||mode==18||abs(P.y-1.381)<.006);
+ if(pier){
+  vec2 grain=P.xz;
+  float moss=noise(grain*1.439)*.53+noise(grain*2.981)*.277+noise(grain*13.333)*.193;
+  float pool=smoothstep(.329,.611,moss-(c.x-.23)*.371+.073*noise(grain*47.21));
+  pool=mix(pool,.3,1.-smoothstep(.776,.973,raw.y));
+  rainCoat=.217+.779*pool;
+  vec2 ripple=low==0?rainRings(grain,time,footprint):vec2(0.);
+  float sheet=.49+.47*pool;
+  vec2 d=P.xz-waterA.xy,tail=P.xz-waterB.xy;
+  vec2 feet=d/max(.01,length(d))*footRipple(length(d),waterA)+tail/max(.01,length(tail))*footRipple(length(tail),waterB);
+  ripple+=.81*feet;
+  n=normalize(mix(n,raw,sheet*.871)+.203*sheet*vec3(ripple.x,.0,ripple.y));
+  c*=vec3(.861,.881,.91)-(.51*pool);
+  rough=mix(.36,.104,pool);
+  metal=mix(metal,.029,pool);
+ }
  bool storm=mode==12;
- bool floorWet=mode==1;
+ vec4 swellHeight=vec4(0.),swellShape=vec4(0.);
+ bool floorWet=mode==1&&!pier;
  if(storm){
   if(reflecting==1)discard;
   mode=6;
@@ -430,11 +449,6 @@ void main(){
    vec2 p=P.xz+q*.713;
    wave+=.61*vec2(cos(dot(p,vec2(.87,1.183))+time*.87),sin(dot(p,vec2(-.418,1.47))+time));
   }
-  if(storm){
-   vec3 w=vec3(dot(P.xz,vec2(.79,1.46))+1.67*time,dot(P.xz,vec2(-1.19,1.844))+1.913*time,dot(P.xz,vec2(2.47,.923))-2.411*time);
-   wave-=vec2(dot(cos(w),vec3(1.482,-1.187,1.667)),dot(cos(w),vec3(1.771,1.268,.436)));
-   wave+=.24*vec2(sin(q.y*22.+time*3.+q.x),cos(q.y*17.1+time+2.2*q.x));
-  }
   vec2 d=P.xz-waterA.xy,d2=P.xz-waterB.xy;
   float r=length(d),r2=length(d2);
   wave+=d/max(.01,r)*sin(r*49.-time*6.)*exp(-sq((r-waterA.z*.62)*13.))*waterA.w;
@@ -444,6 +458,19 @@ void main(){
   n=normalize(mix(n,vec3(wave.x*.066,1.,wave.y*.101),mode==5?.832:sea==1||mode==6?.9:.471));
   rough=mix(rough,.141,puddle);
   c*=1.-puddle*.43;
+  if(storm){
+   vec2 uv=oceanUV(U);
+   swellHeight=textureLod(wavesMap,uv,0.);
+   swellShape=textureLod(wavesDir,uv,0.);
+   vec2 tilt=swellShape.xy*2.-1.;
+   vec2 crest=shortWaves(U,time,footprint)+.19*rainRings(P.xz,time,footprint);
+   float up=sqrt(max(.014,1.-dot(tilt,tilt)));
+   vec2 steep=(tilt+crest)*handed;
+   n=normalize(vec3(steep.x,up,steep.y));
+   rough=.115+.166*smoothstep(.02,.154,footprint);
+   c=vec3(.021,.099,.113)*(.837+.74*swellHeight.y);
+   metal=.03;
+  }
  }
  vec4 chart=texture(lightMap,T);float opening=sq(max(0.,(chart.a*255.-64.)/191.));vec3 lm=chart.rgb;lm*=lm;
  vec3 indirect=lm*1.4/max(vec3(.016),1.-lm);
@@ -557,23 +584,48 @@ void main(){
   vec2 uv=p.xy/p.w*.5+.5;
   vec2 distortion=n.xz*vec2(.107,.237)*min(1.,D*.28);
   uv+=distortion;
+  if(storm){
+   vec3 R=reflect(-v,n);
+   vec3 ray=vec3(R.x,max(.014,R.y),R.z);
+   vec4 target=mirrorVP*vec4(P+ray*min(4.7,1.51+D*.31),1.);
+   vec2 refr=.5+.5*target.xy/max(.003,target.w);
+   vec2 bend=clamp(refr-uv,vec2(-.19),vec2(.19));
+   vec2 pos=uv+.891*bend;
+   vec2 valid=smoothstep(vec2(0.),vec2(.082),min(pos,1.-pos));
+   uv=mix(uv,pos,valid.x*valid.y);
+  }
   vec3 refl=texture(mirror,clamp(uv,0.,1.)).rgb;
   float shine=sq(1.-nv);
   reflectAmount=( .201+.715*shine)*(.16+.83*puddle);
   if(mode==5)reflectAmount=sea==1?.015:.039+.19*shine;
   if(mode==6)reflectAmount=.28+.61*shine;
+  if(storm)reflectAmount=(.331+.632*pow(1.-nv,3.1))*(1.-.24*swellHeight.w);
   light=mix(light,refl,reflectAmount);
  }
  if(storm){
-  vec2 q=P.xz*vec2(2.13,4.611)+time*vec2(-.61,1.142);
-  float chop=fbm(q+noise(q*1.592));
-  float head=smoothstep(.051,.21,P.y-tideY+chop*.094-.056);
-  float lace=noise(q*1.234+.271*noise(q*7.52))+noise(q*3.716-time*.62)*.371;
-  float spume=smoothstep(.671,.848,chop+.211*noise(q*.221)+.158*lace)*head*(.22+.683*smoothstep(.26,1.083,lace));
-  spume*=1.-.624*smoothstep(.084,.29,footprint);
-  vec3 frost=vec3(.181,.281,.307)*(1.+chop)*fadeLight;
-  light=light*vec3(.831,.921,1.028)+frost*.069*head;
-  light=mix(light,frost,spume*.844);
+  float white=whitewater(U,time,footprint,swellHeight,swellShape);
+  float crest=smoothstep(-.12,.37,P.y-tideY);
+  float up=sat(.864*n.y+.364*n.x*handed);
+  float openness=sat(.331+dot(indirect,vec3(.66,.579,.337)));
+  vec3 milk=vec3(.313,.474,.569)*(.416+.723*up)*(.322+.671*openness)*fadeLight;
+  vec3 depthLight=vec3(.006,.069,.082)*(.092+.85*crest)*(.633+.541*up);
+  light=light*vec3(.657,.742,.871)+depthLight*.52+vec3(.011,.042,.057)*swellShape.z;
+  light*=1.-.672*pow(swellShape.z,1.442);
+  vec3 highlight=vec3(.533,.719,.793)*pow(sat(dot(reflect(-v,n),normalize(vec3(.87,.27,.171)*vec3(handed,1.,handed)))),57.);
+  light+=highlight*.128*up;
+  light=mix(light,milk*(.696+.293*openness)+light*.17,white);
+ }
+ if(pier&&wetPass==1&&P.y<.33){
+  vec4 roof=wetVP*vec4(P,1.);
+  vec2 uv=.5+.5*roof.xy/max(.01,roof.w);
+  vec3 r=reflect(-v,n);
+  vec4 target=wetVP*vec4(P+vec3(r.x,max(.06,r.y),r.z)*3.7,1.);
+  vec2 delta=.5+.5*target.xy/max(.047,target.w)-uv;
+  uv+=clamp(delta,vec2(-.119),vec2(.119));
+  vec3 refl=texture(wetMirror,clamp(uv,.002,.998)).rgb;
+  float sharp=smoothstep(.563,.906,n.y);
+  float coat=(.061+.489*pow(1.-nv,1.76))*rainCoat*sharp;
+  light+=refl*coat*(1.-.43*rough);
  }
  if(flooded&&!storm)light=mix(light*.48,vec3(.008,.054,.07),sat(depth*.56));
  if(mode==5){
@@ -662,13 +714,13 @@ void main(){
  if(kind==3)light=light*vec3(.52,.81,.96)+vec3(.05,.087,.12);
  outColor=vec4(min(vec3(29.),max(light,vec3(.0))),1.);
 }`
-export const fullVS=`#version 300 es
+export const fullVS = `#version 300 es
 out vec2 t;
 void main(){
  t=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
  gl_Position=vec4(t*2.-1.,0.,1.);
 }`
-export const bloomFS=`#version 300 es
+export const bloomFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 in vec2 t;
@@ -690,7 +742,7 @@ void main(){
  }
  frag=vec4(c,1.);
 }`
-export const finalFS=`#version 300 es
+export const finalFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 in vec2 t;
@@ -751,7 +803,7 @@ void main(){
  c+=(grain-.5)*(.009+distress.x*.058);
  frag=vec4(c*knobs.w,1.);
 }`
-export const shineVS=`#version 300 es
+export const shineVS = `#version 300 es
 layout(location=0)in vec3 p;
 layout(location=1)in vec3 power;
 layout(location=2)in vec2 attr;
@@ -767,7 +819,7 @@ void main(){
  C=power;
  mode=attr.y;
 }`
-export const shineFS=`#version 300 es
+export const shineFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 in vec2 uv;
@@ -781,7 +833,7 @@ void main(){
  if(mode>.5)f+=.5*exp(-140.*r)+max(0.,1.-abs(uv.y)*31.)*v*v*.17;
  frag=vec4(C*f,1.);
 }`
-export const shadowVS=`#version 300 es
+export const shadowVS = `#version 300 es
 layout(location=0)in vec3 p;
 layout(location=2)in vec2 tex;
 layout(location=5)in float image;
@@ -790,11 +842,11 @@ uniform mat4 model,vp;
 void main(){
  gl_Position=params.w>=2.?vec4(0,0,2,1):vp*model*vec4(p,1.);
 }`
-export const shadowFS=`#version 300 es
+export const shadowFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 void main(){}`
-export const aoFS=`#version 300 es
+export const aoFS = `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -839,7 +891,7 @@ void main(){
 
 // Temporal resolve in bounded luminance space. Reproject the previous
 // neighbourhood to current pixels. Edges, hands and reveals reject history.
-export const temporalFS=`#version 300 es
+export const temporalFS = `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -900,7 +952,7 @@ void main(){
 
 // An optical path used only for the directed camera. Depth is measured in metres.
 // Near foreground samples may spill across the focal plane, never the reverse.
-export const opticalFS=`#version 300 es
+export const opticalFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 precision highp sampler2DShadow;

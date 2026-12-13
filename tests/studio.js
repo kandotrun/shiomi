@@ -1,5 +1,5 @@
 import {Renderer,camera} from '../src/graphics/render.js'
-import {lookAt,PI} from '../src/core/math.js'
+import {lookAt,PI} from '../src/core/math.ts'
 import {pace} from './pace.js'
 window.pace=pace
 const canvas=document.querySelector('canvas')

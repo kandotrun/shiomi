@@ -2,7 +2,7 @@ import {layout,side,player,playerAt,rotatePlayer,farSide,nearest,walkAt,canStand
 import {chapters} from '../story/index.js'
 import {titles,places,roomLine,roomName,phoneId} from '../story/places.js'
 import {has,mark,door,cut,tell,call,sound,entry,freeze} from '../story/language.js'
-import {PI,min,max,clamp,dist} from '../core/math.js'
+import {PI,min,max,clamp,dist} from '../core/math.ts'
 import {distract} from './hunt.js'
 export const SCHEMA=4
 export function fresh(){

@@ -1,7 +1,7 @@
 import {runMotion,respawnPoint,feet} from '../src/play/runner.js'
 import {side,layout,player,walkAt,playerAt} from '../src/play/space.js'
 import {fresh,firstState} from '../src/play/director.js'
-import {lookAt,PI,dist,cos,sin} from '../src/core/math.js'
+import {lookAt,PI,dist,cos,sin} from '../src/core/math.ts'
 import {strict as assert} from 'node:assert'
 export function tester(id,n=0,fps=60,assist=false){
  let g=layout(id),s=fresh()

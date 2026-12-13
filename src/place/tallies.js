@@ -1,12 +1,12 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
 import {P} from './type.js'
 import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,toll,drum,ropeDrop,festoon,routeSign} from './routes.js'
 import {aqua,bare,oxide,chalky,contact,creamCord,tin,jar,vinyl,cementGreen,rind,signed,cage,coil,chain,wallSeam,handwheel,switches,breaker,snare,toolbox,boots,glassBottle,gasBottle,shipLocker} from './deepsea.js'
-import {pose,mat4} from '../core/math.js'
+import {pose,mat4} from '../core/math.ts'
 const iron=M(1,0x221d1a,.081,.384,.39)
 const ivory2=M(19,0xffeaca,.263,.381,.073)
 const vermilion=M(5,[1.73,.394,.201],.329,.32,.361)

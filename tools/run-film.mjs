@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 import {shaftTest} from '../tests/move.mjs'
 import {timing} from '../src/audio/timing.js'
-import {clamp,lookAt,mix,PI,abs,smooth,floor,sin,cos} from '../src/core/math.js'
+import {clamp,lookAt,mix,PI,abs,smooth,floor,sin,cos} from '../src/core/math.ts'
 const out=process.env.CUT||'.work/flight/',fps=30,rate=44100,W=Number(process.env.W)||1152,H=W*9/16
 const {record,P,g}=shaftTest(60)
 const bv=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})

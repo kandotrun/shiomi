@@ -1,5 +1,5 @@
-import {Mesh,M,lamp,tint,solid,trace} from '../graphics/mesh.js'
-import {mat,mat4,dir,pt,linear,mul,rand,X,Y,Z,zero,PI,TAU,half,min,max,abs,sin,cos,atan2,norm,ceil} from '../core/math.js'
+import {Mesh,M,lamp,tint,solid,trace} from '../graphics/mesh.ts'
+import {mat,mat4,dir,pt,linear,mul,rand,X,Y,Z,zero,PI,TAU,half,min,max,abs,sin,cos,atan2,norm,ceil} from '../core/math.ts'
 // Materials share measured texels but can be dyed or worn in different ways.
 export const ink=M(0,0x26282b,.36,.37,.34),rubber=M(8,0x282624,.34,.64),
  gun=M(0,0xd6cfba,.48,.42,.7),brass=M(1,0xcf9756,.26,.32,.71),chrome=M(1,0xeff6fd,.24,.2,.81),

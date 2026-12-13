@@ -1,5 +1,5 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
@@ -8,7 +8,7 @@ import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,to
 import {aqua,bare,oxide,chalky,contact,creamCord,tin,jar,vinyl,cementGreen,rind,signed,cage,coil,chain,wallSeam,handwheel,switches,breaker,snare,toolbox,boots,glassBottle,gasBottle,shipLocker} from './deepsea.js'
 import {abyss,basin} from './littoral.js'
 import {receiver} from './objects.js'
-import {pose,mat4,pt,smooth,mix,clamp} from '../core/math.js'
+import {pose,mat4,pt,smooth,mix,clamp} from '../core/math.ts'
 const gunblue=M(3,[.722,.817,.869],2.061,.352,.598)
 const iron=M(0,[.619,.653,.64],1.823,.419,.639)
 const patina=M(5,[.764,.521,.386],2.054,.516,.52)

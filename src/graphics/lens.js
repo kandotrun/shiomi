@@ -1,6 +1,6 @@
 import {inspect,propStage} from './closeup.js'
 import {Renderer,camera} from './render.js'
-import {clamp,PI,sin,cos,lookDir,lookAt,smooth,angleDiff,blend,mix,floor,round,min,max,abs,sqrt,hypot} from '../core/math.js'
+import {clamp,PI,sin,cos,lookDir,lookAt,smooth,angleDiff,blend,mix,floor,round,min,max,abs,sqrt,hypot} from '../core/math.ts'
 import {playerAt,layout,side,farSide} from '../play/space.js'
 import {$,popup} from '../interface/common.js'
 

@@ -1,10 +1,10 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
 import {P} from './type.js'
-import {mat4,pose,mix,smooth,dist,pt} from '../core/math.js'
+import {mat4,pose,mix,smooth,dist,pt} from '../core/math.ts'
 // A scratched 1980s patch panel. Each permutation of the four leads
 // is one mesh, with a separate depth channel to prevent intersections.
 const body=M(1,0x393c37,.4,.25,.46),deskGreen=M(5,0x83938a,.89,.272,.36)

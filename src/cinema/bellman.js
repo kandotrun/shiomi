@@ -1,9 +1,9 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from '../place/stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from '../place/fittings.js'
 import {P} from '../place/type.js'
-import {pose,mat4,mat,clamp,dist,pt,dir,dot,mix,smooth,rand as seeded} from '../core/math.js'
+import {pose,mat4,mat,clamp,dist,pt,dir,dot,mix,smooth,rand as seeded} from '../core/math.ts'
 
 const bronze=M(4,[1.673,1.337,.811],.387,.286,.688)
 const gold=M(1,0xe4a457,.273,.277,.706)
@@ -220,7 +220,7 @@ export const diverMeshes={siebe:helmet,load:tunic,sole:shoe,
  bicep:g=>flexible(g,false,true),fore:g=>flexible(g,true,true)}
 
 
-import {quat,length} from '../core/math.js'
+import {quat,length} from '../core/math.ts'
 diverMeshes.reed=g=>{
  g.cyl(0,-.5,0,.033,1.112,rubber,14)
  g.cyl(0,-.51,0,.0362,.287,dead,16)

@@ -1,4 +1,4 @@
-import {TAU,PI,sin,cos,rand,clamp,mix,dist,hypot,min,max,dot,sub,norm} from '../core/math.js'
+import {TAU,PI,sin,cos,rand,clamp,mix,dist,hypot,min,max,dot,sub,norm} from '../core/math.ts'
 import {timing} from './timing.js'
 const r=rand(50177)
 const titles=['kitchen','depths','return','signal','quay']

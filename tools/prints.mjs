@@ -1,5 +1,5 @@
 import {createCanvas,loadImage} from '@napi-rs/canvas'
-import {TAU,PI,cos,sin,rand,clamp,hypot,floor,abs} from '../src/core/math.js'
+import {TAU,PI,cos,sin,rand,clamp,hypot,floor,abs} from '../src/core/math.ts'
 import fs from 'node:fs'
 import sharp from 'sharp'
 const rng=rand(4005), N=512, manifest={}

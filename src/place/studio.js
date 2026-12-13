@@ -1,5 +1,5 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
@@ -10,7 +10,7 @@ import {earth,stucco,mortar,ash,wet,tar,plank,post,brick,bone,skyline,sash,tile,
 import {editor,spoolCan,projector,reelPlate,drumReel} from './reels.js'
 import {clouds,outside,outsideDoor} from './theatre.js'
 import {seabird,girl,linkPart,onBench,puppetMeshes,indigo,scarf,thread} from '../cinema/puppets.js'
-import {mat4,pose,pt,smooth} from '../core/math.js'
+import {mat4,pose,pt,smooth} from '../core/math.ts'
 const blackPaint=M(1,[.141,.147,.133],.167,.334,.142)
 const charcoal=M(17,[.186,.166,.16],.391,.973)
 const white=M(18,[1.19,1.284,1.316],.816,.741)

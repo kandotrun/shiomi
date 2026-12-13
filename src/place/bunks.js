@@ -1,5 +1,5 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
@@ -8,7 +8,7 @@ import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,to
 import {aqua,bare,oxide,chalky,contact,creamCord,tin,jar,vinyl,cementGreen,rind,signed,cage,coil,chain,wallSeam,handwheel,switches,breaker,snare,toolbox,boots,glassBottle,gasBottle,shipLocker} from './deepsea.js'
 import {stool,receiver} from './objects.js'
 import {plant,curtain,cupboard,sink,bowl,pot,bench} from './house.js'
-import {mix,smooth,pose,mat4,dist,pt} from '../core/math.js'
+import {mix,smooth,pose,mat4,dist,pt} from '../core/math.ts'
 import {point,width,height} from './drapes.js'
 const plum=M(2,0xa33f29,.624,.47,.18)
 const alloy=M(3,[.872,.819,.716],2.816,.587,.321)

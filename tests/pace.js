@@ -1,5 +1,5 @@
 import {camera} from '../src/graphics/render.js'
-import {lookAt,PI} from '../src/core/math.js'
+import {lookAt,PI} from '../src/core/math.ts'
 // Readback occurs once, outside the cadence test. Input route is a slow camera move through the level.
 export async function pace({width=1920,height=width*9/16,a='bunks',b=null,n=148,frames=34,points,opts={},sync=false,fov=65}){
  let r=window.R

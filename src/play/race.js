@@ -1,6 +1,6 @@
 // A second, independent runner. The barricade divides the two paths.
 // He doesn't know where the player is; his destination is the ringing phone.
-import {PI,abs,cos,sin,smooth,clamp,min,max,mix,floor,atan2} from '../core/math.js'
+import {PI,abs,cos,sin,smooth,clamp,min,max,mix,floor,atan2} from '../core/math.ts'
 import {side} from './space.js'
 const course=z=>[-1.668+3.671*smooth(7.437,1.607,z),0,z]
 const start=41.704,finish=1.387

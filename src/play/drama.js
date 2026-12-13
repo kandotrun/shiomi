@@ -1,6 +1,6 @@
 import {crossing,crossingSet} from './race.js'
 import {side,farSide,playerAt,layout} from './space.js'
-import {PI,sin,cos,min,max,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.js'
+import {PI,sin,cos,min,max,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.ts'
 import {hunting,huntingSet} from './hunt.js'
 export function tickWorld(g,dt,m,axes){
  const s=g.s,a=s.ambient,f=s.flags,r=side(s),p=s.player

@@ -1,13 +1,13 @@
 // Sky is sampled along the same rays in the main view and the planar
 // reflection. Distant water is a world-plane intersection, independent of
 // the platform the camera is on. xyzw = heading, twilight, altitude, ocean.
-export const farVS=`#version 300 es
+export const farVS = `#version 300 es
 out vec2 point;
 void main(){
  point=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;
  gl_Position=vec4(point,1.,1.);
 }`
-export const farFS=`#version 300 es
+export const farFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform mat4 inv;
@@ -75,7 +75,7 @@ void main(){
  }
  frag=vec4(c,1.);
 }`
-export const rainVS=`#version 300 es
+export const rainVS = `#version 300 es
 precision highp float;
 uniform mat4 vp;
 uniform vec3 eye;
@@ -107,7 +107,7 @@ void main(){
  gl_Position=vp*vec4(t+stretch,1.);
  alpha=wet*fade*(.06+.043*h(j*71.173))*(1.+glare*2.);
 }`
-export const rainFS=`#version 300 es
+export const rainFS = `#version 300 es
 precision highp float;
 in vec2 coord;
 in float alpha;

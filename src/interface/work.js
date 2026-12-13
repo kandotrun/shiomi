@@ -1,6 +1,6 @@
 import {esc,ib,icon,pane,shotButton as btn,doc,page,choice} from './common.js'
 import {P} from '../place/type.js'
-import {PI,TAU,cos,sin,rand,round,max,min,clamp} from '../core/math.js'
+import {PI,TAU,cos,sin,rand,round,max,min,clamp} from '../core/math.ts'
 import {stamp,tapePart} from '../play/puzzles.js'
 import {phoneId,roomName,roomLine} from '../story/places.js'
 import {contactsFor,phoneList} from '../play/director.js'

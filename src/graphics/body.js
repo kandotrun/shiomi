@@ -1,7 +1,7 @@
 // The left glove is built in wrist space. Its fingers point down the -Z axis,
 // with the back of the hand facing Y. The right glove mirrors the thumb.
-import {clamp,smooth,mix,min,max,abs,sin,cos,atan2,PI,TAU,half,pose,mat,mat4,sub,dist,dir,pt,blend,rand,add,norm,mad,X,Y,Z} from '../core/math.js'
-import {M,solid,tint,lamp} from './mesh.js'
+import {clamp,smooth,mix,min,max,abs,sin,cos,atan2,PI,TAU,half,pose,mat,mat4,sub,dist,dir,pt,blend,rand,add,norm,mad,X,Y,Z} from '../core/math.ts'
+import {M,solid,tint,lamp} from './mesh.ts'
 import {P} from '../place/type.js'
 import {gun,chrome,red,copper,ink,rust,zinc} from '../place/stage.js'
 const cotton=M(17,0x606667,.122,.796),latex=M(19,[3.981,2.354,1.881],.0816,.486),matte=M(17,0x282b28,.1,.608)

@@ -1,5 +1,5 @@
 import {has} from '../story/language.js'
-import {smooth,clamp} from '../core/math.js'
+import {smooth,clamp} from '../core/math.ts'
 // A live line restores surfaces that were still there when the call was made.
 // The graphics pass and the kinematic solver evaluate the same truth table.
 export function phaseSet(test,flags={},open=false){

@@ -1,6 +1,6 @@
 import {holdCold} from '../interface/frost.js'
 import {travel} from '../graphics/closeup.js'
-import {clamp,cos,sin,sub,dot,norm,cross,add,mul,lookDir,mad,PI,Y,max,min,hypot} from '../core/math.js'
+import {clamp,cos,sin,sub,dot,norm,cross,add,mul,lookDir,mad,PI,Y,max,min,hypot} from '../core/math.ts'
 import {$} from '../interface/common.js'
 export function directionAt(cam,x,y){
  let f=lookDir(cam.ry,cam.rx),right=norm(cross(f,Y)),up=cross(right,f)

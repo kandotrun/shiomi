@@ -1,4 +1,4 @@
-import {rand,min,max,PI,TAU,sin,cos,smooth} from '../core/math.js'
+import {rand,min,max,PI,TAU,sin,cos,smooth} from '../core/math.ts'
 import {rub} from '../play/frost.js'
 // Static crystal film in front of the physical lid. No readback from the 3D view.
 // A fingertip first scrapes off the loose hoar frost, then smears the damp patch.

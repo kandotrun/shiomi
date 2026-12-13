@@ -1,6 +1,6 @@
 // The copper helmet has no eyes. A moving target is never fed to the
 // pathfinder. The last noise was a particular place at a particular time.
-import {PI,TAU,sin,cos,abs,hypot,min,max,smooth,clamp,mix,atan2,angleDiff,floor} from '../core/math.js'
+import {PI,TAU,sin,cos,abs,hypot,min,max,smooth,clamp,mix,atan2,angleDiff,floor} from '../core/math.ts'
 import {layout,gridOf,visible,canStand,walkAt,side} from './space.js'
 const plans=new WeakMap()
 const fits=(g,x,z,r)=>canStand(g,x,z,r,false,null,1.948,false)

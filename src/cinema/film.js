@@ -1,6 +1,6 @@
 // Sequence times are in seconds. Every insert is a real set, illuminated from the
 // same world as play. Start and end frame are identical at every refresh rate.
-import {sin,cos,PI,TAU,half,min,max,abs,clamp,mix,smooth,pose,pt,blend,dist,lookAt} from '../core/math.js'
+import {sin,cos,PI,TAU,half,min,max,abs,clamp,mix,smooth,pose,pt,blend,dist,lookAt} from '../core/math.ts'
 import {performances as speech} from '../story/performances.js'
 import {timing} from '../audio/timing.js'
 export const reels={}

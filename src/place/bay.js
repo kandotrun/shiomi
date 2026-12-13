@@ -1,5 +1,5 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
@@ -41,14 +41,24 @@ function hill(g,x,z,r,h,a,m){
  let phases=[g.rng(0,PI),g.rng(0,PI),g.rng(0,PI)]
  function shape(u,v){
   let w=TAU*u,n=(1-v**1.82)**1.11
-  let edge=(.84+.079*sin(w*4.261+phases[0])+.087*cos(w*7+phases[1])+.058*cos(w*17+phases[2]+v*.745))*n
+  let edge=(.84+.079*sin(w*4.+phases[0])+.087*cos(w*7+phases[1])+.058*cos(w*17+phases[2]+v*.745))*n
   let y=h*(v-.191)
   return [r*edge*sin(w),y+.441*edge*sin(w*6+v*7)+.113*edge*cos(w*14),r*.498*edge*cos(w),sin(w),2.72*v*v,cos(w)]
  }
- g.grid(36,6,r*2.916,h,m,shape)
- for(let j=0;j<56;j++){
+ g.grid(98,17,r*2.916,h,m,shape)
+ for(let j=0;j<127;j++){
   let [a,b,c]=shape(g.rng(),g.rng(.423,.991)),s=g.rng(.571,1.341)*min(1,h*.19)
-  g.ball(a,b,c,s*.522,s*1.361,s*.539,sod,4,3)
+  // Uneven lines of wind-cut cedar and shorter tangled crowns on the skyline.
+  const cut=.531+.319*sin(j*18.741)
+  const tall=s*(.846+.78*cut)
+  const branches=j%3===0?3:2
+  g.grid(7,branches*2,s*2.773,tall,j%3?skyline:sod,(u,v,i,k)=>{
+   const f=u*TAU
+   const swell=s*(.013+.731*(1-v**(2.24-cut)))*(k%2===1?.697:1.)
+   const dx=.113*s*cos(f*3.+k*1.732+j*.718)
+   const dy=.093*s*sin(f*2.-k*.714+j*17.31)
+   return [a+(swell+dx)*sin(f)-.266*s*v,b+v*tall+dy,c+cos(f)*(swell+dx),sin(f),.38+v,cos(f)]
+  })
  }
  g.pop()
 }
@@ -59,6 +69,7 @@ export function bay(g,lamps=true,az=.0){
  for(let k of [-1,1]){
   g.push(27.161*k,0,25.391,-k*1.411)
   g.box(0,-1.06,0,38.64,2.754,2.89,mortar)
+  stoneWall(g)
   g.box(0,.522,0,38.73,.329,2.964,earth)
   for(let j=0;j<11;j++){
    let x=-17.5+3.424*j
@@ -69,20 +80,8 @@ export function bay(g,lamps=true,az=.0){
     if(lamps)g.glow(x,2.787,1.519,0xff9f43,.63,.507)
    }
    if(k<0&&j===3||k>0&&j===8)continue
-   let h=r(2.9,6.762)
-   g.box(x,h*.5,-1.941,3.409,h,3.646,r()>.51?brick:mortar)
-   g.box(x,h+.059,-1.926,3.629,.157,3.814,lead)
-   for(let i=-1;i<=1;i++)for(let b=1;b<=2;b++){
-    if(h-b*1.989<.316)continue
-    let shine=r()>.783
-    g.box(x+i*1.012,h-b*1.988,0,.699,.872,.288,shine?lamp(0xffb46b,.74):glass)
-    if(lamps&&shine&&r()>.63)g.glow(x+i*1.012,h-b*1.988,.131,0xff993f,.884,.343)
-   }
-   for(let v of [-.79,.79]){
-    let a=x+v
-    g.box(a,.981,.079,.902,.678,.307,lead)
-    g.cyl(a,-.781,1.461,.196,2.429,ink,7)
-   }
+   const h=r(3.052,4.611)+(j%3===2?2.371:0)
+   alley(g,x,j,h,r,lamps)
   }
   g.pop()
  }
@@ -99,3 +98,96 @@ export function bay(g,lamps=true,az=.0){
 }
 const lead=M(8,0x817b78,.74,.73,.163)
 
+// Windward side of the breakwater. Only the houses closest to the ferry
+// have sign lights on. Short rooflines carry the eye down to the siren.
+function alley(g,x,i,h,r,lit){
+ const paint=[earth,mortar,brick,post,bone,tile]
+ const w=r(2.923,3.409),e=r(-1.132,.069)
+ const run=i%3===0
+ const m=paint[(i*7+i%3)%paint.length]
+ g.push(x,0,e)
+ g.box(0,h*.5,-1.922,w,h,3.779,m)
+ for(const s of [-1,1]){
+  g.box((w/2-.026)*s,h*.5,.001,.092,h,.108,ash)
+  g.cyl(s*(w*.5-.139),h*.487,.076,.047,h*.941,sash,6)
+ }
+ const ridge=.379+1.463*r(.41,.833)
+ const angle=atan2(ridge,w*.5)
+ if(i!==6&&i!==8&&i!==3){
+  for(let k of [-1,1]){
+   const d=hypot(w*.5,ridge)
+   g.push(k*w*.25,h+.344*ridge,-1.83,0,0,-k*angle)
+   g.box(0,0,0,d+.358,.104,4.317,tile)
+   g.box(0,-.091,2.108,d+.424,.117,.151,post)
+   g.box(0,.023,2.152,d+.433,.047,.094,ink)
+   for(let j=-3;j<=3;j++)g.box(j*d/7,-.143,1.996,.071,.069,.217,bark)
+   g.pop()
+  }
+  g.quad([w*.5,h-.166*ridge,-.023],[.0,h+.84*ridge,-.023],[-w*.5,h-.166*ridge,-.023],[0,h-.191*ridge,-.023],m)
+  g.rod([0,h+.897*ridge,-3.966],[0,h+.897*ridge,.364],.096,gun,6)
+ }else{
+  g.box(0,h,-1.824,w+.346,.179,4.283,mortar)
+  g.box(.579,h+.293,-.661,.813,.41,.712,lead)
+ }
+ if(i%2===0){
+  g.push(-.419,h+ridge,-.771)
+  g.cyl(0,.031,0,.021,2.383,ink,5)
+  g.push(0,.963,0,r(0,PI))
+  for(let j=0;j<6;j++)g.box(.128*j-.327,0,0,.017,.027,1.065-j*.094,gun)
+  g.box(0,-.014,0,1.203,.032,.042,gun)
+  g.pop().pop()
+ }
+ for(let j=0;j<=1;j++){
+  const y=h-(j?3.406:1.166)
+  if(y<1.4)break
+  const bright=r()>.584
+  const lampy=bright?lamp(i%4===3?0x88bbb9:0xffbd72,r(.73,1.783)):glass
+  const width=w*(run?.84:.723)
+  g.box(0,y,.0,width+.142,1.272,.127,ink)
+  for(let q=-1;q<=1;q++)g.box(q*(width/3),y,.074,width/3-.047,1.167,.049,lampy)
+  if(lit&&bright&&i%2===0)g.glow(.19,y,.162,0xffba61,.863,.163)
+  for(let k of [-1,1]){
+   g.box(0,y+k*.592,.131,width+.19,.066,.187,bark)
+   g.box(.491*k*width,y,.122,.064,1.152,.096,post)
+  }
+  g.box(0,y-.204,.107,width,.047,.042,bark)
+  if(run)for(let l=0;l<12;l++)g.box((l/11-.5)*width,y-.296,.216,.022,.711,.043,ink)
+  g.box(0,y-.198,.233,width+.011,.061,.049,post)
+ }
+ if(h>5.71){
+  g.box(.0,3.55,.109,w+.311,.119,.681,tile)
+  g.box(0,3.496,.412,w+.329,.111,.067,ink)
+  if(i%2===0)g.box(-w*.341,3.178,.236,.454,.536,.064,navy)
+ }
+ g.pop()
+}
+function stoneWall(g){
+ const r=rand(4117)
+ g.box(0,-1.664,1.411,38.77,1.251,.176,skyline)
+ for(let v=-6;v<=6;v++){
+  let x=v*3.019
+  g.box(x,-.435,1.49,.076,2.217,.355,lead)
+  g.box(x+.153,-.3,1.61,.211,1.821,.213,bark)
+  for(let j=0;j<2;j++)g.box(x+.153,j*.856-.911,1.617,.246,.123,.227,gun)
+  if(v%3===1||v%3===-1){
+   g.push(x+.312,-.346,1.778,r(-.226,.229),half)
+   g.ring(0,0,0,.364,.136,rubber,6,5)
+   g.pop()
+  }
+ }
+ const pole=Array.from({length:5},()=>r(5.694,7.18))
+ for(let j=-2;j<=2;j++){
+  let x=j*8.333,h=pole[j+2]
+  g.cyl(x,h*.5,.962,.083,h,gun,6)
+  g.box(x,h-.173,.973,.102,.066,1.66,ink)
+  if(j===2)continue
+  for(let i=0;i<3;i++){
+   let points=[]
+   for(let l=0;l<=9;l++){
+    const u=l/9
+    points.push([x+u*8.333,h+u*(pole[j+3]-h)-.223-.14*i-(.89+.143*i)*4*u*(1-u),1.472-i*.461])
+   }
+   g.tube(points,i===2?.029:.018,ink,4)
+  }
+ }
+}

@@ -1,5 +1,5 @@
-import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.js'
-import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.js'
+import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
+import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
@@ -241,7 +241,12 @@ export function terminal(g){
 }
 function waterline(g){
  g.push().detail(1)
- g.grid(174,155,59,56,trace(pool,12),(u,v)=>[(u-.5)*59,-1.76,27+(.5-v)*56,0,1,0])
+ // Concentrate vertices between the quays. Keep the chart footprint stable.
+ const curve=(v,a)=>v*(a+(1-a)*v*v)
+ g.grid(364,346,59,56,trace(pool,12),(u,v)=>{
+  const x=29.5*curve(2*u-1,.458),z=27+28*curve(1-2*v,.511)
+  return [x,-1.76,z,0,1,0]
+ })
  g.pop()
 }
 
@@ -266,7 +271,17 @@ export function redPost(g,x,y,z,height=2.504,col=0xf13d20){
  g.cyl(0,height*.5,0,.061,height,gun,10)
  for(let j=0;j<6;j++)g.cyl(0,.162+j*height/6,0,.064,height/12,faded,9)
  g.cyl(0,height,.0,.134,.054,zinc,12)
- g.cyl(0,height+.178,.0,.106,.291,lamp(col,5.871),13,.039)
+ g.cyl(0,height+.178,.0,.094,.291,lamp(col,5.46),19,.039)
+ g.cyl(0,height+.343,.0,.128,.046,zinc,18,.009)
+ g.cyl(0,height+.369,.0,.093,.024,gun,18,.007)
+ for(const y of [.036,.128,.221,.291])g.ring(0,height+y,0,.105,.007,gun,22,6)
+ for(let j=0;j<7;j++){
+  const a=j*TAU/7
+  g.cyl(.11*sin(a),height+.169,.11*cos(a),.006,.314,gun,7)
+ }
+ g.box(0,.058,0,.244,.106,.251,gun,.011)
+ g.cyl(0,.133,.0,.099,.088,faded,19,.014)
+ g.cyl(.0,.0,.0,.137,.044,anti,16,.009)
  g.glow(0,height+.189,0,col,.913,.924)
  g.light(0,height+.186,0,col,2.241,.127)
  g.pop()
@@ -323,7 +338,7 @@ function linkFloat(g){
   g.box(.0,-.032,2.061*j,3.164,.074,.079,yellow)
   for(let q of [-1,1])g.box(.676*q,-.031,2.061*j,.078,.078,.082,ink)
  }
- arrow(g,0,0,0,.0,.595)
+ arrow(g,0,0,0,PI,.595)
 }
 function pierLanding(g){
  rails(g,-.842,0,9.842,8.471,.0,1.11,'rail',zinc)
@@ -337,39 +352,55 @@ function pierLanding(g){
  g.safe(1.282,0,8.226,5.127,1.372,10.118,1.698)
  g.safe(5.08,0,8.445,5.126,1.07,14.652,1.533)
  g.safe(-5.589,0,8.446,-1.157,1.223,6.057,1.579)
- deck(g,5.116,.009,12.73,3.974,5.519,{support:2.84,m:bitumen,edgePaint:1,tag:'wet'})
+ deck(g,5.116,.009,12.73,3.974,5.519,{support:2.84,m:bitumen,surface:'quay',edgePaint:1,tag:'wet'})
  for(let k of [-1,1])rails(g,5.117+1.952*k,.009,12.683,5.406,half,1,'rail',ash)
  boardingGate(g)
  redPost(g,6.922,.01,15.305,1.483)
- arrow(g,5.15,.009,14.116,0,.63)
+ arrow(g,5.15,.009,14.116,PI,.63)
  g.safe(5.08,.009,13.681,5.17,.282,20.379,1.481)
  g.lesson(5.12,13.964,4.273,3.54,'助走をつけて、浮き桟橋に跳ぶ','embark !piloted')
  // The central floating pontoon is always there. The stern one needs an open call.
- deck(g,5.252,-.119,19.931,3.763,4.728,{edgePaint:3,m:plank,tag:'wood',thick:1.234})
+ deck(g,5.252,-.119,19.931,3.763,4.728,{edgePaint:3,m:plank,tag:'wood',thick:1.214,surface:'wood'})
  for(let k of [-1,1]){
   g.box(5.253+k*1.714,-.864,19.923,.445,1.339,4.829,hull,.052)
   g.box(5.253+k*1.714,-.562,19.923,.486,.122,4.833,orange)
   for(let j of [-1,1])bollard(g,5.202+k*1.523,-.112,19.93+j*1.993,0,.111)
-  g.cyl(5.262+k*2.259,-.32,19.934,.167,6.92,lead,11,.029)
+  g.cyl(5.262+k*2.259,-.32,19.934,.167,6.92,lead,56,.029)
   g.cyl(5.262+k*2.259,3.129,19.934,.201,.085,gun,11)
   g.cyl(5.262+k*2.259,-.126,19.934,.24,.348,orange,12)
  }
+ pontoon(g)
  g.safe(5.258,-.119,19.652,5.361,.542,25.378,1.77)
- deck(g,5.261,.089,25.079,3.494,1.485,{m:cat,edgePaint:2})
- deck(g,5.26,.081,26.621,3.501,1.617,{m:cat,edgePaint:0})
+ deck(g,5.261,.089,25.079,3.494,1.485,{m:cat,surface:'plate',edgePaint:2})
+ deck(g,5.26,.081,26.621,3.501,1.617,{m:cat,surface:'plate',edgePaint:0})
+ // Sling the jump grating from the ferry's upper frame. Clear the running line.
+ for(const k of [-1,1]){
+  const x=5.263+k*1.722
+  g.push(x,.069,25.844).detail(16)
+  g.box(0,-.166,.0,.162,.353,3.139,liner,.022)
+  g.box(0,-.292,.0,.192,.114,3.153,anti,.012)
+  g.beam([0,-.241,-1.152],[0,-1.427,1.965],.127,.194,gun,.013)
+  g.cyl(.0,.29,-1.401,.067,.786,orange,16,.008)
+  g.cyl(.0,.679,-1.401,.081,.102,ash,16,.007)
+  g.ring(0,.027,-1.403,.11,.042,gun,16,6)
+  g.rod([.0,.599,-1.401],[.0,1.511,1.724],.024,zinc,12)
+  g.box(0,-.142,.817,.177,.412,.528,anti,.01)
+  for(let z=-1.243;z<=1.371;z+=.57)g.cyl(0,.018,z,.027,.021,brass,6)
+  g.pop()
+ }
  g.safe(5.291,.084,25.845,5.279,2.93,30.311,1.21)
  g.lesson(5.283,25.773,3.6,3.111,'<kbd>Space</kbd> 縁に飛びついて乗り込む')
  g.pin('ladder',5.301,1.371,27.641)
  // Return via a winch and an outboard raft. Signal boat's route folds under the deck midway.
- deck(g,-5.811,.252,23.232,3.68,4.174,{edgePaint:3,m:cat,support:3.297})
+ deck(g,-5.811,.252,23.232,3.68,4.174,{edgePaint:3,m:cat,support:3.297,surface:'plate'})
  g.safe(-5.801,.252,23.241,-5.794,.011,17.138,1.767)
  g.phase('piloted linked','linkFloat',[-5.827,.069,17.184],PI,h=>h.floor(0,0,3.135,4.221,0,'wood').block(0,0,3.145,4.222,.377,-.377,'climb'),[0,-3.14,0])
  g.lesson(-5.806,22.714,3.813,4.587,'<kbd>Q</kbd> 電話をつないで浮き桟橋を戻す','piloted !linked')
  deck(g,-5.81,0,11.499,3.721,3.044,{edgePaint:1,m:bitumen,support:2.804})
  for(let j of [-1,1]){
-  g.cyl(-5.799+2.044*j,-.471,17.128,.153,5.48,zinc,11)
+  g.cyl(-5.799+2.044*j,-.471,17.128,.153,5.48,zinc,48)
   g.cyl(-5.799+2.044*j,1.876,17.128,.155,.252,orange,10)
-  g.cyl(-5.799+2.044*j,-.708,17.128,.232,1.413,rubber,10)
+  g.cyl(-5.799+2.044*j,-.708,17.128,.232,1.413,rubber,54,.027)
   g.tube([[-5.799+2.044*j,.132,16.787],[-5.799+2.03*j,-.811,15.561],[-5.801+1.709*j,-.089,13.093]],.016,rope,7)
   rails(g,-5.795+1.798*j,0,11.528,2.94,half,1.127,'rail',zinc)
  }
@@ -399,7 +430,7 @@ function boatSide(g){
  for(let k of [-1,1]){
   for(let h=0;h+1<shape.length;h++){
    let material=[anti,hullWhite,anti,liner,orange,hullWhite][h]
-   g.grid(54,1,28,shape[h+1][0]-shape[h][0],material,(u,v)=>{
+   g.grid(127,1,28,shape[h+1][0]-shape[h][0],material,(u,v)=>{
     let s=(2*u-1)*k
     let p=profile(s,h+v,k),a=profile(s+.0001,h+v,k),b=profile(s-.0001,h+v,k),n=norm(cross(sub(a,b),sub(profile(s,h+1,k),profile(s,h,k))))
     return [...p,...n,s*k*14,p[1]]
@@ -427,7 +458,7 @@ function boatSide(g){
    g.pop()
   }
  }
- g.grid(52,1,28.25,10.36,wet,(u,v)=>{
+ g.grid(128,1,28.25,10.36,wet,(u,v)=>{
   let x=(2*u-1)*shape[6][1],d=width(x,6)
   return [x,1.379,d*(1-2*v),0,1,0,x,-d*(1-2*v)]
  })
@@ -512,15 +543,13 @@ function ferry(g){
  pilotCabin(g)
  davit(g)
  g.safe(5.269,1.379,-3.612,5.511,2.393,2.17,1.429)
- arrow(g,5.236,1.381,-3.526,0,.656)
+ arrow(g,5.236,1.381,-3.526,PI,.656)
  rails(g,6.528,1.381,-1.737,5.696,PI,.831,'vault',hullWhite)
  g.safe(5.649,1.379,1.918,2.217,3.171,1.922,1.863)
  g.lesson(5.193,-3.154,4.412,3.313,'<kbd>Space</kbd> 柵を越えて、船の奥へ','!onboard')
  g.pin('pilothouse',2.23,3.527,1.923)
  g.pin('aft',-5.934,1.983,-5.048)
- for(let i=0;i<3;i++){
-  stack(g,7.494,1.379+i*.513,3.519,1.482,1.067,.514,-.13+i*.042,P.cargo)
- }
+ freight(g,7.494,1.379,3.519)
  g.block(7.494,3.519,1.567,1.11,1.55,1.379)
  for(let s of [-1,1]){
   g.push(8.501*s,1.381,.15,-s*half)
@@ -787,4 +816,109 @@ function davit(g){
  g.lesson(-5.757,1.683,3.664,3.013,'<kbd>C</kbd> 吊った小舟の下を滑り込む','piloted')
  g.safe(-5.815,1.379,-3.605,-5.844,1.128,-8.754,1.286)
  g.phase('!piloted','gangLock',[-5.827,1.38,-4.792],0,h=>h.block(.0,0,3.561,.313,2.424),[.0,3.61,0])
+}
+
+// Two steel floats keep the wooden landing above the surge. Mooring collars
+// leave room for the vertical guide piles to piston inside them.
+function pontoon(g){
+ g.push(5.252,0,19.931).detail(16)
+ const tarred=M(4,[.42,.61,.59],1.166,.241,.4)
+ const scum=M(23,[.429,.484,.373],.395,.718,.054)
+ const wetRim=M(3,[1.321,1.316,1.234],.74,.277,.71)
+ const stripe=M(2,[2.21,2.067,1.761],.682,.614,.197)
+ const rng=rand(256)
+ for(const k of [-1,1]){
+  const xp=1.129*k
+  g.push(xp,-1.627,0,0,half)
+  g.cyl(0,0,0,.695,4.526,tarred,48,.122)
+  for(const z of [-1.627,-.55,.55,1.627])g.ring(0,z,0,.69,.035,anti,38,7)
+  for(const f of [-1,1]){
+   g.ring(0,2.261*f,0,.359,.021,anti,34,7)
+   g.cyl(0,2.269*f,0,.195,.023,scum,32,.007)
+  }
+  g.pop()
+  // Oxidised waterline and barnacles on the harbour side.
+  const x=2.259*k+.01
+  g.push(x,0,.003)
+  for(const h of [-.41,-.637]){
+   g.ring(0,h,0,.337,.067,gun,36,8)
+   g.box(-.251*k,h,0,.341,.117,.669,liner,.018)
+  }
+  for(const z of [-.285,.285]){
+   g.cyl(-.205*k,-.536,z,.041,.389,anti,12,.007)
+   g.cyl(-.205*k,-.333,z,.065,.051,wetRim,6)
+  }
+  g.cyl(0,-1.973,0,.1694,1.237,scum,41)
+  g.cyl(0,-1.167,0,.1702,.412,anti,40)
+  for(let j=0;j<5;j++)g.cyl(0,.349+j*.118,0,.1711,.042,j%2===0?stripe:orange,33)
+  g.ring(0,2.901,0,.177,.018,anti,39)
+  g.cyl(0,3.19,0,.125,.074,stripe,34,.021)
+  g.ring(.0,.143,0,.178,.019,brass,42)
+  g.push().detail(4)
+  for(let j=0;j<41;j++){
+   const a=rng(0,TAU),y=rng(-1.986,-1.316)+.112*cos(a*2),r=rng(.006,.026)
+   g.push(.169*sin(a),y,.169*cos(a),a,half,.463)
+   g.lathe(0,0,0,[[r,0],[r*.563,r*.753],[r*.392,r*.795],[r*.25,r*.547]],j%3?scum:lead,6)
+   g.pop()
+  }
+  g.pop().pop()
+  g.push(0,0,k*2.369,k<0?PI:0).detail(14)
+  g.box(0,-.184,.042,3.501,.13,.087,anti,.015)
+  g.box(.0,-.348,.013,3.513,.042,.023,stripe,.003)
+  for(const s of [-1,1]){
+   g.box(s*1.271,-.837,.022,.096,1.016,.059,gun,.009)
+   for(const y of [-.503,-1.13]){
+    g.push(s*1.271,y,.063,0,half)
+    g.cyl(0,0,0,.031,.022,wetRim,6,.001)
+    g.pop()
+   }
+   g.push(s*.86,-.756,.063,0,half,.094)
+   g.ring(.0,0,0,.261,.091,rubber,31,11)
+   for(const d of [-1,1])g.ring(.0,.064*d,0,.253,.015,tarred,34,7)
+   g.pop()
+   for(const d of [-1,1])g.tube([[s*.86+d*.123,-.209,.095],[s*.86+d*.126,-.331,.128],[s*.86+d*.121,-.479,.157],[s*.86+d*.107,-.622,.055]],.017,rope,9)
+  }
+  g.pop()
+ }
+ g.pop()
+}
+
+// Lash the fish boxes down. The back of the load is visible to a player
+// coming up over the rail, so the stencil and handles wrap both ways.
+function freight(g,x,y,z){
+ const ice=M(5,[.703,1.03,1.138],.928,.481,.221)
+ const wet=M(14,[1.438,1.645,1.773],1.14,.413)
+ const tarpaulin=M(17,[.163,.361,.417],.683,.458,.221)
+ g.push(x,y,z,-.117).detail(14)
+ for(let i=0;i<3;i++){
+  g.push(0,.513*i,0,.022*sin(i*5))
+  const paint=i===0?ice:i===1?wet:hullWhite
+  g.box(0,.247,0,1.479,.455,1.038,paint,.018)
+  for(let k of [-1,1]){
+   g.push(0,0,0,k===1?0:PI)
+   for(let j of [-1,1]){
+    g.box(.673*j,.249,.531,.071,.421,.058,anti,.007)
+    g.box(.733*j,.249,.477,.065,.431,.072,gun,.005)
+    g.box(.421*j,.342,.524,.235,.089,.021,ink,.01)
+    g.box(.421*j,.381,.54,.241,.026,.039,j===-1?brass:zinc,.007)
+   }
+   g.print(-.048,.213,.528,.745,.249,P.cargo)
+   g.pop()
+  }
+  for(const h of [.058,.463])g.box(0,h,0,1.551,.076,1.108,gun,.012)
+  g.pop()
+ }
+ const R=(s,t)=>1.565+.016*cos(s*16.77+1.47*sin(t*16.3))+.013*sin(17.7*t+4.56*s)+.005*sin(63.*s+5.99*t)
+ g.grid(44,26,1.739,.993,tarpaulin,(u,v)=>{
+  const X=u*1.569-.796,Z=.526-v*.917
+  const y=R(X,Z)-.764*max(0.,-.516-X)
+  return [X,y,Z,R(X-.011,Z)-R(X+.011,Z),.022,R(X,Z-.011)-R(X,Z+.011)]
+ })
+ for(let k of [-1,1]){
+  const a=k*.412
+  g.tube([[a,.066,-.616],[a,.496,-.598],[a,1.511,-.58],[a,1.588,-.512],[a,1.591,.154],[a,1.583,.549],[a,1.523,.592],[a,.51,.613],[a,.051,.661]],.029,rope,12)
+  g.box(a,.761,-.628,.092,.223,.041,zinc,.005)
+  for(let t of [-1,1])g.box(a,.779+t*.061,-.658,.122,.022,.056,gun,.006)
+ }
+ g.pop()
 }

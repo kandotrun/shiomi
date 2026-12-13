@@ -33,6 +33,12 @@ for(let id of arg.length?arg:Object.keys(sets)){
  if(!force&&fs.existsSync(key)&&fs.readFileSync(key,'utf8')===hash&&fs.existsSync(target)&&(!probes.length||fs.existsSync(dirPic)&&fs.existsSync(envPic)))continue
  let {stdout,status,error}=spawnSync('.work/light',[],{input:data,stdio:['pipe','pipe','inherit'],maxBuffer:W*H*9+probeSide**2*lobes*probes.length*3+8192})
  if(status!==0||stdout.length!==W*H*(probes.length?8:4)+probeSide**2*lobes*probes.length*3)throw error||Error('Baker failed '+status)
+ if(process.env.RAW) {
+  fs.mkdirSync('.work/linear',{recursive:true})
+  for(const [suffix,start] of [['',0],...probes.length?[['-d',W*H*4]]:[]]){
+   await sharp(stdout.subarray(start,start+W*H*4),{raw:{width:W,height:H,channels:4}}).webp({lossless:true,effort:2}).toFile('.work/linear/'+id+suffix+'.webp')
+  }
+ }
  if(probes.length){
   await sharp(stdout.subarray(W*H*4,W*H*8),{raw:{width:W,height:H,channels:4}}).webp({quality:draft?81:92,alphaQuality:draft?53:72,effort:draft?2:4}).toFile(dirPic)
   await sharp(stdout.subarray(W*H*8),{raw:{width:probeSide*lobes,height:probeSide*probes.length,channels:3}}).webp({quality:draft?90:96,smartSubsample:true,effort:draft?2:5}).toFile(envPic)

@@ -35,7 +35,7 @@ export const sets={
  boothSet:{build:playhouse,mini:true,reflections:false,density:124,width:1536,fog:[.143,.116,.097,.013],amb:[.077,.064,.068]},
  
  ...boardProps,
- harbor:{build:terminal,outdoor:true,density:18,width:2048,sky:[1.135,.871,-1.79,1],water:-1.76,rain:[8.101,31,-1.741,1.24],wind:[2.63,-1.51],route:{kill:-1.828},headroom:9.66,amb:[.072,.092,.114],fog:[.066,.119,.162,.032],spill:[.092,.126,.176]},
+ harbor:{build:terminal,outdoor:true,precise:true,density:29,width:2560,sky:[1.135,.871,-1.79,1],water:-1.76,rain:[8.101,31,-1.741,1.24],wind:[2.63,-1.51],route:{kill:-1.828},headroom:9.66,amb:[.072,.092,.114],fog:[.066,.119,.162,.032],spill:[.092,.126,.176]},
  
  school:{build:primary,outdoor:true,density:19,width:2048,sky:[1.684,.367,-6.51,1],water:-4.111,route:{kill:-3.767},headroom:8.56,amb:[.031,.038,.042],fog:[.106,.156,.171,.0281],spill:[.667,.677,.732]},
  ...instruments,

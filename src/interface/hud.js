@@ -2,7 +2,7 @@ import {ib,icon,esc,shotButton as btn,$,popup} from './common.js'
 import {side,layout,findTargets,farSide,visible,adjustStep,gridOf} from '../play/space.js'
 import {objective,afford,canRecall,currentJobs,posOf} from '../play/director.js'
 import {projection} from '../play/controls.js'
-import {lookDir,dist,clamp,min,max,abs,PI,atan2,cos,sin,smooth,hypot} from '../core/math.js'
+import {lookDir,dist,clamp,min,max,abs,PI,atan2,cos,sin,smooth,hypot} from '../core/math.ts'
 import {roomName,roomLine,phoneId,numbers,titles} from '../story/places.js'
 const dwell=n=>n>9
 export function insert(elem,value){

@@ -1,6 +1,6 @@
 // Logical and rendered spaces use exactly the same placement. A call changes topology;
 // crossing its threshold is ordinary continuous walking. Disconnecting never moves someone back.
-import {abs,min,max,clamp,cos,sin,hypot,round,floor,ceil,TAU,PI,lookAt,lookDir,sub,norm,dot,dist,add,mul,mad,angleDiff,mix} from '../core/math.js'
+import {abs,min,max,clamp,cos,sin,hypot,round,floor,ceil,TAU,PI,lookAt,lookDir,sub,norm,dot,dist,add,mul,mad,angleDiff,mix} from '../core/math.ts'
 import {stage} from '../place/index.js'
 export const radius=.184, farSide=p=>[-p[0],p[1],-p[2]],rot=(p,i)=>i?farSide(p):p
 const maps=new Map()
