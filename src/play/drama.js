@@ -2,6 +2,8 @@ import {shells,cycle} from '../graphics/hanabi.ts'
 import {P} from '../place/type.ts'
 import {moving} from '../place/props.ts'
 const portrait=moving.indexOf(P.lipstick)
+import {phaseTravel} from './phase.js'
+import {radioTime} from './forty.ts'
 import {current} from './current.ts'
 import {feet} from './runner.js'
 import {crossing,crossingSet} from './race.js'
@@ -94,6 +96,37 @@ export function tickWorld(g,dt,m,axes){
    s.athletics||={};s.athletics.fall=(s.athletics.fall||0)+1
    g.audio.play('splash',.132,.98);g.input.reset()
   }
+ }
+ if(s.risk?.id==='forty'&&r==='pier'&&(!g.current||g.current.op==='door')){
+  const q=radioTime(s.risk,dt,p.z*(s.link===r?-1:1),!!s.link)
+  if(q.strike){a.squall=.004;a.westThunder=.99}
+  if(q.begin)g.audio.play('seacall',.237,.741)
+  if(q.pip)g.audio.play('flowBell',-.06,.438)
+  if(q.passed)f.missedBand=true
+  if(q.lose)g.audio.play('lowHorn',.271,.849)
+  if(q.left&&s.risk.seconds>0&&g.options.subtitles){
+   g.huntText='白い信号所の無線　あと '+q.left+' 秒'
+  }
+ }
+ if(r==='pier'&&f.poleDropped&&!f.lastJump){
+  const k=s.link===r?-1:1,z=p.z*k,x=p.x*k
+  if(z<21&&x<-3.83&&s.link&&!f.faceInRain&&(g.lens?.open||0)>.438){
+   f.faceInRain=true
+   g.audio.play('grateMask',.13,.571)
+   a.captainOnDeck=0
+  }
+  if(f.faceInRain&&s.link&&z<16.03&&!f.capAlone){
+   f.capAlone=true
+   g.audio.play('splash',.19,.847)
+   g.fear=max(g.fear,.627)
+   a.capUnder=0
+  }
+  if(a.captainOnDeck!=null)a.captainOnDeck=min(8,a.captainOnDeck+dt)
+  if(a.capUnder!=null)a.capUnder=min(1.682,a.capUnder+dt)
+ }
+ if(a.westThunder>0){
+  a.westThunder-=dt
+  if(a.westThunder<=0)g.audio.play('thunder',.25,.727)
  }
  if(a.lastFoot){
   let l=a.lastFoot,old=l.t
@@ -242,6 +275,26 @@ export function setDressing(g,desk){
  if(s.link==='studio'||s.room==='studio'){
   desk.pulled=a.pulled??0
   if(f.lightsOn)desk.light.studio=.84+.0171*sin(s.time*21.126)
+ }
+ if(s.room==='pier'||s.link==='pier'){
+  const height=.229-4.03*(1-phaseTravel('poleDropped linked',f,g.lens?.open||0))
+  if(f.poleDropped&&!f.lastJump&&height>-3.1){
+   const u=a.capUnder||0,i=a.captainOnDeck||0
+   const v=smooth(.01,.649,u),wake=smooth(.09,1.38,i)
+   if(!f.capAlone||u<.71){
+    desk.divers=[{room:'pier',p:[-6.787-1.63*smooth(0,.352,u),height+.196*sin(PI*v)-3.89*smooth(.231,.667,u),11.338],skippersHat:!f.capAlone,
+     yaw:.27,turn:-.51+.43*wake,lean:-.04-.28*v,roll:.842*v,nod:.39-.643*wake,
+     tilt:-.241-.097*wake,reach:{1:.989*wake},hands:{1:[.223,1.903,.192]}}]
+   }
+   if(f.capAlone){
+    const h= Math.max(0,(a.capUnder||0)-.074)
+    const airtime= Math.min(h,.692),settle=smooth(.62,1.19,h)
+    const arc=max(0,1.937+.671*airtime-5.251*airtime*airtime)+Math.abs(sin(max(h-.678,0)*14.59))*.087*(1-settle)
+    ;(desk.extra??=[]).push({room:'pier',mesh:'skipperCap',p:[-6.779-.106*settle,height+.021+arc,11.372+Math.min(1,h*.933)*.869],yaw:1.727*h,roll:.214*(1-settle),pitch:.106-.46*sin(.923*h)*(1-settle),size:1.144})
+   }
+  }
+  let t=a.squall
+  if(t!=null&&!g.options.noMotion)desk.flare=.458*smooth(0,.15,t)*(1-smooth(.201,1.036,t))
  }
  if(s.link==='harbor'||s.room==='harbor'){
   let t=a.squall

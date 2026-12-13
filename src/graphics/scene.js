@@ -31,12 +31,14 @@ import {memoryParts} from '../place/tatami.ts'
 import {developMotion,darkroomParts,darkActors} from '../place/photograph.ts'
 import {cartPath,cartTime} from '../play/proof.ts'
 import {twilightParts} from '../place/twilight.ts'
+import {bearingParts,bearingMotion} from '../place/alidade.ts'
 import {chartParts,chartMotion} from '../place/chart.ts'
+import {pierParts,rescueMotion} from '../place/west.ts'
 import {proofParts,proofMotion} from '../place/proof.ts'
 import {petitionParts} from '../place/receipt.ts'
 import {guestParts,guestMotion,coldPane} from '../place/guest.ts'
 import {reservoirParts,pressureMotion} from '../place/reservoir.ts'
-export const parts={...reservoirParts,...guestParts,...petitionParts,...chartParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...reservoirParts,...guestParts,...petitionParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -55,7 +57,7 @@ export function animate(g,i,opt){
   let n=phaseTravel(l.test,opt.flags,open)
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  for(let {id,mesh,matrix:m} of g.actors){
   if(id==='windClip'||id==='windClip2'){
    let m1=t+(id==='windClip2'?.783:0)
@@ -129,6 +131,8 @@ export function animate(g,i,opt){
    continue
   }
   if(id.startsWith('glass')||id==='hisPhoto'&&opt.flags?.photograph)continue
+  if(mesh==='rotor63'){obj(mesh,offset(m,[0,0,0],t*6.282+.737*sin(t*1.826)));continue}
+  if(mesh==='signalArm'){obj(mesh,offset(m,[0,0,0],0,0,opt.flags?.bellCleared?-.561:.561));continue}
   if(mesh==='hanger'){
    let line=g.lines.find(row=>row.id===id)
    obj(mesh,offset(m,[0,0,0],0,barTilt(line,opt.body?.m)))
@@ -174,6 +178,7 @@ export function animate(g,i,opt){
  }
  estuary(g,obj,opt)
  pressureMotion(g,obj,t,w)
+ rescueMotion(g,obj,t)
  guestMotion(g,obj,opt)
  coldPane(g,obj,opt)
  for(let part of g.actors)if(part.id.startsWith('glass'))obj(part.mesh,part.matrix,{translucent:true,noShadow:true,noMirror:true})

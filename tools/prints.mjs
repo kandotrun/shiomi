@@ -44,6 +44,9 @@ async function make(name,draw,size=384,q=91){
  c=createCanvas(N*hi,N*hi);ctx=c.getContext('2d');ctx.scale(hi,hi)
  await draw()
  if(sheetRatios[name]){size=512;q=96}
+ // Preserve RNG sequence during incremental authoring. Only skip the final
+ // image compression for sheets that already exist and have not changed.
+ if (process.env.PRINT_FROM && i<Number(process.env.PRINT_FROM) && fs.existsSync(dir+i+'.webp')) return
  await sharp(c.toBuffer('image/png')).resize(size,size).webp({quality:q,alphaQuality:85,effort:4}).toFile(dir+i+'.webp')
 }
 const album=await loadImage('art/family-album.png')
@@ -1355,6 +1358,173 @@ for(let [j,k] of ['呼　出','時　刻','応　答'].entries()){
  sheetRatios['label52_'+j]=.108/.028
  await make('label52_'+j,()=>{bg('#ece7de');type(k,256,248,274,'#201d16',700)})
 }
+
+
+// The harbour office outsourced all of these to the same local sign painter.
+const pierSigns=[
+ ['radioHouse',3.57,'救 難 詰 所','汐見町　西水門　　六三番'],
+ ['openWest',4.661,'西 桟 橋','↑　　臨時通路　　↑'],
+ ['climb63',3.486,'通話中に渡る','浮函は受話器と連動します'],
+ ['closeSea',3.341,'回 線 を 切 る','中継局　　転轍扉が上がります'],
+ ['pierDown',2.74,'頭 上 注 意','床すれすれの錨鎖'],
+ ['bellwest',2.544,'白 灯','高架信号所　　六三ノ二'],
+ ['thirdPier',4.58,'照 明　　信 号','左 ・・ 赤　　　　　右 ・・ 緑'],
+ ['nagiName',3.891,'明 凪 丸','汐　　見　　町'],
+ ['quayFrom',3.383,'制 御 盤','船の位置を記録してから開扉'],
+ ['radioReturn',3.024,'詰 所 ヘ','西係留所から　　通話で帰路へ'],
+ ['wave58',3.337,'海 象 記 録','風圧　　　降水　　　潮位'],
+ ['towWest',3.583,'待 合 室','西　　００４０　　　　←'],
+ ['towEast',3.583,'診 療 所','→　　 東　　０４００'],
+ ['seaLine',2.82,'通話中は待て','電話を切り　　通路を開放'],
+ ['eastWinch',3.412,'六三番　通信','発信時刻　　行き先　　担当者']
+]
+for(let [j,[tag,ratio,l1,l2]] of pierSigns.entries()){
+ const warning=[2,3,4,13].includes(j),w=warning?'#ffe1a2':'#f0e7d5',bgcol=warning?'#a43420':['#22404a','#204344','#454541','#5a4b38','#293346'][j%5]
+ sheetRatios[tag]=ratio
+ await make(tag,()=>{
+  bg(bgcol)
+  ctx.strokeStyle=w;ctx.lineWidth=4;ctx.strokeRect(8,19,496,474)
+  box(23,324,466,5,w)
+  type(l1,256,163,167,w,600,'Noto Sans CJK JP','center',472)
+  type(l2,256,396,55,w,500,'Noto Sans CJK JP','center',476)
+  for(let k of [-1,1]) for(let h of [-1,1]){
+   oval(256+k*238,256+h*208,2.6,2.6*ratio,'#32261a')
+   box(255+k*238,263+h*208,.7,7+13*rng(), '#3e2b1e8f')
+  }
+  for(let i=0;i<130;i++)box(rng(0,511),rng(0,511),rng(0,3),rng(0,7),i%2?'#e8e0c928':'#27201b46')
+ })
+}
+sheetRatios.pierBook=.767
+await make('pierBook',()=>{
+ bg('#d0c4a6')
+ const c='#4b4741'
+ for(let i=0;i<17;i++)line(29,137+i*20,484,137+i*20,1.5,c)
+ for(let x of [29,108,199,288,423,484])line(x,137,x,457,1.4,c)
+ type('当 直 航 行 記 録',239,55,28,c,650)
+ type('第 ５２ 号　　昭和 六十二 年 八 月 三十一 日',249,108,14,c,500)
+ for(let [j,k] of ['時　刻','船　名','速　力','行き先','員数'].entries()) type(k,[70,151,241,353,449][j],146,10,c,600)
+ for(let j=0;j<12;j++){
+  const l=167+j*20
+  type(j===11?'二・一六':'一・'+[6,10,14,22,25,29,32,35,43,48,55][j],68,l,10,'#313335',600)
+  type([2,4,5,8,11].includes(j)?'明凪丸':'潮路丸',148,l,10,'#332728',500)
+  type(['沖','倉庫','東','詰所','西','西','診療所','沖','東','収容所','桟橋',''][j],349,l,11,'#31373a',600)
+ }
+ ring(419,383,38,3,'#a7402a')
+ type('救 難',419,383,13,'#a7402a',700)
+})
+sheetRatios.launchMap=1.451
+await make('launchMap',()=>{
+ bg('#e8dabc')
+ const c='#292b25',sea='#6a9a96'
+ box(26,92,456,371,sea)
+ ctx.beginPath();ctx.moveTo(26,92);ctx.lineTo(26,331);ctx.lineTo(91,268);ctx.lineTo(101,183);ctx.lineTo(192,124);ctx.lineTo(302,127);ctx.lineTo(392,220);ctx.lineTo(436,370);ctx.lineTo(482,397);ctx.lineTo(482,92);ctx.closePath();ctx.fillStyle='#cec29f';ctx.fill()
+ for(let j=1;j<11;j++)line(26,92+32*j,482,92+32*j,1,'#4b7779')
+ for(let j=1;j<16;j++)line(26+j*29,92,26+j*29,463,1,'#4b7979')
+ type('台風通過時　救助船連絡図',256,54,32,c,600)
+ for(let [x,y] of [[142,207],[409,343]]){
+  line(x,y,188,342,3,'#782817')
+  box(x-5,y-7,10,14,c)
+  oval(x,y,17,24,'#fbfae5c7')
+  oval(x,y,5,7,'#97261e')
+ }
+ box(173,328,26,29,'#f0e6cc')
+ type('分岐',187,342,14,c)
+ type('西　待合室',95,151,25,c,600)
+ type('東　診療所',403,157,24,c,600)
+ type('40 秒',183,237,26,'#eddeae',700)
+ type('４ 分',312,309,26,'#e9e0b1',700)
+ type('西水門　２号灯標より',256,484,16,c)
+})
+
+
+sheetRatios.sailedTime=1
+await make('sailedTime',()=>{
+ dot(256,256,256,'#e8dbb8')
+ ring(256,256,250,3,tea)
+ for(let j=0;j<60;j++){
+  let a=TAU*j/60,l=j%5?231:212
+  line(256+sin(a)*244,256-cos(a)*244,256+sin(a)*l,256-cos(a)*l,j%5?2:6,tea)
+  if(j%5===0)type(String(j?j/5:12),256+sin(a)*181,255-cos(a)*181,47,tea,600)
+ }
+ type('S H I O M I',256,143,17,tea)
+ type('西 水 門',256,357,19,tea,600)
+ for(let [a,l,r,c] of [[(2+1018/3600)*TAU/12,118,15,tea],[(16+58/60)*TAU/60,178,8,tea],[58*TAU/60,228,5,'#bf2612']])line(256-sin(a)*30,256+cos(a)*30,256+sin(a)*l,256-cos(a)*l,r,c)
+ dot(256,256,15,burgundy)
+ dot(256,256,6,'#ffcc57')
+})
+
+import {buoySites,stepAngle} from '../src/play/bearing.ts'
+sheetRatios.navigable=1
+await make('navigable',()=>{
+ const pale='#dee5d1',land='#d2c091',water='#527f84',black='#172f33',red='#992914',jade='#155944'
+ const r=rand(17971)
+ bg('#a6c5b9')
+ function coast(x,y,w,h,oct=1){
+  const l=r(-1,3)
+  for(let d=5;d>=0;d--){
+   ctx.beginPath()
+   for(let a=0;a<TAU+.03;a+=.019){
+    const e=1+.123*sin(4*a+l)+.079*cos(7*a+1.3)+.093*cos(11*a+l)+.018*sin(23*a+4)+.013*cos(53*a)
+    const X=x+cos(a)*(e*w+7*d),Y=y+sin(a)*(e*h+7*d)
+    if(!a)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)
+   }
+   ctx.lineWidth=d?.74:1.56;ctx.strokeStyle=d?'#5b898e8a':'#4c6352'
+   ctx.fillStyle=d?'#c1d9c135':land
+   ctx.fill();ctx.closePath();ctx.stroke()
+  }
+  for(let j=0;j<oct*67;j++){
+   let a=r(0,TAU),d=r(0,.88),X=x+w*d*sin(a),Y=y+h*d*cos(a)
+   line(X,Y,X+2.3,Y-1.9,.88,'#918157')
+  }
+ }
+ coast(498,291,43,97);coast(14,22,246,38,3)
+ coast(389,16,152,47,2);coast(9,467,109,117,4)
+ coast(492,489,84,109,3);coast(325,531,152,105,4)
+ coast(52,192,19,31);coast(415,107,18,9)
+ coast(31,242,22,24);coast(252,313,11,16);coast(267,297,10,4)
+ for(let a=1;a<=12;a++){
+  const x=16+40*a
+  line(x,0,x,512,.67,'#41605c65');line(0,x,512,x,.67,'#41605c65')
+ }
+ for(let j=0;j<66;j++){
+  const x=r(94,406),y=r(74,382)
+  type(''+Math.round(r(2,61)),x,y,7,'#183b414e',500)
+ }
+ for(let i=0;i<4;i++){
+  line(11+i*4,11+i*4,501-i*4,11+i*4,i===1?2:.77,black)
+  line(11+i*4,501-i*4,501-i*4,501-i*4,i===1?2:.77,black)
+  line(11+i*4,11+i*4,11+i*4,501-i*4,i===1?2:.77,black)
+  line(501-i*4,11+i*4,501-i*4,501-i*4,i===1?2:.77,black)
+ }
+ box(142,23,228,51,'#e4d9b6')
+ line(142,74,370,74,2,black)
+ type('汐 見 港　　救 難 海 図',256,46,18,black,700)
+ const title=(n,x,y,f=black)=>{let w=11+n.length*20;box(x-w/2,y-14,w,28,'#ece1be');type(n,x,y,18,f,700)}
+ for(let i=0;i<2;i++){
+  const x=i?453:59,k=i?-1:1,a=stepAngle(i?5:3),col=i?jade:red
+  const aim=(s,d)=>[x+k*d*sin(s),431-d*cos(s)]
+  for(let n=0;n<=32;n++){
+   const a=stepAngle(n/4)
+   const [X,Y]=aim(a,85)
+   const [X1,Y1]=aim(a,n%4?81:74)
+   line(X,Y,X1,Y1,n%4?.95:2,col)
+  }
+  const [X,Y]=aim(a,i?169:180)
+  coast(X,Y,16,13)
+  dot(X,Y,8.5,pale);dot(X,Y,5.1,col);ring(X,Y,9.8,1.5,col)
+  title(i?'松':'倉庫',X+44*k*-1,Y-12,col)
+  title(i?'診療所':'詰所',x+6*k,473,col)
+ }
+ for(let {name,p} of buoySites){
+  let x=p[0]*1000+256,y=p[1]*1000+256
+  title(name,x,y-30)
+  ring(x,y,13,1.73,black);dot(x,y,7,pale);dot(x,y,4.3,black)
+ }
+ for(let k of [-1,1])line(256,395,256+k*57,395,1.7,black)
+ type('明 凪 丸',256,379,13,black)
+ line(194,416,194,468,1.2,black);line(319,416,319,468,1.2,black)
+ type('第５２号　別紙',256,446,14,black)
+})
 
 fs.writeFileSync('src/place/type.ts','// Generated by tools/prints.mjs\nexport const P='+JSON.stringify(manifest)+'\nexport const physical='+JSON.stringify(optics)+'\n')
 console.log(manifest)

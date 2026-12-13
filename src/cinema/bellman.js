@@ -215,7 +215,28 @@ function shoe(g){
  g.cyl(0,.107,-.024,.097,.02,gun,19)
 }
 function sashBoot(){return dead}
-export const diverMeshes={siebe:helmet,load:tunic,sole:shoe,
+export function skipperCap(g){
+ const salt=M(16,[1.224,1.079,.842],.14,.728,.01), navy=M(16,[.163,.188,.247],.139,.579,.036)
+ g.push(.0,.0,.005,0,.0,0,[1,1,1.132])
+ g.lathe(0,0,0,[[.122,0],[.128,.009],[.132,.044],[.163,.059],[.175,.081],[.177,.093],[.17,.1],[.128,.113],[.061,.124],[.013,.126],[.0,.125]],salt,64)
+ g.cyl(0,.022,0,.134,.044,navy,53,.005)
+ g.ring(0,.041,0,.134,.0035,gold,51,9)
+ g.ring(0,.012,0,.134,.0038,gold,51,9)
+ g.ring(0,.095,0,.174,.0037,cream,54,8)
+ g.pop()
+ g.push(0,0,.107,0,.14,0,[.725,.722,1])
+ g.ball(0,0,0,.182,.013,.103,ink,48,17)
+ g.pop()
+ g.push(0,.045,.165,0,half)
+ g.cyl(0,0,0,.032,.018,navy,36,.004)
+ g.ring(0,.012,0,.029,.003,gold)
+ g.ring(0,.013,-.012,.0061,.002,gold)
+ g.rod([0,.013,-.006],[0,.013,.018],.0027,gold)
+ g.rod([-.011,.013,-.003],[.011,.013,-.003],.0027,gold)
+ g.tube([[-.017,.013,.009],[-.011,.013,.014],[0,.013,.019],[.013,.013,.014],[.018,.013,.008]],.003,gold,8)
+ g.pop()
+}
+export const diverMeshes={skipperCap,siebe:helmet,load:tunic,sole:shoe,
  quad:g=>flexible(g,false,false),calf:g=>flexible(g,true,false),
  bicep:g=>flexible(g,false,true),fore:g=>flexible(g,true,true)}
 
@@ -265,6 +286,7 @@ export function bellman(record,o,t){
    show('bubble',pose(wet,0,0,0,seeded(.0017,.0127)*sin(PI*tt)*k*smooth(.29,.71,o.unseal)))
   }
  }else show('siebe',mask)
+ if(o.skippersHat)show('skipperCap',offset(mask,[-.011,.353,.012],.094,-.093,.191,1.144))
  show('load',chest)
  for(let f of [-1,1]){
   const gait=(cycle+(f===1?.5:0)+1)%1

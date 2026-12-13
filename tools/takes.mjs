@@ -209,3 +209,31 @@ export const chart={job:'readLevel',room:'intake',cap:30,check:5,prep(s){
  ...[0,0,3,3,3,5].flatMap(k=>[['press','[data-command="key"][data-index="'+k+'"]'],['wait',1.314]]),
  ['wait',.553],['press','[data-command="submit"]'],['wait',7.91]
 ]}
+
+export const storm={job:'atMast',room:'pier',check:1,cap:52,prep(s){
+ s.redial='intake';s.risk={id:'forty'}
+},seq:[
+ ['aim',1.3,-.831,1.278,25.27],['wait',1.458],['aim',1.326,5.12,.18,11.297],['q'],['wait',1.876],['look',.637,Math.PI,-.189],
+ ['go','z',7.036,1],['jump'],['go','z',12.601,1],['jump'],['go','z',16.654,1],['go','z',19.028,1,{duck:true,slide:true}],['wait',.553],['aim',.7,5.12,2.059,20.877],['wait',.725],
+ ['q'],['wait',1.231],['look',.63,Math.PI,-.266],['go','z',21.048,1],['jump'],['wait',.698],['aim',1.462,-.75,1.1,26.31],['wait',1.69],['aim',1.169,-1.02,3.76,26.333],['wait',.89],
+ ['look',1.572,Math.PI,.062],['wait',.341],['go','z',25.887,1],['jump'],['go','z',37.287,1],['jump'],['go','z',40.621,1],['wait',.431],['check','atMast'],
+ ['aim',.76,6.141,3.537,44.638],['go','z',43.31,1],['wait',.64],['aim',.5,5.873,3.533,44.618],['wait',.221],['use','pilotRadio'],['wait',4.43],['aim',2.387,5.887,3.582,44.678],['wait',3.01],['aim',2.618,4.52,3.646,44.89],['wait',6.622]
+]}
+
+export const sight={job:'bellCleared',room:'pier',cap:34,check:5,prep(s){
+ s.redial='intake'
+ Object.assign(s.player,{x:8.051,z:43.34,yaw:Math.PI,pitch:-.111})
+},seq:[
+ ['aim',.9,8.063,3.323,44.48],['wait',.36],['use','drumLever'],['wait',2.877],
+ ...[0,0,0,2,2,2,2,5].flatMap(i=>[['press','[data-command="key"][data-index="'+i+'"]'],['wait',1.229]]),
+ ['wait',2.149],['press','[data-command="submit"]'],['wait',7.816]
+]}
+
+
+export const return63={job:'lastJump',room:'pier',cap:20,check:9,prep(s){
+ s.redial='intake'
+ Object.assign(s.player,{x:-6.28,z:17.666,yaw:0,pitch:-.174})
+},seq:[
+ ['wait',.41],['q'],['wait',1.499],['aim',.743,-6.749,1.949,11.396],['wait',2.17],
+ ['look',.661,0,-.303],['go','z',16.229,-1],['jump'],['go','z',10.426,-1],['jump'],['go','z',5.487,-1],['stand',.57],['check','lastJump']
+]}

@@ -59,5 +59,7 @@ export const moving: number[] = [
   P.petition,
   P.returnSeal,
   P.responseBell,
-  P.firstResponse
+  P.firstResponse,
+  P.nagiName,
+  P.seaLine
 ]

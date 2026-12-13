@@ -3,9 +3,10 @@ import {unbalanced,weights} from '../play/load.ts'
 import {pond} from '../play/fishing.ts'
 import {enlarge} from '../play/exposure.ts'
 import {starPrint,sourceCheck} from '../play/proof.ts'
+import {bearings} from '../play/bearing.ts'
 import {firstOnLine} from '../play/registration.ts'
 export const games={
- firstOnLine,
+ firstOnLine,bearings,
  starPrint,sourceCheck,
  oneDay:pond,
  printRabbit:enlarge(0),

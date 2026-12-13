@@ -36,6 +36,8 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'bearing':
+   return '<div class="sightTheBuoy">'+d.options.slice(0,4).map((name,i)=>ctl('key',i,(i%2?'':'← ')+d.keys[i]+(i%2?' →':''),'nail',0,'aria-label="'+name+'"')).join('')+'</div>'
   case 'chart':
    return '<div class="chartFeed">'+d.options.slice(0,4).map((name,i)=>ctl('key',i,d.keys[i]+(i%2?' ↓':' ↑'),'nail',0,'aria-label="'+name+'"')).join('')+'</div>'
   case 'stamp':
@@ -130,10 +132,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
- if(d.type==='chart')return ctl('undo',0,'ひとつ戻す','stencil')+d.options.slice(4).map((who,i)=>ctl('key',i+4,(i+1)+'　'+who,'nail',0,'aria-pressed="'+(u.values[2]===i)+'"')).join('')
+ if(['chart','bearing'].includes(d.type))return ctl('undo',0,'ひとつ戻す','stencil')+d.options.slice(4).map((who,i)=>ctl('key',i+4,(i+1)+'　'+who,'nail',0,'aria-pressed="'+(u.values[2]===i)+'"')).join('')
  if(d.type==='stamp')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>はんこを選ぶ　　１ 〜 ３</span>'
  if(d.type==='phase')return ctl('key',2,'３　帰宅の報告を聴く','stencil')+ctl('key',5,'Ｆ　聴き比べる','stencil')
  if(d.type==='pond')return ctl('undo',0,'一匹戻す','stencil')+'<span>釣った魚　'+u.values[2]+' ／ 3</span>'

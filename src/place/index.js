@@ -28,8 +28,12 @@ import {familyRoom} from './tatami.ts'
 import {inkTest,paperTrace} from './proof.ts'
 import {petition} from './receipt.ts'
 import {floodRoom} from './reservoir.ts'
+import {alidadeTable} from './alidade.ts'
 import {chart} from './chart.ts'
+import {westGate} from './west.ts'
 export const sets={
+ pier:{build:westGate,outdoor:true,precise:true,density:18,width:2560,sky:[.251,.998,-1.372,1],water:-1.372,rain:[4.548,49,-1.41,1.49],wind:[3.337,-1.621],route:{kill:-1.712},headroom:12.52,amb:[.034,.053,.071],fog:[.041,.079,.099,.039],spill:[.081,.103,.162]},
+ sighting:{build:alidadeTable,macro:true,density:1277,width:2048,reflections:false,amb:[.078,.12,.11],fog:[.067,.073,.058,.012]},
  chart:{build:chart,macro:true,density:871,width:2048,reflections:false,amb:[.101,.077,.069],fog:[.082,.06,.038,.013]},
  intake:{build:floodRoom,precise:true,density:16,width:2560,sea:true,water:-1.971,route:{kill:-2.414},headroom:12.346,amb:[.024,.034,.051],fog:[.042,.067,.085,.0254],spill:[.36,.51,.618]},
  petition:{build:petition,macro:true,density:638,width:2048,reflections:false,amb:[.046,.04,.035],fog:[.071,.052,.03,.023]},

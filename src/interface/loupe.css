@@ -260,3 +260,11 @@
 .loupe.work-chart button.nail{background:#130e0cee;color:#f6dfb8;border-block-end:1px solid #ab865d9c;white-space:nowrap}
 .loupe.work-chart .holdMenu .nail{min-width:7em;padding:.42em .84em}
 .loupe.work-chart button.nail:is([aria-pressed=true],:hover,:focus-visible){color:#fff6df;background:#7b280fff;border-block-end-color:#ffe5c3}
+
+.work-bearing .sightTheBuoy{position:absolute;inset:65.7% 3% auto;display:grid;grid-template-columns:repeat(2,max-content) 1fr repeat(2,max-content);gap:.433em}
+.work-bearing .sightTheBuoy button:nth-child(3){grid-column:4}
+.work-bearing .sightTheBuoy button{min-width:3.5em;padding:.533em}
+.loupe.work-bearing .holdMenu{bottom:4.7%;gap:1.27em}
+.loupe.work-bearing button.nail{background:#0b1617ed;color:#fff2d3;border-bottom:1px solid #d2bbb2b3;white-space:nowrap}
+.loupe.work-bearing button.nail:is([aria-pressed=true],:hover,:focus-visible){color:#fff7dc;background:#9f4117;border-bottom-color:#fff4d7}
+.loupe.work-bearing .holdMenu .nail{min-width:5.8em;padding:.46em .67em}

@@ -85,6 +85,14 @@ a5.647,18 z+6.221 j z+12.217 j z+17.263 w
 #summer a-5.648,17 z-29.521 j z-23.141 j z-17.651 w
 # a-5.65,5 z-16.329 j z-9.977 j z-5.657 w
 `,9)
+walk('pier',`
+:launchLine a5.12,6.319 z+5.69 w a5.12,6.019 x+4.825 w
+#intake a5.12,18.214 z+7.081 j z+12.677 j z+16.711 c dz+19.088 w
+# a5.12,40 z+21.048 j z+25.851 j z+37.287 j z+40.779 w
+:atMast :bellCleared a-6.28,42.061 x--5.741 w
+:poleDropped a-6.28,17.881 z-35.011 j z-30.779 j z-28.272 j z-17.381 w
+#intake a-6.28,6 z-16.249 j z-10.34 j z-5.483 w
+`,10)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

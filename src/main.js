@@ -148,7 +148,7 @@ class Game extends Panels{
   this.until=max(secs+.381,(1.351+(e.text?.length||0)*.081)*this.options.speed)
   if(e.key){
    this.waitVoice=true
-   this.audio.speak(e.key,e.filter).finally(()=>{if(this.current===e)this.waitVoice=false})
+   this.audio.speak(e.key,e.filter,e.pan??0).finally(()=>{if(this.current===e)this.waitVoice=false})
   }
  }
  updateQueue(){
@@ -336,7 +336,7 @@ class Game extends Panels{
    this.swing=this.swing?0:1
    let wet=m.ground==='wet'||(s.tide[room]||-.1)>.003
    this.audio.play(wet?'wet':m.ground,this.swing?.173:-.173,axes.duck?.224:p.child?.422:.637)
-   if(wet||g.isSea||room==='harbor')this.wave(p.x+(this.swing?.087:-.087),p.z,axes.run?1.09:.69)
+   if(wet||g.isSea||room==='harbor'||room==='pier')this.wave(p.x+(this.swing?.087:-.087),p.z,axes.run?1.09:.69)
   }
   if(room!==m.space){
    arrive(s,m.space);this.autosave()
@@ -372,7 +372,7 @@ class Game extends Panels{
   if(e.type==='letGo'){a.play('jump',0,.73);a.play('scrape',.07,.314);return}
   if(e.type==='land'){
    a.play(m.last||'boot',0,e.strength+.192)
-   if(layout(side(s)).isSea||side(s)==='harbor')this.wave(s.player.x,s.player.z,e.strength)
+   if(layout(side(s)).isSea||side(s)==='harbor'||side(s)==='pier')this.wave(s.player.x,s.player.z,e.strength)
    return
   }
   if(e.type==='fall'){
@@ -414,9 +414,9 @@ class Game extends Panels{
    let v=norm(sub(pos,playerAt(s))),p=s.player
    a.play('ring',.84*(v[0]*cos(p.yaw)-v[2]*sin(p.yaw)),.762)
   }
-  if(h==='harbor'){
+  if(h==='harbor'||h==='pier'){
    this.swash??=new Swash()
-   this.swash.play(this.lens.t,s.player,s.room===h?1:-1,a)
+   this.swash.play(this.lens.t,s.player,s.room===h?1:-1,a,h==='pier')
   }
   this.ringing=ring
   a.space(g.isSea,s.link?smooth(3,.32,abs(s.player.z)):0,this.fear,this.under,g.outdoor)

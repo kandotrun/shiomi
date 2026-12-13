@@ -1,3 +1,4 @@
+import {windPosts, fairway, surgeAmplitude} from './squall.ts'
 // Sea space uses metres. Each end of a call sees the same water.
 type Pile = readonly [x: number, z: number, radius: number]
 type Wave = readonly [wavelength: number, amplitude: number, bearing: number, phase: number, steepness: number]
@@ -46,7 +47,11 @@ for (const [x, z, w, d] of [
 }
 export const piles: ReadonlyArray<Pile> = piers
 const columns = piers.map(([x, z, r]) => `vec3(${fixed(x)},${fixed(z)},${fixed(r)})`)
+const windColumns = windPosts.map(([x,z,r]) => 'vec3('+fixed(x)+','+fixed(z)+','+fixed(r)+')')
 const harbor = `
+uniform bool gale;
+const int pierCount=${windPosts.length};
+const vec3 dolphins[pierCount]=vec3[pierCount](${windColumns.join(',')});
 const int total=${piers.length};
 const vec3 mooring[total]=vec3[total](${columns.join(',')});
 const float width=60.;
@@ -75,6 +80,12 @@ Swell surface(vec2 q,float t){
   ${waves.slice(12).join('\n  ')}
  }
  #endif
+ if(gale){
+   s.move*=${fixed(surgeAmplitude)};
+   s.velocity*=${fixed(surgeAmplitude)};
+   s.dx=mix(vec3(1,0,0),s.dx,${fixed(surgeAmplitude)});
+   s.dz=mix(vec3(0,0,1),s.dz,${fixed(surgeAmplitude)});
+ }
  return s;
 }
 `
@@ -122,6 +133,29 @@ vec3 lanternShore(vec2 p){
  m.y*=sign(p.x);
  return m;
 }
+vec3 westJetty(vec2 p){
+ vec3 nearest=boxWake(p-vec2(0.,3.8),vec2(11.72,3.8));
+ vec3 by=boxWake(p-vec2(5.848,43.136),vec2(4.328,4.693));
+ if(by.x<nearest.x)nearest=by;
+ by=boxWake(p-vec2(-6.31,43.136),vec2(3.69,4.693));
+ if(by.x<nearest.x)nearest=by;
+ // Rounded flare at the bow. Sample the same horizontal displacement as
+ // the boat; the bright fringe must stay at the hull, even during a roll.
+ vec2 pos=p-vec2(${fixed(fairway.ship[0])}+.102*sin(.526*t-.32),${fixed(fairway.ship[1])}+.135*cos(.814*t-.714));
+ float z=clamp((2.35-pos.y)*.104,0.,1.);
+ float b=abs(pos.x)-1.86+max(.0,2.25*pow(z,3.91));
+ float stern=pos.y-6.462;
+ float bow=-7.18-pos.y;
+ float dx=max(b,max(stern,bow));
+ if(dx<nearest.x)nearest=vec3(dx,dx==b?normalize(vec2(sign(pos.x)+.0001,-.902*z*z*z)):vec2(.0,dx==bow?-1.:1.));
+ for(int i=0;i<pierCount;i++){
+  vec3 post=dolphins[i];
+  vec2 delta=p-post.xy;
+  float r=length(delta);
+  if(r-post.z<nearest.x)nearest=vec3(r-post.z,delta/max(r,.001));
+ }
+ return nearest;
+}
 vec3 clearance(vec2 p){
  vec3 m=vec3(p.y-10.,0.,1.);
  vec2 q=p-vec2(5.252,19.931);
@@ -147,7 +181,8 @@ void main(){
   s.dx=mix(vec3(1,0,0),s.dx,.739);
   s.dz=mix(vec3(0,0,1),s.dz,.739);
   coast=lanternShore(q+s.move.xz);
- }else coast=clearance(q+s.move.xz);
+ }else if(gale)coast=westJetty(q+s.move.xz);
+ else coast=clearance(q+s.move.xz);
  float nearWall=max(coast.x,0.);
  float bounce=exp(-1.966*nearWall);
  float inward=max(0.,dot(-coast.yz,s.velocity.xz));
@@ -192,7 +227,7 @@ ${harbor}
 float hash(float a){return fract(15.133*fract(a*.0667)*(a*.0471+7.613));}
 void main(){
  int id=gl_InstanceID%total;
- vec3 post=mooring[id];
+ vec3 post=gale?dolphins[gl_InstanceID%pierCount]:mooring[id];
  float who=float(gl_InstanceID)+1.;
  float dice=hash(who*1.013);
  float span=.497+.261*hash(who+.126);
@@ -209,6 +244,7 @@ void main(){
  float speed=(1.38+2.631*hash(seed+.721))*(.413+.625*power);
  vec2 v=away*(.192+1.368*hash(seed+.07))+.068*s.velocity.xz;
  vec2 p=post.xy+away*post.z+age*v+vec2(.809,-.436)*age*age;
+ if(gale){v*=1.18;speed*=1.171;p+=age*age*vec2(.672,-.114);}
  float h=seaLevel+s.move.y+.054+age*(speed-4.905*age);
  vec3 a=vec3(p.x*signZ,h,p.y*signZ);
  float distance=length(eye-a);
@@ -266,6 +302,7 @@ export class Breakwater {
   private back: Field
   private clock = -Infinity
   private nightQuay = false
+  private gale = false
   private readonly gl: GL
   private readonly program: SimulationProgram
   readonly res: number
@@ -284,11 +321,12 @@ export class Breakwater {
       gl.deleteTexture(f.normal)
     }
   }
-  advance(t: number, nightQuay = false): Field {
-    if (this.clock === t && nightQuay === this.nightQuay) return this.front
+  advance(t: number, nightQuay = false, gale=false): Field {
+    if (this.clock === t && nightQuay === this.nightQuay && gale===this.gale) return this.front
     const gl = this.gl,
       { prog, u } = this.program
-    const dt = this.nightQuay === nightQuay ? t - this.clock : -1
+    const dt = this.nightQuay === nightQuay && this.gale===gale ? t - this.clock : -1
+    this.gale=gale
     this.nightQuay = nightQuay
     gl.useProgram(prog)
     gl.bindVertexArray(null)
@@ -299,6 +337,7 @@ export class Breakwater {
     gl.bindTexture(gl.TEXTURE_2D, this.front.move)
     gl.uniform1i(u.history, 8)
     gl.uniform1i(u.nightQuay, nightQuay ? 1 : 0)
+    gl.uniform1i(u.gale, gale?1:0)
     gl.uniform1f(u.dt, dt > 0 && dt < 0.21 ? dt : -1)
     gl.uniform1f(u.t, t)
     gl.uniform1i(u.fine, this.res > 480 ? 1 : 0)
