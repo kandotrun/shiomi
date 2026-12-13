@@ -2065,5 +2065,99 @@ await underTag('trunkDoor',3.044,'保 守 員 通 路','↓　交換室　入口
 await underTag('trunkLock',3.499,'予 備　回 線','無断で使用しないこと','#8f4328')
 await underTag('tapeLocker',3.171,'録　音　係','０３　　原 盤 保 管 庫','#543b2d')
 await underTag('officeStrings',3.108,'座 席 を 離 れ る 際','着信は保留にしてください','#74352b')
+// Objects in the film library, including the same laundry pin on two emulsion prints.
+const firstShiftAlbum=await loadImage('art/first-shift.png')
+for(let i=0;i<4;i++){
+ const name=['sleeve03','case03','ferry03','shoes03'][i]
+ sheetRatios[name]=1.512
+ await make(name,()=>ctx.drawImage(firstShiftAlbum,6+(i%2)*768,6+Math.floor(i/2)*512,756,500,0,0,512,512),512)
+ await sharp('art/first-shift.png').extract({width:756,height:500,left:6+(i%2)*768,top:6+Math.floor(i/2)*512}).webp({quality:96}).toFile('assets/images/album'+(i+24)+'.webp')
+}
+await underTag('keep03',4.235,'原 盤 保 管 庫','汐見町　電話放送局　　録音係','#45271f')
+await underTag('record03',3.123,'返 却 口','青い缶を戻すところ','#144668')
+await underTag('catalog03',3.841,'貸 出 目 録','使用票は元の場所へ','#40372c')
+await underTag('lower03',4.991,'一　次　録　音','複製前　　取り扱いに注意','#285458')
+await underTag('upper03',3.71,'放 送 済','防災教育映画　　原版','#77312a')
+await underTag('splice03',3.1,'照 合 室','担当　今井 冴子','#4d322b')
+await underTag('align03',3.393,'同 期 標 識','基準音を合わせる','#43332d')
+await underTag('duty03',2.428,'保 管 庫','０３','#14475b')
+await underTag('lamp03',2.977,'録 音 中','お静かに','#9d211c')
+await underTag('booth03',5.094,'八 月 三 十 一 日','午前 二 時 十 七 分　西待合室・自動記録','#4d211e')
+await underTag('week03',3.799,'非 常 用 階 段','巻き戻し中　閉鎖','#324e3c')
+await underTag('drop03',3.441,'下 り 専 用','↓　返却口へ','#76351d')
+await underTag('journey03',3.178,'渡 り 板','通話中に引き出す','#154863')
+await underTag('rest03',3.511,'一 時 停 止','受話器を置くこと','#92341e')
+for(let i=0;i<9;i++){
+ const span=['昭和 三十七年','昭和 四十年','昭和 四十五年','昭和 五十年','昭和 五十五年','昭和 六十年','昭和 六十二年','平成 元年','平成 五年'][i]
+ await underTag('tab03'+i,4.414,span,'汐 見　　保 存 音 源',i===6?'#9a3726':'#483628')
+}
+await underTag('arm03',4.362,'番 組　原 盤','検　聴　用　　禁帯出','#d6ba89','#41321e')
+await underTag('invert03',2.823,'消 音 試 験','右を反転　　二つの針を合わせる','#382818')
+await underTag('lowerLeft03',3.114,'左　　音 源','局内　放送と通話','#133c3e')
+await underTag('lowerRight03',3.114,'右　　音 源','場内放送のみ','#5b271f')
+await underTag('volume03',3.114,'右　音　量','しぼる　　　大','#24433a')
+await underTag('minus03',1.884,'逆　相','右のみ','#723325')
+await underTag('pair03',4.142,'原 音　　照 合','左右　同時再生','#0f3f3a')
+await underTag('copy03',3.714,'試 聴 室','足元注意　　リールの裏側','#66412b')
+await underTag('wing03',4.813,'放 送 記 録','昭和 六十二年　八月分','#2b453d')
+await underTag('letter03',3.713,'西　待 合 室','白 電 話　　〇〇四〇','#1c4b61')
+await underTag('line03',3.411,'終 端 ま で','再生中は扉を開けないこと','#962911')
+await underTag('bracket03',3.821,'カ ウ ン タ ー','復帰ボタンを押す','#0a3d35')
+await underTag('exit03',4.714,'返 却 口 へ','臨時渡り廊下　　下り専用','#5c3329')
+await underTag('peg03',4.263,'左　右　照　合','汐見町　電話放送局　第 ０３ 号','#293c36')
+sheetRatios.pairVU=1.982
+await make('pairVU',()=>{
+ bg('#f6deab')
+ let co='#271b13'
+ for(let i=0;i<=40;i++){
+  const a=1.57*(i*.025-.5)
+  const point=r=>[256+Math.sin(a)*r/1.982,530-Math.cos(a)*r]
+  const [x,y]=point(423),[u,v]=point(i%5===0?359:392)
+  line(x,y,u,v,i%5===0?6:2.3,i>=35?'#ac2714':co)
+  if(i>0){let aa=a-1.57*.025;line(x,y,256+Math.sin(aa)*423/1.982,530-Math.cos(aa)*423,6.3,i>34?'#ac2714':co)}
+  if(i%5===0)type(i/5+'',...point(476),61,co,600)
+ }
+ type('VU',256,271,82,co,600)
+ type('Ｓ Ｈ Ｉ Ｏ Ｍ Ｉ',256,366,35,co,500)
+},512,97)
+sheetRatios.trim03=1
+await make('trim03',()=>{
+ bg('#23352d')
+ for(let i=0;i<11;i++){
+  const a=(i-5)*.409
+  type(i+'',256+210*Math.sin(a),256-210*Math.cos(a),43,'#f8ead2',600)
+ }
+ type('右 音 量',256,466,55,'#f8ead2',500)
+},384,95)
+await underTag('down03',4.363,'テ ー プ に 注 意','合図で越える','#751b13')
+await underTag('outside03',2.963,'外 周 路','開放中','#3d4939')
+await underTag('inlet03',3.991,'受 話 口','片方ずつ　耳をあててください','#532d20')
+await underTag('bell03',3.211,'呼 び 返 し','受話器を取ると中の声が聞こえます','#123d43')
+await underTag('please03',5.232,'録 音 中 は お 静 か に','','#7c2018')
+await underTag('time03',2.368,'五　秒','話す長さ','#7d281a')
+await underTag('less03',3.815,'放 送 取 消 願','原稿の差し替えはこちら','#85401e')
+await underTag('speaker03',3.318,'立 会 人','磯辺商店　　記録用','#26392a')
+await underTag('glass03',5.061,'水 密 扉','緊急時以外の開放を禁じます','#6c3528')
+await underTag('after03',3.934,'切 れ 端','漂流物　拾得場所を記入','#6a3a35')
+await underTag('hold03',3.837,'合 図 の あ と で','原盤をそろえてから受話器を取る','#244239')
+await underTag('delay03',2.824,'爆 音 注 意','録音灯の数を確かめること','#6f2615')
+await underTag('slip03',3.843,'控　　室','電話番号の一覧は窓のそば','#223636')
+await underTag('guest03',1.423,'実 習 生','今井　冴子','#e9dbc4','#34231c')
+await underTag('wt03',3.731,'発 声 練 習','汐見町 電話放送局','#17343b')
+await underTag('back03',4.442,'西 待 合 室　帰 宅 の 件','昭 和 六 十 二 年　九 月 一 日','#373730')
+await underTag('redBook03',2.879,'放 送 原 稿','控　　昭和六十三年度','#8a261f')
+await underTag('rewind03',4.712,'巻 き 戻 し','↓　　最下段で回線を切る','#385c67')
+await underTag('lintel03',4.843,'電 話 放 送 局　試 聴 室','複製担当　　電話は声のかよう道です','#155255')
+await underTag('forms03',3.613,'原 盤 使 用 票','検聴後も廃棄しないこと','#e6d3a1','#63422a')
+await underTag('belt03',3.816,'原 盤 返 送 口','通話中のみ運転　　途中停止厳禁','#22524f')
+await underTag('bridge03',3.487,'身 を 低 く','巻込み注意','#823e20')
+await underTag('brake03',3.367,'停　　止','受話器を置いてください','#63251e')
+await underTag('drive03',3.176,'低 速 試 運 転','返送用　　手動ブレーキ','#775026')
+await underTag('home03',3.536,'返　却　口','階段より内線電話へ','#19534a')
+await underTag('rollover03',3.783,'海 水 に つ け な い','貸出票は事務所まで','#753923')
+await underTag('power03',3.164,'通 話 中','この先に空きはありません','#8c2621')
+await underTag('spacing03',2.237,'間　隔','２.４ 米','#634938')
+await underTag('safeDeck03',3.751,'作 業 員 限 り','点検時には必ず二名で作業のこと','#64531f')
+await underTag('perWeek03',2.483,'火・水・金','午前七時　朝便','#4b5251')
 fs.writeFileSync('src/place/type.ts','// Generated by tools/prints.mjs\nexport const P='+JSON.stringify(manifest)+'\nexport const physical='+JSON.stringify(optics)+'\n')
 console.log(manifest)

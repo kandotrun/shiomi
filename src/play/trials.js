@@ -1,3 +1,4 @@
+import {recorder,onAir} from './record.ts'
 import {pulses} from '../story/pulses.js'
 import {say,cue,tell,note,take,mark,cut,door,show} from '../story/language.js'
 import {lookAt,PI,angleDiff,sin,cos,mix,smooth,clamp,max,min} from '../core/math.ts'
@@ -10,7 +11,13 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='count'){
+ if(q.kind==='onRecord'){
+  Object.assign(q,recorder(timing,g.options.assist),{x:p.x,z:p.z})
+  g.audio.preload(['editBy03','imai03','nextOne03','mio03'])
+  g.trialInfo='五つ点いたら、すぐ切る。'
+  g.hookText='録音を止める'
+  g.audio.play('tape',-.521,.694)
+ }else if(q.kind==='count'){
   g.audio.preload(['one','two','three'])
   g.trialInfo='お父さんといっしょに三つ数えて、受話器を置く。'
  }else if(q.kind==='nightLine'){
@@ -104,6 +111,39 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'onRecord':{
+   // Take one step back with the receiver. The last bulb and the glass
+   // must fit the frame even from directly above the telephone.
+   const t=q.t,p=s.player,a=g.options.noMotion?1:smooth(.015,1.19,t)
+   p.x=mix(q.x,-.226,a);p.z=mix(q.z,37.331,a)
+   const push=g.options.noMotion?0:smooth(q.other-.187,q.other+1.498,t)
+   panTo(g,q,[-.191+1.079*push,6.731+.317*push,34.422],1.191)
+   if(!g.options.noMotion)g.lens.fov=64-15*smooth(.115,q.fifth,t)-22*push
+   const {count,outcome}=onAir(q,t)
+   if(beat(q,'roll',q.start)){
+    g.audio.play('clackLow',-.331,.689)
+    g.trialInfo=''
+   }
+   if(beat(q,'tell',q.start+.098))live(g,q,pulses.editBy03)
+   if(beat(q,'name',q.name))live(g,q,pulses.imai03)
+   if(count>0&&beat(q,'lamp'+count,0)){
+    g.audio.play(count===5?'clackHigh':'relay',-.481+count*.047,count===5?.88:.461)
+    if(count===5)g.trialInfo='<b>五つ。今、切る。</b>'
+   }
+   if(beat(q,'touch',q.fifth+.513))g.audio.play('wood',.37,.517)
+   if(beat(q,'cut',q.other)){
+    g.audio.play('grateMask',.273,.653)
+    live(g,q,pulses.nextOne03)
+    g.trialInfo=''
+   }
+   if(beat(q,'child',q.child)){
+    g.audio.play('clackHigh',-.3,.65)
+    live(g,q,pulses.mio03)
+   }
+   if(outcome==='thief03')g.fear=max(.621,g.fear)
+   if(t>=q.stop)endTrial(g,true)
+   break
+  }
   case 'count':{
    let i=q.t<.539?-1:q.t<2.13?0:q.t<3.75?1:q.t<6.26?2:3
    if(i===3){
@@ -234,7 +274,13 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='count'){
+ if(q.kind==='onRecord'){
+  if(q.t<q.start)return
+  const {count,outcome}=onAir(q,q.t)
+  g.s.ambient.recordStop={count:outcome==='thief03'?0:count,mist:smooth(q.fifth-.134,q.fifth+.938,q.t),at:g.s.time}
+  result={outcome,ids:[outcome]}
+  if(outcome!=='signed03')g.audio.play('hook',-.178,.93)
+ }else if(q.kind==='count'){
   let key=q.t<3.75?'early':q.t<5.532?'three':'late'
   result={outcome:key,ids:[key==='early'?'childFirst':key==='three'?'sameTime':'listened']}
  }else if(q.kind==='nightLine'){

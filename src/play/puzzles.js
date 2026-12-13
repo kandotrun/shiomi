@@ -1,3 +1,4 @@
+import {monitor} from './subtract.ts'
 import {reconnect} from './children.ts'
 import {highlight} from './testimony.ts'
 import {orderQueue} from './wrist.ts'
@@ -41,6 +42,7 @@ export function change(u,cmd,num=0,arg=0){
   for(let k in u)delete u[k]
   Object.assign(u,freshPuzzle(id),{n,helper:h});return
  }
+ if(d.type==='nulling'&&(cmd==='key'||cmd==='undo'))return monitor(u,num,cmd==='undo')
  if(d.type==='children'&&(cmd==='key'||cmd==='undo'))return reconnect(u,num,cmd==='undo')
  if(d.type==='carbon'&&(cmd==='key'||cmd==='undo'))return highlight(u,num,cmd==='undo')
  if(d.type==='wrist'&&(cmd==='key'||cmd==='undo'))return orderQueue(u,num,cmd==='undo')

@@ -96,7 +96,27 @@ def nightDuty(put):
         put(t,piano(n,.472),.357,.216*np.cos(t*.6))
         put(t+.07,chime(n-24,.23),.192,-.276*np.cos(t*.6))
 
-sections={'leads':(81,leads,.582,5.512),'operator':(94,nightDuty,.486,6.232)}
+def carbonCopies(put):
+    """When one girl sings, the excess on the second track answers later."""
+    for i, (t, low, high) in enumerate([
+        (0,38,69),(11,33,65),(21,34,64),(30,37,67),
+        (42,26,62),(52,29,57),(66,33,61),(80,38,57)]):
+        put(t, bow(low,16,.4),.169,0)
+        put(t+1.044, bow(high-12,13),.071,-.247)
+        put(t+1.344, bow(high-12+.107,13),.061,.257)
+        for j in range(7):
+            a=1 if j%2==0 else -1
+            put(t+j*1.26+.028*i,relay(low+19,a),.115,a*.29)
+            if j%3==0:
+                put(t+j*1.26+.698,relay(low+12,-a),.113,-a*.53)
+    motif=(69,67,62,64,65,62)
+    for start, key, shift in [(1.84,0,.0),(22.364,-5,.611),(44.19,-12,1.3),(67,0,1.762)]:
+        for delay, step in zip([.0,1.26,2.52,7.89,9.15,13.62],motif):
+            n=step+key
+            put(start+delay,piano(n,.341),.228,-.278)
+            put(start+delay+shift+.012,chime(n,.113),.213,.31)
+
+sections={'carbonCopies':(98,carbonCopies,.419,4.681),'leads':(81,leads,.582,5.512),'operator':(94,nightDuty,.486,6.232)}
 if __name__=='__main__':
     for name in sys.argv[1:] or sections:
         piece(name,*sections[name])

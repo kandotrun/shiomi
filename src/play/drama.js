@@ -1,3 +1,5 @@
+import {beltX,linkLength} from './returnBelt.ts'
+import {figure,onAir,punchLight} from './record.ts'
 import {lineStroke,dangling} from './hangUp.ts'
 import {stir} from './lullaby.ts'
 import {consignment} from './trolley.ts'
@@ -30,6 +32,25 @@ export function tickWorld(g,dt,m,axes){
     g.audio.play(i%7===0?'bunny':i%2?'relay':'hook',.794,i%6===0?.431:.243)
    }
   }
+ }
+ if(r==='archive'){
+  if(a.belt03){
+   const k=s.link===r?-1:1,dist=abs(p.x*k-beltX)
+   const gain=smooth(12,1.16,dist)*smooth(37,32,p.z*k)*smooth(5,18,p.z*k)
+   const level=clamp((a.belt03.speed-.045)*.571,.0,1)
+   const i=Math.floor(a.belt03.offset/(linkLength*4))
+   if(gain>.003&&level>0&&a.beltStep!==i){
+    g.audio.play('beltPin',sin(i*2.321)*.257,gain*(.512+.249*level))
+    if(i%4===0)g.audio.play('sheaves',-.372,gain*level*.46)
+   }
+   if((level>0)!==(a.enroute===true)&&gain>.001)g.audio.play('spliceLock',.317,gain)
+   a.beltStep=i
+   a.enroute=level>0
+  }
+  if(f.aligned03)a.exchangeArm=min(2.172,(a.exchangeArm??0)+dt)
+  const target=f.aligned03?0:!f.sleeved03?.099:s.link?2.741:.337
+  a.spoolSpeed=mix(a.spoolSpeed??.096,target,1-Math.exp(-3.737*dt))
+  a.spoolLength=(a.spoolLength||0)+a.spoolSpeed*dt
  }
  if(r==='deep'&&s.risk?.id==='trunk'&&(!g.current||g.current.op==='door')){
   const k=s.link===r?-1:1
@@ -276,6 +297,26 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if(s.room==='archive'||s.link==='archive'){
+  const q=g.trial
+  if(q?.kind==='onRecord'){
+   const {count,next}=onAir(q,q.t)
+   const d=figure(q,q.t),light=punchLight(q,q.t)
+   desk.recordCount=next>0?5-Math.floor(next*5):count
+   desk.stir=smooth(q.fifth-.134,q.fifth+.938,q.t)
+   desk.lighting=light.lights
+   desk.light.archive=light.ambient
+   if(d)desk.divers=[d]
+  }else if(g.current?.op==='focus'&&g.current.where==='archive.check03'&&s.active==='roomTone03'){
+   desk.recordCount=Math.min(5,Math.floor(g.duration*5.784))
+  }else if(a.recordStop){
+   desk.stir=(a.recordStop.mist||0)*(1-smooth(1.649,8.944,s.time-a.recordStop.at))
+   desk.recordCount=max(0,a.recordStop.count-Math.floor(max(0,s.time-a.recordStop.at-.231)*16))
+  }
+ }
+ desk.returnOffset=a.belt03?.offset??0
+ desk.spoolLength=a.spoolLength
+ desk.exchangeArm=a.exchangeArm
  desk.ripTime=a.ripTime
  desk.cart=a.cart
  if(s.risk?.id==='trunk'&&s.risk.t&&side(s)==='deep'){

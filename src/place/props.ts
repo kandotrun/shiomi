@@ -6,6 +6,7 @@ export const moving: number[] = [
   P.sunset,
   P.exchange,
   P.meter,
+  P.ledger,
   P.bunny,
   P.clock,
   P.bare,
@@ -82,5 +83,7 @@ export const moving: number[] = [
   P.shut90,
   P.wallMio,
   P.grew90,
-  P.coatDuty
+  P.coatDuty,
+  P.arm03,
+  P.belt03
 ]

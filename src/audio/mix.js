@@ -1,3 +1,4 @@
+import {levels,referenceLevel} from '../play/subtract.ts'
 import {bumps,bellAt,stride,cutGap} from "../play/proof.ts"
 import {TAU,PI,sin,cos,rand,clamp,mix,dist,hypot,min,max,dot,sub,norm} from '../core/math.ts'
 import {timing} from './timing.js'
@@ -109,7 +110,43 @@ export class Sound {
   this.music={node:n,volume}
   n.start();this.level(volume,.64,how)
  }
+ // Cancel at the summing junction before any speaker filters. Both channels
+ // use the very same clock and common PCM. No two MP3 starts to line up.
+ async monitorDeck(values,restart=false){
+  const ctx=this.ctx
+  if(!ctx)return
+  if(values[0]<0){this.stopVoice();return}
+  const {l,r,clear}=levels(values),rev=values[2]?-1:1
+  const gains=[l/referenceLevel*.467,rev*r/referenceLevel*.467,l?(clear?.827:.139):0]
+  const current=this.program
+  if(current&&!restart&&ctx.currentTime<current.end-.24){
+   current.controls.forEach((b,i)=>this.level(b,gains[i],.029))
+   return
+  }
+  this.stopVoice()
+  const id=this.id
+  const [common,solo]=await Promise.all([this.getFile('lines/psaAfter'),this.getFile('lines/wetCheeks03')])
+  if(id!==this.id||!common||!solo)return
+  const a=ctx.createBufferSource(),b=ctx.createBufferSource()
+  const amp=this.bus(0,this.voice),h=this.filter('highpass',154,.59),lo=this.filter('lowpass',5463,.66)
+  h.connect(lo);lo.connect(amp)
+  // Keep the common signal separate until the two polarities sum.
+  // Otherwise a browser may add the quiet mic before subtracting R.
+  const shared=this.bus(1,h)
+  const controls=gains.map((n,i)=>this.bus(n,i===2?h:shared))
+  const start=ctx.currentTime+.009,end=start+max(common.duration,solo.duration+.316)
+  a.buffer=common;a.connect(controls[0]);a.connect(controls[1])
+  b.buffer=solo;b.connect(controls[2])
+  this.program={nodes:[a,b],amp,end,controls}
+  this.level(amp,.928,.009)
+  a.start(start);b.start(start+.316)
+ }
  stopVoice(){
+  if(this.program){
+   this.level(this.program.amp,0,.013)
+   for(const n of this.program.nodes){try{n.stop(this.ctx.currentTime+.09)}catch{}}
+   this.program=null
+  }
   if(this.lastCup){this.level(this.lastCup,0,.009);this.lastCup=null}
   this.id++
   if(this.v){
@@ -335,6 +372,21 @@ export class Sound {
    case 'sigh':
     hit(.201,1.11,884,0,.49,.682,.192);hit(.211,.743,1841,.012,.722,.981,.089)
     tone(409,.088,1.042,.019,342,1.176,'sine',.187);break
+   case 'beltPin':
+    // A broad compressor wheel with a small steel pawl on its rim.
+    tone(84,.144,.396,.002,68,.41)
+    hit(.212,.105,372,.001,.587,1.318)
+    tone(327,.048,.173,.011,296,.391,'triangle')
+    hit(.111,.162,1438,.031,.461,2.773)
+    hit(.222,.447,319,.048,.239,.924,.097)
+    break
+   case 'spliceLock':
+    tone(118,.139,.581,0,49,1.589)
+    hit(.327,.209,711,0,1.741,2.154)
+    hit(.116,.192,3422,.031,.591)
+    tone(1379,.043,.853,.063,1278,1.116)
+    tone(950,.036,.437,.147,932,.817,'triangle')
+    break
    case 'spigot':
     hit(.264,.442,1731,.0,.531,.66,.031)
     tone(974,.092,.21,.0,671,.51,'triangle',.019)

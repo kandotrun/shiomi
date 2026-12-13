@@ -168,6 +168,19 @@ function room(g){
  // Long steel gallery, masonry under a sail vault. The old salt line is still visible.
  threshold(g,-7.37,7.37,9.611,true,wall)
  g.block(0,.018,15.13,.197,7.215,2.416)
+ // Reflections and the return view both need a closed, wetted basin under the entry.
+ g.box(0,-2.386,.083,14.971,4.754,.236,wall,.028)
+ g.plane(0,-3.525,15.039,14.684,30.179,pool,X,back)
+ g.box(.0,-4.757,15.082,14.623,.216,30.148,cementGreen,.027)
+ for(let k of [-1,1]){
+  for(let z of [8.417,18.771,27.183]){
+   g.push(6.779*k,-1.643,z,-half*k)
+   g.box(.0,0,.021,2.71,.446,.339,hull,.071)
+   strip(g,0,.013,.213,1.713,0,z<10?0xff9941:0x66cdd2,2.514)
+   g.light(.0,.0,.419,z<10?0xff9941:0x66cdd2,4.163,[.64,.13,.274])
+   g.pop()
+  }
+ }
  g.box(0,2.528,30.369,15.228,14.763,.511,wall)
  g.block(0,30.251,14.92,.482,12.67,-3.719)
  g.box(0,9.539,15,14.894,.243,30.416,lime)

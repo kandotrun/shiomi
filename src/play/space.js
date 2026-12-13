@@ -1,3 +1,4 @@
+import {surface} from './returnBelt.ts'
 // Logical and rendered spaces use exactly the same placement. A call changes topology;
 // crossing its threshold is ordinary continuous walking. Disconnecting never moves someone back.
 import {abs,min,max,clamp,cos,sin,hypot,round,floor,ceil,TAU,PI,lookAt,lookDir,sub,norm,dot,dist,add,mul,mad,angleDiff,mix} from '../core/math.ts'
@@ -35,7 +36,10 @@ export function cast(box,eye,ray,limit){
 }
 export function walkAt(g,x,z,ceiling=Infinity){
  let best=null
- for(let r of g.walk)if(r.y<=ceiling&&onRect(r,x,z,.004)&&(!best||r.y>best.y))best=r
+ for(let f of g.walk)if(onRect(f,x,z,.004)){
+  const r=f.slope?surface(f,z):f
+  if(r.y<=ceiling&&(!best||r.y>best.y))best=r
+ }
  return best
 }
 export function canStand(g,x,z,r=radius,open=false,ignore=null,height=1.56,duck=true,ceiling=Infinity){

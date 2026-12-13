@@ -513,10 +513,32 @@ void main(){
   float thumb=length((st-vec2(.351,1.245))*vec2(1.,.793));
   float clean=1.-smoothstep(.033,.111,thumb);
   float curd=fbm(st*19.7)+.31*noise(st*146.1);
-  vec2 beadUV=(st+vec2(.004*sin(37.*st.y),time*.023))*vec2(123.,21.4);
-  float drip=smoothstep(.779,.927,noise(beadUV))*(1.-smoothstep(.077,.259,footprint*15.));
+  vec2 beadUV=(st+vec2(.004*sin(37.*st.y),time*.023))*vec2(142.,32.8);
+  float drip=smoothstep(.831,.993,noise(beadUV))*(1.-smoothstep(.077,.259,footprint*15.));
   float milk=(.051+.144*curd+.203*breath+.076*drip)*(1.-.739*clean);
   vec3 reflection=mix(vec3(.092,.063,.044),vec3(.457,.238,.127),curd*.9);
+  if(st.y>6.&&stir>.0001){
+   // The palm that remains in the moisture is much smaller than the glove.
+   vec2 v=vec2(st.x*handed,st.y);
+   vec2 nose=(v-vec2(.771,7.014))*vec2(.746,1.187);
+   float plume=1.-smoothstep(.085,.174+stir*.484,length(nose)+.136*(curd-.54));
+   vec2 mark=(v-vec2(.507,7.061))*2.418;
+   mark=mat2(.982,-.191,.191,.982)*mark;
+   float ridge=palmShadow(mark,.0);
+   ridge=max(ridge,-mark.y-.195+.032*noise(mark*34.));
+   // Pressure is greatest at the heel of the palm and the fingertips.
+   // The inner arch, joints and heel leave separate islands on the pane.
+   float hollow=length((mark+vec2(-.027,.008))*vec2(1.243,.806));
+   float pressure=smoothstep(.008,.094,hollow+.016*noise(mark*43.));
+   float joints=abs(sin(59.3*mark.y+.773*sin(mark.x*47.)));
+   pressure*=1.-.41*smoothstep(.021,.062,mark.y)*smoothstep(.866,.98,joints);
+   float touch=pressure*(1.-smoothstep(-.016,.008,ridge+.021*(noise(mark*175.)-.5)));
+   float edge=1.-smoothstep(.001,.012,abs(ridge+.004));
+   float wet=plume*stir;
+   milk+=wet*((.297+.127*curd)*(1.-.911*touch)+.141*edge);
+   reflection=mix(reflection,vec3(.314,.489,.583)*(.881+.242*curd),wet);
+   reflection+=wet*vec3(.31,.493,.613)*(.064+.27*edge+.39*drip);
+  }
   outColor=vec4(reflection*fadeLight+vec3(.1,.147,.197)*drip,milk);return;
  }
  if(mode==31){
@@ -944,6 +966,10 @@ void main(){
   rough=mix(.36,.104,pool);
   metal=mix(metal,.029,pool);
  }
+ // Resolve a slow drip into concentric capillary waves. The radius stays
+ // inside a cell, and the fade reaches zero before its period wraps.
+ bool basin=mode==6&&abs(tideY-P.y)<.046&&abs(raw.y)>.98;
+ float wetLip=0.;
  bool counter=mode==46;
  bool reservoir=mode==32;
  bool storm=mode==12;
@@ -957,7 +983,9 @@ void main(){
  bool flooded=depth>.043&&sea!=2;
  float puddle=0.;
  if(floorWet||mode==5||mode==6){
-  if(reflecting==1&&floorWet)discard;
+  // A planar receiver must never draw over the objects it reflects.
+  // The clip lip is slightly below the water to preserve submerged contacts.
+  if(reflecting==1&&(floorWet||mode==6))discard;
   float f=fbm(P.xz*1.73);
   vec2 q=P.xz+vec2(.14*sin(P.x*4.2+time*.4),time*.1);
   float ripples=1.-smoothstep(.004,.046,footprint);
@@ -967,6 +995,19 @@ void main(){
   if(mode==6){
    vec2 p=P.xz+q*.713;
    wave+=.61*vec2(cos(dot(p,vec2(.87,1.183))+time*.87),sin(dot(p,vec2(-.418,1.47))+time));
+  }
+  if(basin&&low<2&&D<32.){
+   vec2 field=P.xz*.291,cell=floor(field);
+   vec2 center=vec2(hash(cell*1.431),hash(cell+vec2(47.,6.)))*.354+.323;
+   vec2 d=(fract(field)-center)*3.436;
+   float dist=length(d),rate=.153+hash(cell+1.72)*.271;
+   float t=fract(rate*time+hash(cell*1.91)) / rate;
+   float front=dist-.417*t;
+   float ripple=sin(front*58.)*exp(-sq(6.76*(front+.081)));
+   float bloom=exp(-sq(dist*14.)-sq(t*10.));
+   float weight=(1.-smoothstep(.232,1.052,t))*(1.-smoothstep(.018,.084,footprint));
+   wave+=2.51*ripple*weight*d/max(dist,.039);
+   wetLip=(.108*bloom+.046*pow(max(.0,ripple),4.))*weight;
   }
   vec2 d=P.xz-waterA.xy,d2=P.xz-waterB.xy;
   float r=length(d),r2=length(d2);
@@ -1141,6 +1182,14 @@ void main(){
    uv=mix(uv,pos,valid.x*valid.y);
   }
   vec3 refl=texture(mirror,clamp(uv,0.,1.)).rgb;
+  if(basin){
+   vec2 texel=.67/vec2(textureSize(mirror,0))+.00069*sat(.147*D);
+   vec2 blur=vec2(texel.x,-texel.y);
+   vec3 softened=.25*(texture(mirror,uv+texel).rgb+texture(mirror,uv-texel).rgb+texture(mirror,uv+blur).rgb+texture(mirror,uv-blur).rgb);
+   refl=mix(refl,softened,.581);
+   refl=refl/(1.+.141*refl);
+   light*=vec3(.419,.734,.77);
+  }
   if(counter){
    vec2 width=vec2(.0024,.0031)+.0057*abs(n.xz);
    vec3 side=.25*(texture(mirror,uv+width).rgb+texture(mirror,uv-width).rgb+
@@ -1151,9 +1200,9 @@ void main(){
   float shine=sq(1.-nv);
   reflectAmount=( .201+.715*shine)*(.16+.83*puddle);
   if(mode==5)reflectAmount=sea==1?.015:.039+.19*shine;
-  if(mode==6)reflectAmount=.28+.61*shine;
+  if(mode==6)reflectAmount=basin?.407+.519*shine:.28+.61*shine;
   if(storm)reflectAmount=(.331+.632*pow(1.-nv,3.1))*(1.-.24*swellHeight.w);
-  light=mix(light,refl,reflectAmount);
+  light=mix(light,refl,reflectAmount)+wetLip*vec3(.468,.746,.837);
  }
  if(storm){
   float white=whitewater(U,time,footprint,swellHeight,swellShape);

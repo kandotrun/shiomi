@@ -5,7 +5,7 @@ import {gradient} from '../play/exposure.ts'
 import {PI,TAU,mat,mat4,clamp,sin,cos,min,max,mix,smooth,abs} from '../core/math.ts'
 import {camera} from './render.js'
 export const macroType=u=>u?.numbers!=null?'dial':u?.def?.type
-export const propStage=u=>u?.id==='tape1'?'casclose':({children:'trunk',spy:'tower',carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
+export const propStage=u=>u?.id==='tape1'?'casclose':({nulling:'listen03',children:'trunk',spy:'tower',carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
 export const travel=(digit)=>.859+((Number(digit)||10)-1)*TAU/13.2
 export function turnKnob(u,digit,t,reduced=false){
  let n=travel(digit)
@@ -102,6 +102,13 @@ export function inspect(lens,dt){
   cam=camera([0,.947,1],0,-PI*.5+.000001,2*Math.atan(sizeFor(asp,.821)*.5/.902),asp)
   m.values=v;m.real=V
   m.busy=V.slice(0,2).some((x,j)=>v[j]!==x)
+ }else if(w==='nulling'){
+  cam=camera([0,.761,1.279],0,-.454,2*Math.atan(sizeFor(asp,1.113)*.5/1.286),asp)
+  m.values=v;m.real=V
+  if(u.engaged!==u.at){u.engaged=u.at;u.engagedAt=t}
+  m.noMotion=!!g.options.noMotion
+  m.clock=g.options.noMotion||V[0]<0?0:min(5.63,t-u.engagedAt)
+  m.busy=v.some((x,i)=>Math.abs(x-V[i])>.001)||(!m.noMotion&&V[0]>=0&&m.clock<5.625)
  }else if(w==='children'){
   cam=camera([0,0,1],0,0,2*Math.atan(sizeFor(asp,.807)*.5/.981),asp)
   m.values=V

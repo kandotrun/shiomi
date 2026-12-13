@@ -1,4 +1,5 @@
-import {mat4,mat,pose,pt,PI,TAU,half,sin,cos,rand,abs,clamp,max,min,X,Y,Z,zero} from '../core/math.ts'
+import {runMill} from '../place/return03.ts'
+import {mat4,mat,pose,pt,PI,TAU,half,sin,cos,rand,abs,smooth,clamp,max,min,X,Y,Z,zero} from '../core/math.ts'
 import {boardingParts,boardingMotion} from '../place/boarding.js'
 import {pondMotion,pondParts,festivalParts} from '../place/festival.ts'
 import {harborParts} from '../place/harbor.js'
@@ -46,9 +47,11 @@ import {reservoirParts,pressureMotion} from '../place/reservoir.ts'
 import {spindle} from './beacon.ts'
 import {towerParts} from '../place/tower.ts'
 import {threadParts} from '../place/thread.ts'
+import {vaultParts} from '../place/vault.ts'
 import {exchangeParts} from '../place/exchange.ts'
+import {deckParts,mixMotion} from '../place/console03.ts'
 import {trunkParts,trunkMotion} from '../place/trunk.ts'
-export const parts={...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -65,6 +68,13 @@ export function animate(g,i,opt){
  for(let l of g.phases){
   if(!l.mesh)continue
   let n=phaseTravel(l.test,opt.flags,open)
+  if((l.mesh==='beam03'||l.mesh==='drum03')&&opt.flags?.aligned03){
+   const arm=opt.exchangeArm??2.182
+   const advance=l.test.startsWith('!')?1-smooth(0,1.099,arm):smooth(.378,l.mesh==='drum03'?2.057:1.662,arm)
+   const r=advance-.0131*sin(advance*21)*sin(advance*PI)
+   if(advance>.001)obj(l.mesh,offset(l.matrix,[0, (l.test.startsWith('!')?-6.919:-5.719)*(1-r),0]))
+   continue
+  }
   if(l.mesh.startsWith('wing90')){
    // The pivot is the left-hand threshold, fixed in place throughout the call.
    obj(l.mesh,offset(l.matrix,[-1.316,0,0],0,0,(1-n)*half))
@@ -72,8 +82,25 @@ export function animate(g,i,opt){
   }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.id==='archive')runMill(obj,opt.returnOffset||0)
  for(let {id,mesh,matrix:m} of g.actors){
+  if(mesh==='punchIn03'){
+   if(Number(id.slice(-1))<(opt.recordCount??0))obj(mesh,m,{noShadow:true})
+   continue
+  }
+  if(mesh==='tin03'||mesh==='leaf03'){
+   const phase=m[12]*.41+m[14]*.208
+   const wave=1.623*t+phase
+   obj(mesh,offset(m,[.061*sin(wave*.389),.004+.0056*sin(wave),.118*cos(wave*.253)],.154*sin(.59*wave),.022*cos(wave),.026*sin(wave*.681)))
+   continue
+  }
+  if(mesh==='flange03'){
+   const feed=id==='feed03'
+   const distance=opt.spoolLength??.044*t
+   obj(mesh,offset(m,[0,0,0],(feed?-.267:.443)-distance/(feed?4.589:2.527)))
+   continue
+  }
   if(mesh==='ripCord02'||mesh==='ratchet02'){
    const v=opt.ripTime??(opt.flags?.released02?3:0)
    const u=clamp(v/.287),grip=(u*u*(3-2*u))

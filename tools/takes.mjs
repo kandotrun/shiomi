@@ -390,3 +390,46 @@ export const fall02={job:'released02',check:6,prep(s){s.redial='tower';s.safe={.
  ['aim',.819,-8.413,2.173,33.155],['q'],['wait',1.739],['aim',1.183,-8.35,6.791,34.663],['wait',2.621],['aim',.918,-8.413,4.035,36.84],['drown',4.628],
  ...runReturn02
 ]}
+const first03=[
+ ['aim',1.037,0,5.423,16.673],['wait',1.549],['aim',.913,3.085,1.103,5.053],['go','z',3.731,1,{slow:true}],['wait',.584],
+ ['aim',.759,3.098,1.173,5.01],['wait',.864],['use','return03'],['wait',6.521],['stand',.814],['check','sleeved03'],
+ ['aim',.769,.0,1.413,7.121],['go','x',.188,-1,{slow:true}],['wait',.391],['aim',1.344,.0,8.27,19.14],['wait',1.229],['aim',1.247,-1.204,-3.096,14.724],['wait',1.451],['q'],['wait',1.981],
+ ['aim',.82,.0,2.568,22.853],['go','z',7.997,1],['jump'],['go','z',13.437,1],['jump'],['go','z',19.066,1],['jump'],['wait',2.794],['stand',.276],['aim',.591,.0,4.311,24.914],['go','z',22.779,1,{slow:true}],['wait',.421],['check','cabinet03'],
+ ['aim',1.027,.0,9.723,28.871],['wait',.671],['aim',.726,0,3.474,24.44],['wait',.733],['use','green03'],['wait',5.793],
+ plug02(0),['wait',4.729],plug02(1),['wait',3.026],plug02(2),['wait',1.943],plug02(5),['wait',1.316],
+ plug02(4),['wait',.697],plug02(4),['wait',.584],plug02(4),['wait',.761],plug02(4),['wait',3.981],['press','[data-command="submit"]'],['wait',29.433],['skip'],['wait',4.68],['stand',.412],['check','wound03']
+]
+export const sleeve03={job:'sleeved03',check:0,room:'archive',prep(s){s.redial='deep'},cap:135,seq:first03}
+export const listen03={job:'wound03',check:2,room:'archive',prep(s){s.redial='deep'},cap:73,seq:first03.slice(first03.findIndex(v=>v[1]===1.027))}
+
+const hand03=[['aim',1.03,-.143,6.412,35.311],['wait',.537],['use','phone03']]
+const after03=[['stand',.537],['check','spoke03'],['aim',.977,-2.778,6.512,35.249],['go','x',-1.822,-1,{slow:true}],['wait',.548],['aim',.536,-2.744,6.455,35.243],['wait',.457],['use','master03']]
+export const read03={job:'spoke03',room:'archive',check:6,mode:0,cap:60,seq:[...hand03,['wait',6.91],['q'],...after03,['wait',11.7]]}
+export const late03={...read03,cap:91,seq:[...hand03,['wait',11.12],...after03,['wait',22.919],['skip'],['stand',1.239],['check','liveName03']]}
+export const early03={...read03,cap:91,seq:[...hand03,['wait',3.79],['q'],...after03,['wait',15.871],['skip'],['stand',1.239],['check','liveName03']]}
+const round03=[
+ ['wait',.398],['aim',.957,14.757,4.979,23.557],['wait',.837],['go','x',2.971,1],['jump'],['go','x',7.371,1],['jump'],['go','x',11.714,1],['jump'],['wait',1.97],['stand',.329],['check','outer03'],
+ ['aim',.647,14.757,4.677,33.111],['go','z',27.114,1],['jump'],['go','z',29.223,1],['jump'],['go','z',32.092,1],['wait',.437],
+ ['aim',.96,10.777,5.198,34.861],['go','x',13.882,-1],['jump'],['go','x',10.917,-1],['wait',.382],
+ ['aim',.629,.0,6.674,35.151],['go','x',9.647,-1],['jump'],['wait',2.731],['stand',.728],['check','atDub03'],
+ ['aim',.874,1.348,6.944,37.034],['go','x',2.234,-1,{slow:true}],['wait',.646],['aim',.835,2.823,6.342,35.265],['wait',.886],['use','script03'],['wait',6.294],['skip'],['wait',7.993],['stand',.755],
+ ['aim',.771,1.332,6.524,35.424],['wait',.673],['use','mic03'],['wait',29.072],['stand',.31],['check','soundCheck03'],
+ ['aim',.931,-.942,6.71,37.271],['go','x',-.132,-1,{slow:true}],['wait',.575],['aim',.863,-1.211,6.464,35.224],['wait',.547],['use','counter03'],['wait',19.652],['skip'],['stand',.341],['check','roomTone03']
+]
+export const around03={job:'outer03',room:'archive',check:2,seq:round03,cap:157,prep(s){s.ambient.exchangeArm=2.183}}
+export const roundTrip03={...around03,cap:214,seq:[...round03,...read03.seq]}
+
+const runBelt03=[
+ ['wait',.319],['aim',1.134,-6.714,6.545,35.533],['go','x',-6.43,-1],['wait',.429],
+ ['aim',.742,-10.374,5.821,35.579],['go','x',-6.829,-1],['jump'],['go','x',-10.149,-1],['wait',.364],
+ ['aim',1.129,-14.377,4.718,33.181],['wait',.4],['go','x',-11.387,-1],['jump'],['wait',3.327],['aim',1.153,-14.135,6.374,30.412],['wait',1.821],['aim',2.317,-5.94,3.374,27.312],['wait',1.442],['aim',1.578,-14.378,5.481,30.417],['stand',.361],['check','belts03'],
+ ['aim',.713,-14.378,5.547,30.771],['wait',1.271],['q'],['stand',1.733],
+ ['aim',.838,-14.377,1.707,21.584],['wait',.638],['go','z',28.432,-1],['go','z',25.524,-1,{slide:true,duck:true}],['go','z',20.651,-1],['jump'],['wait',2.487],['aim',1.283,-14.012,-.17,14.661],['wait',1.331],['aim',1.263,-8.821,.227,13.528],['wait',1.818],['stand',.62],['check','atBrake03'],
+ ['aim',.975,-10.337,.297,13.134],['wait',.581],['q'],['stand',1.67],
+ ['go','x',-13.791,1],['jump'],['go','x',-10.631,1],['wait',.463],
+ ['aim',.563,-7.117,.776,9.896],['go','x',-9.623,1],['jump'],['go','z',10.317,-1],['wait',.374],
+ ['aim',.574,-3.821,.628,8.989],['go','x',-7.94,1],['jump'],['go','x',-4.253,1],['wait',.433],
+ ['aim',.727,-2.51,.36,4.71],['go','z',8.694,-1],['jump'],['wait',.527],['aim',.987,-2.794,1.336,.821],['wait',3.179],['aim',1.433,-3.644,3.256,.774],['wait',1.215],['aim',1.919,-11.618,4.273,14.851],['wait',.869],['aim',3.331,-1.849,5.851,34.383],['wait',1.465],['aim',3.114,-2.744,1.373,.913],['wait',4.102],['skip'],['stand',.47],['check','down03'],['wait',.739]
+]
+export const belt03={job:'belts03',room:'archive',check:6,seq:runBelt03,cap:97,prep(s){s.redial='deep';s.ambient.exchangeArm=2.182}}
+export const rubber03={...belt03,check:7,job:'atBrake03',seq:runBelt03.slice(runBelt03.findIndex(c=>c[1]==='belts03'))}

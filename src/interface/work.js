@@ -36,6 +36,12 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'nulling':{
+   const tag=(k,x,y)=>ctl('key',k,'<b>'+d.keys[k]+'</b>'+esc(d.options[k]),'pinch',0,
+    'aria-pressed="'+(k<3?v[0]===k:k===5?!!v[2]:false)+'" style="left:'+x+'%;top:'+y+'%"')
+   return tag(0,19,14)+tag(1,37,14)+tag(2,55,14)+tag(5,77,14)
+     +'<output class="needleRead">左　'+(v[0]===0||v[0]===2?'７':'―')+'　　　右　'+(v[0]<1?'―':v[1])+'　'+(v[2]?'逆相':'正相')+'</output>'
+  }
   case 'children':
    return d.options.map((name,i)=>{
     let left=i<3,y=left?(1-i)*.145-.011:(4.5-i)*.111-.011
@@ -172,9 +178,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='nulling')return ctl('key',3,'Ａ　−','stencil')+'<span>右の音量　'+u.values[1]+' ／ 10</span>'+ctl('key',4,'＋　Ｄ','stencil')
  if(d.type==='children')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>つないだ線　'+u.values.slice(0,3).filter(a=>a>=0).length+' ／ 3</span>'
  if(d.type==='spy')return ctl('key',4,'Ｆ　記録','stencil')+ctl('key',5,u.values[2]?'Ｑ　保留を切る':'Ｑ　線を戻す','stencil')+'<span>見張り簿　'+((u.values[3]&1)+(u.values[3]>>1&1)+(u.values[3]>>2&1))+' ／ 3</span>'
  if(d.type==='carbon')return ctl('key',6,'Ａ　上の行','stencil')+ctl('key',7,'Ｄ　下の行','stencil')+'<span>丸をつける　１ 〜 ６</span>'

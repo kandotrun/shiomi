@@ -42,6 +42,9 @@ try{
  const page=await bv.browser.newPage({viewport:{width:W,height:H},locale:'ja-JP'})
  page.setDefaultTimeout(90000)
  let client=await page.context().newCDPSession(page)
+ // Explicit surface bounds prevent Chrome from cropping the bottom edge to
+ // the window client area (e.g. 1353 lines for a 1440-line offscreen view).
+ const clip={x:0,y:0,width:W,height:H,scale:1}
  let startLoad=Date.now()
  page.on('pageerror',e=>console.log('error',e.message))
  page.on('console',e=>{if(e.type()==='error'||e.text().startsWith('--')||/Closeup:|failed/i.test(e.text()))console.log(e.text().slice(0,400))})
@@ -83,7 +86,7 @@ try{
    window.AudioContext=class extends Actual {constructor(options){super({...options,sinkId:{type:'none'}})}}
   }
   let pending=[]
-  for(let n of ['speak','playMusic','slice']){
+  for(let n of ['speak','playMusic','slice','monitorDeck']){
    let fn=g.audio[n].bind(g.audio)
    g.audio[n]=(...a)=>{
     let q=fn(...a)
@@ -325,7 +328,7 @@ try{
    let r=await page.evaluate(m=>roll(m),m)
    let file=out+String(n).padStart(5,0)+'.jpg'
    if(!env.RESUME||!fs.existsSync(file)){
-    let cap=await client.send('Page.captureScreenshot',{format:'jpeg',quality:94})
+    let cap=await client.send('Page.captureScreenshot',{format:'jpeg',quality:94,clip,captureBeyondViewport:true,fromSurface:true})
     fs.writeFileSync(file,Buffer.from(cap.data,'base64'))
    }
    frames=n+1
@@ -349,6 +352,6 @@ try{
 }finally{await bv.browser.close()}
 if(frames){
  const secs=frames/fps
- execFileSync('ffmpeg',['-v','error','-y','-framerate',''+fps,'-i',out+'%05d.jpg','-f','s16le','-ar','44100','-ac','2','-i',out+'sound.pcm','-t',''+secs,'-c:v','libx264','-pix_fmt','yuv420p','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,fade=t=in:st=0:d=0.24,fade=t=out:st='+(secs-.47)+':d=0.45','-crf','18','-preset','medium','-af','afade=t=out:st='+(secs-.48)+':d=0.46','-c:a','aac','-b:a','192k','-movflags','faststart',target])
+ execFileSync('ffmpeg',['-v','error','-y','-framerate',''+fps,'-i',out+'%05d.jpg','-f','s16le','-ar','44100','-ac','2','-i',out+'sound.pcm','-t',''+secs,'-c:v','libx264','-pix_fmt','yuv420p','-vf',`pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:black,scale=in_range=full:out_range=tv:out_color_matrix=bt709,`+'fade=t=in:st=0:d=0.24,fade=t=out:st='+(secs-.47)+':d=0.45','-crf','18','-preset','medium','-af','afade=t=out:st='+(secs-.48)+':d=0.46','-c:a','aac','-b:a','192k','-movflags','faststart',target])
  console.log(target,secs)
 }

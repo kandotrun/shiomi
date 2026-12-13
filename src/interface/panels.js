@@ -5,7 +5,7 @@ import * as views from './menu.js'
 import * as slots from '../play/save.js'
 import {firstState,objective,canAbort,abort,phoneList,canRecall,disconnectReason,afford} from '../play/director.js'
 import {side} from '../play/space.js'
-import {roomLine,roomName} from '../story/places.js'
+import {roomLine,roomName,longestLine} from '../story/places.js'
 import {change,stamp} from '../play/puzzles.js'
 import {work,dialPage} from './work.js'
 import {$,ib,icon,esc,shotButton as btn,choice,popup} from './common.js'
@@ -166,6 +166,7 @@ export class Panels{
   u.tween??=u.values.slice()
   let result=change(u,cmd,index,arg)
   if(cmd==='reset')this.audio.stopVoice()
+  if(result?.monitor)this.audio.monitorDeck(result.monitor,result.seek)
   if(result?.voice)this.audio.speak(result.voice,'call',result.pan||0)
   if(result?.sample)this.audio.slice(result.sample,result.offset,result.len)
   this.lens.onStand=true;this.lens.refresh=true
@@ -204,7 +205,7 @@ export class Panels{
    u.numbers=''
   }
   if(cmd==='digit'){
-   if(u.numbers.length>=3)u.numbers=''
+   if(u.numbers.length>=longestLine)u.numbers=''
    u.numbers+=data.num
    this.audio.play('dial')
    turnKnob(u,data.num,this.lens.t,this.options.noMotion)

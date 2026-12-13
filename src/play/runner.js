@@ -1,6 +1,7 @@
 // Distances are in metres, velocities m/s. The camera rides the head, never the collider.
 // Simulation substeps keep thin rails solid at low display rates. Feet and grip ledges
 // are tested against the same boxes and floor planes the level artists use.
+import {onConveyor,drive,surface} from './returnBelt.ts'
 import {phaseSet,bindPhases} from './phase.js'
 import {PI,TAU,cos,sin,hypot,smooth,mix,min,max,clamp,abs,dist,angleDiff,lookAt,ceil} from '../core/math.ts'
 import {radius,hit,layout,walkAt,playerAt,side,nearest,rotatePlayer,canStand,walk} from './space.js'
@@ -12,8 +13,10 @@ const speed=(m)=>hypot(m.vx,m.vz)
 export function floorAt(g,x,z,top=Infinity,r=.046){
  let high=null
  for(let f of g.walk){
-  if(f.y>top||abs(x-f.x)>f.w+r||abs(z-f.z)>f.d+r||high?.y>=f.y)continue
-  high=f
+  if(abs(x-f.x)>f.w+r||abs(z-f.z)>f.d+r)continue
+  const at=f.slope?surface(f,z):f
+  if(at.y>top||high?.y>=at.y)continue
+  high=at
  }
  return high
 }
@@ -124,7 +127,7 @@ function mantle(p,m,dt,effects){
   effects.push({type:'land',strength:.621})
  }
 }
-function step(s,dt,a,open,factor,assist,effects){
+function step(s,dt,a,open,factor,assist,effects,belt){
  let p=s.player,k=p.z<0&&s.link?-1:1,g=layout(k<0?s.link:s.room)
  let m=p.legs||=nextLeg(s,g,k,p)
  if(m.released&&(m.released.t+=dt)>2.7)m.released=null
@@ -220,11 +223,18 @@ function step(s,dt,a,open,factor,assist,effects){
   return true
  }
  let dx=m.vx*dt,dz=m.vz*dt
+ let carried=0
+ if(belt&&g.id==='archive'&&m.grounded&&onConveyor(x,z,oldY)){
+  carried=belt*k
+  dz-=carried
+ }
+ const z0=p.z
  if(test(p.x+dx,p.z+dz)){p.x+=dx;p.z+=dz}
  else{
   if(test(p.x+dx,p.z))p.x+=dx;else m.vx=0
   if(test(p.x,p.z+dz))p.z+=dz;else m.vz=0
  }
+ if(carried&&p.z!==z0)m.carried=(m.carried||0)+carried
  k=p.z<0&&s.link?-1:1;g=layout(k<0?s.link:s.room)
  let next=floorAt(g,k*p.x,k*p.z,oldY+(m.grounded?stepHeight:.094),assist?.122:.074)
  let contact=m.vy<=0&&next&&(m.base<=next.y+.004||m.grounded&&oldY-next.y<.241)
@@ -258,10 +268,17 @@ export function runMotion(s,dt,input,opening,factor=1,assist=false){
  let a={...input},x=p.x,z=p.z,effects=[]
  const open=!!s.link&&opening>.855
  let count=max(1,ceil(dt*120-.000001)),h=dt/count
- for(let i=0;i<count&&!s.loss;i++)step(s,h,a,open,factor,assist,effects)
+ const active=g.id==='archive'&&s.flags.windowBack03
+ const motor=active&&(s.ambient.belt03||={offset:0,speed:0})
+ if(p.legs)p.legs.carried=0
+ for(let i=0;i<count&&!s.loss;i++){
+  const travel=motor?drive(motor,powered,assist,h):0
+  step(s,h,a,open,factor,assist,effects,travel)
+ }
  const distance=hypot(p.x-x,p.z-z),m=p.legs
  let r=side(s),id=layout(r),f=floorAt(id,r===s.link?-p.x:p.x,r===s.link?-p.z:p.z,m?.base+.121)
- return {distance,steps:m?.grounded&&!m.slide?distance:0,ground:f?.tag||'hard',space:r,effects}
+ const walked=m?.carried?hypot(p.x-x,p.z-z+m.carried):distance
+ return {distance,steps:m?.grounded&&!m.slide?walked:0,ground:f?.tag||'hard',space:r,effects}
 }
 export function lessonFor(s,options){
  const id=side(s),k=s.link===id?-1:1,g=layout(id),p=s.player

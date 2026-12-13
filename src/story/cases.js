@@ -9,7 +9,9 @@ import {spyglass} from '../play/spyglass.ts'
 import {bearings} from '../play/bearing.ts'
 import {firstOnLine} from '../play/registration.ts'
 import {children} from '../play/children.ts'
+import {subtract} from '../play/subtract.ts'
 export const games={
+ subtract,
  children,
  firstOnLine,spyglass,bearings,passengers,carbon,
  starPrint,sourceCheck,

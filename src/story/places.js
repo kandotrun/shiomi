@@ -24,8 +24,10 @@ export const places={
  tower:['白灯台','90','灯室　海抜 32 m','phone'],
  deep:['沈んだ交換室','02','旧海底局　接続盤','phone'],
  archive:['原盤保管庫','03','旧海底局　録音原盤','phone'],
+ waiting:['西待合室','0040','西桟橋　構内の白電話','phone'],
  shore:['潮だまりの家','00','どこの電話帳にもない部屋','phone']
 }
+export const longestLine=Math.max(...Object.values(places).map(([,digits])=>digits.length))
 export const roomName=id=>places[id]?.[0]||''
 export const roomLine=id=>places[id]?.[1]||''
 export const phoneId=id=>places[id]?.[3]||'phone'

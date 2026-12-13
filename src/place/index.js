@@ -37,9 +37,13 @@ import {chart} from './chart.ts'
 import {westGate} from './west.ts'
 import {tower} from './tower.ts'
 import {sleepOver,waitingRoom} from './thread.ts'
+import {hall03} from './vault.ts'
 import {exchange02} from './exchange.ts'
+import {listeningDeck} from './console03.ts'
 import {parentRack} from './trunk.ts'
 export const sets={
+ archive:{build:hall03,precise:true,density:14,width:3840,sea:true,water:-3.748,route:{kill:-4.139},headroom:21.293,amb:[.024,.028,.027],fog:[.033,.042,.041,.022],spill:[.491,.37,.262]},
+ listen03:{build:listeningDeck,macro:true,reflections:false,density:536,width:3584,amb:[.082,.076,.067],fog:[.076,.051,.024,.012]},
  trunk:{build:parentRack,macro:true,reflections:false,density:841,width:2048,amb:[.084,.067,.063],fog:[.064,.047,.03,.019]},
  deep:{build:exchange02,precise:true,density:16,width:3584,sea:true,water:-2.714,route:{kill:-2.814},headroom:15.167,amb:[.029,.037,.042],fog:[.014,.041,.062,.024],spill:[.404,.47,.526]},
  waitingRoom:{build:waitingRoom,macro:true,density:372,width:3072,reflections:true,sea:true,water:-.03,amb:[.035,.048,.061],fog:[.027,.044,.058,.077]},
