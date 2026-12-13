@@ -93,6 +93,13 @@ walk('pier',`
 :poleDropped a-6.28,17.881 z-35.011 j z-30.779 j z-28.272 j z-17.381 w
 #intake a-6.28,6 z-16.249 j z-10.34 j z-5.483 w
 `,10)
+walk('ward',`
+:wardOn a0,6.661 z+5.168 w a4.428,5.628 x+4.05 w a4.428,12.381 z+11.323 w
+#pier a4.426,21 z+12.548 j z+17.994 j z+21.972 j z+25.165 j z+30.411 j z+34.938 w
+a4.428,54.147 z+53.282 w a-4.428,53.77 x--4.01 w
+:wardReturn a-4.428,34.21 z-42.345 c dz-39.724 z-34.111 w
+# a-4.428,24 z-33.132 j z-27.377 j z-15.741 j z-10.923 w
+`,9)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

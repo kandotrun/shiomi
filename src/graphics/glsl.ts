@@ -88,6 +88,17 @@ void main(){
   s.z+=delay*.079*cos(phase*.92+y*3.112);
   p=model*vec4(s,1.);
  }
+ if(params.w>33.97&&params.w<34.03){
+  // Along the unheated ward, each curtain follows the pressure wave with
+  // a delay. The pleats, stitched edges and ties move as a single sheet.
+  float drop=1.-smoothstep(2.522,4.768,position.y);
+  float a=position.z*.852+position.x*.384-fxTime.x*1.613;
+  float gust=.11+.89*pow(max(0.,sin(a*.571+2.344)),2.);
+  float f=drop*gust*(.081*cos(a+drop*2.516)+.027*sin(a*2.483+drop*5.373));
+  vec3 pulse=vec3(-.38,.0,1.);
+  p.xyz+=mat3(model)*(pulse*f+vec3(.0,f*f*.46,0.));
+  normal=normalize(normal+vec3(.0,.157*drop*gust*cos(a+drop),.014*gust)*dot(normal,pulse));
+ }
  if(params.w>31.97&&params.w<32.03){
   // A standing wave between three bell mouths. The free surface travels with
   // the gauge, but the reflected room stays still as the front passes.
@@ -337,6 +348,34 @@ void main(){
  // This separates actual worked edges from a scratch in the normal map.
  vec3 dnX=dFdx(raw),dnY=dFdy(raw);
  float curve=sqrt(max(dot(dnX,dnX)/max(dot(a,a),.00000001),dot(dnY,dnY)/max(dot(b,b),.00000001)));
+ if(mode==33){
+  // Pebbled glass in the old ward. The stipple belongs to the inner face.
+  // Wind moves larger drips outside, the bluff and tree line are further away.
+  float side=float(abs(n.x)>.707);
+  vec2 tang=mix(P.xy,P.zy,side);
+  float along=mix(v.x,v.z,side);
+  float grain=1.-smoothstep(.003,.019,footprint);
+  float stipple=(noise(tang*271.)-.5)*grain;
+  float grime=fbm(tang*4.51);
+  vec2 q=tang-vec2(along,v.y)*.232+stipple*.047;
+  float lane=floor(q.x*89.);
+  float drip=hash(vec2(lane,4.83));
+  vec2 velocity=vec2(.071,1.)*time*(.191+drip*.61);
+  vec2 film=vec2(q.x+.008*sin(q.y*15.6+drip*4.),q.y+velocity.y);
+  float hair=noise(film*vec2(141.,6.7));
+  float drop=smoothstep(.68,.977,hair)*(1.-smoothstep(.007,.016,footprint));
+  float snow=smoothstep(.531,.97,noise(q*34.3+time*.1))*.083;
+  float halo=sin(time*.559+q.x*.738)*.007;
+  float ridge=noise(vec2(q.x*.65+halo,q.y*.53))*.381+.581*fbm(q*1.22)+snow;
+  float shade=smoothstep(.244,.711,ridge+stipple*.17);
+  float glare=pow(1.-sat(dot(n,v)),3.);
+  float vgn=sin(q.y*3.91+.371*q.x)*.187+.67;
+  float stretch=.91+sin(q.x*19.+.413*time)*.066+grime*.2;
+  vec3 ice=c*K.z*mix(.156,1.29,shade)*vgn*stretch;
+  vec3 glint=vec3(.14,.171,.19)*glare*(.21+.63*glare);
+  vec3 light=(ice+.031*c+glint)*(1.+.376*stipple+drop*.326)*fadeLight;
+  outColor=vec4(mix(light,air.rgb,1.-exp(-D*air.a)),1.);return;
+ }
  if(mode==30){
   // Condensation moving down the glass. Use metric coordinates so adjacent
   // sliding panels share the same breath-cloud and the same drip lengths.

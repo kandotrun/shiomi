@@ -1526,5 +1526,173 @@ await make('navigable',()=>{
  type('第５２号　別紙',256,446,14,black)
 })
 
+// Painted wayfinding from two different wings. Hand cut wood with an old
+// two-ink teardrop mark. Only the paediatric suite has changed its name.
+const wardForest='#21483e',wardWhite='#efe7cc',wardRed='#883621',wardTan='#5b3524'
+function dropLeaf(x,y,s,c){
+ place(x,y,0,()=>{
+   ctx.fillStyle=c
+   ctx.beginPath();ctx.moveTo(0,-.8);ctx.bezierCurveTo(.6,.21,.7,.49,0,.67);ctx.bezierCurveTo(-.7,.49,-.6,.21,0,-.8);ctx.fill()
+   oval(.411,-.436,.372,.141,c,-.442)
+   oval(-.327,-.407,.328,.131,c,.628)
+ },s)
+}
+for(let [id,ratio,kanji,detail,bgColor,fontColor] of [
+ ['health81',4.271,'汐 見 町 立 診 療 所','外 来　　・　　夜 間 受 付',wardForest,wardWhite],
+ ['wait81',3.891,'待　　　合　　　室','診察券は窓口まで',wardWhite,wardForest],
+ ['medicine81',3.862,'く　す　り','お名前をお呼びします',wardWhite,wardForest],
+ ['window81',3.436,'夜 間　受 付','面会時間は午後七時までです',wardWhite,wardTan],
+ ['pass81',3.138,'連 絡 通 路','↑　しいの実病棟',wardForest,wardWhite],
+ ['warning81',2.943,'破 損 注 意','連絡通路　通話で昇降',wardRed,wardWhite],
+ ['patient81',3.763,'しいの実病棟','小児科　　４０　〜　４３',wardWhite,wardRed],
+ ['mast81',3.343,'引 き 渡 し','名札をお確かめください',wardForest,wardWhite],
+ ['line81',3.773,'消　　　灯','午後九時以降はお静かに',wardTan,wardWhite],
+ ['switch81',3.381,'館　内　放　送','短く二度　　応援ヲ求ム',wardTan,wardWhite],
+ ['out81',3.214,'非　常　口','↑　　救助船乗り場',wardForest,wardWhite],
+ ['desk81',3.587,'看 護 婦 詰 所','夜間はこちらへ',wardWhite,wardForest],
+ ['wardCall',3.449,'八 一　直 通','高台　　社務所　七八',wardRed,wardWhite],
+ ['porter81',3.233,'配 膳 昇 降 機','リフト　　足もと注意',wardForest,wardWhite],
+ ['keys81',3.637,'面 会 者 の 方 へ','中のベルを押してください',wardRed,wardWhite],
+ ['dorm81',3.381,'救 護 通 路','連絡通路は右手',wardTan,wardWhite],
+ ['behind81',3.38,'母　子　室','↑　　この先',wardRed,wardWhite],
+ ['pin81',3.559,'迎 え の 札','背の低い順にお願いします',wardTan,wardWhite],
+ ['chair81',3.787,'　お　か　え　り','ま　た　あ　し　た',wardForest,wardWhite],
+ ...[40,41,42,43].map(i=>['bed'+i,1.632,String(i),'し い の 実',wardWhite,i%2?wardTan:wardForest])
+]){
+ sheetRatios[id]=ratio
+ await make(id,()=>{
+  bg(bgColor)
+  let f=fontColor
+  for(let k of [0,1]){
+   let w=8+4*k,h=18+17*k
+   for(let i of [-1,1]){
+    const a=256+i*(256-h),b=256+i*(256-w)
+    line(w,a,512-w,a,k===0?4:1.4,f)
+    line(b,h,b,512-h,k===0?4:1.4,f)
+   }
+  }
+  if(ratio>3.2){
+   ctx.save();ctx.scale(1/ratio,1);dropLeaf(53*ratio,233,122,f);ctx.restore()
+   line(96,92,96,420,1.116,f)
+  }
+  const x=ratio>3.2?298:256
+  type(kanji,x,185,ratio>2?162:211,f,600,'Noto Sans CJK JP','center',ratio>3.2?356:437)
+  type(detail,x,369,ratio>2?82:68,f,600,'Noto Sans CJK JP','center',ratio>3.2?366:439)
+ })
+}
+sheetRatios.sleepless=.7246
+await make('sleepless',()=>{
+ bg('#e2d7b2')
+ const a=rand(841)
+ const sea='#346b6f',dark='#473f38',fern='#5c7756',hot='#ae4f3c'
+ for(let j=0;j<8;j++){
+  let x=(j%4)*126
+  oval(x+54,j>3?372:401,174,76,j>3?sea:fern,.032*sin(j))
+ }
+ for(let j=0;j<38;j++){
+  const x=a(0,492),y=a(355,412)
+  line(x,y,x+21,y+2,1.6,'#c8dbaf')
+ }
+ const eye=(x,y,r,ink)=>oval(x,y,1.28*r,r,ink)
+ eye(88,165,29,hot)
+ const bird=(x,y,s,col,coat)=>{
+  place(x,y,0,()=>{
+   oval(-8,14,89,32,col,-.33)
+   oval(-87,28,53,16,col,.426)
+   oval(-85,50,72,9,coat,-.19)
+   for(let i=-3;i<=3;i++)oval(-33+i*10,5,11,63,coat,.24+.08*i)
+   oval(42,-29,31,57,col,.468)
+   oval(48,-66,34,27,col)
+   oval(86,-61,29,6,'#bf862e',-.033)
+   eye(61,-72,4,dark)
+   oval(52,-35,39,6,hot,.557)
+   oval(27,-24,33,6,hot,-.49)
+   line(-26,29,-18,95,3,dark)
+   line(12,23,2,77,3,dark)
+   line(-18,96,-5,96,4,dark)
+  },s)
+ }
+ bird(259,268,1.29,'#f5eccd','#d8d2b5')
+ bird(407,318,.609,wardWhite,'#d3c9ad')
+ type('おむかえのひとに',256,47,29,fern,700)
+ type('あう　まえに',256,91,32,wardRed,700)
+ type('なまえ と ばんごう',256,459,28,wardTan,700)
+ type('汐見町立診療所　　保健室だより',256,491,13,wardTan)
+})
+sheetRatios.wetDetails=.73
+await make('wetDetails',()=>{
+ bg(wardWhite)
+ const c='#4d594f',d='#34382d'
+ type('入　院　患　者　表',256,43,29,d,700)
+ type('八月三十日　夜勤　　　小児病棟・外来',256,82,16,c)
+ for(let y=107;y<471;y+=25)line(34,y,478,y,1.36,c)
+ for(let x of [34,106,279,348,478])line(x,107,x,457,1.127,c)
+ for(let [n,text]of ['番号','お名前','性別','お迎え'].entries())type(text,[70,194,314,413][n],119,14,c)
+ for(let [n,text] of ['住野　美幸','　和泉　　俊','草村　さよ','峰　千春','佐古　正司','五島　直子','　畑　健太','久保　武','若林　早紀','渡辺　勇','波多野　真白'].entries()){
+  let y=144+25*n
+  type(String(30+n),70,y,16,d)
+  type(text,190,y,19,d,500)
+  type([0,2,3,5,8,10].includes(n)?'女':'男',314,y,15,d)
+  type(n===9?'外泊':n===6?'転院':'済',419,y,17,wardRed)
+ }
+ type('　　計　十一名　　外来病室閉鎖',256,486,16,c)
+ ring(348,381,40,3,'#ae4332ab')
+ type('照合',348,380,17,wardRed)
+})
+
+
+
+const labels81=[
+ ['波多野　真白','入　院','先生と　手をつなぐ','ましろ　白いくつした'],
+ ['水島　宏','医　師','小さい二人を両端に','かかりつけ　水島医院'],
+ ['高瀬　春子','夜　勤','真白ちゃんの二人うしろ','最後に　点呼をお願いします'],
+ ['た　　せ　　','夜間外来','おかあさんが　ひとつまえ','くつがないので　だっこ']
+]
+for(const [i,card]of labels81.entries())for(let f=0;f<2;f++){
+ const name=['names81','listen81'][f]+i
+ const edge=f?'#356b69':'#935435'
+ sheetRatios[name]=4.716
+ await make(name,()=>{
+  bg(f?'#ebe0c1':'#eee5cd')
+  let c=f?'#184341':'#432d27'
+  for(let j=0;j<7;j++){
+   let x=64*j+71
+   line(x,32,x,461,1.1,'#88857031')
+  }
+  for(let j=0;j<24;j++)line(0,21*j,512,21*j,1.213,'#89797226')
+  line(4,13,508,13,7,edge)
+  line(3,497,509,497,8,edge)
+  for(let k of [4,508])line(k,13,k,497,1.7,edge)
+  if(!f){
+   type('汐 見 町 立 診 療 所',98,108,60,edge,600,'Noto Sans CJK JP','center',162)
+   line(18,174,488,174,4,edge)
+   type(card[1],433,103,77,edge,600,'Noto Sans CJK JP','center',117)
+   type(card[0],246,318,181,c,500,'Noto Serif CJK JP','center',369)
+   if(i===3){
+    for(let k of [183,352,392]){
+     for(let j=0;j<8;j++){
+      const x=k+7*sin(j*.66),y=298+27*cos(j*.64)
+      oval(x,y,j*.617+7,j*4+39,'#61412e19',-.046*Math.abs(cos(j)))
+     }
+    }
+   }
+  }else{
+   line(32,326,475,326,3.1,'#17757183')
+   type(card[2],252,198,144,c,500,'Noto Sans CJK JP','center',471)
+   type(card[3],252,398,77,edge,600,'Noto Sans CJK JP','center',418)
+  }
+ })
+}
+sheetRatios.pairs81=6.187
+await make('pairs81',()=>{
+ bg('#d9e1d0')
+ for(let j of [11,501])line(0,j,512,j,11,wardForest)
+ line(116,0,116,512,2,wardForest)
+ type('当　直',59,259,126,wardForest,700,'Noto Sans CJK JP','center',104)
+ type('乗 船 順　・　東 桟 橋',306,187,162,'#582e24',600,'Noto Sans CJK JP','center',361)
+ type('札 の 裏 に 引 き 継 ぎ 事 項 を 書 く こ と',310,377,74,wardForest,600,'Noto Sans CJK JP','center',358)
+})
+
+
 fs.writeFileSync('src/place/type.ts','// Generated by tools/prints.mjs\nexport const P='+JSON.stringify(manifest)+'\nexport const physical='+JSON.stringify(optics)+'\n')
 console.log(manifest)

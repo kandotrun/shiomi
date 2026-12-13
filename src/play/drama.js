@@ -3,6 +3,7 @@ import {P} from '../place/type.ts'
 import {moving} from '../place/props.ts'
 const portrait=moving.indexOf(P.lipstick)
 import {phaseTravel} from './phase.js'
+import {attend,silhouette} from './handrail.ts'
 import {radioTime} from './forty.ts'
 import {current} from './current.ts'
 import {feet} from './runner.js'
@@ -16,6 +17,44 @@ export function tickWorld(g,dt,m,axes){
  if(g.trial?.kind==='nightLine'){
   let q=g.trial
   if(q.t>q.lock-2.188)g.fear=max(g.fear,.652)
+ }
+ if(r==='ward'){
+  const place=playerAt(s,s.link===r?1:0)
+  const connected=s.link!==null&&s.link!==undefined
+  if(s.risk?.id==='handrail'&&(!g.current||g.current.op==='door')){
+   const h=s.risk
+   const v=attend(h,dt,{x:place[0],z:place[2],call:!!s.link,assist:!!g.options.assist})
+   const k=s.link===r?-1:1
+   const dx=v.x*k-p.x,dz=v.z*k-p.z
+   const pan=clamp((dx*cos(p.yaw)-dz*sin(p.yaw))/max(v.d,1.021),-.916,.916)
+   if(v.first){g.audio.play('grateMask',pan,.976);g.audio.play('scrape',pan,.771)}
+   if(v.step)g.audio.play(Math.floor(h.step*2)%2?'soleL':'soleR',pan,min(1.19,5.24/(.543+v.d)))
+   if(v.saved){
+    f.carriedName=true
+    g.audio.play('bunny',-.08,.95)
+   }
+   if(g.options.subtitles&&h.start&&s.link){
+    if(!h.through)g.huntText=v.d<3.1?'鉛の靴音が迫る　Ｑで切る':'背中のほうで、もう一人走っている'
+    else if(place[2]>35.448&&v.d<5)g.huntText='鉄の扉の下で息をする音'
+   }
+   g.fear=max(g.fear,v.fear)
+   if(v.lost){
+    s.loss={room:r,k,t:0,caught:true,handrail:true}
+    s.athletics||={};s.athletics.caught=(s.athletics.caught||0)+1
+    g.audio.play('fever',.066,.958);g.audio.play('pickup',pan,.964);g.input.reset()
+   }
+  }
+  if(f.wardOn&&a.wardWire!==connected){
+   a.wardWire=connected
+   if(place[2]>7&&place[2]<36)g.audio.play('liftShell',place[0]<0?.31:-.31,.733)
+  }
+  if(a.fever!=null&&a.fever<10.21){
+   let u=a.fever
+   a.fever+=dt
+   if(u<=.16&&a.fever>.16&&connected)g.audio.play('fever',-.303,.848)
+   if(connected)g.fear=max(g.fear,.714*smooth(.31,1.22,a.fever)*(1-smooth(4.65,7.81,a.fever)))
+   else if(u>1.067)a.fever=10.431
+  }
  }
  if(r==='festival'){
   const t=a.fairTime=(a.fairTime??0)+dt
@@ -164,6 +203,29 @@ export function tickWorld(g,dt,m,axes){
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
  desk.cart=a.cart
+ if(s.room==='ward'||s.link==='ward'){
+  const u=a.fever,k=s.link==='ward'?-1:1
+  if(s.risk?.id==='handrail'){
+   const m=silhouette(s.risk)
+   if(m)desk.divers=[m]
+   if(s.risk.start&&s.link){
+    desk.light.ward=.796+.034*sin(s.time*18.11)
+    if(s.risk.stopped)desk.lighting=[[[-4.19*k,3.318,40.371*k],[.906,.416,.219],.344,.843]]
+   }
+  }
+  if(u!=null&&u<9.73&&s.link){
+   const up=smooth(.34,1.413,u),waking=smooth(.879,2.193,u),final=smooth(5.376,7.267,u)
+   const at=up*(1-final)
+   const pulse=smooth(0,.251,u)*(1-smooth(4.75,7.523,u))
+   desk.light.ward=1-.61*pulse+.019*sin(41.773*u)+.038*cos(31.713*u)
+   if(at>.114){
+    desk.divers=[{room:'ward',p:[7.924,1.312+1.071*at,50.107],yaw:-1.924,turn:-.732*(1-waking)+.164*final,
+     lean:.218+.128*waking,tilt:-.341+.116*waking,nod:.311-.49*waking+.257*final,slump:-.144,
+     reach:{1:.973*at},hands:{1:[-.024,1.268+.209*at,.655]}}]
+    desk.lighting=[[[7.081*k,3.759,49.324*k],[.974,.707,.457],.449,1.181*at],[[8.324*k,4.742,49.43*k],[.478,.664,.891],.348,.828*at]]
+   }
+  }
+ }
  if([s.room,s.link].includes('festival')){
   const p=playerAt(s,s.link==='festival'?1:0)
   if(s.link&&f.firstBoat&&p[2]>33.316&&!f.waterVow&&!f.quietWalk){

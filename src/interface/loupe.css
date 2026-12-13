@@ -268,3 +268,10 @@
 .loupe.work-bearing button.nail{background:#0b1617ed;color:#fff2d3;border-bottom:1px solid #d2bbb2b3;white-space:nowrap}
 .loupe.work-bearing button.nail:is([aria-pressed=true],:hover,:focus-visible){color:#fff7dc;background:#9f4117;border-bottom-color:#fff4d7}
 .loupe.work-bearing .holdMenu .nail{min-width:5.8em;padding:.46em .67em}
+
+.loupe .tray .bandKey{position:absolute;display:block;left:26.5%;width:63%;height:12.35%;translate:0 -50%;border:1px solid transparent;background:none;cursor:pointer}
+.loupe .tray .bandKey b{position:absolute;left:-42.6%;top:50%;translate:0 -50%;font:.87em var(--mono,monospace);color:#f6eddd;text-shadow:1px 2px 3px #0a0908}
+.loupe .tray .bandKey:is(:hover,:focus-visible){background:linear-gradient(to right,#fae8b81f,#fffaf40a);border-color:#fff8e05c}
+.loupe .tray .bandKey[aria-pressed=true]{border-color:#fbe09bc9;box-shadow:0 0 1.249em #e7381424}
+.loupe .tray .bandKey[aria-pressed=true] b{color:#f7c176}
+.loupe.work-wrist .holdMenu{bottom:4.2%}

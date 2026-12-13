@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/server.mjs",
-    "test": "npm run typecheck && node tests/move.mjs && node tests/routes.mjs && node tests/counter.mjs && node tests/survey.mjs && node tests/narrative.mjs && node tests/hearing.mjs && node tests/crossing.mjs && node tests/surface.mjs && node tests/cadence.mjs && node tests/geometry.mjs && node tests/probes.mjs && node tests/fusuma.mjs && node tools/plates.mjs --check && node tests/atlases.mjs && node tests/pages.mjs && node tests/develop.mjs && node tests/proof.mjs && node tests/festival.mjs && node tests/projection.mjs && node tests/waterline.mjs && node tests/west.mjs && node tests/soundtrack.mjs",
+    "test": "npm run typecheck && node tests/move.mjs && node tests/routes.mjs && node tests/counter.mjs && node tests/survey.mjs && node tests/narrative.mjs && node tests/hearing.mjs && node tests/crossing.mjs && node tests/surface.mjs && node tests/cadence.mjs && node tests/geometry.mjs && node tests/probes.mjs && node tests/fusuma.mjs && node tools/plates.mjs --check && node tests/atlases.mjs && node tests/pages.mjs && node tests/develop.mjs && node tests/proof.mjs && node tests/festival.mjs && node tests/projection.mjs && node tests/waterline.mjs && node tests/west.mjs && node tests/ward.mjs && node tests/soundtrack.mjs",
     "benchmark": "node tools/measure.mjs",
     "typecheck": "tsc --pretty false"
   },

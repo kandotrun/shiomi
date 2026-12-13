@@ -232,6 +232,7 @@ export function pump(s,events=()=>{}){
     if(e.id==='rolling')s.ambient.cart={t:0,side:e.data}
     if(e.id==='emulsion')s.ambient.wash={tray:e.data,t:0}
     if(e.id==='paperStorm')s.ambient.paperStorm=0
+    if(e.id==='fever')s.ambient.fever=0
     if(e.id==='sitter')s.ambient.sitter=0
     if(e.id==='clearSeat')delete s.ambient.sitter
     if(e.id==='screenOpen')s.ambient.screenOpen=0

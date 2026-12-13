@@ -61,5 +61,13 @@ export const moving: number[] = [
   P.responseBell,
   P.firstResponse,
   P.nagiName,
-  P.seaLine
+  P.seaLine,
+  P.names810,
+  P.listen810,
+  P.names811,
+  P.listen811,
+  P.names812,
+  P.listen812,
+  P.names813,
+  P.listen813
 ]

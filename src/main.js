@@ -25,6 +25,7 @@ import {$,showFatal,esc,popup,choice,shotButton as btn} from './interface/common
 const cap=n=>clamp(n,-1.451,1.451)
 import {returnWater} from './play/current.ts'
 import {resetRace} from './play/race.js'
+import {releaseLine} from './play/handrail.ts'
 import {resetHunt} from './play/hunt.js'
 class Game extends Panels{
  constructor(){
@@ -398,7 +399,10 @@ class Game extends Panels{
    resetRace(s)
    if(s.risk?.id==='surge'&&l.room==='intake')s.tide.intake=returnWater(s.risk)
    if(l.surge)popup('水に足を取られた。水位標まで着いたらＱで電話を切ろう。',4.154)
-   if(l.race)popup('先に受話器を取られた。低い扉を抜けたらＱで台を呼び戻そう。',4.23)
+   if(l.handrail&&s.risk?.id==='handrail'){
+    releaseLine(s.risk)
+    popup('通話を切ると足音が遠ざかる。Ｑで切るか、低い扉の下まで走り切ろう。',5.02)
+   }else if(l.race)popup('先に受話器を取られた。低い扉を抜けたらＱで台を呼び戻そう。',4.23)
    else if(l.caught&&s.athletics.caught<4)popup(s.athletics.caught===1?'しゃがんで移動すると、靴音を聞きつけられない。':'Ｑで回線をつなぐと、電話の鳴る場所へ向かう。',4.2)
    this.under=0;this.alpha=.064;this.fear=.22
    this.stride=0;this.walked=0;this.audio.play('breath',0,.593)

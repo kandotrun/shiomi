@@ -40,7 +40,7 @@ function flexible(g,w,h,n,v,m,point){
  })
 }
 // A pillow is pressed in the middle when occupied. The four corners keep their seams.
-function pillow(g,x,y,z,a=.013,dimple=0){
+export function pillow(g,x,y,z,a=.013,dimple=0){
  g.push(x,y,z,a)
  for(let k of [-1,1])flexible(g,.391,.651,13,19,foam,(u,v)=>{
   let h=(u-.5)*2,t=(v-.5)*2,ft=1-Math.min(1,abs(h))**2
@@ -55,7 +55,7 @@ function pillow(g,x,y,z,a=.013,dimple=0){
 }
 // Woven quilt, pre-settled using the local mattress and rail position.
 // Keep long edges in the original UV space. Pinning the stripes to world space would slide the plaid at the creases.
-function blanket(g,id,y,heat=1){
+export function blanket(g,id,y,heat=1){
  if(g.layoutOnly)return
  const version=id===3?0:id===14?1:2+id%4
  const special=version<2
@@ -125,6 +125,7 @@ export function privacy(g,x,y,z,w,h,m,seed,cinch=false,reverse=1){
   let n=norm(cross(sub(at(u+s,v),pt),sub(at(u,v+s),pt)))
   return [...pt,...n]
  })
+ const hem=m.fx===34?{...creamCord,fx:34}:creamCord
  for(let u of [0,1])g.tube(Array.from({length:34},(_,i)=>at(u,i/33)),.004,m,5)
  for(let v of [.0,.021,.986])g.tube(Array.from({length:count+1},(_,i)=>at(i/count,v)),v===0?.004:.0017,m,4)
  for(let i=0;i<=points;i++){
@@ -136,8 +137,8 @@ export function privacy(g,x,y,z,w,h,m,seed,cinch=false,reverse=1){
  if(cinch){
   const [a,b,d]=at(.47,belt),q=w*.107+.006
   g.push(a,b,d,0,.128,-.16,[q,.031,.082])
-  g.cyl(0,0,0,1.031,1.216,creamCord,19,.06);g.pop()
-  for(let side of [-1,1])g.tube([[a,b,d+.069*reverse],[a+.032*side,b-.06,d+.088*reverse],[a+.063*side,b-.138+.054*side,d+.097*reverse]],.0048,creamCord,6)
+  g.cyl(0,0,0,1.031,1.216,hem,19,.06);g.pop()
+  for(let side of [-1,1])g.tube([[a,b,d+.069*reverse],[a+.032*side,b-.06,d+.088*reverse],[a+.063*side,b-.138+.054*side,d+.097*reverse]],.0048,hem,6)
  }
  g.pop()
 }

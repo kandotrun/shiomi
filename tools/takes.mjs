@@ -237,3 +237,32 @@ export const return63={job:'lastJump',room:'pier',cap:20,check:9,prep(s){
  ['wait',.41],['q'],['wait',1.499],['aim',.743,-6.749,1.949,11.396],['wait',2.17],
  ['look',.661,0,-.303],['go','z',16.229,-1],['jump'],['go','z',10.426,-1],['jump'],['go','z',5.487,-1],['stand',.57],['check','lastJump']
 ]}
+
+export const hospital={job:'sawBed',room:'ward',check:0,cap:74,prep(s){s.redial='pier'},seq:[
+ ['wait',1.374],['aim',1.694,-2.451,.94,2.323],['wait',.942],['look',1.514,Math.PI,-.078],['go','z',5.168,1,{slow:true}],['wait',.397],['aim',.659,-.279,1.344,9.184],['wait',.807],
+ ['look',1.417,-Math.PI/2,-.085],['go','x',4.012,1],['wait',.353],['look',1.209,Math.PI,-.051],['go','z',9.39,1],['wait',.413],['go','z',11.029,1,{slow:true}],['wait',.416],
+ ['aim',.983,4.428,.481,16.787],['q'],['wait',1.689],['look',.743,Math.PI,-.228],['go','z',12.548,1],['jump'],['go','z',17.994,1],['jump'],['go','z',21.972,1],['jump'],['go','z',25.165,1],['jump'],['go','z',30.411,1],['jump'],
+ ['wait',1.316],['aim',1.852,6.041,3.272,36.832],['wait',1.422],['look',1.912,Math.PI,-.141],['stand',.523],['check','sawBed'],
+ ['go','z',41.819,1,{slow:true}],['wait',.328],['aim',1.153,6.049,3.386,45.121],['wait',.806],['look',.882,Math.PI,-.109],['go','z',47.931,1],['wait',.427],
+ ['aim',1.393,6.034,3.232,49.188],['wait',.504],['aim',1.147,6.014,2.653,50.117],['wait',.361],['step',.314],['aim',.721,6.014,2.653,50.117],['wait',.441],['use','tinyBell'],['wait',4.106],['aim',1.437,7.837,3.142,49.352],['wait',1.693],['aim',1.163,7.718,4.06,49.924],['wait',5.771],
+]}
+
+export const tags81={job:'declared',room:'ward',check:5,cap:45,prep(s){
+ s.redial='pier'
+ Object.assign(s.player,{x:.083,z:55.779,yaw:Math.PI,pitch:-.211})
+},seq:[
+ ['aim',.881,-.063,3.456,57.267],['wait',.39],['use','bands'],['wait',2.336],
+ ...[0,0,2,2,1,1,3,3,0,1,1,3,2,3].flatMap((i,n)=>[['press','[data-command="key"][data-index="'+i+'"]'],['wait',n%2?(n<8?2.344:1.629):.581]]),
+ ['wait',1.346],['press','[data-command="submit"]'],['wait',8.361]
+]}
+
+
+export const follow81={job:'evacuate',room:'ward',check:6,cap:47,prep(s,{connect}){
+ if(!s.link)connect(s,'pier')
+ s.redial='pier'
+},seq:[
+ ['wait',1.341],['look',.944,0,-.102],['go','z',42.345,-1],['go','z',39.724,-1,{duck:true,slide:true}],['go','z',37.83,-1],['wait',.621],
+ ['check','carriedName'],['aim',1.241,-4.478,3.061,41.784],['wait',3.104],['look',1.448,0,-.134],['go','z',34.318,-1],['wait',.542],['aim',.731,-4.429,.73,28.317],['wait',.56],
+ ['q'],['wait',1.627],['look',.771,0,-.141],['go','z',33.132,-1],['jump'],['go','z',27.377,-1],['jump'],['go','z',15.741,-1],['jump'],
+ ['wait',.787],['aim',1.579,-2.536,1.1,2.187],['wait',12.487],['press','[data-do="forward"]'],['stand',.428],['check','evacuate']
+]}
