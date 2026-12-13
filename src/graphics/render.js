@@ -5,7 +5,8 @@ import {Breakwater,oceanVS,oceanFS,sprayVS,sprayFS} from './sea.ts'
 import {farVS,farFS,rainVS,rainFS} from './weather.ts'
 import * as shader from './glsl.ts'
 import {P} from '../place/type.ts'
-import {stage} from '../place/index.js'
+import {Factory,revive} from './factory.ts'
+import {stage,sets} from '../place/index.js'
 import {projectScreens} from './screens.ts'
 import {probeCells} from './probecells.ts'
 import {volumes} from '../place/lightfield.ts'
@@ -105,6 +106,7 @@ export class Renderer{
   if(!gl)throw Error('WebGL 2 を使える環境が必要です。')
   this.hdr=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
   this.aniso=gl.getExtension('EXT_texture_filter_anisotropic')
+  this.factory=new Factory()
   this.geometry=quality===0?'fine':'compact'
   this.rooms=new Map();this.objects=new Map();this.quality=quality
   this.seaField=null;this.seaProgram=null;this.salt=null
@@ -244,7 +246,7 @@ export class Renderer{
  }
  async load(id){
   if(this.rooms.has(id))return this.rooms.get(id)
-  let promise=this._load(id).catch(e=>{this.rooms.delete(id);throw e})
+  let promise=this._load(id).catch(e=>{if(this.rooms.get(id)===promise)this.rooms.delete(id);throw e})
   this.rooms.set(id,promise);return promise
  }
  async sky(){
@@ -277,10 +279,10 @@ export class Renderer{
    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
    gl.flush()
   }
-  let g=stage(id),field=volumes(g)
-  let [img,moments,capture]=await Promise.all([picture('light/'+id),...field.length?[picture('light/'+id+'-d'),picture('light/'+id+'-e')]:[]])
-  if(g.def.sky)await this.sky()
-  const d=g.finish()
+  const def=sets[id],level=this.geometry,field=volumes({def,id})
+  const [product,img,moments,capture]=await Promise.all([this.factory.build(id,level,()=>stage(id)),picture('light/'+id),field.length?picture('light/'+id+'-d'):null,field.length?picture('light/'+id+'-e'):null,def.sky?this.sky():null])
+  let g=revive(def,product)
+  const d=g
   if(img.width!==d.size[0]||img.height!==d.size[1])throw Error(id+' / light map mismatch '+img.width+'x'+img.height+' vs '+d.size)
   const load=source=>{
    let tex=gl.createTexture()
@@ -300,7 +302,7 @@ export class Renderer{
    fieldMaps.push(grid)
   }
   g.field={count:field.length,centres:field.flatMap(v=>v.slice(0,3)),lo:field.flatMap(v=>v.slice(3,6)),hi:field.flatMap(v=>v.slice(6)),maps:fieldMaps}
-  const geo={model:uploadStage(gl,g,this.geometry,()=>stage(id))}
+  const geo={model:uploadStage(gl,g,level,()=>stage(id),product)}
   g.buf=g.indices=g.charts=null
   return {id,g,geo,tex,dispose(){geo.model.dispose();gl.deleteTexture(tex);fieldMaps.forEach(t=>gl.deleteTexture(t))}}
  }

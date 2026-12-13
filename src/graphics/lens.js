@@ -49,6 +49,12 @@ export class Lens{
   if(g.options.quality==='ultra')return 'epic'
   return this.setting()===0?'fine':'compact'
  }
+ anticipate(id){
+  const r=this.renderer
+  if(!id||r.rooms.has(id)||document.hidden)return
+  r.geometry=this.geometry()
+  r.load(id).catch(()=>{}) // a foreground request retries the download
+ }
  async load(a,b){
   let render=this.renderer
   render.geometry=this.geometry()
@@ -183,9 +189,9 @@ export class Lens{
   if(!paused){this.wave[2]+=dt;if(this.lastWave!==this.wave)this.lastWave[2]+=dt}
   const skip=Date.now()-this.lastDraw
   const close=this.scope&&g.tool===this.scope.u&&g.modal&&propStage(g.tool)
-  const limited=!menu&&!paused&&!close&&!g.modal
+  const limited=!menu&&!paused&&(close||!g.modal)
   if(!this.cadence.due(stamp,limited?g.options.cap:'native',force||this.refresh))return
-  let target=paused?1573:menu?35:close?(this.onStand?0:163):g.modal?411:0
+  let target=paused?1573:menu?35:close?0:g.modal?411:0
   if(skip<target&&!force&&!this.refresh)return
   this.lastDraw=Date.now();this.refresh=false
   this.size()

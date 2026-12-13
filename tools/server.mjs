@@ -7,8 +7,8 @@ const types={html:'text/html; charset=utf-8',js:'application/javascript',json:'a
 const server=http.createServer(async(req,res)=>{
  try{
   let name=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
-  if(name==='/.dev.js'||name==='/.game.js'){
-   const r=await build({entryPoints:[name==='/.dev.js'?'tests/studio.js':'src/main.js'],bundle:true,define:{__TEST__:'true',__CAST__:String(fs.existsSync('assets/sounds/lines/knock.mp3'))},format:'esm',write:false,logLevel:'error',sourcemap:'inline'})
+  if(name==='/.forge.js'||name==='/.dev.js'||name==='/.game.js'){
+   const r=await build({entryPoints:[name==='/.forge.js'?'src/graphics/forge.ts':name==='/.dev.js'?'tests/studio.js':'src/main.js'],bundle:true,define:{__TEST__:'true',__CAST__:String(fs.existsSync('assets/sounds/lines/knock.mp3'))},format:'esm',write:false,logLevel:'error',sourcemap:'inline'})
    res.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});return res.end(r.outputFiles[0].contents)
   }
   if(!/^\/(?:|index\.html|studio\.html|src\/interface\/[a-z-]+\.css|assets\/[.a-zA-Z0-9\/_-]+|boat\.svg|credits\.txt|short\/.*|game\.js|shiomi-offline\.zip)$/.test(name)||name.includes("..")){res.statusCode=404;res.end();return}

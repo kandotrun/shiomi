@@ -172,6 +172,10 @@ class Game extends Panels{
   }
   this.current=e
   this.audio.preload(s.q.slice(0,7).map(e=>e.key))
+  // Only look along an already committed sequence (no unchosen branches).
+  // Prepare the far side while picking the line up / reading / listening.
+  const target=s.q.slice(1).find(v=>v.op==='move'||v.op==='door'&&v.to)
+  if(target)this.lens.anticipate(target.room||target.to)
   let content=''
   switch(e.op){
    case 'film':this.cinema.begin(e.id);return

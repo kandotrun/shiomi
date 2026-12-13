@@ -86,3 +86,19 @@ for (const level of levels) {
     residentMB: ((p.payload.byteLength + p.coarse.byteLength) / 1048576).toFixed(1)
   })
 }
+
+// Clone the exact transferable payload and ensure the browser can discard
+// its worker-side copy without losing actor, light, route or bounds data.
+const { prepare, revive, transfer, Factory } = await import('../src/graphics/factory.ts')
+const raw = stage('gantry')
+const product = prepare(raw, 'fine')
+const received = structuredClone(product, { transfer: transfer(product) })
+assert.equal(product.vertices.byteLength, 0)
+assert(received.vertices.length && received.detail?.tiles.length)
+const restored = revive(raw.def, received)
+for (const id of Object.keys(received.layout)) assert.deepEqual(restored[id], raw[id], id)
+assert.deepEqual(restored.ambient, raw.ambient)
+assert.deepEqual(restored.isSea, raw.isSea)
+const local = await new Factory().build('home', 'compact', () => stage('home'))
+assert.equal(local.layout.id, 'home')
+assert(!local.detail && local.support.tiles.length)

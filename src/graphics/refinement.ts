@@ -627,10 +627,16 @@ export function drawPartition(
 // One shared vertex stream. Keep a compact set for shadows and mirrors and
 // only the selected full-detail plan. Switching quality reconstructs just the
 // plan from the deterministic stage recipe, never on ordinary camera motion.
-export function uploadStage(gl: GL, g: Stage, mode: Level, rebuild: () => Stage) {
-  const spatial = measureSorted(g)
-  const vertices = createBuffer(gl, gl.ARRAY_BUFFER, g.finish().buf as Float32Array<ArrayBuffer>)
-  const compact = uploadPlan(gl, vertices, plan(g, spatial, 'compact'))
+export function uploadStage(
+  gl: GL,
+  g: Stage,
+  mode: Level,
+  rebuild: () => Stage,
+  prepared?: import('./factory.ts').Product
+) {
+  const spatial = prepared ? undefined : measureSorted(g)
+  const vertices = createBuffer(gl, gl.ARRAY_BUFFER, prepared?.vertices ?? (g.finish().buf as Float32Array<ArrayBuffer>))
+  const compact = uploadPlan(gl, vertices, prepared?.support ?? plan(g, spatial!, 'compact'))
   let main: Partitions | undefined
   const skip = !!(g.def.macro || g.def.mini)
   let failed: Level | undefined
@@ -653,7 +659,15 @@ export function uploadStage(gl: GL, g: Stage, mode: Level, rebuild: () => Stage)
       return compact
     }
   }
-  select(mode, g, spatial)
+  if (prepared?.detail?.mode === mode) {
+    try {
+      main = uploadPlan(gl, vertices, prepared.detail)
+    } catch (error) {
+      failed = mode
+      console.warn('Downgraded ' + g.id + ' geometry', error)
+    }
+  } else select(mode, prepared ? undefined : g, spatial)
+  prepared = undefined
   return {
     compact,
     select,
