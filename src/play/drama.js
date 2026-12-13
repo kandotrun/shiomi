@@ -1,4 +1,6 @@
 import {P} from '../place/type.ts'
+import {moving} from '../place/props.ts'
+const portrait=moving.indexOf(P.lipstick)
 import {crossing,crossingSet} from './race.js'
 import {side,farSide,playerAt,layout} from './space.js'
 import {PI,sin,cos,min,max,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.ts'
@@ -76,7 +78,7 @@ export function setDressing(g,desk){
    const q=a.wash
    desk.tray=q.tray
    desk.startPrint=smooth(.043,.83,q.t)
-   desk.printLight=[P.lipstick,q.tray,q.t,smooth(.17,1.972,q.t)]
+   desk.printLight=[portrait,q.tray,q.t,smooth(.17,1.972,q.t)]
   }
   if(a.paperStorm!=null){
    desk.chemTurn=smooth(.29,1.858,a.paperStorm)

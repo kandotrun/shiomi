@@ -1,6 +1,6 @@
 // Close examination. The film plane for a dial number and the matching mouse
 // hotspot both use a square measuring min(100vh, 60vw), centred at (31%,49%).
-import {gradient,negatives} from '../play/exposure.ts'
+import {gradient} from '../play/exposure.ts'
 import {PI,TAU,mat,mat4,clamp,sin,cos,min,max,mix,smooth,abs} from '../core/math.ts'
 import {camera} from './render.js'
 export const macroType=u=>u?.numbers!=null?'dial':u?.def?.type
@@ -78,7 +78,7 @@ export function inspect(lens,dt){
   m.values=v
   const selected=V[0]
   const f=gradient([selected,v[1],v[2]])
-  o.printLight=[negatives[selected].id,f.blur,f.stops,1]
+  o.printLight=[selected,f.blur,f.stops,1]
  }else if(w==='balance'){
   y=.46
   cam=camera([0,0,2.3],0,0,2*Math.atan(sizeFor(asp,1.046)*.5/1.173),asp)

@@ -5,7 +5,8 @@ import {stride,Mesh,M,solid} from './mesh.ts'
 import {Breakwater,oceanVS,oceanFS,sprayVS,sprayFS} from './sea.ts'
 import {farVS,farFS,rainVS,rainFS} from './weather.ts'
 import * as shader from './glsl.ts'
-import {P} from '../place/type.ts'
+import {moving} from '../place/props.ts'
+import {localize} from './pages.ts'
 import {Factory,revive} from './factory.ts'
 import {stage,sets} from '../place/index.js'
 import {projectScreens} from './screens.ts'
@@ -163,9 +164,53 @@ export class Renderer{
   }
   gl.bindTexture(t,null)
  }
+ // Static images live as long as the room. Moving objects share a
+ // second page, so taking a receiver across the doorway needs no upload.
+ async stagePrints(names){
+  const gl=this.gl,t=gl.TEXTURE_2D_ARRAY,side=this.printSide
+  if(!names.length)return null
+  let canvas,ctx,aborted=false
+  const tex=this.array(side,names.length)
+  try{
+   await this.fetchLayers(0,names.length,4,async i=>{
+    const image=await this.plate(names[i])
+    if(aborted)return
+    let src=image
+    if(image.width!==side||image.height!==side){
+     if(!ctx){
+      canvas=document.createElement('canvas')
+      canvas.width=canvas.height=side
+      ctx=canvas.getContext('2d')
+      ctx.imageSmoothingQuality='high'
+     }
+     ctx.clearRect?.(0,0,side,side)
+     ctx.drawImage(image,0,0,image.width,image.width,0,0,side,side)
+     src=canvas
+    }
+    gl.bindTexture(t,tex)
+    gl.texSubImage3D(t,0,0,0,i,side,side,1,gl.RGBA,gl.UNSIGNED_BYTE,src)
+   })
+   this.mipmaps([tex],side===320?2:4)
+   return tex
+  }catch(error){
+   aborted=true;gl.deleteTexture(tex);throw error
+  }
+ }
+ plate(id){
+  const src=this.plates.get(id)
+  if(src){this.plates.delete(id);this.plates.set(id,src);return src}
+  const next=picture('prints/'+id).catch(e=>{
+   if(this.plates.get(id)===next)this.plates.delete(id)
+   throw e
+  })
+  this.plates.set(id,next)
+  if(this.plates.size>63)this.plates.delete(this.plates.keys().next().value)
+  return next
+ }
  async init(progress=()=>{},hd=false){
   const gl=this.gl,small=this.quality>=2,t=gl.TEXTURE_2D_ARRAY
-  const A=small?256:512,B=small?320:512,L=Object.keys(P).length
+  const A=small?256:512,B=this.printSide=small?320:512,L=moving.length
+  this.plates=new Map()
   this.surfaces=[this.array(A,24),this.array(A,24),this.array(B,L)]
   this.heights=this.array(512,24)
   let n=0
@@ -186,18 +231,19 @@ export class Renderer{
     const layer=i-L-24,img=await picture('relief/'+layer)
     gl.bindTexture(t,this.heights)
     gl.texSubImage3D(t,0,0,0,layer,512,512,1,gl.RGBA,gl.UNSIGNED_BYTE,img)
+    progress(++n/(L+48+(hd?48:0)))
     return
    }
    if(i<24){
     let img=await picture('surfaces/'+i)
     upload(0,img,i,A);upload(1,img,i,A,img.width)
-   }else upload(2,await picture('prints/'+(i-24)),i-24,B)
-   progress(++n/(L+24+(hd?48:0)))
+   }else upload(2,await this.plate(moving[i-24]),i-24,B)
+   progress(++n/(L+48+(hd?48:0)))
   })
   this.mipmaps([this.heights],1)
   this.mipmaps(this.surfaces.slice(0,2),small?1:2)
   this.mipmaps(this.surfaces.slice(2),small?2:4)
-  if(hd)await this.highDetail(()=>progress(++n/(L+24+48)))
+  if(hd)await this.highDetail(()=>progress(++n/(L+48+48)))
  }
  async highDetail(report=()=>{}){
   if(this.hd||this.pendingHD||this.failedHD)return this.pendingHD
@@ -293,6 +339,7 @@ export class Renderer{
    gl.texImage2D(t,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
    return tex
   }
+  const marks=await this.stagePrints(product.plates)
   const tex=load(img),fieldMaps=[]
   if(field.length){
    await split()
@@ -312,7 +359,7 @@ export class Renderer{
   await split()
   const geo={model:uploadStage(gl,g,level,()=>stage(id),product)}
   g.buf=g.indices=g.charts=null
-  return {id,g,geo,tex,dispose(){geo.model.dispose();gl.deleteTexture(tex);fieldMaps.forEach(t=>gl.deleteTexture(t))}}
+  return {id,g,geo,tex,marks,dispose(){geo.model.dispose();gl.deleteTexture(tex);if(marks)gl.deleteTexture(marks);fieldMaps.forEach(t=>gl.deleteTexture(t))}}
  }
  prune(ids){
   for(let [id,p] of this.rooms)if(!ids.includes(id)){
@@ -325,7 +372,9 @@ export class Renderer{
    if(!parts[key])throw Error('Undefined mesh: '+key)
    let g=new Mesh(0);parts[key](g)
    if(g.stack.length)throw Error('Unbalanced prop: '+key)
-   this.objects.set(key,buffer(this.gl,g.finish()))
+   const data=g.finish()
+   localize(data.buf,moving,true)
+   this.objects.set(key,buffer(this.gl,data))
   }
   return this.objects.get(key)
  }
@@ -364,12 +413,12 @@ export class Renderer{
    view={...view,proj,vp:mat4.multiply(mat(),proj,view.view)}
   }
   this.key=key;this.previousTime=t
-  let lists=sides.map(({g,geo,tex},i)=>{
+  let lists=sides.map(({g,geo,tex,marks},i)=>{
    let actors=animate(g,i,opt).map(a=>[this.instance(a.mesh),flip(a.matrix,i),a])
    let mat=i?rot:identity
    let l=g.lights.filter(l=>!l.sun&&l.specular>0).map(l=>({...l,p:place(l.p,i)})).sort((a,b)=>dist(c,a.p)-dist(c,b.p)).slice(0,8)
    if(opt.lighting?.length)l=[...opt.lighting.map(([p,c,r=.22,specular=.98])=>({p,c,r:[r],specular})),...l].slice(0,8)
-   return {g,geo,tex,actors,mat,i,l}
+   return {g,geo,tex,actors,mat,i,l,marks}
   })
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE)
   gl.depthFunc(gl.LEQUAL)
@@ -456,7 +505,7 @@ export class Renderer{
    gl.uniform4fv(u.waterB,opt.ripple2||[100,100,0,0])
    this.texture(4,pass?this.blank:this.refl.tex)
    const crop=lists.length===2&&abs(c[2])>.42&&!opt.noPortal?aperture(vp,surface.w,surface.h):undefined
-   for(let {g,geo,tex,actors,mat,i,l} of lists){
+   for(let {g,geo,tex,actors,mat,i,l,marks} of lists){
     const limit=i===here.i?undefined:crop
     if(limit===null){
      if(!pass)stats.total+=geo.model.select(level).faces
@@ -500,9 +549,11 @@ export class Renderer{
     gl.uniform1i(u.spheres,shadows.length)
     if(shadows.length)gl.uniform4fv(u.occluder,shadows.flatMap(([,m,o])=>[...pt(m,...o.occluder.slice(0,3)),o.occluder[3]]))
     this.texture(3,tex)
+    this.texture(2,marks||this.surfaces[2],true)
     gl.uniform1i(u.dynamic,0);gl.uniform1i(u.kind,0)
     drawSet(geo,mat,u,i,limit?.matrix||vp,!!pass)
     if(!pass)stats.parts+=actors.reduce((sum,[a])=>sum+a.len/3,0)
+    if(actors.length)this.texture(2,this.surfaces[2],true)
     gl.uniform1i(u.dynamic,1)
     for(let [obj,m,o] of actors){
      if(pass&&o.noMirror||o.translucent)continue

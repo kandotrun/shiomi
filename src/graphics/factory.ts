@@ -1,6 +1,7 @@
 // Across the worker boundary we transfer only the already sorted draw plan
 // and a single vertex stream. The CPU-side topology and chart list can die
 // in the worker, independent of the browser's animation thread.
+import { localize, sources } from './pages.ts'
 import { volumes } from '../place/lightfield.ts'
 import { probeCells } from './probecells.ts'
 import { Stage, type SetDesign } from '../place/stage.ts'
@@ -21,6 +22,7 @@ export type Layout = Pick<
   | 'water'
 >
 export type Product = {
+  plates: number[]
   layout: Layout
   vertices: Float32Array<ArrayBuffer>
   support: Plan
@@ -41,6 +43,7 @@ export function prepare(g: Stage, level: Level): Product {
     detail = plan(g, rows, level)
   }
   return {
+    plates: localize(vertices, sources(id)),
     layout: { id, size, lights, hazeLights, screens, glows, actors, points, regions, lines, phases, water },
     vertices,
     candidates,

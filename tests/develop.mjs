@@ -44,7 +44,7 @@ for (let [id, k, goal] of [
   for (let aspect of [4 / 3, 1.6, 16 / 9, 21 / 9, 32 / 9]) {
     let { cam, o } = inspect({ ...lens, aspect }, 1 / 60)
     assert(cam.vp.every(Number.isFinite))
-    assert.deepEqual(o.printLight, [k === 0 ? P.redCart : P.lastPier, 0, 0, 1])
+    assert.deepEqual(o.printLight, [k, 0, 0, 1])
   }
 }
 let front = ['firstBath', 'secondBath', 'thirdBath']
