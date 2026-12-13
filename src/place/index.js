@@ -27,7 +27,11 @@ import {balanceScale} from './scale.js'
 import {familyRoom} from './tatami.ts'
 import {inkTest,paperTrace} from './proof.ts'
 import {petition} from './receipt.ts'
+import {floodRoom} from './reservoir.ts'
+import {chart} from './chart.ts'
 export const sets={
+ chart:{build:chart,macro:true,density:871,width:2048,reflections:false,amb:[.101,.077,.069],fog:[.082,.06,.038,.013]},
+ intake:{build:floodRoom,precise:true,density:16,width:2560,sea:true,water:-1.971,route:{kill:-2.414},headroom:12.346,amb:[.024,.034,.051],fog:[.042,.067,.085,.0254],spill:[.36,.51,.618]},
  petition:{build:petition,macro:true,density:638,width:2048,reflections:false,amb:[.046,.04,.035],fog:[.071,.052,.03,.023]},
  inkTest:{build:inkTest,macro:true,density:1163,width:1536,reflections:false,amb:[.082,.057,.05],fog:[.092,.044,.03,.011]},
  paperTrace:{build:paperTrace,macro:true,density:991,width:1536,reflections:false,amb:[.106,.082,.071],fog:[.087,.041,.03,.011]},

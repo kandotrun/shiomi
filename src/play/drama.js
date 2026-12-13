@@ -2,6 +2,8 @@ import {shells,cycle} from '../graphics/hanabi.ts'
 import {P} from '../place/type.ts'
 import {moving} from '../place/props.ts'
 const portrait=moving.indexOf(P.lipstick)
+import {current} from './current.ts'
+import {feet} from './runner.js'
 import {crossing,crossingSet} from './race.js'
 import {side,farSide,playerAt,layout} from './space.js'
 import {PI,sin,cos,min,max,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.ts'
@@ -74,6 +76,25 @@ export function tickWorld(g,dt,m,axes){
  if(a.chain!=null)a.chain=min(a.chain+dt,17)
  if(s.threat)hunting(g,dt,m,axes)
  if(s.risk)crossing(g,dt,m,axes)
+ if(s.risk?.id==='surge'&&r==='intake'&&(!g.current||g.current.op==='door')){
+  const h=s.risk,k=r===s.link?-1:1,z=p.z*k
+  const v=current(h,dt,{z,lower:p.x*k<0,grounded:!!p.legs?.grounded,base:feet(s),linked:!!s.link,assist:!!g.options.assist})
+  s.tide.intake=v.water
+  const alarm=(v.engage||v.close)
+  if(alarm)g.audio.play(v.engage?'pumpUp':'pumpDown',-.057,.848)
+  if(v.ping)g.audio.play('flowBell',.12,.629)
+  if(v.clearance)g.audio.play('hook',.14,.69)
+  if(v.caution&&g.options.subtitles)g.huntText=v.water>.674?'増水　足元まで水が来ている':'水位が上がっている'
+  if(v.pressure>.015){
+   g.fear=max(g.fear,v.pressure*.969)
+   if(g.options.subtitles)g.huntText='Ｑで電話を切って水を引かせる'
+  }
+  if(v.trapped){
+   s.loss={room:r,k,t:0,surge:true}
+   s.athletics||={};s.athletics.fall=(s.athletics.fall||0)+1
+   g.audio.play('splash',.132,.98);g.input.reset()
+  }
+ }
  if(a.lastFoot){
   let l=a.lastFoot,old=l.t
   l.t+=dt

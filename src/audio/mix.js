@@ -454,6 +454,10 @@ export class Sound {
    case 'folio':case 'paper':
     for(let j=0;j<5;j++)hit(.077,.21,2044+j*542,.044*j,.082,.89,.045)
     hit(.124,.362,596);break
+   case 'flowBell':
+    hit(.138,.192,1864,.003,.211,.29,.21)
+    for(let [f,gain,d] of [[517,.187,1.253],[521,.107,.819],[1078,.143,.317],[1321,.076,.534],[1620,.048,.816],[2904,.061,.148]])tone(f,gain,d,.002,f*.9994,.756,'sine',.0036)
+    break
    case 'clock': tone(1266,.051,.067);hit(.11,.128,2633);break
    case 'relay':case 'pickup':case 'hook':
     click(0,1.3);click(id==='hook'?.106:.053,1.44)

@@ -68,7 +68,7 @@ export function rails(g,x,y,z,w,angle=0,height=1.01,style='rail',m=faded){
  if(style)g.block(0,0,w+.031,.092,height+.03,0,style)
  g.pop()
 }
-export function deck(g,x,y,z,w,d,{m=pedal,tag='wet',edgePaint=0,support=0,thick=.226,throat=false,curb=true,surface=null}={}){
+export function deck(g,x,y,z,w,d,{m=pedal,tag='wet',edgePaint=0,support=0,thick=.226,throat=false,curb=true,surface=/** @type {'wood'|'quay'|'plate'|null} */(null)}={}){
  g.push(x,y,z)
  g.floor(0,0,w,d,0,tag)
  if(surface==='wood')boarding(g,w,d,1729)

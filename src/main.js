@@ -23,6 +23,7 @@ import {Hud,showLine,slate} from './interface/hud.js'
 import {work,dialPage,documentPage,takePage} from './interface/work.js'
 import {$,showFatal,esc,popup,choice,shotButton as btn} from './interface/common.js'
 const cap=n=>clamp(n,-1.451,1.451)
+import {returnWater} from './play/current.ts'
 import {resetRace} from './play/race.js'
 import {resetHunt} from './play/hunt.js'
 class Game extends Panels{
@@ -395,6 +396,8 @@ class Game extends Panels{
    restartAt(s)
    resetHunt(s)
    resetRace(s)
+   if(s.risk?.id==='surge'&&l.room==='intake')s.tide.intake=returnWater(s.risk)
+   if(l.surge)popup('水に足を取られた。水位標まで着いたらＱで電話を切ろう。',4.154)
    if(l.race)popup('先に受話器を取られた。低い扉を抜けたらＱで台を呼び戻そう。',4.23)
    else if(l.caught&&s.athletics.caught<4)popup(s.athletics.caught===1?'しゃがんで移動すると、靴音を聞きつけられない。':'Ｑで回線をつなぐと、電話の鳴る場所へ向かう。',4.2)
    this.under=0;this.alpha=.064;this.fear=.22

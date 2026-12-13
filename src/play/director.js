@@ -84,7 +84,7 @@ export function automatic(s){
   const head=p.legs?p.legs.base+(p.child?1.023:1.574):p.y
   if(Math.abs(head-y)<(dy||2.5)&&Math.hypot(p.x*k-x,p.z*k-z)<=r){
    // Conversation must not push a runner over the edge when they let go of the controls.
-   if(p.legs){p.legs.vx=p.legs.vz=p.legs.slide=0}
+   if(p.legs&&!j.passing){p.legs.vx=p.legs.vz=p.legs.slide=0}
    return respond(s,id,target.split('.')[1])
   }
  }

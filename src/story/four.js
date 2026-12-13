@@ -344,6 +344,7 @@ const evenings=[
   V('waterSide','s','水の来たほうから見て。あの晩のこと、自分で話したいの。','s','低い声で、静かに。'),
   K('intake'),I('takePromise','海水取入口　五二','午前二時十六分。船が西と東のあいだにいた、最後の一分間。')
  ]),
+ J('twoGone','twelveLetters','summer.kphone','取水口にかける','海水取入口に電話をかける','レジの奥、写真立ての横の黒電話。|調整水槽の五二番へ。',[H(),Call('intake','海水取入口'),D('intake'),Next(5)]),
  E('outOfStock','shopGirl','summer.sodaIce','氷の箱に触る',[C('みかん、売り切れ。','iceAnswer'),L('冷たくない。中に何も入ってないんだ。')]),
  E('twoPlaces','inWest','summer.plates','食卓を見る',[L('茶碗は二つ。どっちにも、おんなじ花が描いてある。'),C('すずちゃんは右利き。ここも、うちと反対。')]),
  E('stoveOut','inWest','summer.dish','鍋のふたを取る',[C('じゃがいもが煮くずれて、汁をぜんぶ吸ってる。','pot'),L('一番底に、煮たまご。きょうはお祝いだ。')]),

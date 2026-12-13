@@ -57,5 +57,7 @@ export const moving: number[] = [
   P.summerDot,
   P.woodenHen,
   P.petition,
-  P.returnSeal
+  P.returnSeal,
+  P.responseBell,
+  P.firstResponse
 ]

@@ -187,3 +187,25 @@ export const compare={job:'myOwnVoice',cap:50,prep(s){
  ['press','[data-command="key"][data-index="4"]'],['wait',.52],['press','[data-command="key"][data-index="4"]'],['wait',.669],['press','[data-command="key"][data-index="4"]'],['wait',.676],
  ['press','[data-command="key"][data-index="5"]'],['wait',3.206],['press','[data-command="submit"]'],['wait',20.833]
 ]}
+
+export const flood={job:'ringLevel',check:1,room:'intake',cap:52,prep(s){
+ s.redial='summer'
+ Object.assign(s.player,{x:5.647,z:2.113,yaw:.813,pitch:.049})
+},seq:[
+ ['wait',.598],['aim',.846,4.889,1.246,.812],['wait',.41],['use','releaseCatch'],['stand',.16],['check','ringLevel'],
+ ['aim',1.341,5.647,.876,14.567],['go','z',5.233,1,{slow:true}],['wait',.33],['look',.718,Math.PI,-.247],['wait',.37],
+ ['q'],['wait',1.33],['check','ringLevel'],['go','z',6.211,1],['jump'],['go','z',12.216,1],['jump'],['go','z',16.978,1],['wait',.367],['check','byCrest'],
+ ['aim',1.313,1.216,.379,24.141],['wait',1.046],['aim',1.13,5.647,-.393,22.673],['wait',1.283],
+ ['q'],['wait',2.849],
+ ['look',.888,Math.PI,-.149],['go','z',19.192,1],['jump'],['go','z',24.78,1],['jump'],['go','z',29.667,1],['jump'],['go','z',32.166,1],['jump'],['go','z',42.917,1],['jump'],['go','z',46.623,1],['wait',.548],
+ ['aim',.914,6.02,4.081,49.328],['go','z',47.408,1,{slow:true}],['wait',.638],['use','reference'],['wait',12.281],['skip'],['stand',.68],['check','parentClock']
+]}
+
+export const chart={job:'readLevel',room:'intake',cap:30,check:5,prep(s){
+ s.redial='summer'
+ Object.assign(s.player,{x:3.401,z:47.02,yaw:Math.PI,pitch:-.18})
+},seq:[
+ ['aim',.8,3.411,3.404,48.709],['wait',.6],['use','strip'],['wait',2.026],
+ ...[0,0,3,3,3,5].flatMap(k=>[['press','[data-command="key"][data-index="'+k+'"]'],['wait',1.314]]),
+ ['wait',.553],['press','[data-command="submit"]'],['wait',7.91]
+]}

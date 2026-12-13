@@ -252,3 +252,11 @@
 .shiftKeys{gap:1.411em;top:90.5%}
 .shiftKeys span{min-width:7em;text-align:center}
 
+
+.work-chart .chartFeed{position:absolute;inset:35.8% 14.9% 35.8%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;grid-auto-flow:column;align-content:space-between;justify-content:space-between}
+.work-chart .chartFeed button{justify-self:start;min-width:3.1em;padding:.63em .35em}
+.work-chart .chartFeed button:nth-child(n+3){justify-self:end}
+.loupe.work-chart .holdMenu{bottom:4.3%;gap:1.46em}
+.loupe.work-chart button.nail{background:#130e0cee;color:#f6dfb8;border-block-end:1px solid #ab865d9c;white-space:nowrap}
+.loupe.work-chart .holdMenu .nail{min-width:7em;padding:.42em .84em}
+.loupe.work-chart button.nail:is([aria-pressed=true],:hover,:focus-visible){color:#fff6df;background:#7b280fff;border-block-end-color:#ffe5c3}

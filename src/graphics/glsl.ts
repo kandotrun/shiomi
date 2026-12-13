@@ -88,6 +88,25 @@ void main(){
   s.z+=delay*.079*cos(phase*.92+y*3.112);
   p=model*vec4(s,1.);
  }
+ if(params.w>31.97&&params.w<32.03){
+  // A standing wave between three bell mouths. The free surface travels with
+  // the gauge, but the reflected room stays still as the front passes.
+  vec2 q=position.xz;
+  float t=fxTime.x;
+  float z=q.y<19.0715?12.497:q.y<32.4615?25.646:39.277;
+  vec2 r=q-vec2(0.,z);
+  float d=length(r);
+  vec2 outward=r/max(.001,d);
+  float fall=1.-smoothstep(2.91,6.331,d);
+  float phase=d*6.731+t*4.963+.171*sin(4.11*q.x+t);
+  float v1=dot(q,vec2(1.743,1.244))+t*2.17;
+  float v2=dot(q,vec2(-1.146,2.861))-t*2.654;
+  float v3=dot(q,vec2(-2.721,4.331))+t*3.126;
+  float h=.036*sin(v1)+.025*sin(v2)+.011*sin(v3)+.063*sin(phase)*fall;
+  vec2 slope=.036*cos(v1)*vec2(1.743,1.244)+.025*cos(v2)*vec2(-1.146,2.861)+.011*cos(v3)*vec2(-2.721,4.331)+.424*cos(phase)*outward*fall;
+  p.y+=h;
+  normal=normalize(vec3(-slope.x,1.,-slope.y));
+ }
  gl_Position=vp*p;
  P=p.xyz;
  mat3 rot=mat3(model);
@@ -702,10 +721,11 @@ void main(){
   rough=mix(.36,.104,pool);
   metal=mix(metal,.029,pool);
  }
+ bool reservoir=mode==32;
  bool storm=mode==12;
  vec4 swellHeight=vec4(0.),swellShape=vec4(0.);
  bool floorWet=mode==1&&!pier;
- if(storm){
+ if(storm||reservoir){
   if(reflecting==1)discard;
   mode=6;
  }
@@ -731,6 +751,7 @@ void main(){
   puddle=mode==6?1.:sea==1?smoothstep(.24,.535,f):.254;
   if(mode==5)puddle=.595+.251*f;
   n=normalize(mix(n,vec3(wave.x*.066,1.,wave.y*.101),mode==5?.832:sea==1||mode==6?.9:.471));
+  if(reservoir)n=normalize(n+raw-vec3(.0,1.,.0));
   rough=mix(rough,.141,puddle);
   c*=1.-puddle*.43;
   if(storm){
@@ -912,6 +933,31 @@ void main(){
   vec3 highlight=vec3(.533,.719,.793)*pow(sat(dot(reflect(-v,n),normalize(vec3(.87,.27,.171)*vec3(handed,1.,handed)))),57.);
   light+=highlight*.128*up;
   light=mix(light,milk*(.696+.293*openness)+light*.17,white);
+ }
+ if(reservoir){
+  vec2 m=P.xz*handed;
+  float z=m.y<19.0715?12.497:m.y<32.4615?25.646:39.277;
+  vec2 local=m-vec2(0.,z);
+  float d=length(local);
+  float rim=2.247+.35*smoothstep(-.61,.74,tideY);
+  float spill=1.-smoothstep(rim+.06,rim+2.441,d);
+  vec2 outward=local/max(.001,d);
+  vec2 vel=outward*.426+vec2(outward.y,-outward.x)*.149;
+  vec2 advect=m+vel*mod(time,2.);
+  vec2 advect2=m+vel*(mod(time+1.,2.)-1.);
+  float f=abs(fract(time*.5)*2.-1.);
+  float cells=mix(fbm(advect*6.72),fbm(advect2*6.72),f);
+  float bubble=mix(noise(advect*48.),noise(advect2*48.),f);
+  float tracer=cos(d*12.+time*4.823+cells*4.071)+.27*sin(m.x*7.739-time);
+  float belt=1.-smoothstep(.0,.611,abs(d-rim-.26));
+  float phase=smoothstep(.0,.321,P.y-tideY+.137);
+  float foam=smoothstep(.36,.88,cells*.783+tracer*.156+.316*phase+.261*belt);
+  float grains=mix(.66,.633+.344*bubble,1.-smoothstep(.002,.032,footprint));
+  float bubbles=smoothstep(.747,.936,bubble)*.523;
+  float whites=spill*grains*sat(foam+.236*belt+bubbles);
+  vec3 pigment=vec3(.462,.673,.724)*(.473+sat(.22+.817*n.y))*(.683+.534*phase);
+  light+=vec3(.0017,.022,.034)*(.628+spill);
+  light=mix(light,pigment*fadeLight,whites);
  }
  if(pier&&wetPass==1&&P.y<.33){
   vec4 roof=wetVP*vec4(P,1.);

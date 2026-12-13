@@ -76,6 +76,15 @@ a0,35.063 x+-.31 w a0,44 z+42.523 w
 walk('festival',`
 :lanternSent a0,35.51 z-35.61 w a-4.791,35.011 x--4.412 w a-4.771,14 z-33.544 j z-29.497 c dz-28.012 z-20.428 j z-14.521 j z-11.071 w a0,10.843 x+-.401 w a0,1 z-1.613 w
 `,0,6)
+walk('intake',`
+:ringLevel #summer a5.647,5.57 x+5.34 w
+a5.647,18 z+6.221 j z+12.217 j z+17.263 w
+# a5.647,34 z+19.192 j z+24.78 j z+29.667 j z+32.166 j z+42.917 j z+45.793 w
+:readLevel a-5.847,46.889 x--5.017 w
+:releasedWater a-5.67,20 z-44.685 j z-40.009 c dz-38.186 z-37.053 j z-31.448 w
+#summer a-5.648,17 z-29.521 j z-23.141 j z-17.651 w
+# a-5.65,5 z-16.329 j z-9.977 j z-5.657 w
+`,9)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){
