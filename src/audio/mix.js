@@ -1,3 +1,4 @@
+import {drops,refunds} from '../play/change.ts'
 import {levels,referenceLevel} from '../play/subtract.ts'
 import {bumps,bellAt,stride,cutGap} from "../play/proof.ts"
 import {TAU,PI,sin,cos,rand,clamp,mix,dist,hypot,min,max,dot,sub,norm} from '../core/math.ts'
@@ -431,6 +432,17 @@ export class Sound {
     hit(.211,.181,1013);hit(.166,.446,1637,.041,.611,.416)
     for(let v of [531,821,1381,1458,2257,4661])tone(v,.088*1100/v,2.38,0,v*.999,1.783)
     break
+   case 'returnSix40':{
+    hit(.108,.397,754,.054,.284,1.37,.07);click(.374,.486)
+    for(const index of refunds){
+      const t=drops[index],f=[3608,3356,3109,3772,0,3697,3308][index]
+      hit(.044,.187,796,t-.155,.397,.788)
+      hit(.206,.063,1576,t,.229,1.34);hit(.13,.054,2276,t+.063,.177,.839)
+      tone(f,.047,.357,t,f*.998,.382);tone(f*1.645,.017,.24,t+.007,f*1.642,.413)
+      tone(f*.601,.019,.107,t+.073,f*.581,.344)
+    }
+    break
+   }
    case 'returnDish':case 'returnPalm':{
     const dish=id==='returnDish',pitch=1+.109*pan
     hit(.063,.089,729,0,.159,1.32,.017);hit(.045,.102,2188,.029,.194,1.13,.038)

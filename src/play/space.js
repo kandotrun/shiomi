@@ -74,6 +74,10 @@ export function visible(g,eye,p,slack=.19){
  }
  return true
 }
+export function insideView(eye,t){
+ const view=t.view
+ return !view||view.centre.every((n,i)=>Math.abs(n-eye[i])<=view.radius[i])
+}
 export function adjustStep(s,g,a){
  if(a.id==='step'&&s.flags.placed&&g.points.placed)return null
  if(a.id==='onstep'&&!s.flags.placed)return null
@@ -88,7 +92,7 @@ export function findTargets(s,eye,dir,allowed,touch=false,all=false){
  const a=rot(eye,i),aim=rot(dir,i),candidates=[]
  for(let original of g.things){
   let t=adjustStep(s,g,original)
-  if(!t)continue
+  if(!t||!insideView(a,t))continue
   let what=allowed(g.id,t.id)
   if(!what)continue
   let D=dist(t.p,a),v=norm(sub(t.p,a)),f=dot(v,aim)

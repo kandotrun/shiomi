@@ -423,6 +423,8 @@ export function terminal40(g: Stage) {
   piles(g)
   basin(g)
   mainHall(g)
+  g.inspect('line40', [2.442, 5.371, 32.427], [0.723, 0.399, 0.894])
+  g.lesson(3.951, 32.348, 5.09, 4.712, 'ランプの下、取っ手の側に回って調べる。', 'lastSail40 !leave40', ground + ceiling)
 }
 function mainHall(g: Stage) {
   outside(g)

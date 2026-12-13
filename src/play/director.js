@@ -249,6 +249,7 @@ export function pump(s,events=()=>{}){
     if(e.id==='sail')s.ambient.boat=0
     if(e.id==='pageDesks')s.ambient.paging=0
     if(e.id==='bellOpen40')s.ambient.bellOpen40=s.time
+    if(e.id==='change40')s.ambient.change40=s.time
     if(e.id==='clockOut40')s.ambient.clockOut40=s.time
     if(e.id==='pullSash40')s.ambient.pullSash40=s.time
     if(e.id==='pull02')s.ambient.ripTime=.0

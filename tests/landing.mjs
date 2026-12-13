@@ -123,3 +123,43 @@ for (const assist of [true, false]) {
   }
 }
 console.log(checks, 'ferry calls, four outcomes at thirteen rates and', frames, 'rail grips and clearances checked')
+
+// The payment counter and the roof chute share all seven meshes.
+// The formerly bandaged coin must never be counted as a refund.
+import { drops, refunds, fallingCoin, returnsX } from '../src/play/change.ts'
+import { plaster, coins } from '../src/play/fare.ts'
+import { layout, insideView } from '../src/play/space.js'
+import { runStory } from './narrative.mjs'
+a.equal(refunds.length, 6)
+a(!refunds.includes(plaster))
+a.deepEqual(
+  coins.filter((i) => Number.isFinite(drops[i])),
+  refunds
+)
+for (let i of coins) {
+  a(!fallingCoin(i, -1))
+  const v = fallingCoin(i, 12)
+  if (i === plaster) {
+    a(!v)
+    continue
+  }
+  a(v && v.z + 0.01175 < 0.097 && v.y >= 0 && v.y < 0.001)
+  near(v.x, returnsX(i))
+  for (let n = -50; n < 160; n++) {
+    const c = fallingCoin(i, drops[i] + n / 240)
+    if (c) {
+      a(Object.values(c).every(Number.isFinite))
+      a(c.y >= 0 && c.z - 0.01175 > 0)
+    }
+  }
+}
+const hood = layout('waiting').things.find((item) => item.id === 'line40')
+a(insideView([2.796, 5.394, 32.654], hood))
+a(!insideView([4.98, 5.394, 32.06], hood))
+a(!insideView([2.796, 1.821, 32.654], hood))
+for (let mode of [0, 1, 2]) {
+  const { s } = runStory({ mode, resave: true, unready: true, until: (s) => s.flags.leave40 })
+  a(s.flags.bellUp40 && s.flags.stamped40 && s.flags.returned40 && s.flags[mode === 1 ? 'friends40' : 'thanks40'])
+  a(s.items.some((it) => it.id === 'through40'))
+}
+console.log('Three saved watches, six refunds and the empty fifth pocket checked')

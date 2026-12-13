@@ -465,3 +465,17 @@ const changeOfWatch=[['q'],['wait',3.819],['aim',1.221,4.044,4.891,31.739],['wai
 export const lastSail40={job:'lastSail40',room:'waiting',check:4,cap:59,seq:[...rooftopLine,...changeOfWatch]}
 export const notYours40={...lastSail40,seq:[...rooftopLine,['wait',9.987],['wait',10.5],['skip'],['stand',.58],['check','stillOn40']]}
 export const wet40={...lastSail40,seq:[...rooftopLine.slice(0,4),['wait',12.959],['wait',7.761],['skip'],['stand',.62],['check','underPier40']]}
+const stampTrip40=[
+ ['aim',1.216,3.954,5.379,32.024],['wait',.311],['step',.663],['wait',.308],['aim',.769,3.716,5.057,32.181],
+ ['go','x',2.66,1,{slow:true}],['wait',.361],['aim',.693,3.585,5.05,32.272],['wait',.834],
+ ['use','line40'],['wait',38.283],['skip'],['stand',.95],['check','watchOff40'],['aim',.622,3.572,4.983,32.253],
+ ['wait',.489],['use','line40'],['wait',4.681],['press','[data-do="answer"][data-index="1"]'],
+ ['wait',15.799],['skip'],['wait',30.569],['skip'],['stand',1.503],['check','leave40'],['check','friends40']
+]
+export const clockOut40={job:'watchOff40',room:'waiting',check:6,mode:2,cap:119,seq:stampTrip40}
+export const early40={...lastSail40,seq:[...rooftopLine.slice(0,4),['wait',2.53],['q'],['wait',8.813],['skip'],['stand',.482],['check','earlyExit40'],['check','lastSail40']]}
+export const open40={job:'latch40',room:'waiting',check:4,cap:78,seq:[
+ ['aim',.77,.217,1.759,32.281],['go','x',1.012,-1],['wait',.251],['aim',.444,-1.778,1.497,32.942],
+ ['go','x',-.711,-1,{slow:true}],['wait',.341],['aim',.408,-1.694,1.487,32.961],
+ ['use','sash40'],['wait',16.417],['skip'],['wait',23.8],['skip'],['stand',1.34],['check','liftSash40'],['check','latch40']
+]}

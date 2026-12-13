@@ -1,4 +1,4 @@
-import {layout,visible,walkAt,gridOf,canStand,playerAt,hit} from '../src/play/space.js'
+import {layout,insideView,visible,walkAt,gridOf,canStand,playerAt,hit} from '../src/play/space.js'
 import {sets} from '../src/place/index.js'
 import {min,max,abs,dist,round,lookAt,sin,cos} from '../src/core/math.ts'
 export function audience(g,a,child=false){
@@ -12,7 +12,7 @@ export function audience(g,a,child=false){
     if(!canStand(g,x,z,.204,false,'traverse',y+.035,y<1.15,ceiling))continue
     let l=walkAt(g,x,z,ceiling)
     let p=[x,l.y+y,z]
-    if(dist(p,a.p)>a.reach||!visible(g,p,a.p,a.r*.98+.109))continue
+    if(!insideView(p,a)||dist(p,a.p)>a.reach||!visible(g,p,a.p,a.r*.98+.109))continue
     let b=lookAt(p,a.p)
     if(abs(b[1])>1.434)continue
     n++

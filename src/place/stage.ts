@@ -66,7 +66,7 @@ export type Block = {
 export type Lamp = { p: V3; c: V3; r: V3; specular: number; sun: number }
 export type Beam = { a: V3; b: V3; w: number; h: number; c: V3; ripple: number; until: string }
 export type Flare = { p: V3; c: V3; r: number; style: number }
-export type Usable = { id: string; p: V3; r: number; reach: number; flags: number }
+export type Usable = { id: string; p: V3; r: number; reach: number; flags: number; view?: { centre: V3; radius: V3 } }
 export type Safe = { p: V3; target: V3; r: number; name: string }
 export type Coaching = { p: V3; w: number; d: number; hint: string; test: string; floorY?: number }
 export type Piece = { id: string; mesh: string; matrix: Float32Array; p: V3 }
@@ -239,6 +239,14 @@ export class Stage extends Mesh {
   item(id: string, x: number, y: number, z: number, r = 0.2, reach = 1.9, flags = 0) {
     this.things.push({ id, p: this.at(x, y, z), r, reach, flags })
     return this.pin(id, x, y, z)
+  }
+  // Small mechanisms have just one inspection side. Aiming through the
+  // back of their enclosure would hide the moving parts during the closeup.
+  inspect(id: string, centre: V3, radius: V3) {
+    const thing = this.things.find((q) => q.id === id)
+    if (!thing) throw new Error('Unplaced inspection ' + id)
+    thing.view = { centre, radius }
+    return this
   }
   // A layer may also remove a route (a lifted bridge or a closed fire door).
   phase(

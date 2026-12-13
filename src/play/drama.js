@@ -305,6 +305,7 @@ export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
  if(s.room==='waiting'||s.link==='waiting'){
   desk.bellOpen40=f.bellUp40?s.time-(a.bellOpen40??s.time-4):-1
+  desk.change40=f.returned40?s.time-(a.change40??s.time-6):-1
   desk.clock40=f.stamped40?s.time-(a.clockOut40??s.time-4):-1
   desk.westSash=f.liftSash40?smooth(.0,1.285,s.time-(a.pullSash40??s.time-2)):0
   const q=g.trial

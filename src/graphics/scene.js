@@ -1,3 +1,4 @@
+import {fallingCoin} from '../play/change.ts'
 import {runMill} from '../place/return03.ts'
 import {mat4,mat,pose,pt,PI,TAU,half,sin,cos,rand,abs,smooth,clamp,max,min,X,Y,Z,zero} from '../core/math.ts'
 import {boardingParts,boardingMotion} from '../place/boarding.js'
@@ -87,6 +88,15 @@ export function animate(g,i,opt){
  if(g.def.macro){exchangeMoney(g,obj,opt);mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  if(g.id==='archive')runMill(obj,opt.returnOffset||0)
  for(let {id,mesh,matrix:m} of g.actors){
+  if(mesh==='pennyDrawer40'||id.startsWith('refund40')){
+    const cur=opt.change40??(opt.flags?.returned40?6:-1)
+    if(mesh==='pennyDrawer40')obj(mesh,offset(m,[0,0,.113*(smooth(.039,.423,cur)-1)]))
+    else{
+      const coin=fallingCoin(Number(id.at(-1)),cur)
+      if(coin)obj(mesh,offset(m,[coin.x,coin.y,coin.z],coin.yaw,coin.tilt,0))
+    }
+    continue
+  }
   if(mesh==='hood40'){
    const ago=opt.bellOpen40??(opt.flags?.bellUp40?4:-1)
    const tilt=smooth(.09,1.15,ago)

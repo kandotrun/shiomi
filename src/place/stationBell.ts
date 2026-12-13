@@ -1,6 +1,7 @@
 import { type Mesh, type Path, M, lamp } from '../graphics/mesh.ts'
 import { PI, TAU, half, rand, X, Y, sin, cos, max } from '../core/math.ts'
 import { type Stage, ivory, brass, chrome, gun, zinc, coal, rubber, red, copper } from './stage.ts'
+import { refunds, returnsX } from '../play/change.ts'
 import { receiver } from './objects.js'
 import { P } from './type.ts'
 
@@ -113,6 +114,23 @@ function star(g: Mesh) {
   g.ball(0.0, 0, 0.0, 0.007, 0.007, 0.008, brass, 14, 8)
 }
 export const stationParts = {
+  pennyDrawer40: (g: Mesh) => {
+    g.push().detail(81)
+    g.box(0, -0.022, -0.046, 0.314, 0.032, 0.326, shell, 0.004)
+    g.box(0, -0.003, -0.051, 0.298, 0.006, 0.317, rubber, 0.002)
+    for (let i = 0; i < 8; i++) {
+      const x = (i - 3.5) * 0.0346
+      g.box(x, 0.003, -0.013, 0.005, 0.012, 0.229, brass, 0.0021)
+    }
+    for (let k of [-1, 1]) {
+      g.box(k * 0.144, 0.002, -0.046, 0.017, 0.037, 0.299, enamel, 0.005)
+      g.box(0.132 * k, -0.009, 0.112, 0.041, 0.053, 0.019, brass, 0.004)
+      screw(g, 0.132 * k, -0.009, 0.121, 0.81)
+    }
+    g.box(0, -0.006, 0.104, 0.32, 0.054, 0.014, enamel, 0.004)
+    g.box(0, 0.019, 0.105, 0.314, 0.005, 0.021, brass, 0.002)
+    g.pop()
+  },
   hood40: hood,
   clockOut40: stamp,
   star40: (g: Mesh) => {
@@ -134,6 +152,20 @@ export const stationParts = {
 }
 // Local +Z faces the inboard corner where the keeper stands to call.
 export function switchBox(g: Stage) {
+  g.push(-1.211, -0.251, 0.477, half).detail(76)
+  g.box(0, 0.017, -0.007, 0.431, 0.216, 0.035, enamel, 0.009)
+  g.box(0, 0.026, 0.013, 0.383, 0.168, 0.012, gun, 0.005)
+  g.box(0, -0.007, 0.022, 0.334, 0.067, 0.009, coal, 0.002)
+  for (let i = 0; i < 7; i++) {
+    const x = returnsX(i)
+    g.box(x, 0.079, 0.026, 0.031, 0.014, 0.01, brass, 0.003)
+    g.box(x, 0.081, 0.032, 0.027, 0.006, 0.005, coal, 0.001)
+  }
+  g.actor('pennyDrawer40', 'pennyDrawer40', 0, 0, 0.036)
+  for (const i of refunds) g.actor('refund40' + i, 'yen40' + i, 0, 0, 0.036)
+  g.pin('change40', 0, 0.012, 0.111)
+  for (const i of [-1, 1]) for (const j of [-1, 1]) screw(g, i * 0.179, 0.018 + j * 0.064, 0.021)
+  g.pop()
   g.push(-1.814, 0.0, 0.749, 2.074).detail(64)
   for (let side of [-1, 1]) {
     const x = side * 0.314
