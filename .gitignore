@@ -28,9 +28,14 @@ __pycache__/
 notes/
 art/prompts.md
 art/threshold-study.png
-assets/sounds/lines/
-assets/sounds/reel-*-cast.mp3
-assets/sounds/index-*.mp3
+# Ship only the rendered game mixes. Source takes and casting data stay local.
+assets/sounds/lines/*
+!assets/sounds/lines/*.mp3
+assets/sounds/*.json
+*.flac
+*.aiff
+*.m4a
+*.aif
 tools/actor.py
 tools/cut.sh
 tools/eleven.py
@@ -38,4 +43,3 @@ tools/get-tts.sh
 tools/record.sh
 tools/diction.json
 tools/flight.ass
-
