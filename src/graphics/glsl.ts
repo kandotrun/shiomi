@@ -24,7 +24,7 @@ uniform int refine;
 uniform mat4 model,vp;
 uniform vec2 atlas;
 uniform vec3 fxTime;
-uniform float openDoor;
+uniform float openDoor,stir;
 out vec3 P,N;
 out vec2 U,T;
 flat out vec3 color;
@@ -126,6 +126,35 @@ void main(){
   vec3 pulse=vec3(-.38,.0,1.);
   p.xyz+=mat3(model)*(pulse*f+vec3(.0,f*f*.46,0.));
   normal=normalize(normal+vec3(.0,.157*drop*gust*cos(a+drop),.014*gust)*dot(normal,pulse));
+ }
+ if(params.w>44.97&&params.w<45.03){
+  // Transverse wave on the cotton yarn. Fixed endpoints on both cups.
+  float x=p.x/.316; float t=fxTime.x-4.0381;
+  float node=max(0.,1.-x*x);
+  float bump=sin(48.364*t)*sin(13.478*t-10.3*x);
+  float twine=.0003*bump+.00216*bump*stir;
+  p.xyz+=node*vec3(0.,twine+.018*stir,twine*.532);
+ }
+ if(params.w>45.97&&params.w<46.03){
+  // Resolve shallow ripples around the submerged ear cups. Differentiate
+  // the height and its envelope together so the first ring catches the lamp.
+  float t=fxTime.x-4.0381;
+  vec2 q=p.xz;
+  float a=dot(q,vec2(15.81,6.77))-t*2.47,b=dot(q,vec2(-9.61,23.21))+t*3.181;
+  float h=.0016*sin(a)+.0012*sin(b);
+  vec2 slope=.0016*cos(a)*vec2(15.81,6.77)+.0012*cos(b)*vec2(-9.61,23.21);
+  for(int i=0;i<6;i++){
+   vec2 r=q-(i==0?vec2(-.132,1.16):i==1?vec2(.107,1.248):vec2(.332,1.308));
+   float d=length(r);
+   float elapsed=t-(i==0?43.451:i==1?48.824:i==2?51.543:i==3?53.96:i==4?54.478:54.94);
+   float front=d-.352*elapsed;
+   float k=(i==0?.0083:.0041)*smoothstep(.0,.047,elapsed)*exp(-front*front*103.-d*3.91);
+   float phase=123.*front;
+   h+=k*sin(phase);
+   slope+=k*(123.*cos(phase)-(206.*front+3.91)*sin(phase))*r/max(.001,d);
+  }
+  p.y+=h;
+  normal=normalize(vec3(-slope.x,1.,-slope.y));
  }
  if(params.w>31.97&&params.w<32.03){
   // A standing wave between three bell mouths. The free surface travels with
@@ -915,11 +944,12 @@ void main(){
   rough=mix(.36,.104,pool);
   metal=mix(metal,.029,pool);
  }
+ bool counter=mode==46;
  bool reservoir=mode==32;
  bool storm=mode==12;
  vec4 swellHeight=vec4(0.),swellShape=vec4(0.);
  bool floorWet=mode==1&&!pier;
- if(storm||reservoir){
+ if(storm||reservoir||counter){
   if(reflecting==1)discard;
   mode=6;
  }
@@ -945,7 +975,7 @@ void main(){
   puddle=mode==6?1.:sea==1?smoothstep(.24,.535,f):.254;
   if(mode==5)puddle=.595+.251*f;
   n=normalize(mix(n,vec3(wave.x*.066,1.,wave.y*.101),mode==5?.832:sea==1||mode==6?.9:.471));
-  if(reservoir)n=normalize(n+raw-vec3(.0,1.,.0));
+  if(reservoir||counter)n=normalize(n+raw-vec3(.0,1.,.0));
   rough=mix(rough,.141,puddle);
   c*=1.-puddle*.43;
   if(storm){
@@ -1111,6 +1141,13 @@ void main(){
    uv=mix(uv,pos,valid.x*valid.y);
   }
   vec3 refl=texture(mirror,clamp(uv,0.,1.)).rgb;
+  if(counter){
+   vec2 width=vec2(.0024,.0031)+.0057*abs(n.xz);
+   vec3 side=.25*(texture(mirror,uv+width).rgb+texture(mirror,uv-width).rgb+
+                    texture(mirror,uv+vec2(width.x,-width.y)).rgb+texture(mirror,uv-vec2(width.x,-width.y)).rgb);
+   refl=mix(refl,side,.63);
+   refl/=1.+.523*refl;
+  }
   float shine=sq(1.-nv);
   reflectAmount=( .201+.715*shine)*(.16+.83*puddle);
   if(mode==5)reflectAmount=sea==1?.015:.039+.19*shine;
@@ -1221,6 +1258,33 @@ void main(){
   light+=c*K.z*lampFalloff*(1.-.192*rib*(1.-smoothstep(.01,.027,pixelUV))+.17*thread)
         *vec3(1.13,.817+.283*lampFalloff,.612+.221*lampFalloff);
  } else light+=c*K.z;
+ if(mode==47){
+  vec3 r=reflect(-v,n);
+  float rim=pow(1.-sat(dot(n,v)),2.133);
+  float key=pow(sat(dot(r,normalize(vec3(.412,.156,-.681)))),12.);
+  float back=pow(sat(dot(r,normalize(vec3(-.167,.791,.61)))),17.);
+  light=light*.514+vec3(.084,.133,.178)*(.531+rim*2.17)+vec3(.521,.813,1.)*key*1.927+vec3(1.,.728,.356)*back*.683;
+ }
+ if(mode==43){
+  vec2 q=U-vec2(1.75,0.);
+  float time=fxTime.x-4.0381;
+  float cotton=noise(q*54.)*.106+noise(q*242.)*.021;
+  float pulse=.011*sin(time*4.731)+.007*sin(time*9.041);
+  float pending=smoothstep(24.47,31.531,time);
+  float dad=mix(2.321,.566,pending)-.201*smoothstep(30.,35.,time);
+  vec2 rel=q-vec2(dad,1.434+.041*sin(.791*time)+pulse-.167*pending-.172*smoothstep(34.31,36.276,time));
+  float d=length(rel*vec2(1.,.808))-.18;
+  d=min(d,length((rel-vec2(-.027,.092))*vec2(.85,1.54))-.166);
+  d=min(d,length((rel-vec2(-.157,-.033))*vec2(1.,1.71))-.053);
+  d=min(d,length((rel-vec2(.075,-.238))*vec2(1.,.483))-.107);
+  d=min(d,length((rel-vec2(.17,-.672))*vec2(1.,.553))-.383);
+  d=min(d,digitContact(rel,vec2(-.042,-.39),vec2(-.322,-.631),.093));
+  float shadow=1.-smoothstep(-.081,.154,d);
+  float close=.221+.318*exp(-dot(q-vec2(.369,.724),q-vec2(.369,.724)));
+  float barLight=1.-smoothstep(.011,.21,abs(q.x-1.33+.192*smoothstep(29.,31.,time)));
+  float lamp=close*(1.+.18*barLight)*(.936+cotton+pulse)*(1.-.946*shadow);
+  light=vec3(1.,.583,.261)*lamp+.041*light;
+ }
  if(mode==42){
    vec3 rice=paperRoom(color,U-vec2(.8195,1.511),time,pixelUV);
    light=rice+light*.186;
@@ -1346,7 +1410,10 @@ void main(){
   light=mix(volume,light+c*path*(.32+ray*.618+.733*caustic),dye);
  }
  if(kind==3)light=light*vec3(.52,.81,.96)+vec3(.05,.087,.12);
- outColor=vec4(min(vec3(29.),max(light,vec3(.0))),1.);
+ // Centimetres deep at the change counter. Keep the coin edges, ink and
+ // telephone visible under a thin film, even when planar reflection is off.
+ float opacity=counter?.235+.513*pow(1.-nv,2.)+.184*smoothstep(.04,.127,tideY):1.;
+ outColor=vec4(min(vec3(29.),max(light,vec3(.0))),opacity);
 }`
 export const fullVS = `#version 300 es
 out vec2 t;

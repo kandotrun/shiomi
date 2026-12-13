@@ -63,3 +63,26 @@ for (let j = 0; j < 449; j++) {
   }
 }
 console.log('Synchronized impressions, stable wrist, aligned silhouette')
+
+// A clue has to stay above the water until the last frame on which it can
+// be read. The same water enters the earpiece only on the recorded reply.
+for (const hz of [24, 30, 59.94, 120]) {
+  let submerged = false
+  for (let i = Math.ceil(42.75 * hz); i / hz < 60.87; i++) {
+    const shot = movieShot('once', i / hz)
+    const water = shot.extra.find(v => v.mesh === 'tears')
+    assert.equal(shot.surface, shot.water.waitingRoom)
+    assert.equal(shot.surface, water.p[1])
+    assert.ok(water.flags.translucent && water.flags.noMirror)
+    assert.ok(shot.y > shot.surface + 0.02)
+    if (i / hz < 49.369) assert.ok(shot.surface < -0.001)
+    if (shot.surface > 0.105) submerged = true
+  }
+  assert.ok(submerged)
+}
+for (const [start,key] of reels.once.lines){
+  if (!/^(oneLie|promiseLoop|nagiOrderTwo)/.test(key)) continue
+  const frame=movieWords('once',start+.05)
+  assert.ok(frame.length>=2 && frame!==key && frame!==movieWords('once',start+.05,false))
+}
+console.log('The seven calls and the mouth of the receiver stay in sync with the tide')

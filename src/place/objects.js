@@ -4,22 +4,23 @@ import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,f
 import {bolt,archPath,panel,bulb,dial} from './fittings.js'
 import {P} from './type.ts'
 const japan=M(1,0x231d17,.35,.23,.07)
-export function receiver(g,b=bakelite){
+export function receiver(g,b=bakelite,hero=false){
+ const edges=hero?114:28
  // Carved ear and mouth pieces on a slightly bowed, flared Bakelite grip.
- g.grid(32,18,.29,.102,b,(u,v)=>{
+ g.grid(hero?80:32,hero?85:18,.29,.102,b,(u,v)=>{
   let q=2*u-1,t=TAU*v,r=.018+.016*q*q*q*q
   return [.135*q,.006-.042*q*q+r*.89*cos(t),r*1.04*sin(t),.63*q*cos(t),cos(t),sin(t)]
  })
  for(let j of [-1,1]){
   g.push(.126*j,-.035,0,0,0,-j*.247)
-  g.ball(0,.002,0,.042,.031,.043,b,26,12)
-  g.lathe(0,0,0,[[.043,-.043,0,-1],[.048,-.041,.76,-.66],[.049,-.038,1,0],[.049,-.03,1,0],[.047,-.027,1,.4],[.044,-.025,.68,.4],[.039,.01,1,.25],[.031,.021,.4,.6]],b,28)
-  g.ring(0,-.027,0,.045,.0012,gun,26,5)
-  g.disc(0,-.043,0,.043,b,26,-1)
-  g.ring(0,-.043,0,.042,.0018,b,26,6)
+  g.ball(0,.002,0,.042,.031,.043,b,hero?94:26,hero?47:12)
+  g.lathe(0,0,0,[[.043,-.043,0,-1],[.048,-.041,.76,-.66],[.049,-.038,1,0],[.049,-.03,1,0],[.047,-.027,1,.4],[.044,-.025,.68,.4],[.039,.01,1,.25],[.031,.021,.4,.6]],b,edges)
+  g.ring(0,-.027,0,.045,.0012,gun,edges,hero?11:5)
+  g.disc(0,-.043,0,.043,b,edges,-1)
+  g.ring(0,-.043,0,.042,.0018,b,edges,hero?16:6)
   for(let k=0;k<(j===1?20:12);k++){
    let R=k<12?.021:.011,a=k*TAU/(k<12?12:8)
-   g.disc(R*sin(a),-.0434,R*cos(a),.0027,solid(0x010102),7,-1)
+   g.disc(R*sin(a),-.0434,R*cos(a),.0027,solid(0x010102),hero?32:7,-1)
   }
   g.pop()
  }
@@ -39,7 +40,7 @@ function cord(g,path,turns,r=.009,wire=.0033){
  g.push().detail(12).tube(A,wire,coal,6).pop()
 }
 /** @param {boolean|null} active null for a detached receiver */
-export function phone(g,active=true,loose=true,macro=false,colour=bakelite){
+export function phone(g,active=true,loose=true,macro=false,colour=bakelite,face=P.dial){
  g.push().detail(macro?392:91)
  let b=colour
  g.box(0,.017,0,.23,.027,.231,rubber,.011,2)
@@ -80,7 +81,7 @@ export function phone(g,active=true,loose=true,macro=false,colour=bakelite){
   g.pop()
  }
  g.cyl(0,.022,0,.041,.007,gun,36,.001)
- g.disc(0,.0257,0,.037,decal(P.dial),42,1,true)
+ g.disc(0,.0257,0,.037,decal(face),macro?123:42,1,true)
  g.ring(0,.026,0,.037,.0018,chrome,44)
  g.push(.062,.026,.047,-.6).box(0,0,0,.011,.015,.043,chrome,.002).pop()
  }else{
@@ -88,7 +89,7 @@ export function phone(g,active=true,loose=true,macro=false,colour=bakelite){
   g.ring(0,.0214,0,.0749,.0017,brass,84,9)
   g.cyl(0,.023,0,.039,.009,bakelite,80,.002)
   g.ring(0,.028,0,.038,.00191,brass,75,8)
-  g.disc(0,.0281,0,.0365,decal(P.memoDial,.369,.157),73,1,true)
+  g.disc(0,.0281,0,.0365,decal(face===P.dial?P.memoDial:face,.369,.157),73,1,true)
   g.push(.053,.029,.051,-.398).box(0,.003,0,.013,.009,.043,chrome,.003,3)
   g.box(0,-.003,.017,.012,.016,.018,brass,.0016)
   g.cyl(0,.0079,.013,.003,.0021,gun,14).pop()

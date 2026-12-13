@@ -503,7 +503,7 @@ export class Renderer{
    gl.uniform3fv(u.cameraDir,camDir);gl.uniform3fv(u.flashColor,beamColor)
    gl.uniform1i(u.useShadow,shadow&&!pass?1:0)
    if(shadow)gl.uniformMatrix4fv(u.shadowVP,false,lightCam.vp)
-   gl.uniform1f(u.cutPlane,pass===2?line+.019:line-.036)
+   gl.uniform1f(u.cutPlane,pass===2?line+.019:line-(opt.mirrorLip??.036))
    gl.uniform1f(u.openDoor,sideB?(opt.open??1):0)
    gl.uniform1f(u.stir,opt.stir??0)
    gl.uniform4fv(u.waterA,opt.ripple||[100,100,0,0])

@@ -220,3 +220,5 @@ import {birdFilm} from './bird.js'
 birdFilm(reel,prop,pulse,blackout)
 import {atTheShop} from './twins.js'
 atTheShop(reel,prop,pulse,blackout)
+import {onePromise} from './thread.js'
+onePromise(reel,prop,pulse,blackout)

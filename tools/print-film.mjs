@@ -1,9 +1,7 @@
 // Deterministic contact proof, then 24 fps full raster with a variable shutter.
 import {movieShot,movieWords,reels} from '../src/cinema/film.js'
 import {chromium} from 'playwright'
-import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
-import sharp from 'sharp'
 const key=process.argv[2]||'eye',film=reels[key]
 const width=+process.env.W||1440,height=width*.75,fps=+process.env.FPS||24,frames=Math.round(fps*film.duration)
 let out='.work/film/'+key+'-'+width+'/'
@@ -24,30 +22,52 @@ try{
   const t=(j+.5)/fps
   if(!process.env.FORCE&&fs.existsSync(file))continue
   // Supersample the fastest camera motion. Avoid any history across edits.
-  let n=key==='eye'&&t>=32.333&&t<=36.761?3:1
   let v=movieShot(key,t)
-  if(v.alpha===0){
-   await sharp({create:{width,height,channels:3,background:'black'}}).jpeg().toFile(file)
-   continue
-  }
-  let batch=[]
-  for(let k=0;k<n;k++){
+  const fast=key==='eye'&&t>=32.333&&t<=36.761||key==='once'&&((t>16.75&&t<20.73)||(t>26.65&&t<30.99)||(t>53.911&&t<56.1))
+  const n=fast&&fps>=20?3:1
+  let samples=[]
+  if(v.alpha!==0) for(let k=0;k<n;k++){
    let d=movieShot(key,t+((k+.5)/n-.5)*.572/fps)
    if(d.cutIndex!==v.cutIndex)d=v
-   let keep=d.cutIndex===lastCut
-   let p=await page.evaluate(d=>window.shot(d),{...d,temporal:n===1&&keep})
+   samples.push({...d,temporal:n===1&&d.cutIndex===lastCut})
    lastCut=d.cutIndex
-   if(p.error)throw Error('GL at '+j+' code '+p.error)
-   batch.push(Buffer.from(p.data,'base64'))
   }
-  if(n===1)fs.writeFileSync(file,batch[0])
-  else{
-   let data=await Promise.all(batch.map(x=>sharp(x).raw().toBuffer()))
-   for(let k=0;k<data[0].length;k++)data[0][k]=Math.round(Math.sqrt(data.reduce((y,q)=>y+q[k]*q[k],0)/n))
-   await sharp(data[0],{raw:{width,height,channels:3}}).jpeg({quality:96}).toFile(file)
-  }
+  const encoded=await page.evaluate(async ({width,height,samples})=>{
+   if(samples.length===1){
+    const p=await window.shot(samples[0])
+    if(p.error)throw Error('GL error '+p.error)
+    return p.data
+   }
+   // Use one transfer per completed exposure. Decode and average in linear
+   // light in the browser so the remote rig needs no native image library.
+   const canvas=document.createElement('canvas')
+   canvas.width=width;canvas.height=height
+   const ctx=canvas.getContext('2d',{willReadFrequently:true,alpha:false})
+   if(samples.length){
+    const light=Float32Array.from({length:256},(_,i)=>i<11?i/3294.6:Math.pow((i/255+.055)/1.055,2.4))
+    const code=Uint8ClampedArray.from({length:65536},(_,i)=>{
+     let x=i/65535
+     return (x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)*255
+    })
+    const accum=new Float32Array(4*width*height)
+    let pixels
+    for(const d of samples){
+     const p=await window.shot(d)
+     if(p.error)throw Error('GL error '+p.error)
+     const im=new Image()
+     im.src='data:image/jpeg;base64,'+p.data
+     await im.decode()
+     ctx.drawImage(im,0,0)
+     pixels=ctx.getImageData(0,0,width,height)
+     for(let j=0;j<accum.length;j++)accum[j]+=light[pixels.data[j]]
+    }
+    for(let j=0;j<accum.length;j++)pixels.data[j]=code[Math.round(65535*accum[j]/samples.length)]
+    ctx.putImageData(pixels,0,0)
+   }
+   return canvas.toDataURL('image/jpeg',.966).split(',')[1]
+  },{width,height,samples})
+  fs.writeFileSync(file,Buffer.from(encoded,'base64'))
   count++
   if(j%24===0)console.log(j,frames,Math.round((Date.now()-start)/count),'ms/frame')
  }
 }finally{await bv.close()}
-
