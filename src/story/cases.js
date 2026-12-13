@@ -1,7 +1,9 @@
 // Every puzzle is authored. Facts can be inspected again; the final hint is deliberately explicit.
 import {unbalanced,weights} from '../play/load.ts'
+import {pond} from '../play/fishing.ts'
 import {enlarge} from '../play/exposure.ts'
 export const games={
+ oneDay:pond,
  printRabbit:enlarge(0),
  printLadder:enlarge(3),
  counterpoise:{

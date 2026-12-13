@@ -1,3 +1,4 @@
+import {fishPond,evening} from './festival.ts'
 import {lightbox,photoShop} from './photograph.ts'
 import {makeSet} from './stage.ts'
 import {night} from './night.js'
@@ -24,6 +25,8 @@ import {hoistTower} from './gantry.js'
 import {balanceScale} from './scale.js'
 import {familyRoom} from './tatami.ts'
 export const sets={
+ fishPond:{build:fishPond,macro:true,width:1536,density:941,reflections:false,amb:[.127,.091,.083],fog:[.143,.097,.071,.016]},
+ festival:{build:evening,outdoor:true,precise:true,density:15,width:2560,sky:[-1.17,.991,-2.001,1],water:-1.987,route:{kill:-2.253},headroom:16,amb:[.022,.026,.047],fog:[.026,.043,.073,.031],spill:[.397,.227,.072]},
  clinic:{build:photoShop,precise:true,density:43,width:2560,water:-100,route:{kill:-1.79},headroom:3.91,amb:[.009,.01,.016],fog:[.019,.015,.017,.027],spill:[.583,.278,.186]},
  lightbox:{build:lightbox,macro:true,width:1536,density:1492,reflections:false,amb:[.088,.067,.053],fog:[.083,.027,.018,.016]},
  tatami:{build:familyRoom,precise:true,density:68,width:2560,water:-100,route:{kill:-1.891},headroom:2.867,amb:[.024,.03,.042],fog:[.047,.039,.037,.0272],spill:[.722,.422,.146]},

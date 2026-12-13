@@ -1,3 +1,4 @@
+import {cycle,shells,sparks,flareVS,flareFS} from './hanabi.ts'
 import {aperture} from './aperture.ts'
 import {drawPartition,uploadStage} from './refinement.ts'
 import {mat4,mat,pose,dir,pt,lookDir,lookAt,add,sub,dot,norm,mad,mul,PI,abs,min,max,floor,round,clamp,hypot,dist,zero,X,Y,Z,TAU,sin,cos} from '../core/math.ts'
@@ -321,8 +322,9 @@ export class Renderer{
   const gl=this.gl,t=gl.TEXTURE_2D
   // Submit the first wave field before the CPU starts on the pier geometry.
   // Do not put shader compilation or texture allocation on the first jump.
-  if(id==='harbor'&&!this.seaField){
-   this.prepareSea().advance(-1)
+  if(id==='festival')this.hanabi??=shaderProgram(gl,flareVS,flareFS)
+  if((id==='harbor'||id==='festival')&&!this.seaField){
+   this.prepareSea().advance(-1,id==='festival')
    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
    gl.flush()
   }
@@ -462,9 +464,10 @@ export class Renderer{
   const horizon=here.g.def.sky?here:lists.find(z=>z.g.def.sky)
   const weather=horizon?.g.def
   const flash=opt.flare||0
-  const shore=lists.find(({g})=>g.id==='harbor')
+  const shore=lists.find(({g})=>g.id==='harbor'||g.id==='festival')
+  const fair=shore?.g.id==='festival'
   if(shore){
-   const {move,normal}=this.prepareSea().advance(t)
+   const {move,normal}=this.prepareSea().advance(t,!!fair)
    this.texture(8,move);this.texture(9,normal)
   }else{
    this.texture(8,this.blank);this.texture(9,this.blank)
@@ -473,7 +476,7 @@ export class Renderer{
   this.texture(11,this.heights,true)
   this.surfaces.forEach((a,i)=>this.texture(i,a,true))
   const wet=shore&&Q===0&&c[1]>.061&&here===shore
-  const wetLine=shore?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
+  const wetLine=shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
   const mirror=wet?mat4.multiply(mat(),view.vp,pose([0,2*wetLine,0],0,0,0,[1,-1,1])):null
   if(wet&&!this.quay)this.quay=target(gl,max(4,round(this.main.w*.59)),max(4,round(this.main.h*.59)),this.hdr,true)
   // target() binds its depth texture on the active unit. Bind the shadow
@@ -513,7 +516,7 @@ export class Renderer{
     }
     if(limit){gl.enable(gl.SCISSOR_TEST);gl.scissor(...limit.rect)}
     let other=lists[1-i]?.g
-    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='harbor'?1:0)
+    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='harbor'?1:g.id==='festival'?.25:0)
     gl.uniform4fv(u.air,g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
     gl.uniform1i(u.lanterns,cones.length)
@@ -582,10 +585,26 @@ export class Renderer{
     gl.uniform1f(a.flash,flash)
     this.texture(6,this.daylight);gl.uniform1i(a.atlas,6)
     gl.drawArrays(gl.TRIANGLES,0,3)
+    if(fair){
+     const h=this.use(this.hanabi,surface,false)
+     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false)
+     gl.uniformMatrix4fv(h.vp,false,vp)
+     gl.uniform1f(h.side,shore.i?-1:1)
+     gl.uniform2f(h.scale,surface.w*.5,surface.h*.5)
+     const clock=opt.fairTime??t
+     for(const [cue,x,y,z,r,color] of shells){
+      const age=(clock+cycle+1.107-cue)%cycle-1.107
+      if(age>2.821)continue
+      gl.uniform3f(h.pivot,x,y,z)
+      gl.uniform3f(h.clock,age,r,color)
+      gl.drawArraysInstanced(gl.TRIANGLES,0,6,age<0?1:sparks)
+     }
+     gl.disable(gl.BLEND);gl.depthMask(true)
+    }
     gl.useProgram(this.scene.prog)
    }
   }
-  if(shore&&Q<2){
+  if(shore&&!fair&&Q<2){
    gl.bindVertexArray(null);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false)
    let u=this.use(this.salt,this.main,false)
    gl.uniformMatrix4fv(u.vp,false,view.vp)

@@ -227,3 +227,9 @@
 .loupe .photoDial .nail{border-block-end:1px solid #ab865d9c;font:500 1.024em/1.6 var(--goth);padding:.46em .69em;background:#090603bd;white-space:nowrap;letter-spacing:normal}
 .loupe .photoDial .nail:is(:hover,:focus-visible){background:#713320;color:#fff;box-shadow:0 0 .73em #f0a6666e}
 @media(max-aspect-ratio:3/2){.loupe .photoDial .nail{font-size:.892em}.loupe .photoDial span{top:138%}}
+
+.loupe .castLine{display:flex;align-items:center;justify-content:center;gap:1.316%;position:absolute;top:88%;width:100%;left:0;white-space:nowrap;font:500 .817em/1.54 var(--goth)}
+.loupe .castLine .nail{background:#0b0b0add;border-block-end:1px solid #c39964bf;color:#ffdfaa;padding:.427em .871em;letter-spacing:normal}
+.loupe .castLine .nail:is(:focus-visible,:hover){background:#882813;color:white}
+@media(max-aspect-ratio:3/2){.loupe .castLine .nail{padding:.38em .529em}}
+

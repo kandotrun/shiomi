@@ -639,7 +639,7 @@ void main(){
   float pool=smoothstep(.329,.611,moss-(c.x-.23)*.371+.073*noise(grain*47.21));
   pool=mix(pool,.3,1.-smoothstep(.776,.973,raw.y));
   rainCoat=.217+.779*pool;
-  vec2 ripple=low==0?rainRings(grain,time,footprint):vec2(0.);
+  vec2 ripple=low==0&&fxTime.z>.5?rainRings(grain,time,footprint):vec2(0.);
   float sheet=.49+.47*pool;
   vec2 d=P.xz-waterA.xy,tail=P.xz-waterB.xy;
   vec2 feet=d/max(.01,length(d))*footRipple(length(d),waterA)+tail/max(.01,length(tail))*footRipple(length(tail),waterB);
@@ -882,6 +882,14 @@ void main(){
  if(mode==21){
   float band=pow(sat(dot(reflect(-v,n),normalize(vec3(.0,-1.,.0)))),17.);
   light+=vec3(.745,.681,.589)*(.137+band*.61)*fadeLight;
+ } else if(mode==28){
+  // A tiny tungsten filament lights the inside of each ribbed lantern.
+  float y=abs(st.y-.49);
+  float rib=sin(st.y*157.07963);
+  float thread=(noise(st*vec2(108.,166.))-.5)*(1.-smoothstep(.002,.019,pixelUV));
+  float lampFalloff=.247+.98*exp(-13.6*y*y);
+  light+=c*K.z*lampFalloff*(1.-.192*rib*(1.-smoothstep(.01,.027,pixelUV))+.17*thread)
+        *vec3(1.13,.817+.283*lampFalloff,.612+.221*lampFalloff);
  } else light+=c*K.z;
  float fog=1.-exp(-D*air.a);
  vec3 haze=air.rgb;

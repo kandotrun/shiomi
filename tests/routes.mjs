@@ -67,6 +67,15 @@ a5.03,12 z+11.197 j z+17.073 j z+28.731 j z+31.548 w
 :winchRaised a-5.03,32.06 x-3.538 j x--.773 j x--4.51 w
 a-5.03,14 z-26.026 j z-14.18 j z-7.923 w
 `,8,1)
+walk('festival',`
+#clinic a4.78,24 z+11.596 j z+17.816 j z+21.393 j z+25.986 w
+a-5.72,26.342 x-4.127 j x--4.513 w
+a-4.78,34.885 z+27.398 c dz+29.022 z+30.081 j z+34.598 w
+a0,35.063 x+-.31 w a0,44 z+42.523 w
+`,6,1)
+walk('festival',`
+:lanternSent a0,35.51 z-35.61 w a-4.791,35.011 x--4.412 w a-4.771,14 z-33.544 j z-29.497 c dz-28.012 z-20.428 j z-14.521 j z-11.071 w a0,10.843 x+-.401 w a0,1 z-1.613 w
+`,0,6)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

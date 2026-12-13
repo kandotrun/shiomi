@@ -106,9 +106,9 @@ export const ink = M(0, 0x26282b, 0.36, 0.37, 0.34),
 export const glass = M(1, 0x405152, 0.84, 0.16, 0.74)
 export class Stage extends Mesh {
   lines: import('../play/line.ts').FallLine[] = []
-  lineset(id: string, at: V3, dir: number, length = 5.48, rest = -0.351, end = 0.417, width = 0.691) {
-    this.lines.push({ id, at, dir, length, rest, end, width })
-    this.actor(id, 'hanger', ...at)
+  lineset(id: string, at: V3, dir: number, length = 5.48, rest = -0.351, end = 0.417, width = 0.691, across = false) {
+    this.lines.push({ id, at, dir, length, rest, end, width, across })
+    this.actor(id, 'hanger', ...at, across ? Math.PI / 2 : 0)
   }
   screens: import('../graphics/screens.ts').Screen[] = []
   screen(axis: 0 | 1 | 2, x: number, y: number, z: number, w: number, h: number) {

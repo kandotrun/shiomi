@@ -1,3 +1,4 @@
+import {shells,cycle} from '../graphics/hanabi.ts'
 import {P} from '../place/type.ts'
 import {moving} from '../place/props.ts'
 const portrait=moving.indexOf(P.lipstick)
@@ -11,6 +12,40 @@ export function tickWorld(g,dt,m,axes){
  if(g.trial?.kind==='nightLine'){
   let q=g.trial
   if(q.t>q.lock-2.188)g.fear=max(g.fear,.652)
+ }
+ if(r==='festival'){
+  const t=a.fairTime=(a.fairTime??0)+dt
+  if(!s.link&&a.fairLive)g.audio.play('shutFair')
+  a.fairLive=!!s.link
+  const lane=playerAt(s,r===s.link?1:0)
+  if(f.firstBoat&&!f.lanternSent&&lane[2]>18){
+   if(s.link){
+    const old=a.behind||0
+    a.behind=old+dt
+    if(Math.floor(old/.782)<Math.floor(a.behind/.782)){
+     const pan=Math.sin(a.behind*.827)*.32
+     g.audio.play(Math.floor(a.behind/.782)%2?'soleL':'soleR',pan,(g.current?.op==='say'?.18:.433)*smooth(18,26,lane[2]))
+    }
+   }else if(a.behind>0){
+    f.quietWalk=true
+    a.behind=0
+    g.audio.play('drip',-.7,.831)
+   }
+  }
+  if(f.lanternSent)a.faceClock=(a.faceClock??0)+dt
+  const k=r===s.link?-1:1
+  const distant=g.current?.op==='say'?.38:1
+  for(const [cue,x,y,z,d,color] of shells){
+   const dx=k*x-p.x,dz=k*z-p.z,distance=Math.hypot(dx,dz,y-p.y)
+   const audible=cue+.064+distance/336
+   const crossed=(v)=>Math.floor((t-v)/cycle)>Math.floor((t-dt-v)/cycle)
+   const pan=clamp((dx*cos(p.yaw)-dz*sin(p.yaw))/distance,-.91,.91)
+   if(crossed(audible))g.audio.play('hanabi'+(color%2),pan,distant*Math.min(.929,d*2.63/distance))
+   else if(crossed(audible-.904)&&d>7.57)g.audio.play('liftShell',pan,.393*distant)
+  }
+  // The flute and the drums are on the line. Silence them before the crossing.
+  if(s.link&&Math.floor((t-.113)/7.176)>Math.floor((t-dt-.113)/7.176))
+   g.audio.play(f.lanternSent?'fluteFar':'flute',.341,distant*.472)
  }
  if(r==='air'){
   const t=a.angle??.714
@@ -73,6 +108,16 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if([s.room,s.link].includes('festival')){
+  const p=playerAt(s,s.link==='festival'?1:0)
+  if(s.link&&f.firstBoat&&p[2]>33.316&&!f.waterVow&&!f.quietWalk){
+   const t=a.behind||0
+   const x=-4.446,z=29.841
+   desk.divers=[{room:'festival',p:[x,2.394,z],yaw:.299,tilt:-.151,turn:.124*sin(t*.813),nod:-.279,reach:{1:.782},hands:{1:[x+.063,4.009,z+.281]}}]
+   desk.light.festival=.772+.034*cos(4*t)
+  }
+  desk.looking=a.faceClock||0
+ }
  if([s.room,s.link].includes('clinic')){
   if(a.wash){
    const q=a.wash

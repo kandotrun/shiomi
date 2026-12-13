@@ -7,6 +7,7 @@ export type FallLine = {
   id: string
   at: V3
   dir: number
+  across?: boolean
   length: number
   rest: number
   end: number
@@ -43,7 +44,8 @@ type Point = { x: number; y: number; z: number }
 const G = 17.08
 export function barPos(line: FallLine, angle: number, k: number): V3 {
   const { at, length: L, dir } = line
-  return [k * at[0], at[1] - L * cos(angle), k * (at[2] + dir * L * sin(angle))]
+  const d = dir * L * sin(angle)
+  return [k * (at[0] + (line.across ? d : 0)), at[1] - L * cos(angle), k * (at[2] + (line.across ? 0 : d))]
 }
 export function barTilt(line: FallLine, m?: Body): number {
   const ride = m?.ride
@@ -64,10 +66,12 @@ export function tryLine(lines: FallLine[], p: Point, m: Body, k: number, assist:
   for (const line of lines) {
     if (m.released?.id === line.id && m.released.t < 1.84) continue
     const hold = barPos(line, line.rest, k)
-    const ahead = k * line.dir * (hold[2] - p.z),
+    const dx = hold[0] - p.x,
+      dz = hold[2] - p.z
+    const ahead = k * line.dir * (line.across ? dx : dz),
       reach = hold[1] - p.y
-    const velocity = m.vz * k * line.dir
-    if (velocity < (assist ? 0.65 : 1.41) || abs(hold[0] - p.x) > line.width + (assist ? 0.34 : 0)) continue
+    const velocity = (line.across ? m.vx : m.vz) * k * line.dir
+    if (velocity < (assist ? 0.65 : 1.41) || abs(line.across ? dz : dx) > line.width + (assist ? 0.34 : 0)) continue
     if (ahead < -0.245 || ahead > (assist ? 1.015 : 0.713) || reach < -0.45 || reach > (assist ? 1.14 : 0.887)) continue
     const vt = velocity * cos(line.rest) + m.vy * sin(line.rest)
     m.ride = {
@@ -100,15 +104,17 @@ export function advanceLine(p: Point, m: Body, dt: number): boolean {
   const f = smooth(0, 0.154, c.elapsed),
     h = smooth(0, 0.266, c.elapsed)
   const u = clamp((c.angle - line.rest) / (line.end - line.rest))
-  p.x = mix(start[0], c.hold[0], h)
+  const trailing = k * (0.468 - 0.054 * u)
+  p.x = mix(start[0], c.hold[0] - (line.across ? trailing : 0), line.across ? f : h)
   p.y = mix(start[1], c.hold[1] - 0.19 - 0.053 * sin(u * Math.PI), f)
-  p.z = mix(start[2], c.hold[2] - k * (0.468 - 0.054 * u), f)
+  p.z = mix(start[2], c.hold[2] - (line.across ? 0 : trailing), line.across ? h : f)
   m.eye = 1.574
   m.base = p.y - m.eye
   m.airtime = c.elapsed
   m.lean = -0.037 * k * sin(Math.PI * u)
-  m.vz = k * L * c.angularSpeed * cos(c.angle)
-  m.vx = 0
+  const speed = k * L * c.angularSpeed * cos(c.angle)
+  m.vz = line.across ? 0 : speed
+  m.vx = line.across ? speed : 0
   m.vy = L * c.angularSpeed * sin(c.angle)
   if (c.angle < line.end) return false
   m.released = { id: line.id, t: 0, angle: c.angle, speed: c.angularSpeed }

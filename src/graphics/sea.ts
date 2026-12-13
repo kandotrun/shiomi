@@ -88,6 +88,7 @@ export const oceanFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform int fine;
+uniform bool nightQuay;
 uniform float t,dt;
 uniform sampler2D history;
 in vec2 uv;
@@ -96,6 +97,31 @@ layout(location=1) out vec4 shape;
 #define SPRAY 0
 ${harbor}
 // Return distance to the closest obstruction and its outward vector.
+vec3 boxWake(vec2 q,vec2 size){
+ vec2 r=max(abs(q)-size,vec2(0.))*sign(q);
+ float d=length(r);
+ return vec3(d,r/max(.001,d));
+}
+vec3 lanternShore(vec2 p){
+ vec2 q=vec2(abs(p.x),p.y);
+ vec3 m=boxWake(q-vec2(.0,6.0),vec2(6.11,6.023));
+ vec3 h=boxWake(q-vec2(.0,40.445),vec2(6.147,7.336));
+ if(h.x<m.x)m=h;
+ vec2 xy=q-vec2(6.471,26.32);
+ float d=length(xy);
+ if(d-.14<m.x)m=vec3(d-.14,xy/max(.001,d));
+ if(q.y>17.&&q.y<32.){
+  vec2 pts[4]=vec2[4](vec2(4.78,p.x<.0?22.174:20.457),vec2(4.78,24.331),vec2(4.78,27.174),vec2(4.78,29.193));
+  for(int i=0;i<4;i++){
+   vec2 v=q-pts[i];
+   v.x-=sign(v.x)*(i==0?1.242:1.066);
+   float r=length(v);
+   if(r-.137<m.x)m=vec3(r-.137,v/max(.001,r));
+  }
+ }
+ m.y*=sign(p.x);
+ return m;
+}
 vec3 clearance(vec2 p){
  vec3 m=vec3(p.y-10.,0.,1.);
  vec2 q=p-vec2(5.252,19.931);
@@ -115,7 +141,13 @@ vec3 clearance(vec2 p){
 void main(){
  vec2 q=(uv-.5)*width+mid;
  Swell s=surface(q,t);
- vec3 coast=clearance(q+s.move.xz);
+ vec3 coast;
+ if(nightQuay){
+  s.move*=.739;s.velocity*=.739;
+  s.dx=mix(vec3(1,0,0),s.dx,.739);
+  s.dz=mix(vec3(0,0,1),s.dz,.739);
+  coast=lanternShore(q+s.move.xz);
+ }else coast=clearance(q+s.move.xz);
  float nearWall=max(coast.x,0.);
  float bounce=exp(-1.966*nearWall);
  float inward=max(0.,dot(-coast.yz,s.velocity.xz));
@@ -233,6 +265,7 @@ export class Breakwater {
   private front: Field
   private back: Field
   private clock = -Infinity
+  private nightQuay = false
   private readonly gl: GL
   private readonly program: SimulationProgram
   readonly res: number
@@ -251,11 +284,12 @@ export class Breakwater {
       gl.deleteTexture(f.normal)
     }
   }
-  advance(t: number): Field {
-    if (this.clock === t) return this.front
+  advance(t: number, nightQuay = false): Field {
+    if (this.clock === t && nightQuay === this.nightQuay) return this.front
     const gl = this.gl,
       { prog, u } = this.program
-    const dt = t - this.clock
+    const dt = this.nightQuay === nightQuay ? t - this.clock : -1
+    this.nightQuay = nightQuay
     gl.useProgram(prog)
     gl.bindVertexArray(null)
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.back.f)
@@ -264,6 +298,7 @@ export class Breakwater {
     gl.activeTexture(gl.TEXTURE8)
     gl.bindTexture(gl.TEXTURE_2D, this.front.move)
     gl.uniform1i(u.history, 8)
+    gl.uniform1i(u.nightQuay, nightQuay ? 1 : 0)
     gl.uniform1f(u.dt, dt > 0 && dt < 0.21 ? dt : -1)
     gl.uniform1f(u.t, t)
     gl.uniform1i(u.fine, this.res > 480 ? 1 : 0)

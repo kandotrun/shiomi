@@ -143,7 +143,7 @@ export class Lens{
   let current=s.link&&this.open>.03
   let hook={[s.room]:!!current,[s.link]:!!current}
   if(flags.up)hook.home=true
-  let desk={flags,time:t,open:this.open,placed:!!flags.placed,offhook:hook,simmer:!flags.noSteam,lamp:(s.lamp&&flags.adult)?1:0,exposure:.881*o.light,water:wet,light:lights,
+  let desk={flags,time:t,fairTime:a.fairTime,open:this.open,placed:!!flags.placed,offhook:hook,simmer:!flags.noSteam,lamp:(s.lamp&&flags.adult)?1:0,exposure:.881*o.light,water:wet,light:lights,
    ripple:this.wave,ripple2:this.lastWave,feet:a.feet,alpha:g.alpha??1,fear:o.noMotion?fear*.15:fear,
    surface:wet[r],under:g.under||0}
   if(a.boat!==undefined&&!s.items.some(i=>i.id==='ship')&&s.chapter===1){

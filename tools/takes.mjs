@@ -122,3 +122,39 @@ export const enlarge={job:'printed',check:1,cap:84,seq:[
  ['aim',.811,-3.574,.976,9.951],['step',.446],['wait',.377],['use','thirdBath'],['wait',7.332],['press','[data-do="forward"]'],['stand',.572],
  ['check','thirdBath'],['wait',.688],['aim',.691,2.411,1.901,8.308],['step',1.53],['wait',.473],['aim',.841,2.364,1.864,8.321],['wait',1.425],['aim',1.048,2.227,1.602,6.135],['wait',.971]
 ]}
+export const matsuri={job:'acrossFair',check:0,mode:0,cap:53,prep(s){
+ s.player.pitch=.146;s.player.yaw=3.125
+ s.redial='clinic';s.ambient.fairTime=.114
+},seq:[
+ ['wait',.561],['aim',1.761,-1.09,4.872,12.711],['wait',.461],['aim',.89,.0,1.611,10.96],
+ ['go','z',5.666,1,{slow:true}],['aim',1.131,-2.637,1.159,8.5],['wait',.645],['aim',1.294,2.981,1.172,8.52],['wait',.527],
+ ['aim',.998,0,2.179,14.39],['go','z',10.61,1,{slow:true}],['wait',.389],['aim',.888,4.942,1.191,10.962],['go','x',4.382,1],['wait',.237],
+ ['aim',1.23,4.78,1.153,18.374],['wait',.673],['q'],['stand',.771],['wait',.496],
+ ['aim',.633,4.78,.761,16.681],['go','z',11.539,1],['jump'],['go','z',17.746,1],['jump'],['wait',.427],
+ ['aim',.744,4.78,3.877,25.091],['go','z',21.284,1],['jump'],['go','z',25.781,1],['wait',.401],
+ ['aim',.962,-.182,5.423,26.351],['wait',.638],['aim',.592,-4.814,4.538,26.32],['go','x',4.192,-1],['jump'],['wait',.394],
+ ['aim',.845,-4.78,3.718,34.7],['go','z',27.37,1],['go','z',28.977,1,{duck:true,slide:true}],['go','z',30.002,1],['jump'],['go','z',34.515,1],['wait',.447],
+ ['aim',1.49,-.083,7.479,41.53],['wait',.694],['aim',.711,.04,4.158,35.048],['go','x',-.422,1],['wait',.29],['aim',.69,0,6.934,42.537],['go','z',39.852,1],['stand',.48],['check','acrossFair'],['aim',1.55,-4.446,4.095,29.841],['wait',2.689]
+]}
+export const casting={job:'fishPrize',check:0,cap:48,prep(s){
+ Object.assign(s.player,{x:-.171,y:1.574,z:7.464,yaw:1.177,pitch:-.089})
+ s.ambient.fairTime=1.04
+},seq:[
+ ['wait',.456],['aim',1.097,-2.872,1.071,8.529],['go','x',-1.172,-1,{slow:true}],['wait',.654],
+ ['aim',.866,-2.866,1.034,8.513],['wait',.246],['use','tryFish'],['wait',1.461],
+ ['press','.castLine [data-index="4"]'],['wait',1.38],
+ ['press','.castLine [data-index="0"]'],['wait',.64],
+ ['press','.castLine [data-index="2"]'],['wait',.64],
+ ['press','.castLine [data-index="4"]'],['wait',1.38],
+ ['press','.castLine [data-index="1"]'],['wait',.64],
+ ['press','.castLine [data-index="1"]'],['wait',.64],
+ ['press','.castLine [data-index="3"]'],['wait',.64],
+ ['press','.castLine [data-index="3"]'],['wait',.64],
+ ['press','.castLine [data-index="4"]'],['wait',1.38],
+ ['press','.castLine [data-index="0"]'],['wait',.64],
+ ['press','.castLine [data-index="0"]'],['wait',.64],
+ ['press','.castLine [data-index="0"]'],['wait',.64],
+ ['press','.castLine [data-index="2"]'],['wait',.64],
+ ['press','.castLine [data-index="4"]'],['wait',1.38],
+ ['press','[data-command="submit"]'],['wait',18.333]
+]}

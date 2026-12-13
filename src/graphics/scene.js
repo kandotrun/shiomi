@@ -1,5 +1,6 @@
 import {mat4,mat,pose,pt,PI,TAU,half,sin,cos,rand,clamp,max,min,X,Y,Z,zero} from '../core/math.ts'
 import {boardingParts,boardingMotion} from '../place/boarding.js'
+import {pondMotion,pondParts,festivalParts} from '../place/festival.ts'
 import {harborParts} from '../place/harbor.js'
 import {schoolParts} from '../place/school.js'
 import {phaseTravel} from '../play/phase.js'
@@ -28,7 +29,7 @@ import {winchParts,haul} from '../place/gantry.js'
 import {scaleMotion,scaleParts} from '../place/scale.js'
 import {memoryParts} from '../place/tatami.ts'
 import {developMotion,darkroomParts,darkActors} from '../place/photograph.ts'
-export const parts={...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -47,8 +48,22 @@ export function animate(g,i,opt){
   let n=phaseTravel(l.test,opt.flags,open)
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  for(let {id,mesh,matrix:m} of g.actors){
+  if(id==='votive'){
+   const k=Math.max(0,Math.min(1,(opt.looking||0)*.524))
+   const dir=opt.flags?.boatAlone?-1:1
+   const progress=k*k*(3-2*k)
+   obj(mesh,offset(m,[dir*.519*progress+.026*sin(t*.789),.0034*sin(t*2.191),.066*cos(t*.771)],-.346*progress*dir,.032*sin(3.4*t),.029*cos(4*t)))
+   continue
+  }
+  if(id.startsWith('crossMask')||id.startsWith('stall')){
+   const far=id.startsWith('crossMask'),n=Number(id.slice(far?9:5))
+   const k=opt.flags?.lanternSent?Math.max(0,Math.min(1,((opt.looking??4)-n*.063)*1.695)):0
+   const angle=far?(PI+.253*(n-2.43)):-1.284
+   obj(mesh,offset(m,[0,.019*sin(n+2*t)*k,far?.113*(1-2*k):.037*k],angle*k*k*(3-2*k),-.43*k,.326*sin(3*t+4*n)*k))
+   continue
+  }
   if(id==='movingPrint'){
    if(!opt.flags?.printed||opt.flags?.myPostcard)continue
    let row=opt.tray??0

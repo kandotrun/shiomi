@@ -36,6 +36,8 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'pond':
+   return '<div class="castLine">'+['Ａ　左','Ｄ　右','Ｗ　奥','Ｓ　手前','Ｆ　釣る'].map((s,i)=>ctl('key',i,s,'nail')).join('')+'</div>'
   case 'enlarge':{
    const strip=d.options.map((label,i)=>ctl('key',i,'<b>'+d.keys[i]+'</b>','frameKey',0,'style="left:'+(50+17.81*(i-1.5))+'%" aria-pressed="'+(v[0]===i)+'" aria-label="ネガ '+(i+1)+'番"')).join('')
    const wheel=['ピント','露光時間'].map((label,k)=>{
@@ -120,9 +122,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='pond')return ctl('undo',0,'一匹戻す','stencil')+'<span>釣った魚　'+u.values[2]+' ／ 3</span>'
  if(d.type==='enlarge')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>ネガを選ぶ　　１ 〜 ４</span>'
  if(d.type==='balance')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>錘を動かす　　１ 〜 ５</span>'
  if(d.type==='frost')return ctl('key',0,'Ａ　左をぬぐう','stencil')+ctl('key',1,'Ｄ　右をぬぐう','stencil')

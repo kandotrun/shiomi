@@ -473,6 +473,51 @@ export class Sound {
     else{click(.0,.861);one(.027,id==='lowHorn',false)}
     break
    }
+   case 'fishIn': case 'fishOut':{
+    click(.129,.442);hit(.096,.127,883,.173,.587,.426)
+    const out=id==='fishOut'
+    tone(437,.087,.264,.278,out?793:217,.613,'sine',.017)
+    if(out){hit(.088,.183,1381,.529);tone(913,.046,.415,.583,968,.528,'sine',.012)}
+    else hit(.24,.361,582,.409,.381,.932)
+    break
+   }
+   case 'liftShell':
+    tone(638,.073,.663,.03,1281,.691,'sine',.116)
+    tone(671,.024,.739,.076,1171,.643,'triangle',.092)
+    hit(.061,.661,3791,.002,.493,1.3,.174);break
+   case 'hanabi0':case 'hanabi1':{
+    const k=id==='hanabi1'?1.23:1
+    hit(.36,.18,882*k,.0,.747,.623)
+    hit(.57,1.09,127*k,.012,.833,.844,.014)
+    tone(88*k,.221,1.293,.016,37,.577,'sine',.017)
+    for(let j=0;j<8;j++)hit(.076-.004*j,.121,1311+j*272,.074+j*.036+Math.cos(3.96*j)*.011,.728,.911)
+    hit(.177,1.632,211*k,.27,.951,.778,.053)
+    hit(.127,.911,263*k,.598,.839,.468,.056)
+    break
+   }
+   case 'shutFair':
+    if(this.flute)this.level(this.flute,0,.048)
+    this.flute=null
+    break
+   case 'flute':case 'fluteFar':case 'festivalArrival':{
+    if(this.flute)this.level(this.flute,0,.037)
+    this.cup=this.flute=this.bus(1,this.fx)
+    this.cup.connect(this.bus(.38,this.room))
+    const k=id!=='fluteFar'?.972:.748
+    for(let [t,p] of [[0,0],[.426,1],[.667,1],[.88,1],[1.76,0],[2.43,1],[2.658,0],[3.514,0],[4.409,1],[4.861,1],[5.322,0],[6.22,1],[6.668,1]]){
+     hit(.197,.353,p?311:118,t,.582,.696)
+     tone(p?172:113,.189,.244,t+.003,p?111:72,.818,'triangle',.007)
+    }
+    for(let [t,p,l] of [[.029,704,.686],[.691,788,.231],[.899,924,.798],[1.751,789,.354],[2.16,711,.694],[3.581,533,.371],[3.982,705,.727],[4.823,621,.237],[5.309,521,1.183]]){
+     const f=k*p
+     tone(f,.046,l,t,f*.984,.567,'sine',.043)
+     tone(f*1.009,.027,l,t+.007,f*.999,.611,'triangle',.051)
+     tone(f*2.003,.007,l,t+.014,f*2,.639,'sine',.026)
+     hit(.011,l,2.37*f,t,.521,2.41,.021)
+    }
+    this.cup=null
+    break
+   }
    case 'thunder':
     for(let i of [0,.231,.366,.49]){
      hit(.581-i*.42,3.18-i,108+i*143,i,.932,.872,.079)

@@ -138,12 +138,12 @@ export function arms(q,cam){
    }
   }
   if(cam&&m?.ride){
-   const c=m.ride,gz=c.line.dir*c.side
-   const q=pt(cam.view,c.hold[0]-s*gz*.238,c.hold[1]+.026,c.hold[2]-.076*gz)
+   const c=m.ride,d=c.line.dir*c.side,gz=c.line.across?0:d,gx=c.line.across?d:0
+   const q=pt(cam.view,c.hold[0]-s*gz*.238-.076*gx,c.hold[1]+.026,c.hold[2]-.076*gz+s*gx*.238)
    const face=smooth(.071,-.18,q[2])
    const lock=face*smooth(0,.131,c.elapsed)
    px=mix(px,q[0],lock);py=mix(py,q[1],lock);pz=mix(pz,q[2],lock)
-   const a=dir(cam.view,0,.144,gz)
+   const a=dir(cam.view,gx,.144,gz)
    yaw=mix(yaw,atan2(-a[0],-a[2]),lock)
    pitch=mix(pitch,atan2(a[1],Math.hypot(a[0],a[2]))+.053,lock)
    roll=mix(roll,-cam.roll-s*.034,lock)
