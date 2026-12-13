@@ -335,3 +335,14 @@
 .loupe.work-nulling .holdMenu{gap:2em;bottom:4.2%}
 .loupe.work-nulling .holdMenu .stencil{min-width:4.8em;justify-content:center}
 .loupe.work-nulling .needleRead{position:absolute;font:500 .93em/1.4 var(--goth);white-space:pre;bottom:15.14%;left:50%;translate:-50% 0;color:#f3dbaf;letter-spacing:.066em;text-shadow:0 0 5px #090603,1px 1px 2px #050301}
+
+.work-fare .tenYen{position:absolute;width:10%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;font:400 1em/1 var(--goth)}
+.work-fare .tenYen small{position:absolute;inset:100% 0 auto;color:#fff4cf;font:500 .832em/1.21 var(--goth);text-shadow:0 0 .15em #000,0 1px 2px #000}
+.work-fare .tenYen[aria-pressed=true] small{inset:auto 0 87%;color:#2f1811;text-shadow:0 0 .2em #ffedd1,0 0 .1em #ffedd1}
+.blind .work-fare .tenYen[aria-pressed=true] small{color:#ffe0b2;text-shadow:none;bottom:100%}
+.work-fare .tenYen:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px #ffe3a3,inset 0 0 .76em #fdd17688}
+.work-fare .tenYen i{visibility:hidden}
+.blind .work-fare .tenYen{box-shadow:inset 0 0 0 1px #e9b678cf;background:#76402c}
+.blind .work-fare .tenYen i{visibility:visible;font:400 .76em/1 var(--goth)}
+.work-fare .cashRead{position:absolute;top:82.9%;left:50%;translate:-50% 0;white-space:nowrap;font:500 .97em/1.54 var(--goth);color:#fff6e7;text-shadow:0 1px 2px #070500,0 0 .4em #26150b}
+.work-fare .holdMenu{bottom:5.3%;gap:3.1em}

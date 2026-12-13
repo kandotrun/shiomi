@@ -49,10 +49,11 @@ import {towerParts} from '../place/tower.ts'
 import {threadParts} from '../place/thread.ts'
 import {vaultParts} from '../place/vault.ts'
 import {exchangeParts} from '../place/exchange.ts'
+import {tillParts,exchangeMoney} from '../place/fare.ts'
 import {deckParts,mixMotion} from '../place/console03.ts'
 import {trunkParts,trunkMotion} from '../place/trunk.ts'
 import {westRoomParts} from '../place/quay.ts'
-export const parts={...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -83,9 +84,32 @@ export function animate(g,i,opt){
   }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){exchangeMoney(g,obj,opt);mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  if(g.id==='archive')runMill(obj,opt.returnOffset||0)
  for(let {id,mesh,matrix:m} of g.actors){
+  if(mesh==='hood40'){
+   const ago=opt.bellOpen40??(opt.flags?.bellUp40?4:-1)
+   const tilt=smooth(.09,1.15,ago)
+   obj(mesh,offset(m,[0,0,0],-1.944*tilt-.098*Math.sin(tilt*PI)+.038*tilt*Math.sin(14*ago)*Math.exp(-max(0,ago-1)*2.61)))
+   continue
+  }
+  if(mesh==='clockOut40'||mesh==='star40'){
+   const a=opt.clock40??(opt.flags?.stamped40?4:-1)
+   if(mesh==='star40'){
+    if(a>.981)obj(mesh,m)
+   }else{
+    const lift=smooth(.0,.35,a)-smooth(1.672,2.211,a)
+    const move=smooth(.263,.814,a)-smooth(1.406,1.968,a)
+    const press=smooth(.777,.983,a)-smooth(1.163,1.357,a)
+    obj(mesh,offset(m,[.164*move,.144*move,.258*lift-.199*press],move*-half,0,.061*lift))
+   }
+   continue
+  }
+  if(mesh==='mantleWindow40'){
+    const open=opt.westSash??(opt.flags?.liftSash40?1:0)
+    obj(mesh,offset(m,[id==='shutterFar40'?-1.237*open:-2.459*open,0,0]))
+    continue
+  }
   if(mesh==='punchIn03'){
    if(Number(id.slice(-1))<(opt.recordCount??0))obj(mesh,m,{noShadow:true})
    continue
@@ -258,6 +282,13 @@ export function animate(g,i,opt){
  rescueMotion(g,obj,t)
  guestMotion(g,obj,opt)
  coldPane(g,obj,opt)
- for(let part of g.actors)if(part.id.startsWith('glass'))obj(part.mesh,part.matrix,{translucent:true,noShadow:true,noMirror:true})
+ for(let part of g.actors)if(part.id.startsWith('glass')){
+  let m=part.matrix
+  if(part.id==='glassFar40'||part.id==='glassNear40'){
+   m=mat4.clone(m)
+   m[14]+=(part.id==='glassFar40'?1.237:2.459)*(opt.westSash??(opt.flags?.liftSash40?1:0))
+  }
+  obj(part.mesh,m,{translucent:true,noShadow:true,noMirror:true})
+ }
  return a
 }

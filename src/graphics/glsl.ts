@@ -24,7 +24,7 @@ uniform int refine;
 uniform mat4 model,vp;
 uniform vec2 atlas;
 uniform vec3 fxTime;
-uniform float openDoor,stir;
+uniform float openDoor,stir,waveLift;
 out vec3 P,N;
 out vec2 U,T;
 flat out vec3 color;
@@ -75,7 +75,10 @@ void main(){
  vec4 params=p6;
  vec4 p=model*vec4(position,1);
  bool swell=params.w>11.98&&params.w<12.02;
- if(swell)p=model*vec4(position+seaOffset(position.xz),1.);
+ if(swell){
+  p=model*vec4(position+seaOffset(position.xz),1.);
+  p.y+=waveLift;
+ }
  if(params.w>12.97&&params.w<13.03){
   // A local pulse travels down the bell and sweeps the oral arms behind it.
   float phase=fxTime.x*2.172+model[3].x*.483+model[3].z*.271;

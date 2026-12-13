@@ -172,6 +172,10 @@ walk('waiting',`
 # a0,27 z+16.776 j z+21.846 j z+25.463 w
 a5.384,27.891 x+4.931 w.39 a5.433,32.471 z+32.347 w.321
 `,4)
+walk('waiting',`
+:hangUp40 :found40 :sold40 :liftSash40 a-0.16,31.524 x-1.952 w.274 a-3.144,31.46 x--1.201 j w.416
+a-2.929,36.664 z+34.481 w.312 a4.217,34.708 x+1.772 w.223 a4.145,31.872 x+2.854 w.316
+`,6,4)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

@@ -1666,13 +1666,38 @@ function scope90(g: Stage) {
 }
 // An enclosed service lantern. The glowing core alone depends on the
 // line, so the guard wires, lens and bracket stay after hanging up.
-function signalGlass(g: Mesh) {
-  const core = lamp(0xffd78a, 4.87)
-  g.cyl(0, 0, 0, 0.112, 0.206, core, 41, 0.034)
-  g.ball(0, 0, 0, 0.131, 0.097, 0.131, amber, 36, 13)
-  for (let i = 0; i < 7; i++) g.ring(0, 0.027 * (i - 3), 0, 0.126, 0.011, core, 44, 7)
+// Individual pressed-glass ribs with a narrow hot caustic at each
+// shoulder. Aim the dark side up. Even with the bulb off the glass
+// picks up a moving horizon between the brass stays.
+function dioptric(g: Mesh, lit: boolean) {
+  const lens = lit ? lamp(0xff9c39, 2.073) : M(11, 0xa75e26, 0.071, 0.095, 0.416)
+  const lip = lit ? lamp(0xffdb91, 5.92) : M(11, 0xb68855, 0.117, 0.134, 0.314)
+  const shade = lit ? lamp(0x983619, 0.799) : M(11, 0x694221, 0.113, 0.198, 0.416)
+  for (let i = -4; i <= 4; i++) {
+    const y = i * 0.02395,
+      r = 0.12926 - 0.0047 * ((i * i) / 16)
+    g.lathe(
+      0,
+      y,
+      0,
+      [
+        [0.119, -0.012],
+        [r - 0.001, -0.008],
+        [r, -0.003],
+        [r, 0.002],
+        [r - 0.004, 0.009],
+        [0.119, 0.012]
+      ],
+      Math.abs(i) === 4 ? shade : lens,
+      72
+    )
+    g.ring(0, y - 0.0041, 0, r - 0.00243, 0.00285, lip, 68, 7)
+  }
 }
-export function roofBell(g: Stage) {
+function signalGlass(g: Mesh) {
+  dioptric(g, true)
+}
+export function roofBell(g: Stage, terminal = false) {
   g.push(-1.814, 3.948, 0.749).detail(38)
   g.cyl(0.0, 0.277, 0.0, 0.053, 0.686, coldSteel, 35, 0.006)
   g.cyl(0.0, 0.032, 0.0, 0.195, 0.061, verdigris, 43, 0.011)
@@ -1685,8 +1710,10 @@ export function roofBell(g: Stage) {
       [0.078, -0.089],
       [0.153, -0.071],
       [0.161, -0.014],
-      [0.142, 0.013],
-      [0.137, 0.236],
+      [0.136, 0.013],
+      [0.116, 0.023],
+      [0.116, 0.226],
+      [0.135, 0.236],
       [0.162, 0.245],
       [0.162, 0.291],
       [0.147, 0.298],
@@ -1702,7 +1729,14 @@ export function roofBell(g: Stage) {
     let a = (j * TAU) / 8
     g.cyl(0.151 * sin(a), 0.837, 0.151 * cos(a), 0.012, 0.267, gun, 12)
   }
-  g.actor('callSignal', 'signalGlass', 0, 0.859, 0, 0, 0, 0, 1.167)
+  g.push(0, 0.839, 0, 0, 0, 0, [1.091, 1.098, 1.091])
+  dioptric(g, false)
+  g.pop()
+  g.actor('callSignal', 'signalGlass', 0, 0.839, 0, 0, 0, 0, [1.12, 1.098, 1.12])
+  if (terminal) {
+    g.pop()
+    return
+  }
   g.push(0.0, 0.359, 0.049, -0.294, -0.337)
   g.box(0, 0, 0, 0.774, 0.384, 0.064, lead, 0.012)
   g.box(0, 0, 0.035, 0.747, 0.353, 0.031, ironBlue, 0.008)

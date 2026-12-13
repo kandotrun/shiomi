@@ -48,6 +48,9 @@ const p = (v: RoundPile) => 'vec3(' + v.map(f).join(',') + ')'
 export const westSpray = [...wharfPoles, ...apronSpray]
 export const quayUniforms = `
 uniform bool waiting;
+uniform vec4 overwash; // sea level, x, z, immersed radius
+const vec2 waitingCentre=vec2(${f(cutwater.building[0])},${f(cutwater.building[1])});
+const vec2 waitingHull=vec2(${f(cutwater.building[2]/2)},${f(cutwater.building[3]/2)});
 const int hinges=${wharfPoles.length};
 const int wharfJets=${westSpray.length};
 const vec3 fenders[wharfJets]=vec3[wharfJets](${westSpray.map(p).join(',')});
@@ -64,6 +67,20 @@ vec3 terminalDistance(vec2 p){
   if(d-col.z<nearSide.x)nearSide=vec3(d-col.z,v/max(d,.001));
  }
  return nearSide;
+}
+// Once the apron is overtopped the building is the new obstacle. Use
+// distance to the actual wall on *both* sides, with opposing normals.
+vec3 wallWake(vec2 p){
+ vec2 local=p-waitingCentre;
+ vec2 r=abs(local)-waitingHull;
+ float sd=min(max(r.x,r.y),0.)+length(max(r,vec2(0.)));
+ vec2 axis=sign(local)*(r.x>r.y?vec2(1.,.0):vec2(.0,1.));
+ if(r.x>0.&&r.y>0.)axis=sign(local)*normalize(r);
+ vec3 front=vec3(abs(sd),sd<0.?-axis:axis);
+ vec2 d=p-overwash.yz;
+ float w=length(d);
+ if(overwash.w>.004&&w-overwash.w<front.x)front=vec3(w-overwash.w,d/max(.001,w));
+ return front;
 }`
 const [x, z, w, d] = cutwater.building
 const reach = 0.137

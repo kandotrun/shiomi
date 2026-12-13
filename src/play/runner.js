@@ -33,7 +33,7 @@ function blocks(g,x,z,y,h,open,except=null,lip=stepHeight){
  if(!g.route&&z>.411&&(!walkAt(g,x+radius*.922,z)||!walkAt(g,x-radius*.922,z)||!walkAt(g,x,z-radius*.922)||!walkAt(g,x,z+radius*.922)))return true
  let cap=h+y
  for(let b of g.colliders){
-  if(b===except||b.h<=y+(b.type==='climb'?lip:skin)||b.y>=cap||b.type==='hint')continue
+  if(b===except||b.h<=y+(b.type==='climb'||b.type==='stair'?lip:skin)||b.y>=cap||b.type==='hint')continue
   if(hit(b,x,z,radius))return true
  }
  return false
@@ -187,7 +187,7 @@ function step(s,dt,a,open,factor,assist,effects,belt){
    let grip=gripPlan(g,p,m,k,fwdX,fwdZ,open,air,assist)
    if(grip){
     let limits=true
-    for(let b of g.colliders)if(b.type!=='vault'&&b.type!=='climb'&&b.h>m.base+.27&&b.y<m.base+H+.29&&hit(b,k*mix(p.x,grip.tx,.5),k*mix(p.z,grip.tz,.5),.15))limits=false
+    for(let b of g.colliders)if(b.type!=='vault'&&b.type!=='climb'&&!(b.type==='stair'&&b.h<=grip.ty+skin)&&b.h>m.base+.27&&b.y<m.base+H+.29&&hit(b,k*mix(p.x,grip.tx,.5),k*mix(p.z,grip.tz,.5),.15))limits=false
     if(limits){
      m.grip=grip;m.grounded=false;m.coyote=0;m.slide=0
      effects.push({type:grip.kind});a.jump=false

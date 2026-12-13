@@ -431,6 +431,20 @@ export class Sound {
     hit(.211,.181,1013);hit(.166,.446,1637,.041,.611,.416)
     for(let v of [531,821,1381,1458,2257,4661])tone(v,.088*1100/v,2.38,0,v*.999,1.783)
     break
+   case 'returnDish':case 'returnPalm':{
+    const dish=id==='returnDish',pitch=1+.109*pan
+    hit(.063,.089,729,0,.159,1.32,.017);hit(.045,.102,2188,.029,.194,1.13,.038)
+    const end=dish?.216:.168
+    for(const d of [0,.041,.067]){
+     const a=(d===0?1:d===.041?.47:.186)*(dish?1:.29)
+     hit(.199*a,.047,1842,end+d,.217,1.181)
+     tone(3213*pitch,.038*a,.246,end+d,3206*pitch,.231)
+     tone(5216*pitch,.022*a,.127,end+d,5199*pitch,.154)
+     tone(853*pitch,.043*a,.119,end+d,846*pitch,.18)
+    }
+    if(!dish)hit(.133,.103,512,end,.195)
+    break
+   }
    case 'clackHigh':case 'clackLow':
     hit(.23,.113,1063);tone(539,.067,.23,0,271);hit(.279,.122,3617,.091)
     tone(id==='clackHigh'?871:481,.076,.326,.084,id==='clackHigh'?864:478,.51)

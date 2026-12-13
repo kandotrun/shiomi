@@ -1,4 +1,4 @@
-import { quayDistance, quayUniforms } from './quay.ts'
+import { cutwater, quayDistance, quayUniforms } from './quay.ts'
 import { escarpment, gridFrame } from './reef.ts'
 import { windPosts, fairway, surgeAmplitude } from './squall.ts'
 // Sea space uses metres. Each end of a call sees the same water.
@@ -187,7 +187,19 @@ void main(){
   s.dz=mix(vec3(0,0,1),s.dz,.739);
   coast=lanternShore(q+s.move.xz);
  }else if(reef)coast=tidepool(q+s.move.xz);
- else if(waiting)coast=terminalDistance(q+s.move.xz);
+ else if(waiting){
+  vec2 local=q+s.move.xz*.5;
+  float flood=smoothstep(-.219,.597,overwash.x);
+  vec2 inRoom=waitingHull-abs(local-waitingCentre);
+  float damp=1.-.727*flood*smoothstep(-.17,.337,min(inRoom.x,inRoom.y));
+  s.move*=damp;s.velocity*=damp;
+  s.dx=mix(vec3(1.,.0,.0),s.dx,damp);s.dz=mix(vec3(.0,.0,1.),s.dz,damp);
+  if(flood>.999)coast=wallWake(local);
+  else{
+   coast=terminalDistance(q+s.move.xz);
+   if(flood>.0)coast=mix(coast,wallWake(local),flood);
+  }
+ }
  else if(gale)coast=westJetty(q+s.move.xz);
  else coast=clearance(q+s.move.xz);
  float nearWall=max(coast.x,0.);
@@ -246,6 +258,24 @@ void main(){
  float who=float(gl_InstanceID)+1.;
  float dice=hash(who*1.013);
  float span=.497+.261*hash(who+.126);
+ float crest=waiting?smoothstep(-.117,.482,seaLevel):0.;
+ float relative=1.;
+ if(crest>.001){
+  // Transfer the spray jets from the quay edges to wall strikes. A few
+  // droplets cling to the moving figure as the suit comes out of the sea.
+  if(dice<crest){
+   if(overwash.w>.004&&mod(who,5.)<.5){
+    post=vec3(overwash.yz,overwash.w+.042);
+    relative=.54;
+   }else{
+    float rail=mod(who,4.);
+    vec2 axis=rail<1.?vec2(0.,-1.):rail<2.?vec2(1.,0.):rail<3.?vec2(-1.,0.):vec2(0.,1.);
+    vec2 unit=axis+vec2(-axis.y,axis.x)*(hash(who+.545)*2.-1.);
+    post=vec3(waitingCentre+waitingHull*unit+axis*.14,.105);
+    relative=.624;
+   }
+  }
+ }
  float age=mod(clock+dice,span);
  float time=clock-age;
  float seed=who*1.775+floor((clock+dice)/span)*.282;
@@ -261,6 +291,7 @@ void main(){
  vec2 v=away*(.192+1.368*hash(seed+.07))+.068*s.velocity.xz;
  vec2 p=post.xy+away*post.z+age*v+vec2(.809,-.436)*age*age;
  if(gale){v*=1.18;speed*=1.171;p+=age*age*vec2(.672,-.114);}
+ speed*=relative;
  float h=seaLevel+s.move.y+.054+age*(speed-4.905*age);
  vec3 a=vec3(p.x*signZ,h,p.y*signZ);
  float distance=length(eye-a);
@@ -320,6 +351,7 @@ export class Breakwater {
   private nightQuay = false
   private reef = false
   private waiting = false
+  private level: number = cutwater.water
   private gale = false
   private readonly gl: GL
   private readonly program: SimulationProgram
@@ -339,13 +371,26 @@ export class Breakwater {
       gl.deleteTexture(f.normal)
     }
   }
-  advance(t: number, nightQuay = false, gale = false, reef = false, waiting = false): Field {
-    const same = nightQuay === this.nightQuay && gale === this.gale && reef === this.reef && waiting === this.waiting
+  advance(
+    t: number,
+    nightQuay = false,
+    gale = false,
+    reef = false,
+    waiting = false,
+    surge: number[] = [cutwater.water, 0, 0, 0]
+  ): Field {
+    const same =
+      nightQuay === this.nightQuay &&
+      gale === this.gale &&
+      reef === this.reef &&
+      waiting === this.waiting &&
+      this.level === surge[0]
     if (this.clock === t && same) return this.front
     const gl = this.gl,
       { prog, u } = this.program
     const dt = same ? t - this.clock : -1
     this.waiting = waiting
+    this.level = surge[0]
     this.gale = gale
     this.reef = reef
     this.nightQuay = nightQuay
@@ -361,6 +406,7 @@ export class Breakwater {
     gl.uniform1i(u.gale, gale ? 1 : 0)
     gl.uniform1i(u.reef, reef ? 1 : 0)
     gl.uniform1i(u.waiting, waiting ? 1 : 0)
+    gl.uniform4fv(u.overwash, surge)
     gl.uniform1f(u.dt, dt > 0 && dt < 0.21 ? dt : -1)
     gl.uniform1f(u.t, t)
     gl.uniform1i(u.fine, this.res > 480 ? 1 : 0)

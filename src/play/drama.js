@@ -1,3 +1,4 @@
+import {ebb,atTheRail,hullCut} from './secondLanding.ts'
 import {beltX,linkLength} from './returnBelt.ts'
 import {figure,onAir,punchLight} from './record.ts'
 import {lineStroke,dangling} from './hangUp.ts'
@@ -19,6 +20,11 @@ import {hunting,huntingSet} from './hunt.js'
 export function tickWorld(g,dt,m,axes){
  const s=g.s,a=s.ambient,f=s.flags,r=side(s),p=s.player
  g.huntText=''
+ if(r==='waiting'&&a.flush40){
+  const since=s.time-a.flush40.at
+  s.tide.waiting=ebb(since,a.flush40.y)
+  if(since>4.593){delete a.flush40;delete s.tide.waiting}
+ }
  if(g.trial?.kind==='nightLine'){
   let q=g.trial
   if(q.t>q.lock-2.188)g.fear=max(g.fear,.652)
@@ -297,6 +303,34 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if(s.room==='waiting'||s.link==='waiting'){
+  desk.bellOpen40=f.bellUp40?s.time-(a.bellOpen40??s.time-4):-1
+  desk.clock40=f.stamped40?s.time-(a.clockOut40??s.time-4):-1
+  desk.westSash=f.liftSash40?smooth(.0,1.285,s.time-(a.pullSash40??s.time-2)):0
+  const q=g.trial
+  if(q?.kind==='carryVoice'){
+   const t=q.t,d=atTheRail(q,t,playerAt(s))
+   if(d)desk.divers=[d]
+   desk.wake40=hullCut(d,s.tide.waiting)
+   const count=t-q.breathe
+   desk.offhook={...desk.offhook,waiting:count<0||(count>0&&count<1.262&&count%.421<.209)}
+   const spill=smooth(q.charge-1,q.asked+.273,t)
+   const beat=smooth(q.breathe-.231,q.breathe+.211,t)
+   desk.light.waiting=1-spill*.398+spill*.069*sin(24*t)-.188*beat
+   const bulb=desk.offhook.waiting?.579+(.21+.391*beat)*(.5+.5*sin(t*6.79)):.039
+   desk.lighting=[[[3.953,5.21,31.803],[6.31,1.959,.582],2.386,bulb],
+      [[-2.393,3.786,31.618],[1.038,3.1,4.273],1.179,1.01-bulb*.531]]
+   if(d)desk.lighting.push([[d.p[0]-.642,d.p[1]+2.01,d.p[2]+.889],[3.217,1.602,.537],1.162,spill])
+  }else if(a.flush40?.line){
+   const wash=a.flush40,elapsed=s.time-wash.at
+   const d=atTheRail(wash.line,wash.line.t,playerAt(s),elapsed)
+   if(d){
+    desk.divers=[d]
+    desk.wake40=hullCut(d,s.tide.waiting)
+    desk.lighting=[[[d.p[0]-.617,d.p[1]+2.294,d.p[2]+.747],[2.72,1.978,.839],1.436,1-smooth(0,1.743,elapsed)]]
+   }
+  }
+ }
  if(s.room==='archive'||s.link==='archive'){
   const q=g.trial
   if(q?.kind==='onRecord'){

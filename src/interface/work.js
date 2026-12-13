@@ -1,4 +1,5 @@
 import {esc,ib,icon,pane,shotButton as btn,doc,page,choice} from './common.js'
+import {coins,plaster,purseY,fareField,fareHeight,ticketX,pocketZ,dishZ} from '../play/fare.ts'
 import {P} from '../place/type.ts'
 import {PI,TAU,cos,sin,rand,round,max,min,clamp} from '../core/math.ts'
 import {stamp,tapePart} from '../play/puzzles.js'
@@ -36,6 +37,16 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'fare':{
+   const pay=v.reduce((a,b)=>a+b,0)
+   return coins.map(i=>{
+    const h=v[i]?fareHeight:.0137
+    const scale=100*(purseY-fareHeight)/((purseY-h-.0014)*fareField)
+    const x=50+ticketX(i)*scale,y=50+((v[i]?dishZ:pocketZ(i))-1)*scale
+    const action=d.options[i]+(v[i]?'を手元に戻す':'を皿に置く')
+    return ctl('key',i,'<small>'+d.keys[i]+'</small>'+(i===plaster?'<i>でんわ</i>':''),'tenYen',0,'aria-label="'+action+'" aria-pressed="'+!!v[i]+'" style="left:'+x+'%;top:'+y+'%"')
+   }).join('')+'<output class="cashRead">切符代　'+pay*10+'円　　　手元　'+(7-pay)*10+'円</output>'
+  }
   case 'nulling':{
    const tag=(k,x,y)=>ctl('key',k,'<b>'+d.keys[k]+'</b>'+esc(d.options[k]),'pinch',0,
     'aria-pressed="'+(k<3?v[0]===k:k===5?!!v[2]:false)+'" style="left:'+x+'%;top:'+y+'%"')
@@ -178,9 +189,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='fare')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>１〜７　十円玉を移す</span>'
  if(d.type==='nulling')return ctl('key',3,'Ａ　−','stencil')+'<span>右の音量　'+u.values[1]+' ／ 10</span>'+ctl('key',4,'＋　Ｄ','stencil')
  if(d.type==='children')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>つないだ線　'+u.values.slice(0,3).filter(a=>a>=0).length+' ／ 3</span>'
  if(d.type==='spy')return ctl('key',4,'Ｆ　記録','stencil')+ctl('key',5,u.values[2]?'Ｑ　保留を切る':'Ｑ　線を戻す','stencil')+'<span>見張り簿　'+((u.values[3]&1)+(u.values[3]>>1&1)+(u.values[3]>>2&1))+' ／ 3</span>'

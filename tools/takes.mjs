@@ -446,3 +446,22 @@ const fromBus40=[
  ['use','phone'],['wait',5.957],['aim',1.571,3.339,2.779,35.013],['wait',1.88],['aim',1.552,4.529,1.177,34.027],['wait',2.886],['aim',1.178,5.173,1.17,34.158],['wait',4.622],['wait',4.644],['aim',1.467,3.5,1.237,34.003],['stand',.833],['check','hangUp40'],['wait',2.11]
 ]
 export const onWharf40={job:'onWharf40',single:false,check:0,room:'waiting',cap:139,prep(s){s.redial='archive'},seq:fromBus40}
+const gateMoney=[
+ ['aim',1.163,5.157,.779,33.806],['wait',.622],['use','plank40'],['wait',7.664],['skip'],
+ ['wait',5.728],['aim',1.473,3.339,1.602,34.14],['wait',10.774],['skip'],['stand',.427],['check','found40'],
+ ['aim',.774,2.56,1.656,32.589],['go','x',3.435,-1,{slow:true}],['wait',.37],['aim',.72,3.174,1.174,34.063],['wait',.568],
+ ['use','slips40'],['wait',4.285],plug02(1),['wait',.881],plug02(0),['wait',1.174],plug02(3),['wait',.747],plug02(4),['wait',3.932],plug02(4),['wait',1.172],plug02(2),['wait',1.194],plug02(6),['wait',1.087],plug02(5),['wait',2.402],
+ ['press','[data-command="submit"]'],['wait',8.77],['aim',1.473,3.477,1.451,34.622],['wait',6.972],['aim',1.842,5.173,1.219,34.31],['wait',7.636],['aim',1.472,3.489,1.229,34.142],['wait',15.273],['skip'],['stand',.612],['check','sold40'],['aim',1.47,-1.861,1.645,32.079],['wait',1.627]
+]
+export const counting40={job:'found40',room:'waiting',check:4,cap:130,seq:gateMoney}
+const rooftopLine=[
+ ['aim',.63,5.208,1.247,34.289],['wait',1.421],['use','phone'],['wait',2.649],
+ ['aim',.686,-2.331,1.733,31.454],['go','x',1.33,-1,{slow:true}],['wait',.251],['aim',.355,-2.679,1.671,31.587],['go','x',-1.206,-1],['jump'],['wait',.756],
+ ['aim',.897,-2.91,4.771,35.372],['go','z',34.644,1,{slow:true}],['wait',.342],['aim',1.061,3.886,5.195,32.841],
+ ['step',1.216],['wait',.681],['aim',1.226,4.02,4.851,31.747],['go','x',2.606,1,{slow:true}],['wait',.451],
+ ['aim',1.293,2.337,3.428,29.451],['wait',3.56],['aim',1.212,2.564,4.481,29.417],['wait',2.238]
+]
+const changeOfWatch=[['q'],['wait',3.819],['aim',1.221,4.044,4.891,31.739],['wait',7.39],['skip'],['stand',.49],['check','namedPort40'],['check','lastSail40']]
+export const lastSail40={job:'lastSail40',room:'waiting',check:4,cap:59,seq:[...rooftopLine,...changeOfWatch]}
+export const notYours40={...lastSail40,seq:[...rooftopLine,['wait',9.987],['wait',10.5],['skip'],['stand',.58],['check','stillOn40']]}
+export const wet40={...lastSail40,seq:[...rooftopLine.slice(0,4),['wait',12.959],['wait',7.761],['skip'],['stand',.62],['check','underPier40']]}

@@ -121,6 +121,7 @@ import { punch, lifeRing, bollard, fender, redPost } from './harbor.js'
 import { hawser } from './finishing.ts'
 import { floodTube, signal, marineLight, batten } from './lamps.ts'
 import { skyLights, ac, aerial } from './town.js'
+import { stationParts, switchBox } from './stationBell.ts'
 import { firstBoot, roofBell } from './tower.ts'
 import { bay, point } from './bay.js'
 import { cutwater, wharfPoles, type PierSection } from '../graphics/quay.ts'
@@ -310,6 +311,21 @@ function lostSpan(g: Mesh, reverse: boolean) {
   g.pop()
 }
 export const westRoomParts = {
+  ...stationParts,
+  mantleWindow40: (g: Mesh) => {
+    g.push().detail(31)
+    for (const k of [-1, 1]) {
+      g.box(k * 0.586, 0.0, 0.0, 0.052, 2.008, 0.047, tinEdge, 0.004)
+      g.box(k * 0.555, 0.0, 0.0, 0.018, 1.926, 0.029, soot, 0.003)
+      g.box(0.0, k * 0.968, 0.0, 1.175, 0.066, 0.048, tinEdge, 0.004)
+      g.box(0.0, k * 0.933, 0.0, 1.139, 0.019, 0.029, soot, 0.004)
+      g.cyl(k * 0.451, -0.914, 0.017, 0.012, 0.041, brass, 18, 0.002)
+    }
+    g.box(0, -0.382, 0.0, 1.113, 0.037, 0.034, marineWhite, 0.004)
+    g.box(0.461, -0.286, 0.041, 0.056, 0.233, 0.041, railsRust, 0.006)
+    g.box(0.461, -0.284, 0.079, 0.046, 0.193, 0.044, brass, 0.015)
+    g.pop()
+  },
   rainGlass40: (g: Mesh) => g.plane(0, 0, 0, 1, 1, M(-1, 0x779999, 1, 0.1, 0.4, 0, 50)),
   westStub: (g: Mesh) => lostSpan(g, false),
   westTicket: (g: Mesh) => lostSpan(g, true)
@@ -368,6 +384,7 @@ function crossing(g: Stage) {
   g.pop()
   g.item('pierBell40', -1.227, 1.433, 15.936, 0.313, 2.373)
   g.pin('return40', 0.0, 0.532, 20.611)
+  g.pin('outStep40', -2.856, 1.32, 31.441)
   g.pin('glass40', 1.317, 1.939, 30.149)
   g.lesson(0, 6.225, 4.129, 2.551, 'Ｑでつなぐと、沈んだ桟橋が浮き上がる。', '!linked')
   g.lesson(0, 15.5, 3.443, 3.862, 'ここで一度、Ｑで切る。', 'linked')
@@ -410,6 +427,8 @@ export function terminal40(g: Stage) {
 function mainHall(g: Stage) {
   outside(g)
   hall(g)
+  g.safe(-2.873, ground + (ceiling * 5) / 17, 31.633, -2.846, ceiling + 1.223, 35.021, 0.713, '窓の外の踊り場')
+  g.safe(-1.245, ground + ceiling, 34.771, 3.849, 5.091, 31.817, 1.309, '待合室の屋上')
 }
 const facade = trace(weatherBoard, 51)
 const tinEdge = M(3, 0x738881, 1.127, 0.224, 0.494)
@@ -552,7 +571,8 @@ function front(g: Stage) {
   g.push(4.196, 0, 0, half)
   wall(-2.572, -2.029, 0, 3.396)
   wall(0.464, 2.547, 0, 3.396)
-  wall(-2.029, 0.464, 0, 0.959)
+  // The vault below owns the whole sill, not just its cap.
+  g.box(-0.7825, 0.4795, 0, 2.493, 0.959, 0.204, facade, 0.009)
   wall(-2.029, 0.464, 3.026, 3.396)
   g.block(-0.784, 0, 2.489, 0.216, 0.99, 0, 'vault')
   g.floor(-0.788, 0, 2.468, 0.435, 0.991, 'rim')
@@ -563,46 +583,71 @@ function front(g: Stage) {
 }
 function stairs(g: Stage) {
   const count = 17,
-    run = 0.258,
+    run = 0.214,
     rise = ceiling / count,
-    along = 3.074,
-    end = along - run * count
+    along = 3.074, // The toe of the boot stays on the first step in both sightings.
+    landing = 4,
+    span = 1.648,
+    end = along - run * (count - 1) - span,
+    a = along - 0.059,
+    lo = along - run * landing - 0.026,
+    hi = lo - span + 0.077,
+    b = end + 0.055
   g.push(5.013, 0, 0)
   for (let j = 0; j < count; j++) {
     const y = (j + 1) * rise,
-      z = along - run * (j + 0.5)
-    g.box(0, y - 0.056, z, 1.269, 0.091, 0.288, soot, 0.014)
-    g.box(0, y - 0.012, z, 1.231, 0.024, 0.252, zincWet, 0.004)
-    g.box(0, y - 0.016, z + 0.128, 1.204, 0.048, 0.037, j % 4 === 0 ? stripe : railsRust, 0.006)
-    g.floor(0, z, 1.269, run + 0.006, y, 'rim')
-    g.block(0, z, 1.286, run + 0.009, y, 0)
+      extra = j > landing ? span - run : 0
+    const width = j === landing ? span : run,
+      z = along - j * run - extra - width / 2
+    g.box(0, y - 0.056, z, 1.269, 0.091, width + 0.021, soot, 0.014)
+    g.box(0, y - 0.012, z, 1.231, 0.024, width - 0.006, zincWet, 0.004)
+    g.box(0, y - 0.016, z + width * 0.5 - 0.006, 1.204, 0.048, 0.037, j % 4 === 0 ? stripe : railsRust, 0.006)
+    g.floor(0, z, 1.269, width + 0.006, y, 'rim')
+    g.block(0, z, 1.286, width + 0.009, y, 0, 'stair')
     for (let k of [-1, 1]) {
-      for (let i = 0; i < 2; i++) g.cyl(0.508 * k, y + 0.003, z + (i - 0.5) * 0.118, 0.008, 0.011, railsRust, 8, 0.002)
-      g.box(0.599 * k, y - 0.067, z, 0.035, 0.147, 0.279, railsRust, 0.004)
+      for (let i = 0; i < 2; i++)
+        g.cyl(0.508 * k, y + 0.003, z + (i - 0.5) * (width - 0.076), 0.008, 0.011, railsRust, 8, 0.002)
+      g.box(0.599 * k, y - 0.067, z, 0.035, 0.147, width + 0.019, railsRust, 0.004)
+    }
+    if (j === landing) {
+      for (let k of [-1, 1]) g.box(0.551 * k, y + 0.003, z, 0.067, 0.009, span - 0.036, stripe, 0.004)
+      for (let n = 0; n < 7; n++) {
+        const at = z + (n - 3) * 0.21
+        g.box(0.489, y + 0.003, at, 0.014, 0.006, 0.175, soot, 0.002)
+        for (const k of [-1, 1]) g.cyl(0.552 * k, y + 0.0065, at, 0.008, 0.005, soot, 13, 0.0012)
+      }
+      // The sill lines up with a real rest at five risers. A single sloping
+      // flight would leave the centre of this window facing a 2 m high stair.
     }
   }
-  const a = along - 0.047,
-    b = end + 0.044
-  for (let k of [-1, 1]) {
-    g.beam([k * 0.607, 0.023, a], [k * 0.607, ceiling - 0.073, b], 0.095, 0.162, railsRust, 0.014)
-  }
-  g.rod([0.623, 0.121, a], [0.623, 1.146, a], 0.031, marineWhite, 21)
-  for (let n = 1; n <= 5; n++) {
-    const z = mix(a, b, n / 5),
-      y = mix(0.0, ceiling, n / 5)
-    g.rod([0.623, y, z], [0.623, y + 1.135, z], 0.024, railsRust, 22)
+  const flight = [
+    [a, 0.123],
+    [lo, 5 * rise],
+    [hi, 5 * rise],
+    [mix(hi, b, 1 / 3), 9 * rise],
+    [mix(hi, b, 2 / 3), 13 * rise],
+    [b, ceiling],
+    [-2.603, ceiling]
+  ] as const
+  for (let j = 0; j < flight.length; j++) {
+    const [z, y] = flight[j]
+    if (j < flight.length - 1) {
+      const [to, up] = flight[j + 1]
+      for (const k of [-1, 1])
+        g.beam([k * 0.607, y - 0.109, z], [k * 0.607, up - 0.109, to], 0.095, 0.162, railsRust, 0.014)
+      for (const h of [0.659, 1.128]) g.rod([0.623, h + y, z], [0.623, h + up, to], h > 1 ? 0.032 : 0.022, marineWhite, 28)
+    }
+    g.rod([0.623, y - 0.052, z], [0.623, y + 1.135, z], 0.024, railsRust, 22)
     g.cyl(0.623, y + 0.264, z, 0.036, 0.132, marineWhite, 26, 0.006)
-  }
-  for (let h of [0.659, 1.128]) {
-    g.rod([0.623, h, a], [0.623, h + ceiling, b], h > 1 ? 0.032 : 0.022, marineWhite, 28)
-    g.rod([0.623, h + ceiling, b], [0.623, h + ceiling, -2.603], 0.029, marineWhite, 23)
-    g.ball(0.623, h + ceiling, b, 0.032, 0.032, 0.032, marineWhite)
+    for (const h of [0.659, 1.128]) g.ball(0.623, y + h, z, 0.032, 0.032, 0.032, marineWhite)
   }
   g.block(0.626, 0.254, 0.11, 5.894, ceiling + 1.1, 0, 'rail')
-  g.box(0.0, ceiling - 0.113, -1.992, 1.437, 0.221, 1.441, railsRust, 0.019)
-  g.box(0.0, ceiling - 0.017, -1.986, 1.415, 0.038, 1.407, zincWet, 0.007)
-  g.block(0, -1.989, 1.434, 1.413, ceiling, 0)
-  g.floor(0, -1.993, 1.442, 1.44, ceiling, 'rim')
+  const deck = (end - 2.69) / 2,
+    reach = end + 2.69
+  g.box(0.0, ceiling - 0.113, deck, 1.437, 0.221, reach + 0.03, railsRust, 0.019)
+  g.box(0.0, ceiling - 0.017, deck, 1.415, 0.038, reach + 0.012, zincWet, 0.007)
+  g.block(0, deck, 1.434, reach + 0.013, ceiling, 0)
+  g.floor(0, deck, 1.442, reach + 0.025, ceiling, 'rim')
   g.block(0, -2.609, 1.398, 0.09, 1.121, ceiling)
   for (let k of [-1, 1]) {
     g.cyl(0.61 * k, ceiling + 0.557, -2.608, 0.027, 1.144, railsRust, 22, 0.004)
@@ -631,14 +676,16 @@ function roof(g: Stage) {
     rails(g, 0, ceiling, k * 2.639, 8.564, 0, 0.973, 'rail', railsRust)
   }
   rails(g, -4.269, ceiling, 0, 5.267, half, 0.974, 'rail', railsRust)
-  rails(g, 4.271, ceiling, 0.738, 3.786, half, 0.974, 'rail', railsRust)
+  rails(g, 4.271, ceiling, 0.561, 4.14, half, 0.974, 'rail', railsRust)
   g.box(-1.814, ceiling + 0.429, 0.749, 1.088, 0.861, 1.117, railsBlue, 0.027)
   g.box(-1.814, ceiling + 0.841, 0.749, 1.187, 0.101, 1.181, tinEdge, 0.017)
   g.block(-1.814, 0.749, 1.186, 1.18, 0.894, ceiling)
   g.push(0, ceiling + 0.886 - 3.948, 0)
-  roofBell(g)
+  roofBell(g, true)
   g.pop()
-  g.item('line40', -1.815, ceiling + 1.254, 1.088, 0.383, 2.594)
+  g.push(0, ceiling + 0.886, 0)
+  switchBox(g)
+  g.pop()
   // One red reflector on the landward side, separate from the amber call lamp.
   g.push(3.977, ceiling, 2.409)
   g.cyl(0, 0.053, 0.0, 0.143, 0.117, soot, 36, 0.016)
@@ -985,7 +1032,41 @@ function trim(g: Stage) {
   g.pop()
   g.push(4.209, 2.921, 0.784, -half)
   signed(g, 0, -0.154, 0.293, 0.861, 0.323, P.exit40, 0, railsBlue)
-  g.item('sash40', 0, -1.756, 0.192, 0.373, 2.318)
+  g.phase('!liftSash40', '', [0, -0.903, 0.0], 0, (a) => a.block(0, 0.044, 2.457, 0.139, 1.967, -0.988, 'glass'))
+  for (const k of [-1, 1]) {
+    g.actor(k < 0 ? 'shutterFar40' : 'shutterNear40', 'mantleWindow40', k * 0.611, -0.936, k * 0.032 + 0.02)
+    g.actor(
+      k < 0 ? 'glassFar40' : 'glassNear40',
+      'rainGlass40',
+      k * 0.611,
+      -0.936,
+      k * 0.032 + 0.018,
+      0,
+      0,
+      0,
+      [1.136, 1.917, 1]
+    )
+  }
+  for (let n = 0; n < 22; n++) {
+    const s = n / 21
+    g.push(
+      -0.994 + 0.015 * sin(Math.PI * s),
+      -0.343 - 1.176 * s,
+      0.291 + 0.071 * s,
+      0,
+      half,
+      n % 2 ? half : 0,
+      [0.72, 1, 1.29]
+    )
+    g.ring(0, 0, 0, 0.026, 0.00503, brass, 24, 9)
+    g.pop()
+  }
+  g.box(-0.992, -1.544, 0.363, 0.088, 0.097, 0.063, paint, 0.021)
+  g.push(-0.992, -1.647, 0.367, 0, half)
+  g.ring(0, 0, 0, 0.086, 0.016, stripe, 58, 13)
+  g.pop()
+  g.item('sash40', -0.968, -1.624, 0.377, 0.303, 2.414)
+  g.pin('leap40', 0.401, -1.251, 0.01)
   g.light(0.564, -0.372, 0.649, 0xffb95f, 0.616, 0.121)
   cage(g, 0.657, -0.051, 0.551, 0xffcc78, 0.53, 0.773)
   g.pop()

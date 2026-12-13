@@ -466,9 +466,10 @@ export class Renderer{
   const weather=horizon?.g.def
   const flash=opt.flare||0
   const shore=lists.find(({g})=>g.id==='harbor'||g.id==='festival'||g.id==='pier'||g.id==='tower'||g.id==='waiting')
+  const floodWake=opt.wake40||[opt.water?.waiting??-.968,0,0,0]
   const fair=shore?.g.id==='festival',gale=shore?.g.id==='pier',tower=shore?.g.id==='tower',waiting=shore?.g.id==='waiting'
   if(shore){
-   const {move,normal}=this.prepareSea().advance(t,!!fair,gale||tower||waiting,tower,waiting)
+   const {move,normal}=this.prepareSea().advance(t,!!fair,gale||tower||waiting,tower,waiting,floodWake)
    this.texture(8,move);this.texture(9,normal)
   }else{
    this.texture(8,this.blank);this.texture(9,this.blank)
@@ -476,8 +477,8 @@ export class Renderer{
   }
   this.texture(11,this.heights,true)
   this.surfaces.forEach((a,i)=>this.texture(i,a,true))
-  const wet=shore&&!tower&&Q===0&&c[1]>.061&&here===shore
-  const wetLine=waiting?.19*clamp((abs(c[2])-21.)*.4):gale?clamp((abs(c[2])-8.4)*.224)*((c[0]*(shore.i?-1:1)>1)?.644:.113):shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
+  const wet=shore&&!tower&&(!waiting||rY<.24||c[1]>=5.06)&&Q===0&&c[1]>.061&&here===shore
+  const wetLine=waiting?(c[1]>=5.06?3.82:.19*clamp((abs(c[2])-21.)*.4)):gale?clamp((abs(c[2])-8.4)*.224)*((c[0]*(shore.i?-1:1)>1)?.644:.113):shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
   const mirror=wet?mat4.multiply(mat(),view.vp,pose([0,2*wetLine,0],0,0,0,[1,-1,1])):null
   if(wet&&!this.quay)this.quay=target(gl,max(4,round(this.main.w*.59)),max(4,round(this.main.h*.59)),this.hdr,true)
   // target() binds its depth texture on the active unit. Bind the shadow
@@ -532,6 +533,7 @@ export class Renderer{
     gl.uniform1i(u.sea,g.isSea?1:0)
     gl.uniform3fv(u.spill,other?.def.spill||(other?.isSea?[.173,.256,.33]:[1.527,.662,.214]))
     gl.uniform1f(u.tideY,opt.water?.[g.id]??g.water)
+    gl.uniform1f(u.waveLift,g.id==='waiting'?(opt.water?.waiting??g.water)-g.water:0)
     gl.uniform1f(u.fadeLight,(opt.light?.[g.id]??1)*(g.def.sky?1+flash*.796:1))
     gl.uniform2fv(u.atlas,g.size)
     gl.uniform1i(u.lights,l.length)
@@ -619,7 +621,8 @@ export class Renderer{
    gl.uniformMatrix4fv(u.vp,false,view.vp)
    gl.uniform3fv(u.eye,c)
    gl.uniform3f(u.right,cos(view.ry),0,-sin(view.ry))
-   gl.uniform1i(u.waiting,waiting?1:0);gl.uniform1i(u.reef,tower?1:0);gl.uniform1i(u.gale,gale||tower||waiting?1:0);gl.uniform1f(u.signZ,shore.i?-1:1);gl.uniform1f(u.seaLevel,shore.g.water)
+   gl.uniform1i(u.waiting,waiting?1:0);gl.uniform1i(u.reef,tower?1:0);gl.uniform1i(u.gale,gale||tower||waiting?1:0);gl.uniform1f(u.signZ,shore.i?-1:1);gl.uniform1f(u.seaLevel,opt.water?.[shore.g.id]??shore.g.water)
+   gl.uniform4fv(u.overwash,floodWake)
    gl.uniform1f(u.clock,t)
    gl.drawArraysInstanced(gl.TRIANGLES,0,3,Q===0?4992:2400)
    gl.disable(gl.BLEND);gl.depthMask(true)

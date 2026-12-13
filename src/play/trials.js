@@ -1,3 +1,5 @@
+import {runoff,landingCueIds,floodY,fareResult,aboveStairs} from './secondLanding.ts'
+import {feet} from './runner.js'
 import {recorder,onAir} from './record.ts'
 import {pulses} from '../story/pulses.js'
 import {say,cue,tell,note,take,mark,cut,door,show} from '../story/language.js'
@@ -11,7 +13,15 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='onRecord'){
+ if(q.kind==='carryVoice'){
+  Object.assign(q,runoff(timing,g.options.assist),{move:true})
+  delete s.ambient.flush40
+  s.tide.waiting=floodY(q,0)
+  g.audio.preload(landingCueIds)
+  g.hookText='中継を切る'
+  g.trialInfo='窓へ走る　　手前でスペース'
+  g.audio.play('line',.32,.341)
+ }else if(q.kind==='onRecord'){
   Object.assign(q,recorder(timing,g.options.assist),{x:p.x,z:p.z})
   g.audio.preload(['editBy03','imai03','nextOne03','mio03'])
   g.trialInfo='五つ点いたら、すぐ切る。'
@@ -111,6 +121,31 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'carryVoice':{
+   const t=q.t,h=floodY(q,t),p=s.player,foot=feet(s)
+   s.tide.waiting=h
+   const reached=aboveStairs(foot)&&p.legs?.grounded
+   if(reached&&!q.arrived){
+    q.arrived=t
+    g.audio.play('clackHigh',.172,.536)
+   }
+   for(const [id,at] of q.cues)if(beat(q,id,at))live(g,q,pulses[id])
+   if(beat(q,'spill',q.charge-.819))g.audio.play('pressure',.39,.562)
+   if(beat(q,'flood',6.011))g.audio.play('breach',-.433,.775)
+   if(beat(q,'second',q.asked-3.818))g.audio.play('water',-.241,.593)
+   if(beat(q,'contact',q.breathe-.25))g.audio.play('sheaves',-.339,.56)
+   for(let i=0;i<3;i++)if(beat(q,'tap'+i,q.breathe+.04+i*.421))g.audio.play('relay',-.161,.716)
+   if(beat(q,'inhale',q.breathe+1.433))g.audio.play('breath',.141,.951)
+   if(beat(q,'four',q.warn))g.audio.play('found',-.073,.658)
+   const flooded=h>p.y-.197
+   g.fear=max(g.fear,.18+.564*smooth(q.asked-1.319,q.warn,t)+.2*smooth(p.y-1.37,p.y-.1,h))
+   q.hidden=flooded?(q.hidden||0)+dt:0
+   g.under=smooth(p.y-.459,p.y+.054,h)
+   g.trialInfo=flooded?'<b>水が来た　　Ｑで切る</b>':t>=q.wrong?'':reached?t>=q.breathe-.086?'<b>今、切る。</b>':t<q.charge?'呼び出しの音':'屋上の縁から海を見る。声がやんだら切る。'
+    :foot<1.007?'窓へ走る　　手前でスペース':p.x<-1.804?'外階段を上がって屋上へ':'屋上へ出る'
+   if(q.hidden>.341||q.t>=q.stop){q.swallowed=q.hidden>.341;endTrial(g,true)}
+   break
+  }
   case 'onRecord':{
    // Take one step back with the receiver. The last bulb and the glass
    // must fit the frame even from directly above the telephone.
@@ -274,7 +309,15 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='onRecord'){
+ if(q.kind==='carryVoice'){
+  const head=g.s.player
+  const dry=aboveStairs(feet(g.s))&&head.legs?.grounded
+  result=fareResult(q,q.t,!!dry,!!q.swallowed)
+  if(q.arrived)result.ids.push(q.arrived<=12?'twelve40':q.arrived<=19?'nineteen40':'tookTime40')
+  g.under=0
+  g.s.ambient.flush40={y:floodY(q,q.t),at:g.s.time,line:q.t>q.asked-2.294?q:null}
+  if(timeout)g.audio.play('slam',-.083,.81)
+ }else if(q.kind==='onRecord'){
   if(q.t<q.start)return
   const {count,outcome}=onAir(q,q.t)
   g.s.ambient.recordStop={count:outcome==='thief03'?0:count,mist:smooth(q.fifth-.134,q.fifth+.938,q.t),at:g.s.time}

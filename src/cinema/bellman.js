@@ -300,13 +300,13 @@ export function bellman(record,o,t){
   let stride=o.stride||.99,pass=clamp((gait-.553)/.447),rise=sin(pass*PI),a=gait*TAU
   let x=f*(.162-.039*walk+.012*rise),z=mix(.032*f,(.269-gait+smooth(0,1,pass))*stride,walk)
   let foot=o.foot?.[f]||[x,.120+rise*.135*walk,z]
-  show('sole',pose(foot,.153*f,.424*sin(1.51*PI*pass+.406)*rise*walk,-.052*f*rise))
+  show('sole',pose(foot,.153*f,o.toes?.[f]??(.424*sin(1.51*PI*pass+.406)*rise*walk),-.052*f*rise))
   if(o.bail){
    const q=pt(chest,f*.239,.419,-.053)
    const hook=pt(mat4.invert(mat(),base),o.bail[0],o.bail[1]-.397,o.bail[2]-f*.303)
    show('hoistTape',part(mat(),hook,sub(q,hook)))
   }
-  let hip=pt(chest,f*.113,-.069,.002),knee=twoBones(hip,foot,[.124*f,0,1],.431,.428)
+  let hip=pt(chest,f*.113,-.069,.002),knee=twoBones(hip,foot,[(o.knees??.124)*f,0,1],.431,.428)
   show('quad',part(mat(),hip,sub(knee,hip)))
   show('calf',part(mat(),knee,sub(foot,knee)))
   let shoulder=pt(chest,.262*f,.388,-.004)
