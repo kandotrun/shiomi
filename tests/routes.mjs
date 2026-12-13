@@ -128,6 +128,15 @@ walk('tower',`
 a-3.793,27 x+-4.175 w a-2.682,29.846 z+29.271 w a0,30.831 x+-.577 w
 a2.702,29.752 x+2.293 w a3.86,27 z-27.44 w a10.239,27 x+9.119 j x+54.318 w
 `,22,17)
+walk('tower',`
+:entered90 :readWind :putItOut90 :landed90 :answeredCoat :borrow90
+a54.817,1.677 z-21.6 w #refuge z-12.443 w # z-2.257 w
+:walkQuiet90 a45,1.677 x-52.39 j x-48.496 j x-46.436 w
+:stepLight90 a9.77,1.677 #refuge dx-42.4 dx-37.64 x-35.704 w
+# dx-31.741 dx-27.329 dx-25.073 x-22.736 w
+#refuge dx-18.68 dx-14.124 dx-11.72 x-10.591 w
+:homeward90 # a6.44,1.485 x-6.927 w a3.24,1.554 x-3.661 w
+`,30,22)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

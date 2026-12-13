@@ -62,6 +62,11 @@ export function animate(g,i,opt){
  for(let l of g.phases){
   if(!l.mesh)continue
   let n=phaseTravel(l.test,opt.flags,open)
+  if(l.mesh.startsWith('wing90')){
+   // The pivot is the left-hand threshold, fixed in place throughout the call.
+   obj(l.mesh,offset(l.matrix,[-1.316,0,0],0,0,(1-n)*half))
+   continue
+  }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
  if(g.def.macro){lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}

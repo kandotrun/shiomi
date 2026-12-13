@@ -339,3 +339,23 @@ const closeLatch=[['aim',.457,51.283,2.618,27],['wait',.517],['use','coat90'],['
  ['press','[data-do="answer"][data-index="2"]'],['wait',14.93],['stand',.831],['check','answeredCoat']]
 export const again90={job:'landed90',check:17,prep(s){s.redial='refuge'},room:'tower',cap:65,seq:[...slideWire,...closeLatch]}
 export const hinge90={job:'landed90',check:22,prep(s){s.redial='refuge';s.player.x=53.231;s.player.yaw=-1.56;s.player.pitch=.042},room:'tower',cap:42,seq:[['wait',8.47],['stand',.4],...closeLatch]}
+
+const belowTheHouse=[
+ ['aim',.82,54.828,1.671,21.495],['go','z',23.151,-1,{slow:true}],['wait',.431],
+ ['aim',.628,56.831,1.306,22.879],['wait',.61],['use','wallSlip'],['wait',5.579],['press','[data-do="forward"]'],
+ ['wait',4.66],['stand',.371],['check','borrow90'],['aim',1.122,54.817,1.69,13.344],['go','z',21.264,-1,{slow:true}],['wait',.272],
+ ['aim',.472,54.817,.858,17.319],['wait',.311],['q'],['wait',1.611],
+ ['go','z',12.413,-1],['wait',.406],
+ ['aim',.714,55.117,1.464,7.416],['q'],['wait',1.192],
+ ['aim',.64,54.817,1.251,1.692],['go','z',3.167,-1],['wait',.641],['stand',.52],['check','walkQuiet90'],
+ ['aim',.484,54.67,1.803,.451],['wait',.447],['aim',1.164,45.091,1.696,1.671],
+ ['go','x',52.39,-1],['jump'],['go','x',48.493,-1],['jump'],['wait',4.113],['stand',.47],['check','stepLight90'],
+ ['aim',.719,41.914,1.116,1.693],['wait',.666],['q'],['wait',1.311],
+ ['go','x',42.24,-1,{slow:true}],['aim',.545,41.246,.704,1.809],['quiet',.68],
+ ['aim',.499,41.029,.701,1.667,{duck:true}],['go','x',41.639,-1,{duck:true}],
+ ['aim',.923,35.011,1.719,1.677,{duck:true,z:1}],['go','x',37.781,-1,{duck:true}],
+ ['go','x',35.642,-1,{slow:true}],['wait',.481],
+ ['aim',.923,35.171,1.838,3.586],['go','z',2.682,1,{slow:true}],['wait',.435],['aim',.393,35.171,1.838,3.586],['wait',.425],['use','starWall'],['wait',4.187],['press','[data-do="forward"]'],
+ ['wait',4.979],['stand',.317],['check','starOnWall']
+]
+export const quiet90={job:'borrow90',check:22,room:'tower',cap:87,prep(s){s.redial='refuge'},seq:belowTheHouse}

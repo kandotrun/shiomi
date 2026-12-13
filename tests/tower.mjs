@@ -145,3 +145,93 @@ assert(shown.some((q) => q.mesh === 'wireBail'))
 assert.equal(shown.filter((q) => q.mesh === 'hoistTape').length, 2)
 assert(shown.every((q) => Array.from(q.matrix).every(Number.isFinite)))
 console.log('Headland survey and freight, seconds', slow, fast, 'max m/s', peak.toFixed(2))
+
+import { stir, hush } from '../src/play/lullaby.ts'
+import { acrossSill } from '../src/graphics/aperture.ts'
+import { bindPhases } from '../src/play/phase.js'
+import { walkAt } from '../src/play/space.js'
+assert(acrossSill([0, 1.52, 4], [0, 0.641, -4]))
+assert(acrossSill([0, 1.52, -4], [0, 0.641, 4]))
+assert(!acrossSill([2.351, 1.52, 4], [1.303, 0.641, -4]))
+assert(!acrossSill([0, 4.217, 4], [0, 3.141, -4]))
+assert(!acrossSill([0, 1.574, 4], [0, 1.862, 5]))
+const wings = g.phases.filter((a) => a.mesh?.startsWith('wing90'))
+assert.equal(wings.length, 5)
+const flags = { borrow90: true }
+for (let open of [0, 0.1, 0.3, 0.56, 0.73, 0.9, 1]) {
+  const out = animate(g, 0, { flags, open, time: 4.81 })
+  for (const [j, w] of wings.entries()) {
+    const moving = out.find((v) => v.mesh === w.mesh)
+    assert(moving)
+    const axis = pt(w.matrix, -1.316, 0, 0)
+    const hinge = pt(moving.matrix, 0, 0, 0),
+      end = pt(moving.matrix, 2.632, 0, 0)
+    near(dist(axis, hinge), 0, 0.00002)
+    near(dist(hinge, end), 2.632, 0.00002)
+    if (open === 0 || open === 1) {
+      const down = j % 2 !== open
+      near(end[1] - hinge[1], down ? 0 : 2.632, 0.00002)
+      bindPhases(g, flags, !!open)
+      const p = pt(w.matrix, 0, 0, 0)
+      const floor = walkAt(g, p[0], p[2])
+      if (down) {
+        assert(floor)
+        near(floor.y, p[1], 0.00001)
+      } else assert(!floor || floor.y < p[1] - 1)
+    }
+  }
+}
+for (const fps of [10, 12, 15, 24, 30, 60, 90, 120, 144]) {
+  for (const assist of [false, true]) {
+    const { record } = routes.tower_22(fps, assist)
+    let ear = {}
+    for (const [t, p, m] of record) {
+      const step = {
+        x: p.x,
+        z: p.z,
+        ground: p.legs.grounded,
+        fallen: m.effects.some((e) => e.type === 'land'),
+        metres: m.distance,
+        low: p.legs.eye <= 1.21,
+        sliding: !!p.legs.slide,
+        assist
+      }
+      const change = stir(ear, 1 / fps, step)
+      assert(!change.lost, 'quiet route ' + fps + ' ' + Number(assist) + ' ' + t)
+    }
+    for (const speed of [2.622, 5.644]) {
+      let h = {},
+        awake = false,
+        breath = false,
+        warning = false
+      const d = speed / fps
+      for (let x = 44.7; x > 38.05; x -= d) {
+        let outcome = stir(h, 1 / fps, {
+          x,
+          z: 1.68,
+          metres: d,
+          ground: true,
+          low: false,
+          fallen: false,
+          sliding: false,
+          assist
+        })
+        if (outcome.alert) breath = true
+        if (outcome.reply) warning = true
+        if (outcome.lost) {
+          awake = true
+          break
+        }
+      }
+      assert(breath && warning)
+      assert.equal(awake, !assist)
+      hush(h)
+      assert.equal(h.level, 0)
+      h.level = 0.97
+      for (let i = 0; i < fps * 3; i++)
+        stir(h, 1 / fps, { x: 41, z: 1.63, metres: 0, ground: true, low: false, fallen: false, sliding: false, assist })
+      assert.equal(h.level, 0)
+    }
+  }
+}
+console.log('Five hinged walls, three sleeping rooms and the threshold checked')

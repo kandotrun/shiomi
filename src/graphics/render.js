@@ -1,6 +1,6 @@
 import {shaftLight} from './beacon.ts'
 import {cycle,shells,sparks,flareVS,flareFS} from './hanabi.ts'
-import {aperture} from './aperture.ts'
+import {aperture,acrossSill} from './aperture.ts'
 import {drawPartition,uploadStage} from './refinement.ts'
 import {mat4,mat,pose,dir,pt,lookDir,lookAt,add,sub,dot,norm,mad,mul,PI,abs,min,max,floor,round,clamp,hypot,dist,zero,X,Y,Z,TAU,sin,cos} from '../core/math.ts'
 import {stride,Mesh,M,solid} from './mesh.ts'
@@ -505,6 +505,7 @@ export class Renderer{
    if(shadow)gl.uniformMatrix4fv(u.shadowVP,false,lightCam.vp)
    gl.uniform1f(u.cutPlane,pass===2?line+.019:line-.036)
    gl.uniform1f(u.openDoor,sideB?(opt.open??1):0)
+   gl.uniform1f(u.stir,opt.stir??0)
    gl.uniform4fv(u.waterA,opt.ripple||[100,100,0,0])
    gl.uniform4fv(u.waterB,opt.ripple2||[100,100,0,0])
    this.texture(4,pass?this.blank:this.refl.tex)
@@ -575,7 +576,11 @@ export class Renderer{
      gl.disable(gl.BLEND);gl.depthMask(true)
     }
     if(limit)gl.disable(gl.SCISSOR_TEST)
-    if(!pass)for(let a of g.glows)glows.push(...place(a.p,i),...mul(a.c,opt.light?.[g.id]??1),a.r,a.style)
+    if(!pass)for(let a of g.glows){
+     const p=place(a.p,i)
+     if(i!==here.i&&!opt.noPortal&&!acrossSill(c,p))continue
+     glows.push(...p,...mul(a.c,opt.light?.[g.id]??1),a.r,a.style)
+    }
    }
    if(horizon){
     gl.bindVertexArray(null)

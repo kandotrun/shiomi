@@ -77,5 +77,9 @@ export const moving: number[] = [
   P.read783,
   P.read784,
   P.read785,
-  P.pencil78
+  P.pencil78,
+  P.open90,
+  P.shut90,
+  P.wallMio,
+  P.grew90
 ]

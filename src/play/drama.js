@@ -1,3 +1,4 @@
+import {stir} from './lullaby.ts'
 import {consignment} from './trolley.ts'
 import {shells,cycle} from '../graphics/hanabi.ts'
 import {P} from '../place/type.ts'
@@ -119,6 +120,37 @@ export function tickWorld(g,dt,m,axes){
  }
  if(a.cart){a.cart.t+=dt;if(a.cart.t>2.75)delete a.cart}
  if(a.wash)a.wash.t=min(4,a.wash.t+dt)
+ if(r==='tower'&&f.borrow90){
+  const k=r===s.link?-1:1,x=k*p.x,z=k*p.z
+  if(!!s.link!==a.lowered){
+   if(a.lowered!=null&&z<23.633&&x>9.1){
+    g.audio.play('hinge',s.link?.443:-.319,.876)
+    a.mortise=.001
+   }
+   a.lowered=!!s.link
+  }
+  if(a.mortise){
+   a.mortise+=dt
+   if(a.mortise>.822){
+    a.mortise=0
+    g.audio.play('clackHigh',s.link?-.37:.322,.729)
+    g.audio.play('scrape',.112,.496)
+   }
+  }
+  if(s.risk?.id==='sleeper'&&(!g.current||g.current.op==='door')){
+   const v=stir(s.risk,dt,{x,z,ground:!!p.legs?.grounded,fallen:m.effects.some(t=>t.type==='land'),metres:m.distance,low:!!axes.duck,sliding:!!p.legs?.slide,assist:g.options.assist})
+   if(v.alert)g.audio.play('breath',-.336,.924)
+   if(v.taps)g.audio.play('bunny',.379,.514+v.value*.372)
+   if(v.reply)g.audio.play('fever',-.302,.91)
+   g.fear=max(g.fear,v.value*.757)
+   if(g.options.subtitles&&v.value>.197)g.huntText=v.value>.569?'起きる　立ち止まって':'床のすぐ下で寝返りを打つ音'
+   if(v.lost){
+    f.woke90=true;s.loss={room:r,k,t:0,caught:true,hush:true}
+    s.athletics||={};s.athletics.caught=(s.athletics.caught||0)+1
+    g.audio.play('grateMask',-.453,.953);g.audio.play('hook',.081,1.111);g.input.reset()
+   }
+  }
+ }
  if(r==='tower'&&a.wire){
   const w=a.wire,from=consignment(w).u
   w.t+=dt
@@ -228,6 +260,10 @@ export function setDressing(g,desk){
  desk.cart=a.cart
  if(s.room==='tower'||s.link==='tower'){
   const p=playerAt(s,s.link==='tower'?1:0)
+  if(s.risk?.id==='sleeper'){
+   const level=desk.stir=s.risk.level||0,k=s.link==='tower'?-1:1
+   if(level>.003)desk.lighting=[[[k*(p[0]-1.117),1.004,k*p[2]],[level*level*2.43,.127,.014],.447,1.19]]
+  }
   if(a.palm)desk.alpha*=1-smooth(.0,1,a.palm)
   if(a.wire&&(a.wire.out??0)<2.788){
    const {hook,head,diver}=consignment(a.wire),k=s.link==='tower'?-1:1

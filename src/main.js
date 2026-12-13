@@ -12,6 +12,7 @@ import {timing} from './audio/timing.js'
 import {side,rot,layout,walk,playerAt,walkAt,farSide} from './play/space.js'
 import {pump,done,connect,automatic,posOf,objective,respond,arrive,canAbort,disconnectReason,flag,afford} from './play/director.js'
 import {startTrial,tickTrial,endTrial} from './play/trials.js'
+import {hush} from './play/lullaby.ts'
 import {tickWorld,setDressing} from './play/drama.js'
 import {freshPuzzle} from './play/puzzles.js'
 import * as slots from './play/save.js'
@@ -401,7 +402,10 @@ class Game extends Panels{
    resetRace(s)
    if(s.risk?.id==='surge'&&l.room==='intake')s.tide.intake=returnWater(s.risk)
    if(l.surge)popup('水に足を取られた。水位標まで着いたらＱで電話を切ろう。',4.154)
-   if(l.handrail&&s.risk?.id==='handrail'){
+   if(s.risk?.id==='sleeper')hush(s.risk)
+   if(l.hush){
+    popup('床の下で目を覚ました。壁を渡るときはＣを押したまま歩こう。足音がしたら、静かになるまで止まる。',5.18)
+   }else if(l.handrail&&s.risk?.id==='handrail'){
     releaseLine(s.risk)
     popup('通話を切ると足音が遠ざかる。Ｑで切るか、低い扉の下まで走り切ろう。',5.02)
    }else if(l.race)popup('先に受話器を取られた。低い扉を抜けたらＱで台を呼び戻そう。',4.23)

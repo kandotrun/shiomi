@@ -186,7 +186,7 @@ uniform vec3 eye,fxTime,spill,flashColor,cameraDir;
 uniform vec2 size;
 uniform int lights,kind,sea,dynamic,reflecting,useShadow,low;
 uniform vec4 printLight;
-uniform float tideY,cutPlane,openDoor,pulse,fadeLight;
+uniform float tideY,cutPlane,openDoor,pulse,fadeLight,stir;
 out vec4 outColor;
 ${noise}
 ${oceanFetch}
@@ -361,6 +361,45 @@ float digitContact(vec2 p,vec2 a,vec2 b,float radius){
  vec2 v=b-a;
  float s=clamp(dot(p-a,v)/dot(v,v),0.,1.);
  return length(p-a-s*v)-radius*(1.-.172*sin(s*6.283-2.02));
+}
+// A single shallow room, seen through its paper wall. Grain and the penumbra
+// of each finger live in doorway coordinates; the player's occlusion does not.
+float palmShadow(vec2 v,float breath){
+ float pad=length((v+vec2(.002,.059))*vec2(1.,.802))-.123;
+ float d=min(pad,digitContact(v,vec2(-.071,-.032),vec2(-.166,.094+.009*breath),.033));
+ for(int j=0;j<4;++j){
+  float k=float(j)-1.5;
+  vec2 p=vec2(.054*k,.009-.021*k*k);
+  vec2 tip=vec2(.089*k-.014+.006*sin(9.317*k+breath*2.9),.232-.036*(k+.247)*(k+.247));
+  d=min(d,digitContact(v,p,tip,.024-.0011*k));
+ }
+ return min(d,digitContact(v,vec2(-.012,-.117),vec2(-.173,-.66),.094));
+}
+vec3 paperRoom(vec3 paper,vec2 q,float time,float footprint){
+ float seed=paper.b*13.33+paper.g*5.93;
+ float breath=sin(time*1.916+seed);
+ float alarm=smoothstep(.08,.975,stir);
+ float fibre=.862+.122*noise(q*10.81)+.052*noise(q*43.);
+ fibre+=(noise(q*vec2(311.,179.))-.5)*.119*(1.-smoothstep(.0023,.0131,footprint));
+ float lamp=.046+.191*exp(-1.477*dot(q-vec2(.193,-.694),q-vec2(.193,-.694)));
+ vec2 v=q+vec2(.035*breath,.019*breath-.152);
+ // Sloped shoulders, cheek, knot of hair and a child's forearm.
+ float body=length((v+vec2(.838,.235))*vec2(.714,1.238))-.465;
+ float brow=length((v+vec2(.475-.198*alarm,-.148))*vec2(1.,.845))-.258;
+ float braid=length(v+vec2(.568-.211*alarm,-.342))-.127;
+ float shoulder=min(min(brow,braid),body);
+ float soft=.074+.096*(1.-alarm);
+ float silhouette=1.-smoothstep(-soft,soft,shoulder);
+ vec2 palm=q-vec2(.19+.152*breath,.164-.417*(1.-alarm));
+ palm=mat2(.723,.691,-.691,.723)*palm;
+ float penumbra=.005+.057*(1.-alarm)+footprint*.544;
+ float touch=1.-smoothstep(-.007-penumbra,penumbra,palmShadow(palm,breath));
+ float fibres=fibre*lamp*(1.+.054*breath);
+ float nearPlayer=smoothstep(.074,.68,length((P-eye).xz));
+ float backlight=1.-.62*silhouette;
+ backlight*=1.-.881*touch;
+ backlight*=.684+.316*nearPlayer;
+ return mix(paper*vec3(1.533,1.217,.93),vec3(.89,.027,.011),alarm*.781)*fibres*backlight;
 }
 vec3 portBreath(vec2 g,float time,float frost,float mist,vec3 lamp){
  float hand=sign(g.x);
@@ -1182,6 +1221,10 @@ void main(){
   light+=c*K.z*lampFalloff*(1.-.192*rib*(1.-smoothstep(.01,.027,pixelUV))+.17*thread)
         *vec3(1.13,.817+.283*lampFalloff,.612+.221*lampFalloff);
  } else light+=c*K.z;
+ if(mode==42){
+   vec3 rice=paperRoom(color,U-vec2(.8195,1.511),time,pixelUV);
+   light=rice+light*.186;
+ }
  float fog=1.-exp(-D*air.a);
  vec3 haze=air.rgb;
  if(fxTime.z>.5&&mode!=3){

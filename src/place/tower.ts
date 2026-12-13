@@ -460,8 +460,14 @@ export function tower(g: Stage) {
   lanternRoof(g)
   saltWater(g)
   freight(g)
+  borrowed(g)
 }
 export const towerParts = {
+  wing90Teal: (g: Mesh) => fusuma(g, 0),
+  wing90Ochre: (g: Mesh) => fusuma(g, 1),
+  wing90Isobe: (g: Mesh) => fusuma(g, 2),
+  wing90Dormitory: (g: Mesh) => fusuma(g, 3),
+  wing90Photo: (g: Mesh) => fusuma(g, 4),
   linkMesh,
   ladderStop,
   lensWheel,
@@ -2161,5 +2167,410 @@ function wireBail(g: Mesh) {
     g.ball(k * 0.303, -0.104, 0, 0.037, 0.039, 0.037, bright, 16, 10)
   }
   g.pop()
+  g.pop()
+}
+
+// Transverse section through a house. Every piece, including the floor's pull,
+// travels with the door. No translation of the hinge or its cast iron shoes.
+const lintel = M(14, 0x6d4937, 0.83, 0.421, 0.08)
+const oldPine = M(13, 0xe8bf8e, 1.163, 0.471, 0.06)
+const bamboo = M(13, 0xe5bd94, 0.379, 0.474, 0.07)
+const patina = M(4, 0x405963, 0.57, 0.451, 0.413)
+const width90 = 2.632,
+  length90 = 6.688,
+  run90 = 1.677,
+  upper90 = 0.689
+const movingWings = ['wing90Teal', 'wing90Ochre', 'wing90Isobe', 'wing90Dormitory', 'wing90Photo'] as const
+function fusuma(g: Mesh, index: number) {
+  const call = index % 2 === 0
+  const tone = call ? ironBlue : stain
+  const paperGlow = M(
+    11,
+    index === 2 ? 0xffb259 : index === 3 ? 0xff9351 : index === 4 ? 0xda715b : call ? 0xffd684 : 0xff955c,
+    1,
+    0.642,
+    0.051,
+    0.077,
+    42
+  )
+  const jamb = index === 2 ? oldPine : index === 3 ? verdigris : index === 4 ? chestnut : lintel
+  const sheer = M(14, 0xf2ddb5, 1.441, 0.8, 0.028)
+  const l = length90 * 0.5
+  g.box(1.316, -0.167, 0, width90, 0.123, length90 - 0.029, lintel, 0.013)
+  for (let i = 0; i < 12; i++) {
+    const x = 0.123 + i * 0.217
+    g.box(x, -0.234, 0, 0.21, 0.039, length90 - 0.048, wood, 0.006)
+  }
+  for (let s of [-1, 1]) {
+    g.box(1.316, -0.081, s * (l - 0.062), width90, 0.196, 0.081, jamb, 0.012)
+    g.box(1.316, -0.021, s * (l - 0.086), width90 - 0.136, 0.058, 0.021, bright, 0.006)
+    for (let y of [-0.149, -0.039]) {
+      g.box(1.316, y, s * (l - 0.019), width90 - 0.132, 0.054, 0.016, tone, 0.006)
+    }
+    for (let j = 0; j < 8; j++) g.cyl(0.214 + j * 0.309, 0.023, s * (l - 0.061), 0.016, 0.014, brass, 12, 0.004)
+  }
+  for (let x of [0.058, 2.571]) {
+    g.box(x, -0.089, 0, 0.119, 0.208, length90 - 0.089, jamb, 0.017)
+    g.box(x, -0.201, 0, 0.166, 0.096, length90 - 0.076, tone, 0.016)
+    g.box(x, 0.013, 0, 0.048, 0.014, length90 - 0.124, call ? verdigris : stain, 0.004)
+    for (let n = 0; n < 9; n++) {
+      let z = -l + 0.223 + n * 0.78
+      g.cyl(x, 0.02, z, 0.013, 0.023, chrome, 12, 0.006)
+      if (x < 1) {
+        g.push(-0.028, 0.0, z, 0, half)
+        g.cyl(0, 0, 0, 0.062, 0.223, brass, 21, 0.008)
+        for (let i of [-1, 1]) g.cyl(0, 0.078 * i, 0, 0.07, 0.026, green, 23, 0.004)
+        g.pop()
+        g.box(0.144, 0.0, z, 0.252, 0.036, 0.103, brass, 0.009)
+        g.cyl(0.221, 0.017, z, 0.016, 0.011, chrome, 6, 0.002)
+      }
+    }
+  }
+  // Each side has its own paper panels, hand-planed frames and oxidised catches.
+  for (let i = 0; i < 4; i++) {
+    const z = (i - 1.5) * 1.604
+    const section = i === 0 || i === 3
+    const offset = i % 2 ? 0.004 : 0.0
+    g.push(0, offset, z)
+    g.box(1.317, -0.126, 0, 2.378, 0.086, 1.604, sheer, 0.009)
+    for (let s of [-1, 1]) {
+      const edge = 0.755 * s
+      g.box(1.315, -0.046, edge, 2.397, 0.099, 0.084, jamb, 0.009)
+      g.box(1.399, -0.003, edge + 0.033 * s, 2.191, 0.016, 0.019, brass, 0.003)
+    }
+    if (section) {
+      g.push(1.553, -0.272, -0.112, half, 0, 0)
+      g.box(0, 0.004, 0, 1.142, 0.045, 0.492, jamb, 0.019)
+      g.print(0, -0.022, 0, 1.068, 0.432, call ? P.open90 : P.shut90, X, Z, 0.361)
+      for (const k of [-1, 1]) g.cyl(0.523 * k, -0.019, 0.171, 0.018, 0.023, brass, 13, 0.002)
+      g.pop()
+      // Shitomi panels with overlapping boards, a handle and a nailed paper ticket.
+      for (let j = 0; j < 9; j++) {
+        const x = 0.263 + j * 0.264
+        g.box(x, -0.032, 0, 0.26, 0.072, 1.443, index > 1 ? jamb : wetPlank, 0.011)
+      }
+      for (let x of [0.207, 1.081, 2.393]) g.box(x, 0.004, 0, 0.044, 0.025, 1.433, lintel, 0.006)
+      let p = i === 0 ? 0.498 : -0.498
+      g.cyl(1.098, 0.013, p, 0.087, 0.012, bright, 37, 0.006)
+      g.cyl(1.098, 0.021, p, 0.064, 0.009, bakelite, 35, 0.004)
+      g.ring(1.098, 0.024, p, 0.061, 0.004, brass, 37)
+      g.box(1.098, 0.026, p, 0.083, 0.006, 0.013, brass, 0.002)
+      g.push(1.833, 0.008, 0.232, i === 0 ? 0.021 : PI + 0.026)
+      g.box(0, 0, 0, 0.727, 0.024, 0.213, tone, 0.005)
+      for (let k = 0; k < 4; k++) g.cyl(k % 2 ? 0.337 : -0.337, 0.016, k < 2 ? 0.086 : -0.086, 0.01, 0.011, brass, 9, 0.002)
+      g.print(0, 0.014, 0, 0.643, 0.203, call ? P.open90 : P.shut90, X, back, 0.173)
+      g.pop()
+      if (index === 2) {
+        g.push(1.101, 0.023, -0.302, half)
+        g.box(0, 0, 0, 0.148, 0.017, 0.673, bamboo, 0.004)
+        g.print(0, 0.01, 0, 0.143, 0.635, P.grew90, X, back, 0.207)
+        g.pop()
+      }
+    } else {
+      // Exterior side of the wall. Behind the screen the silhouette is reversed.
+      g.plane(1.631, -0.259, 0, 1.639, 1.418, paperGlow, X, Z, 0, 1.604 * (i - 1))
+      for (let k = 0; k < 9; k++)
+        g.box(0.813 + k * 0.205, -0.269, 0, k === 0 || k === 8 ? 0.043 : 0.022, 0.027, 1.462, jamb, 0.006)
+      for (let k = -3; k <= 3; k++) g.box(1.636, -0.272, k * 0.237, 1.618, 0.047, k % 3 === 0 ? 0.047 : 0.017, jamb, 0.004)
+      g.plane(1.631, -0.039, 0, 1.639, 1.418, paperGlow, X, back, 0, 1.604 * (2 - i))
+      for (let k = 0; k < 6; k++) g.box(0.181 + k * 0.112, -0.051, 0, 0.108, 0.071, 1.422, oldPine, 0.006)
+      for (let u of [0.143, 0.757, 2.455]) g.box(u, -0.023, 0, 0.072, 0.071, 1.421, jamb, 0.009)
+      for (let k = 1; k <= 7; k++) {
+        const x = 0.79 + k * 0.206
+        g.box(x, -0.019, 0, k % 2 === 1 ? 0.018 : 0.024, 0.037, 1.417, k % 2 ? bamboo : oldPine, 0.004)
+      }
+      for (let k = 1; k < 6; k++) g.box(1.632, -0.021, 0.2356 * (k - 3), 1.659, 0.039, 0.02, oldPine, 0.004)
+      for (let x of [0.29, 0.653]) g.box(x, -0.009, 0, 0.037, 0.041, 1.411, jamb, 0.004)
+      if (index === 3) {
+        g.push(0.544, 0.01, 0.21, -0.074)
+        g.box(0, 0, 0, 0.244, 0.021, 0.357, ivory, 0.006)
+        g.print(0, 0.011, 0, 0.238, 0.337, P.wallMio, X, back, 0.093)
+        g.cyl(0.007, 0.012, -0.138, 0.012, 0.022, stain, 14, 0.004)
+        g.pop()
+      }
+    }
+    g.pop()
+  }
+}
+function wallToWalk(g: Stage, x: number, y: number, z: number, idx: number, angle: number) {
+  const call = idx % 2 === 0,
+    tone = call ? ironBlue : stain
+  const color = call ? 0x4ed9e7 : 0xff5833,
+    lo = lamp(color, 1.984)
+  const d = length90
+  g.phase(call ? 'borrow90 linked' : 'borrow90 !linked', movingWings[idx], [x, y, z], angle, (p) => {
+    p.floor(0, 0, width90, d, 0, 'wood')
+    p.block(0, 0, width90, d, 0.192, -0.197, 'climb')
+  })
+  g.push(x, y, z, angle)
+  for (let k of [-1, 1]) {
+    g.box(k * 1.434, -0.159, 0, 0.167, 0.298, d + 0.054, tone, 0.021)
+    g.box(k * 1.433, -0.25, 0, 0.181, 0.067, d + 0.014, lead, 0.01)
+    for (let i = 0; i < 6; i++) {
+      const z = (i - 2.5) * 1.038
+      g.box(k * 1.437, -0.003, z, 0.087, 0.022, 0.683, lo, 0.011)
+      g.box(k * 1.445, 0.0, z + 0.319, 0.11, 0.029, 0.06, patina, 0.008)
+      g.box(k * 1.445, 0.0, z - 0.319, 0.11, 0.029, 0.06, patina, 0.008)
+    }
+    for (let i of [-1, 1]) {
+      const x = k * 1.467,
+        z = (d * 0.5 - 0.035) * i
+      g.box(x, 1.817, z, 0.166, 3.661, 0.163, coldSteel, 0.023)
+      g.box(x, 0.115, z, 0.219, 0.328, 0.218, tone, 0.024)
+      g.rod([x, 2.736, z], [x, 3.346, z - 0.731 * i], 0.053, patina, 13)
+      g.rod([x, 3.026, z], [x - 0.506 * k, 3.471, z], 0.037, brass, 13)
+      g.rod([x, -0.06, z], [x, -2.723, z + 2.487 * i], 0.07, coldSteel, 19)
+      g.block(x, z, 0.201, 0.188, 3.541, -0.07)
+    }
+    g.box(k * 1.477, 3.452, 0, 0.131, 0.178, d + 0.179, lead, 0.024)
+    g.box(0, 3.441, k * (d * 0.5 - 0.035), 2.969, 0.214, 0.227, tone, 0.016)
+    g.box(0, 3.549, k * (d * 0.5 - 0.035), 3.184, 0.051, 0.343, salt, 0.009)
+    g.box(0.861 * k, 2.981, k * (d * 0.5 - 0.035), 0.738, 0.157, 0.161, tone, 0.018)
+    g.box(k * 0.865, 2.967, k * (d * 0.5 - 0.138), 0.693, 0.118, 0.053, lo, 0.02)
+    for (let h of [0.756, 1.157]) g.rod([k * 1.454, h, -d * 0.5], [k * 1.454, h, d * 0.5], 0.016, lead, 11)
+    g.block(k * 1.467, 0, 0.081, d, 1.714, -0.098, 'rail')
+    g.light(k * 1.36, 0.386, k * 1.627, color, 0.697, 0.273)
+  }
+  g.tube(
+    [
+      [-1.513, 3.177, -3.317],
+      [-1.518, 2.901, -1.937],
+      [-1.576, 2.683, 0.716],
+      [-1.518, 2.94, 2.578],
+      [-1.513, 3.147, 3.309]
+    ],
+    0.026,
+    gun,
+    11
+  )
+  const label = idx < 2 ? (call ? P.open90 : P.shut90) : [P.firstBay90, P.secondBay90, P.thirdBay90][idx - 2]
+  plaque(g, 0, 2.953, -3.524, PI, label, 1.603, false, 0.0, 0.357)
+  for (const x of [-0.496, 0.496]) g.rod([x, 3.389, -3.521], [x, 3.112, -3.521], 0.014, brass, 10)
+  g.rod([-0.555, 3.348, -3.687], [0.555, 3.348, -3.687], 0.039, amber, 16)
+  g.light(0, 3.233, -3.919, sodium, 1.047, [0.521, 0.099, 0.067])
+  plaque(g, 0, 2.839, 3.474, 0, call ? P.open90 : P.shut90, 1.213)
+  g.light(0, 1.814, 0.016, idx === 4 ? 0xff8565 : 0xffbd78, 2.145, [0.817, 0.258, 0.781])
+  g.pop()
+}
+
+function borrowed(g: Stage) {
+  const x = 54.817,
+    y = receiving,
+    z = run90,
+    h = upper90
+  g.push(x, y, 22.956)
+  g.push(2.164, 0, 0, -half)
+  desk(g, 0, 0.814, 0, 2.368, 0.986, wetPlank, 1)
+  mug(g, 0.737, 0.82, 0.24)
+  deskLamp(g, -0.497, 0.817, -0.189, 0.326)
+  for (let i = 0; i < 6; i++) {
+    g.push(-0.069, 0.823 + i * 0.005, 0.175, 0.069 * i - 0.131)
+    g.box(0, 0, 0, 0.264, 0.006, 0.344, paper, 0.002)
+    g.print(0, 0.004, 0, 0.239, 0.326, i === 5 ? P.wallGuide : i % 2 ? P.wallMio : P.wallSuzu, X, back, 0.13)
+    g.pop()
+  }
+  g.item('wallSlip', -0.058, 0.874, 0.185, 0.221, 2.148)
+  for (let i = 0; i < 4; i++)
+    book(g, 0.777, 0.822 + i * 0.031, -0.168, 0.216, 0.03, 0.258, [marine, tin, stain, bark][i], i % 2 ? 0.11 : -0.02)
+  g.box(0.013, 1.721, -0.472, 2.118, 1.217, 0.097, brass, 0.022)
+  g.box(0.012, 1.721, -0.433, 2.067, 1.161, 0.065, verdigris, 0.016)
+  for (let j = 0; j < 4; j++)
+    for (let k = 0; k < 2; k++) {
+      g.push((j - 1.5) * 0.436, 1.721 + (k - 0.5) * 0.49, -0.391, 0, 0, 0.037 * sin(j * 7.664 + k))
+      g.box(0, 0, 0, 0.312, 0.428, 0.006, ivory, 0.002)
+      g.print(0, 0, 0.004, 0.308, 0.421, [P.wallGuide, P.wallMio, P.wallSuzu][(j + 2 * k) % 3], X, Y, 0.116)
+      g.cyl(0, 0.187, 0.018, 0.012, 0.027, k ? ochreIron : stain, 13, 0.004)
+      g.pop()
+    }
+  plaque(g, 0, 2.642, -0.427, 0, P.pickup90, 1.63)
+  g.pop()
+  shipLocker(g, -2.368, 0, 0.097, half, 5, 3, '', verdigris)
+  plant(g, -2.311, 1.908, 0.781, 0.151, 16)
+  plaque(g, -2.487, 2.484, 0.09, half, P.caution90, 1.97)
+  plaque(g, 0, 3.294, -1.472, 0, P.borrow90, 1.636)
+  g.phase(
+    '!borrow90',
+    'ladderStop',
+    [0, 0, -1.687],
+    0,
+    (p) => p.block(0, 0, 2.641, 0.386, 4.539, -0.234),
+    [0, 4.373, 0],
+    [0.845, 0.892, 1]
+  )
+  g.pin('lease', 0, 1.456, -1.767)
+  g.pop()
+  plate(g, x, y, 20.696, 2.849, 1.205)
+  edge90(g, x, y, 20.136, 2.614, PI)
+  g.lesson(x, 21.139, 2.871, 2.079, '<kbd>Q</kbd> で通話　青の壁を倒す', 'borrow90 !linked', y)
+  wallToWalk(g, x, y, 16.762, 0, PI)
+  plate(g, x, y, 11.914, 3.39, 3.057)
+  for (let k of [-1, 1]) {
+    rail90(g, x + k * 1.568, y, 11.918, 2.832, half, verdigris)
+    pinlight(g, x + k * 1.581, y, 11.967, k === 1 ? sodium : ice)
+  }
+  edge90(g, x, y, 10.437, 2.587, PI)
+  g.safe(x, y, 11.967, x, 1.937, 2.455, 1.453, '壁の継ぎ目')
+  g.lesson(x, 11.85, 3.414, 3.113, '鉄板の上で <kbd>Q</kbd> を切る　赤の壁を倒す', 'borrow90 linked', y)
+  wallToWalk(g, x, y, 7.056, 1, PI)
+  rock(g, 54.227, y, 1.961, 4.931, 3.543)
+  rail90(g, 54.197, y, 0.334, 4.572)
+  rail90(g, 56.541, y, 1.911, 2.953, half)
+  pinlight(g, 52.019, y, 3.393, sodium, 1.146)
+  pinlight(g, 52.02, y, 0.499, sodium, 1.146)
+  g.safe(54.648, y, 1.77, 46.581, 1.775, z, 1.49, '貸し出し口')
+  plaque(g, 54.739, 1.86, 0.401, 0, P.walk90, 2.411, true)
+  // Wayfinding faces both approaches to the corner.
+  plaque(g, 56.437, 1.794, 1.694, -half, P.underfoot90, 1.973, true)
+  g.lesson(52.896, z, 2.388, 3.529, '縁で <kbd>Space</kbd>　柵の前でもう一度', 'walkQuiet90 !stepLight90', y)
+  edge90(g, 51.776, y, z, 2.762, -half)
+  plate(g, 47.093, h, z, 4.779, 3.128)
+  rail90(g, 47.522, h, z, 2.972, half, yellowEdge, 0.872, 'vault')
+  g.safe(48.627, h, z, 42.01, 2.664, z, 0.827, '黄の柵')
+  g.safe(45.683, h, z, 41.132, 1.678, z, 0.921, '奥六畳')
+  for (let s of [-1, 1]) {
+    rail90(g, 47.116, h, z + 1.476 * s, 4.61)
+    pinlight(g, 49.231, h, z + 1.323 * s, ice, 0.714)
+  }
+  edge90(g, 49.453, h, z, 2.721, half)
+  plaque(g, 46.551, 2.251, z + 1.399, PI, P.underfoot90, 1.404, true)
+  g.pin('rentMark', 44.846, 3.677, z)
+  wallToWalk(g, 41.371, h, z, 2, -half)
+  wallToWalk(g, 28.994, h, z, 3, -half)
+  wallToWalk(g, 15.524, h, z, 4, -half)
+  const parts: [number, number, number][] = [
+    [35.182, 5.732, 0],
+    [22.261, 6.826, 1],
+    [9.774, 4.851, 2]
+  ]
+  for (const [u, w, n] of parts) {
+    rock(g, u, h, 2.243, w, 4.117)
+    rail90(g, u, h, 0.318, w - 0.187, 0, verdigris)
+    rail90(g, u, h, 4.153, w - 0.221)
+    for (let k of [-1, 1]) {
+      rail90(g, u + (w / 2 - 0.109) * k, h, 3.731, 0.776, half, ironBlue)
+    }
+    g.safe(u, h, z, u - w, 2.976, z, 1.727, ['磯辺の柱', '宿舎の二〇三号室', '写真館の二階'][n])
+    houseShelf(g, u, h, 3.958, n)
+  }
+  for (let [a, b, live] of [
+    [44.72, 47.157, 1],
+    [32.35, 37.984, 0],
+    [18.876, 25.631, 1]
+  ]) {
+    const label = live ? '青の壁　<kbd>Q</kbd> でつなぐ' : '赤の壁　<kbd>Q</kbd> で切る'
+    g.lesson((a + b) * 0.5, z, b - a, 2.994, label, 'stepLight90 !homeward90 ' + (live ? '!linked' : 'linked'), h)
+  }
+  for (let u of [41.371, 28.994, 15.524]) {
+    g.lesson(u, z, 6.513, 2.672, '<kbd>C</kbd> を押したまま、音を立てずに歩く', 'stepLight90 !homeward90', h)
+  }
+  // A short drop hides the transmitter from the entrance, never the location of the phone.
+  plate(g, 6.589, 0.461, 1.486, 1.565, 1.969)
+  rock(g, 5.608, 0.23, 1.446, 0.431, 1.865, -0.612)
+  g.box(5.616, 0.193, 1.446, 0.407, 0.087, 1.836, wetPlank, 0.014)
+  for (let i of [-1, 1]) rail90(g, 6.337, 0.464, 1.481 + i * 0.902, 1.932)
+  plaque(g, 5.364, 2.999, 1.529, half, P.second90, 1.871)
+  g.light(5.866, 2.837, 1.631, sodium, 2.547, 0.312)
+  g.safe(6.519, 0.461, 1.476, 2.641, 1.077, 0.841, 0.592, '内線電話')
+}
+function houseShelf(g: Stage, x: number, y: number, z: number, n: number) {
+  const tone = n === 0 ? wood : n === 1 ? ironBlue : stain
+  g.push(x, y, z, PI)
+  g.box(0, 1.581, 0, 3.369, 3.161, 0.132, glazed, 0.034)
+  g.block(0, 0, 3.327, 0.211, 3.141)
+  g.box(0, 3.147, 0.429, 3.676, 0.217, 1.283, tone, 0.041)
+  g.box(0, 3.293, 0.462, 3.784, 0.105, 1.362, lead, 0.016)
+  g.box(0, 3.251, 1.084, 3.817, 0.19, 0.161, copper, 0.019)
+  for (let s of [-1, 1]) {
+    g.box(s * 1.634, 1.556, 0.455, 0.138, 3.124, 0.973, wetPlank, 0.023)
+    g.block(s * 1.634, 0.475, 0.148, 0.99, 3.166)
+    g.box(s * 1.642, 1.517, 0.941, 0.198, 3.034, 0.177, tone, 0.022)
+    g.rod([s * 1.624, 2.623, 0.928], [s * 1.269, 3.091, 0.966], 0.041, lead, 16)
+  }
+  for (let i = 0; i < 15; i++) g.box((i - 7) * 0.204, 0.537, 0.091, 0.2, 1.074, 0.084, lintel, 0.008)
+  g.box(0, 1.057, 0.119, 3.154, 0.079, 0.165, bamboo, 0.018)
+  plaque(g, 0, 2.613, 0.206, 0, [P.firstBay90, P.secondBay90, P.thirdBay90][n], 1.797)
+  floodTube(g, 0.0, 2.947, 0.874, 1.328, n === 1 ? ice : sodium, 1.481)
+  if (n === 0) {
+    g.box(0, 1.118, 0.244, 0.289, 2.234, 0.174, wetPlank, 0.019)
+    g.box(0, 1.13, 0.352, 0.175, 0.688, 0.056, bamboo, 0.007)
+    g.print(0, 1.13, 0.382, 0.148, 0.661, P.grew90, X, Y, 0.11)
+    g.item('starWall', 0, 1.228, 0.404, 0.262, 2.601)
+    for (let u of [-0.948, 0.966]) {
+      g.box(u, 0.434, 0.418, 0.974, 0.868, 0.679, oldPine, 0.026)
+      g.box(u, 0.887, 0.454, 1.012, 0.088, 0.755, tone, 0.017)
+      g.block(u, 0.424, 1.02, 0.77, 0.928)
+      for (let i = 0; i < 4; i++) {
+        g.box(u, 0.147 + 0.191 * i, 0.767, 0.897, 0.182, 0.053, chestnut, 0.009)
+        g.box(u, 0.154 + 0.191 * i, 0.799, 0.164, 0.057, 0.043, bright, 0.01)
+      }
+      if (u < 0) plant(g, u, 0.939, 0.468, 0.149, 17)
+      else
+        for (let i = 0; i < 5; i++)
+          glassBottle(g, u - 0.28 + i * 0.142, 0.936, 0.51 + 0.131 * cos(i * 2.324), i % 2 ? green : bottle)
+    }
+    g.print(0.646, 1.62, 0.072, 0.486, 0.661, P.wallSuzu, X, Y, 0.171)
+  } else if (n === 1) {
+    g.box(0.0, 1.571, 0.112, 2.146, 0.971, 0.096, oldPine, 0.023)
+    g.box(0, 1.558, 0.178, 2.084, 0.891, 0.077, ironBlue, 0.014)
+    g.print(0.864, 1.538, 0.219, 0.29, 0.429, P.wallMio, X, Y, 0.021)
+    for (let k of [-1, 1]) {
+      const x = k * 0.601
+      g.cyl(x, 1.791, 0.236, 0.032, 0.102, brass, 15, 0.008)
+      g.rod([x, 1.791, 0.221], [x, 1.508, 0.284], 0.003, cloth, 8)
+      g.push(x, 1.473, 0.336, 0, 1.421)
+      g.lathe(
+        0,
+        0,
+        0,
+        [
+          [0, -0.061],
+          [0.041, -0.061],
+          [0.056, 0.083],
+          [0.059, 0.084],
+          [0.059, 0.087],
+          [0.055, 0.091],
+          [0.053, 0.081],
+          [0.037, -0.058],
+          [0.0, -0.058]
+        ],
+        ivory,
+        41
+      )
+      for (let a of [-0.021, -0.009, 0.002, 0.029]) g.ring(0, a, 0, 0.048 + 0.107 * a, 0.003, k === 1 ? stain : blue, 37)
+      g.pop()
+    }
+    g.tube(
+      [
+        [-0.601, 1.478, 0.27],
+        [-0.393, 1.393, 0.309],
+        [-0.131, 1.344, 0.312],
+        [0.042, 1.344, 0.302],
+        [0.251, 1.362, 0.308],
+        [0.601, 1.478, 0.27]
+      ],
+      0.004,
+      cream,
+      11
+    )
+    g.item('cupString', -0.591, 1.481, 0.422, 0.291, 2.618)
+    bench(g, -0.211, 0, 0.648, 2.411)
+    plant(g, 1.262, 0.0, 0.567, 0.201, 29)
+  } else {
+    desk(g, 0, 0.946, 0.694, 2.521, 0.913, lintel, 0)
+    g.push(0.277, 0.958, 0.821, 0.083)
+    g.box(0, 0, 0, 0.284, 0.009, 0.181, paper, 0.004)
+    g.print(0, 0.005, 0, 0.268, 0.169, P.shift90, X, back, 0.01)
+    g.item('mattress', 0, 0.021, 0, 0.202, 2.079)
+    g.pop()
+    for (let j = 0; j < 4; j++) photo(g, -0.324 + j * 0.051, 0.959 + j * 0.003, 0.851, P.sunset, j * 0.235, 0.24)
+    deskLamp(g, 0.581, 0.951, 0.397, -0.457)
+    for (let i of [0, 1, 2]) {
+      const x = -1.161 + 0.193 * i
+      g.cyl(x, 1.071, 0.622, 0.076, 0.228, gun, 27, 0.009)
+      g.cyl(x, 1.188, 0.622, 0.081, 0.031, verdigris, 23, 0.007)
+      g.cyl(x, 1.048, 0.622, 0.078, 0.086, i % 2 ? ochre : stain, 29, 0.003)
+    }
+    curtain(g, -0.993, 2.208, 0.251, 0.74, 1.167, true, cloth)
+  }
   g.pop()
 }

@@ -39,3 +39,15 @@ export function aperture(vp: mat4, width: number, height: number): Crop | undefi
   }
   return { rect: [x0, y0, w, h], matrix: m }
 }
+
+// Sprite halos are drawn after the world scissor is removed. A glow in a
+// connected room should only be visible along a ray through the doorway.
+export function acrossSill(c: ArrayLike<number>, p: ArrayLike<number>) {
+  const span = c[2] - p[2]
+  if (Math.abs(span) < 0.00001) return false
+  const f = c[2] / span
+  if (f < 0 || f > 1) return false
+  const x = c[0] + (p[0] - c[0]) * f
+  const y = c[1] + (p[1] - c[1]) * f
+  return Math.abs(x) < 1.193 && y > 0.015 && y < 2.299
+}
