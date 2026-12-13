@@ -64,7 +64,7 @@ class Game extends Panels{
      let dt=min(.273,d)
      if(this.cinema.active){this.cinema.update(d);this.cinema.paint()}
      else if(this.s&&!this.paused&&!this.busy&&!this.ended)this.play(dt,d)
-     if(!this.cinema.active)this.lens.render(dt)
+     if(!this.cinema.active)this.lens.render(dt,false,stamp)
     }
    }catch(e){this.fatal(e)}
    if(!this.stopped)requestAnimationFrame(this.frame)

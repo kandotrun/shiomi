@@ -2,13 +2,24 @@ import { oceanFetch, surfaceOptics } from './sea.ts'
 export const objectVS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
-layout(location=0)in vec3 position;
-layout(location=1)in vec3 normal;
-layout(location=2)in vec2 uv;
-layout(location=3)in vec2 uv2;
-layout(location=4)in vec3 base;
-layout(location=5)in float tex;
-layout(location=6)in vec4 params;
+// A static mesh and a block of four measured corners use the same
+// attribute locations. Attribute zero is always per-template-vertex.
+layout(location=0)in vec3 p0;
+layout(location=1)in vec4 p1;
+layout(location=2)in vec4 p2;
+layout(location=3)in vec4 p3;
+layout(location=4)in vec4 p4;
+layout(location=5)in vec4 p5;
+layout(location=6)in vec4 p6;
+layout(location=7)in vec4 p7;
+layout(location=8)in vec4 p8;
+layout(location=9)in vec4 chart;
+layout(location=10)in vec4 pigment;
+layout(location=11)in vec4 finish;
+layout(location=12)in vec4 cut;
+precision highp sampler2DArray;
+uniform sampler2DArray heights;
+uniform int refine;
 uniform mat4 model,vp;
 uniform vec2 atlas;
 uniform vec3 fxTime;
@@ -18,7 +29,48 @@ flat out vec3 color;
 flat out vec4 K;
 flat out int layer;
 ${oceanFetch}
+vec4 patchValue(vec4 a,vec4 b,vec4 c,vec4 d,vec2 k){
+ return mix(mix(a,b,k.x),mix(c,d,k.x),k.y);
+}
+float falloff(float boundary,float x){
+ int mask=int(boundary+.1);
+ if((mask&1)!=0&&x<.187)return smoothstep(.0,.187,x);
+ if((mask&2)!=0&&x>.813)return smoothstep(.0,.187,1.-x);
+ return 1.;
+}
+vec3 lift(vec3 q,vec3 n,vec3 p){
+ return dot(q-p,n)*n;
+}
 void main(){
+ if(refine!=0){
+  vec2 k=p0.xy;
+  vec4 corner=patchValue(p1,p2,p3,p4,k);
+  vec4 facing=patchValue(p5,p6,p7,p8,k);
+  vec3 n=normalize(facing.xyz);
+  vec3 q=corner.xyz;
+  U=vec2(corner.w,facing.w);
+  T=mix(chart.xy,chart.zw,k)/atlas;
+  color=pigment.rgb;
+  layer=int(pigment.a+.01);
+  K=finish;
+  float edge=falloff(cut.z,k.x)*falloff(cut.w,k.y);
+  // Project onto the tangent planes on convex surfaces. Suppress tangent
+  // interpolation across deliberate creases or very long straight spans.
+  vec3 li=mix(mix(lift(q,p5.xyz,p1.xyz),lift(q,p6.xyz,p2.xyz),k.x),
+              mix(lift(q,p7.xyz,p3.xyz),lift(q,p8.xyz,p4.xyz),k.x),k.y);
+  float safe=1.-smoothstep(.0028,.011,length(li));
+  q-=.5*safe*li*edge;
+  float depth=textureLod(heights,vec3(U,float(layer)),cut.y).r-.5;
+  q+=n*(cut.x*edge*depth);
+  P=(model*vec4(q,1.)).xyz;
+  gl_Position=vp*vec4(P,1.);
+  N=mat3(model)*n;
+  return;
+ }
+ vec3 position=p0,normal=p1.xyz,base=p4.xyz;
+ vec2 uv=p2.xy,uv2=p3.xy;
+ float tex=p5.x;
+ vec4 params=p6;
  vec4 p=model*vec4(position,1);
  bool swell=params.w>11.98&&params.w<12.02;
  if(swell)p=model*vec4(position+seaOffset(position.xz),1.);
@@ -246,6 +298,19 @@ void main(){
  // This separates actual worked edges from a scratch in the normal map.
  vec3 dnX=dFdx(raw),dnY=dFdy(raw);
  float curve=sqrt(max(dot(dnX,dnX)/max(dot(a,a),.00000001),dot(dnY,dnY)/max(dot(b,b),.00000001)));
+ if(mode==24){
+  // A small convex-water lens, blue from above, warmer at its lower edge.
+  vec3 R=reflect(-v,n);
+  float f=.036+.95*pow5(1.-sat(dot(v,n)));
+  float strip=exp(-pow(abs(R.y-.664)*16.,2.));
+  float sky=smoothstep(.16,.74,R.y);
+  float fire=pow(sat(dot(normalize(vec3(.81,.496,.342)),R)),11.);
+  vec3 rim=vec3(.042,.079,.106)+sky*vec3(.226,.337,.426);
+  rim+=vec3(.861,.445,.161)*fire+vec3(1.58,1.603,1.59)*strip;
+  vec3 acc=vec3(.015,.032,.049)+rim*(.27+.74*f)+vec3(.47,.377,.26)*smoothstep(.791,.931,-R.y);
+  outColor=vec4(mix(acc,air.rgb,1.-exp(-D*air.a)),1.);
+  return;
+ }
  if(mode==23){
   vec2 f=vec2(fract(U.x),U.y);
   float seed=hash(vec2(floor(.5*U.x),2.69));
@@ -442,6 +507,13 @@ void main(){
    }
   }
   c*=albedo*albedo;
+  if(mode==25){
+   float lay=U.x*122.471+U.y*97.118+.257*noise(U*141.);
+   float a=1.-smoothstep(.0034,.027,pixelUV);
+   float bundle=sin(lay);
+   c*=mix(1.,.81+.19*bundle+.086*sin(3.873*lay),a);
+   normal.rg+=vec2(-.086,.077)*a*cos(lay);
+  }
   vec2 d=(normal.rg*2.-1.);
   if(sea==1&&low==0&&D<4.1&&mode==0){
    vec2 uv=U*62.,cell=floor(uv);
@@ -677,6 +749,13 @@ void main(){
  }
  light+=sp;
  if(spheres>0&&dynamic==0)light*=objectShadow(n,incident);
+ if(mode==25){
+  float facing=.54+.46*dot(n,vec3(.601,.687,.44));
+  float rim=pow(1.-nv,2.18);
+  vec3 cotton=mix(c,vec3(.357,.229,.133),.38);
+  light=mix(light,light*.39+cotton*(.116+.552*facing)*vec3(.867,.896,1.04),.815);
+  light+=rim*vec3(.087,.066,.043)*(.61+.48*facing);
+ }
  if(mode==16||mode==17||layer==17)light+=indirect*(.034+.48*c)*pow(1.-nv,2.7);
  light*=fadeLight;
  float reflectAmount=0.;

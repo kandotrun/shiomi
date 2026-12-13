@@ -1,3 +1,4 @@
+import {rainBeads} from './finishing.ts'
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
@@ -55,6 +56,7 @@ export function rails(g,x,y,z,w,angle=0,height=1.01,style='rail',m=faded){
   g.pop()
  }
  for(let r of [.536,.972])g.rod([-w*.5-.018,r*height,0],[w*.5+.018,r*height,0],r>.8?.036:.02,m,18)
+ if(g.id==='harbor'||g.id==='post'||g.id==='school'||g.id==='pier')rainBeads(g,w,.972*height,.036,Math.floor(161*x+11*z))
  if(style==='vault'){
   for(let i=-1;i<=1;i++){
    let s=i*.421
@@ -73,7 +75,13 @@ export function deck(g,x,y,z,w,d,{m=pedal,tag='wet',edgePaint=0,support=0,thick=
  else if(surface==='quay')quay(g,w,d,m)
  else if(surface==='plate')panelFloor(g,w,d,m)
  else g.plane(0,0,0,w,d,m,X,back)
- g.box(0,-thick*.5-(surface?.024:.008),0,w,thick,d,hull,surface?.017:.009)
+ if(surface==='plate'){
+  g.tier(1,h=>h.box(0,-thick*.5-.024,0,w,thick,d,hull,.017))
+  for(let j=-1;j<2;j++){
+   g.box(w*.449*j,-.097,0,.039,.142,d-.037,gun,.006)
+   g.box(w*.449*j,-.154,0,.121,.018,d-.037,rust,.004)
+  }
+ }else g.box(0,-thick*.5-(surface?.024:.008),0,w,thick,d,hull,surface?.017:.009)
  g.block(0,0,w,d,thick-.002,-thick,'climb')
  for(let k of [-1,1]){
   let dx=k*(w/2-.063)

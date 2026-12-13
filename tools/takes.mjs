@@ -76,3 +76,8 @@ export const light={job:'onboard',check:2,cap:80,seq:[
  ['aim',1.069,-5.021,3.552,34.556],['go','x',4.216,-1],['jump'],['go','x',.661,-1],['stand',1.261],['check','bridgeIn'],
  ['aim',1.127,-1.497,3.652,36.089],['wait',.889]
 ]}
+export const cable={job:'onboard',check:5,cap:26,seq:[
+ ['aim',.863,6.724,.02,17.916],['wait',.463],['duck',.713,null,null,-.672],['quiet',.687],['duck',.364,null,null,-.634,{forward:.33}],['quiet',.847],['duck',.874,null,-.847,-.492,{forward:0}],['quiet',1.117],['duck',.881,null,-.698,-.553,{forward:0}],['duck',.866,null,null,-.336,{forward:-1}],['wait',.418],
+ ['aim',1.427,5.253,.016,26.574],['wait',.329],['go','z',21.542,1],['jump'],['wait',.457],['aim',.916,5.337,.034,26.452],['duck',.644,null,null,-.923,{forward:0}],['quiet',.345],['duck',1.383,null,-3.861,-.688,{forward:.2}],['quiet',1.228],
+ ['aim',1.312,5.321,2.447,32.65],['wait',.639]
+]}

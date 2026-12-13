@@ -40,7 +40,7 @@ import type { Color, V2, V3, V4, Scale } from '../core/math.ts'
 export type Material = { id: number; c: V3; tile: number; r: number; m: number; emit: number; fx: number }
 export type Sample = [number, number, number, number, number, number, number?, number?]
 export type Profile = [number, number, number?, number?]
-type Chart = {
+export type Chart = {
   b: number
   nx: number
   ny: number
@@ -48,6 +48,7 @@ type Chart = {
   sy: number
   rim: number
   shadow: boolean
+  mask: number
   first: number
   x: number
   y: number
@@ -161,6 +162,15 @@ export class Mesh {
   seed: number
   shadow: boolean
   physicalUV: boolean
+  private tiers = 7
+  // Bit zero is compact, bit one adds fittings, bit two adds fine fibres.
+  tier(mask:number,fn:(g:this)=>void){
+    const before=this.tiers
+    this.tiers &= this.density ? mask : (mask & 1)
+    if(this.tiers)fn(this)
+    this.tiers=before
+    return this
+  }
   size?: V2
   private radius(r: number) {
     const m = this.matrix
@@ -247,7 +257,8 @@ export class Mesh {
         sx,
         sy,
         rim,
-        shadow: this.shadow && m.fx !== 2 && m.fx !== 3 && m.emit <= 0,
+        mask: this.tiers,
+        shadow: this.shadow && (this.tiers&4)!==0 && m.fx !== 2 && m.fx !== 3 && m.emit <= 0,
         first: this.n
       })
     this.reserve((nx + 1) * (ny + 1), nx * ny * 6)

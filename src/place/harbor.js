@@ -1,3 +1,4 @@
+import {hawser} from './finishing.ts'
 import {floodTube,signal,marineLight} from './lamps.ts'
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
@@ -255,7 +256,13 @@ export function bollard(g,x,y,z,a=0,r=.171,m=liner){
  g.push(x,y,z,a,0,0,r/.171).detail(10)
  g.box(0,.031,.0,.538,.061,.506,lead,.012)
  g.lathe(0,0,0,[[.224,.061],[.193,.079],[.144,.164],[.143,.39],[.236,.426],[.236,.467],[.216,.484],[0,.484]],m,13)
- for(let h of [.151,.192,.254])g.ring(.0,h,.009,.182,.025,rope,18,6)
+ hawser(g,Math.floor(x*337+z*73))
+ for(let i of [-1,1])for(let j of [-1,1]){
+  g.cyl(i*.201,.064,j*.183,.026,.011,gun,16,.002)
+  g.cyl(i*.201,.079,j*.183,.019,.019,brass,6,.0012)
+  g.cyl(i*.201,.092,j*.183,.011,.009,zinc,12)
+ }
+ g.ring(0,.419,0,.215,.007,gun,34,7)
  g.pop()
 }
 export function fender(g,x,y,z,angle=PI,n=1){

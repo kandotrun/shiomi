@@ -68,3 +68,5 @@ button,body,h1,h2,h3,p,span{font-stretch:normal}
 .mounted figcaption,.handnote,.leaf .lineDigits,.scribble{font-family:var(--min)}
 
 .heavyStep{font:400 .96em/1.62 var(--min);letter-spacing:.081em;color:#e9e8dfde;text-shadow:0 0 .43em #070d0d,0 .07em .25em #000;animation:enter .218s ease-out}
+.readout{position:absolute;z-index:7;right:2.6vw;top:3.1vh;padding:.42em .74em;text-align:right;color:#f6f3eaff;font:500 clamp(11px,.86vw,16px)/1.63 "Hiragino Sans",MizuGothic,sans-serif;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;background:#020a0baf;text-shadow:0 1px 3px #000;letter-spacing:.02em}
+.readout[hidden],body:has(#overlay:not(:empty)) .readout{display:none}

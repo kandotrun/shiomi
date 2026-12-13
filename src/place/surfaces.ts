@@ -1,3 +1,4 @@
+import {tread} from './finishing.ts'
 import { M, type Material, type Mesh } from '../graphics/mesh.ts'
 import { PI, TAU, sin, cos, max, min, abs, ceil, clamp, rand, X } from '../core/math.ts'
 
@@ -143,7 +144,8 @@ export function panelFloor(g: Mesh, w: number, d: number, m: Material) {
       const x = (ix - (nx - 1) * 0.5) * dx,
         z = (iz - (nz - 1) * 0.5) * dz
       g.push(x, 0, z)
-      g.box(0, -0.016, 0, dx - 0.007, 0.033, dz - 0.008, { ...m, fx: 18 }, 0.006, 1)
+      g.tier(1,h=>h.box(0, -0.016, 0, dx - 0.007, 0.033, dz - 0.008, { ...m, fx: 18 }, 0.006, 1))
+      g.tier(6,h=>tread(h,dx-.007,dz-.008,ix*3+iz))
       g.box(0, -0.004, dz * 0.5 - 0.032, dx - 0.008, 0.014, 0.047, scale, 0.003)
       for (const k of [-1, 1]) fastener(g, (dx * 0.5 - 0.089) * k, 0.003, dz * 0.5 - 0.032, k * iz, 0.012)
       g.pop()

@@ -15,8 +15,9 @@ try{
  if(!args.length)args=['hero','{}']
  for(let i=0;i<args.length;i+=2){
   let name=args[i],o=JSON.parse(args[i+1]||'{}')
-  const {ms,setup,error,data}=await p.evaluate(o=>window.shot(o),o)
+  const {ms,setup,error,data,stats}=await p.evaluate(o=>window.shot(o),o)
   let path='.work/screens/'+name+'.jpg';fs.writeFileSync(path,Buffer.from(data,'base64'))
-  console.log(path,ms,setup,error?'ERROR '+error:'ok')
+  console.log(path,ms,setup,error?'ERROR '+error:'ok',JSON.stringify(stats))
+  if(error)throw Error('Display check '+error)
  }
 }finally{await b.close()}

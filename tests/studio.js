@@ -9,7 +9,9 @@ async function boot(){
  const defaults={a:'night',b:'home',x:-1.035,y:1.238,z:3.081,ry:.011,rx:-.119,fov:58,time:2,boat:[.52,1.516],
  feet:Array.from({length:12},(_,j)=>['night',.12+.128*(j%2)-.137*j,.317+.236*j,j%2,3.43]).concat(Array.from({length:7},(_,j)=>['home',-.093+.173*(j%2)-.041*j,.281+.378*j,j%2,0]))}
  window.shot=async(options={})=>{
-  let o={...defaults,...options},[a,b]=await Promise.all([render.load(o.a),o.b?render.load(o.b):null])
+  let o={...defaults,...options}
+  render.geometry=o.geometry??(render.quality===0?'fine':'compact')
+  const [a,b]=await Promise.all([render.load(o.a),o.b?render.load(o.b):null])
   o.open??=b?1:0
   const W=o.w||innerWidth,H=o.h||innerHeight
   render.resize(W,H)
@@ -20,7 +22,7 @@ async function boot(){
   for(let j=0;j<(o.warm||1);j++)render.draw(view,a,b,o)
   const begin=performance.now()
   let data=canvas.toDataURL('image/jpeg',.956)
-  return {ms:Math.round(performance.now()-before),setup:Math.round(begin-before),error:render.gl.getError(),data:data.split(',')[1]}
+  return {stats:render.stats,ms:Math.round(performance.now()-before),setup:Math.round(begin-before),error:render.gl.getError(),data:data.split(',')[1]}
  }
  window.ready=true
 }

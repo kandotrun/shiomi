@@ -24,6 +24,10 @@ try{
  let all=[]
  for(let data of jobs){
   const result=await p.evaluate(t=>pace(t),{points,...data})
+  if(result.png){
+   fs.writeFileSync('.work/pace-'+tag+'-'+all.length+'.png',Buffer.from(result.png,'base64'))
+   delete result.png
+  }
   let {raw,initial,draw,display,...rest}=result
   console.log(JSON.stringify({...rest,draw:draw.avg,display:display.avg}))
   all.push(result)

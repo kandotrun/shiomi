@@ -42,6 +42,7 @@ try{
  const page=await bv.browser.newPage({viewport:{width:W,height:H},locale:'ja-JP'})
  page.setDefaultTimeout(90000)
  let client=await page.context().newCDPSession(page)
+ let startLoad=Date.now()
  page.on('pageerror',e=>console.log('error',e.message))
  page.on('console',e=>{if(e.type()==='error'||e.text().startsWith('--'))console.log(e.text().slice(0,400))})
  await page.addInitScript(()=>{
@@ -50,10 +51,12 @@ try{
  })
  await page.goto(bv.base)
  await page.waitForFunction(()=>window.game?.lens.ready&&document.querySelector('#loading').hidden)
- await page.evaluate(async({s,maxSec,seq,dev,low})=>{
+ await page.evaluate(async({s,maxSec,seq,dev,low,geometry,metrics,live,cap,probe})=>{
   await document.fonts.ready
   let g=window.game
   g.options.quality=low?'normal':'ultra'
+  g.options.geometry=geometry||'fine'
+  g.options.performance=metrics
   g.options.volume=.92
   if(!low)await g.lens.renderer.highDetail()
   const oc=window.ctxTake=new OfflineAudioContext(2,44100*maxSec,44100)
@@ -72,7 +75,13 @@ try{
    }
    return typeof f==='function'?f.bind(c):f
   }})
-  window.AudioContext=class {constructor(){return audio}}
+  if(!live)window.AudioContext=class {constructor(){return audio}}
+  else{
+   window.__scale=1
+   g.options.cap=cap
+   const Actual=window.AudioContext
+   window.AudioContext=class extends Actual {constructor(options){super({...options,sinkId:{type:'none'}})}}
+  }
   let pending=[]
   for(let n of ['speak','playMusic','slice']){
    let fn=g.audio[n].bind(g.audio)
@@ -175,6 +184,92 @@ try{
    if(render)g.lens.render(m/60,true)
    return stopped?{t:tick,at:at()}:null
   }
+  window.liveTest=async()=>{
+   const renderer=g.lens.renderer
+   const report=[],losses=[],presents=[],samples=[]
+   const next=()=>new Promise(res=>requestAnimationFrame(res))
+   const gl=renderer.gl
+   const gInfo=gl.getExtension('WEBGL_debug_renderer_info')
+   console.log('--gpu '+(gInfo?gl.getParameter(gInfo.UNMASKED_RENDERER_WEBGL):'n/a')+' '+document.visibilityState)
+   const px=new Uint8Array(4)
+   const sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)
+   if(probe){
+    const style=document.createElement('style')
+    document.head.append(style)
+    const camera=renderer.draw.bind(renderer)
+    const args=await new Promise(r=>{renderer.draw=(...a)=>{r(a);camera(...a)};g.lens.render(.01,true)})
+    renderer.draw=camera
+    function fast(){camera(...args)}
+    for(const [kind,test,snap,hide,mode] of [
+     ['game',()=>g.lens.render(.01667,true),false,false,'cinema'],
+     ['full',fast,true,false,'cinema'],
+     ['compact',fast,true,false,'compact'],
+     ['canvas',fast,true,true,'cinema'],
+     ['scene',()=>camera(...[...args.slice(0,3),{...args[3],body:undefined}]),true,true,'cinema'],
+     ['nocanvas',fast,true,2,'cinema'],
+     ['idle',()=>{},false,true,'cinema']]){
+     style.textContent=hide===2?'body{display:none!important}':hide?'*:not(html,body,#stage,#world){display:none!important}*{filter:none!important;backdrop-filter:none!important}':''
+     args[3].geometry=mode
+     let elapsed=0,render=0,start=0,done=0,G=0
+     for(let j=0;j<13;j++){
+      const stamp=await next()
+      if(j===2)start=stamp
+      let begin=performance.now()
+      test()
+      let t=performance.now()
+      if(snap)sync()
+      if(j>=2){render+=t-begin;G+=performance.now()-t}
+      done=stamp
+     }
+     console.log('--test '+kind+' interval '+((done-start)/10).toFixed(2)+' submit '+(render/11).toFixed(2)+' GPU wait '+(G/11).toFixed(2)+' err '+gl.getError())
+    }
+    return {stopped:true,error:gl.getError()}
+   }
+   let oldTime=0,sent=0,dt=.0,frames=0
+   for(let n=0;n<24;n++){
+    await next()
+    g.lens.render(1/60,true)
+   }
+   const started=await next()
+   g.lastFrame=started
+   g.lens.cadence.reset()
+   let first=0,lastAction=-1
+   let previous=started
+   while(!stopped&&tick<maxSec*60){
+    const stamp=await next()
+    const before=performance.now()
+    if(!first)first=stamp
+    tick=Math.round((stamp-first)*.06)
+    const done=instruction()
+    if(stopped)break
+    if(lastAction!==i){report.push([tick,i,...at()]);lastAction=i}
+    const old=g.lens.renderer.stats
+    const d=stamp-previous
+    g.frame(stamp)
+    if(g.stopped)throw Error('live failed')
+    const used=performance.now()-before
+    if(old!==renderer.stats){
+     const elapsed=stamp-oldTime
+     if(oldTime)presents.push(elapsed)
+     const box=renderer.stats
+     samples.push([stamp-first,elapsed,d,used,box.submitted,box.level,i])
+     oldTime=stamp
+    }
+    if(g.s.loss)losses.push([tick,i])
+    previous=stamp;frames++
+    if(done){i++;start=-1}
+   }
+   function summary(a){
+    if(!a.length)return null
+    const sorted=[...a].sort((a,b)=>a-b)
+    const avg=a.reduce((p,n)=>p+n,0)/a.length
+    const p=f=>+sorted[Math.floor((a.length-1)*f)].toFixed(2)
+    return {count:a.length,avg:+avg.toFixed(3),fps:+(1000/avg).toFixed(2),p50:p(.5),p95:p(.95),p99:p(.99),max:p(1),over41:a.filter(x=>x>41).length,over60:a.filter(x=>x>60).length}
+   }
+   const air=samples.filter(a=>seq[a[6]]?.[0]==='jump').map(a=>a[1])
+   const {width,height}=gl.canvas
+   return {width,height,cap,geometry,present:summary(presents),inputHz:+(1000*frames/(previous-started)).toFixed(1),jump:summary(air),losses:losses.length,stopped,end:at(),state:g.audio.ctx?.state,report,samples,error:gl.getError()}
+  }
   window.sprint=async()=>{
    let end=null,k=0
    while(!end&&k<maxSec*30){
@@ -184,8 +279,15 @@ try{
    }
    return {end,t:tick}
   }
- },{s,seq:take.seq,dev:!!env.DRY,low:!!env.LOW,maxSec:take.cap||60})
- if(env.PROOFS){
+ },{s,seq:take.seq,geometry:env.GEOMETRY,metrics:!!env.METRICS,live:!!env.LIVE,probe:!!env.DIAG,cap:env.CAP||'native',dev:!!env.DRY,low:!!env.LOW,maxSec:take.cap||60})
+ if(env.LIVE){
+  const loadMS=Date.now()-startLoad
+  const result=await page.evaluate(()=>liveTest())
+  const {samples,report,...summary}=result
+  fs.writeFileSync('.work/takes/'+env.LIVE+'.json',JSON.stringify({loadMS,...result}))
+  console.log('bench',JSON.stringify({loadMS,...summary}))
+  if(result.error||!result.stopped||result.losses>0)throw Error('live test incomplete')
+ }else if(env.PROOFS){
   let old=-1
   for(let at of env.PROOFS.split(',').map(Number)){
    const end=await page.evaluate(async n=>{

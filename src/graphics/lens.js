@@ -1,3 +1,4 @@
+import {Cadence} from './cadence.ts'
 import {inspect,propStage} from './closeup.js'
 import {Renderer,camera} from './render.js'
 import {clamp,PI,sin,cos,lookDir,lookAt,smooth,angleDiff,blend,mix,floor,round,min,max,abs,sqrt,hypot} from '../core/math.ts'
@@ -10,6 +11,7 @@ const radians=d=>d*PI/180
 export class Lens{
  constructor(game){
   this.game=game
+  this.cadence=new Cadence()
   this.t=0;this.queued=false
   this.quality=0
   this.auto=0;this.frames=[];this.tick=0;this.cam=null;this.open=1;this.fov=64
@@ -19,6 +21,12 @@ export class Lens{
  async init(){
   let canvas=$('world')
   this.renderer=new Renderer(canvas,{quality:this.setting()})
+  this.readout=document.createElement('output')
+  this.readout.className='readout'
+  this.readout.hidden=true
+  this.readout.setAttribute('aria-live','off')
+  canvas.after(this.readout)
+  this.readings=[]
   canvas.addEventListener('webglcontextlost',e=>{
    e.preventDefault();this.game.autosave()
    this.game.fatal(Error('映像が途切れました。記録から再開できます。'))
@@ -35,8 +43,15 @@ export class Lens{
   let q=this.game.options.quality
   return q==='high'||q==='ultra'?0:q==='normal'?1:q==='low'?2:clamp(this.auto+this.quality,0,2)
  }
+ geometry(){
+  const g=this.game
+  if(g.options.geometry&&g.options.geometry!=='auto')return g.options.geometry
+  if(g.options.quality==='ultra')return 'epic'
+  return this.setting()===0?'fine':'compact'
+ }
  async load(a,b){
   let render=this.renderer
+  render.geometry=this.geometry()
   let n=this.loading=(this.loading||0)+1
   const [first,second]=await Promise.all([render.load(a),b?render.load(b):null])
   if(n!==this.loading)return
@@ -79,6 +94,21 @@ export class Lens{
   if(median<.027&&this.auto===0)this.boost=true
   if(median>.043&&this.auto<3){this.auto++;this.skip=20}
   this.frames=[]
+ }
+ drawStats(on,ms){
+  const out=this.readout
+  if(!on){out.hidden=true;this.readings.length=0;return}
+  if(ms>0&&ms<260)this.readings.push(ms)
+  if(this.readings.length<15&&!out.hidden)return
+  out.hidden=false
+  const {total,submitted,level}=this.renderer.stats
+  const px=this.renderer.main
+  const avg=this.readings.reduce((a,b)=>a+b,0)/this.readings.length
+  this.readings.length=0
+  const perf=Number.isFinite(avg)&&avg>0?Math.round(1000/avg)+' fps　'+avg.toFixed(1)+' ms':'計測中'
+  const label={compact:'標準',fine:'高精細',cinema:'超高精細',epic:'最高',archive:'極細'}[level]
+  const n=x=>x.toLocaleString('ja-JP')
+  out.textContent=label+'　'+px.w+' × '+px.h+'　'+perf+'\n固定物　描画範囲 '+n(submitted)+' ／ 全体 '+n(total)+' 面'
  }
  hero(){
   let motion=this.game.options.noMotion?0:1,t=this.t,aspect=this.aspect
@@ -142,7 +172,7 @@ export class Lens{
    this.scope=null;this.refresh=true
   }
  }
- render(dt,force=false){
+ render(dt,force=false,stamp=performance.now()){
   if(this.game.cinema?.active){this.game.cinema.paint(force);return}
   if(!this.ready||!this.a||document.hidden)return
   if(typeof __TEST__!=='undefined'&&__TEST__&&window.__freeze&&!force)return
@@ -153,6 +183,8 @@ export class Lens{
   if(!paused){this.wave[2]+=dt;if(this.lastWave!==this.wave)this.lastWave[2]+=dt}
   const skip=Date.now()-this.lastDraw
   const close=this.scope&&g.tool===this.scope.u&&g.modal&&propStage(g.tool)
+  const limited=!menu&&!paused&&!close&&!g.modal
+  if(!this.cadence.due(stamp,limited?g.options.cap:'native',force||this.refresh))return
   let target=paused?1573:menu?35:close?(this.onStand?0:163):g.modal?411:0
   if(skip<target&&!force&&!this.refresh)return
   this.lastDraw=Date.now();this.refresh=false
@@ -160,7 +192,9 @@ export class Lens{
   let {cam,o}=menu?this.hero():close?inspect(this,dt):this.play(dt)
   this.cam=cam
   o.temporal=g.options.temporal&&!g.modal&&!paused
+  o.geometry=this.geometry()
   this.renderer.draw(cam,close?this.scope.shape:this.a,close?null:this.b,o)
   if(!menu&&!paused)g.hud.update(cam,dt)
+  this.drawStats(g.options.performance&&!paused&&!menu&&!g.modal,skip)
  }
 }

@@ -1,3 +1,4 @@
+import {drawPartition,uploadStage} from './refinement.ts'
 import {mat4,mat,pose,dir,pt,lookDir,lookAt,add,sub,dot,norm,mad,mul,PI,abs,min,max,floor,round,clamp,hypot,dist,zero,X,Y,Z,TAU,sin,cos} from '../core/math.ts'
 import {stride,Mesh,M,solid} from './mesh.ts'
 import {Breakwater,oceanVS,oceanFS,sprayVS,sprayFS} from './sea.ts'
@@ -69,7 +70,7 @@ function buffer(gl,data){
  }
  gl.bindVertexArray(null)
  const len=indices.length
- return {vao,len,dispose(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}}
+ return {vao,len,vb,dispose(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}}
 }
 // Conservatively rank complete shafts rather than the room's first four emitters.
 // Blend across the cutoff to prevent a shaft popping into view during a turn.
@@ -102,10 +103,11 @@ export class Renderer{
   if(!gl)throw Error('WebGL 2 を使える環境が必要です。')
   this.hdr=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
   this.aniso=gl.getExtension('EXT_texture_filter_anisotropic')
+  this.geometry=quality===0?'fine':'compact'
   this.rooms=new Map();this.objects=new Map();this.quality=quality
   this.seaField=null;this.seaProgram=null;this.salt=null
   this.scene=shaderProgram(gl,shader.objectVS,shader.objectFS)
-  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment','wavesMap','wavesDir','wetMirror'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
+  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment','wavesMap','wavesDir','wetMirror','heights'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
   this.temporal=shaderProgram(gl,shader.fullVS,shader.temporalFS)
   gl.uniform1i(this.temporal.u.currentColor,0)
   gl.uniform1i(this.temporal.u.depthImage,1)
@@ -161,6 +163,7 @@ export class Renderer{
   const gl=this.gl,small=this.quality>=2,t=gl.TEXTURE_2D_ARRAY
   const A=small?256:512,B=small?320:512,L=Object.keys(P).length
   this.surfaces=[this.array(A,24),this.array(A,24),this.array(B,L)]
+  this.heights=this.array(512,24)
   let n=0
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
   const upload=(s,img,i,w,y=0)=>{
@@ -174,13 +177,20 @@ export class Renderer{
    gl.bindTexture(t,this.surfaces[s])
    gl.texSubImage3D(t,0,0,0,i,w,w,1,gl.RGBA,gl.UNSIGNED_BYTE,source)
   }
-  await this.fetchLayers(0,L+24,6,async i=>{
+  await this.fetchLayers(0,L+48,6,async i=>{
+   if(i>=L+24){
+    const layer=i-L-24,img=await picture('relief/'+layer)
+    gl.bindTexture(t,this.heights)
+    gl.texSubImage3D(t,0,0,0,layer,512,512,1,gl.RGBA,gl.UNSIGNED_BYTE,img)
+    return
+   }
    if(i<24){
     let img=await picture('surfaces/'+i)
     upload(0,img,i,A);upload(1,img,i,A,img.width)
    }else upload(2,await picture('prints/'+(i-24)),i-24,B)
    progress(++n/(L+24+(hd?48:0)))
   })
+  this.mipmaps([this.heights],1)
   this.mipmaps(this.surfaces.slice(0,2),small?1:2)
   this.mipmaps(this.surfaces.slice(2),small?2:4)
   if(hd)await this.highDetail(()=>progress(++n/(L+24+48)))
@@ -280,9 +290,9 @@ export class Renderer{
   }
   let tex=load(img),fieldMaps=field.length?[load(capture),load(moments)]:[]
   g.field={count:field.length,centres:field.flatMap(v=>v.slice(0,3)),lo:field.flatMap(v=>v.slice(3,6)),hi:field.flatMap(v=>v.slice(6)),maps:fieldMaps}
-  let geo=buffer(gl,d)
+  const geo={model:uploadStage(gl,g,this.geometry,()=>stage(id))}
   g.buf=g.indices=g.charts=null
-  return {id,g,geo,tex,dispose(){geo.dispose();gl.deleteTexture(tex);fieldMaps.forEach(t=>gl.deleteTexture(t))}}
+  return {id,g,geo,tex,dispose(){geo.model.dispose();gl.deleteTexture(tex);fieldMaps.forEach(t=>gl.deleteTexture(t))}}
  }
  prune(ids){
   for(let [id,p] of this.rooms)if(!ids.includes(id)){
@@ -321,7 +331,9 @@ export class Renderer{
   let sides=[sideA,sideB].filter(Boolean),S=sideA.g
   if(!this.main)this.resize(this.canvas.width,this.canvas.height)
   const useHistory=this.hdr&&Q===0&&!!opt.temporal&&!S.def.macro
-  const key=sideA.id+'|'+(sideB?.id||'')
+  const level=opt.geometry??(Q===0?"fine":"compact")
+  const stats=this.stats={total:0,submitted:0,groups:0,background:0,parts:0,level}
+  const key=level+"|"+sideA.id+'|'+(sideB?.id||'')
   const unjittered=view.vp
   if(!useHistory||this.key!==key||this.previousTime>t||t-this.previousTime>.161)this.historyFrame=0
   if(useHistory&&this.historyFrame){
@@ -359,11 +371,18 @@ export class Renderer{
    gl.uniformMatrix4fv(u.model,false,matrix)
    gl.drawElements(gl.TRIANGLES,geo.len,gl.UNSIGNED_INT,0)
   }
+  const worldPerPixel=opt.fixedMesh?0:(opt.pitch??1.22)*2/(this.main.h*view.proj[5])
+  function drawSet(geo,matrix,u,i,clip,background){
+   const tier=background?geo.model.compact:geo.model.select(level)
+   if(!background&&!i&&!S.def.macro&&!S.def.mini)stats.level=tier.mode
+   gl.uniformMatrix4fv(u.model,false,matrix)
+   drawPartition(gl,tier,clip,i?-1:1,u.refine||null,stats,background,worldPerPixel)
+  }
   if(shadow){
    let u=this.use(this.shadows,this.shadow)
    gl.uniformMatrix4fv(u.vp,false,lightCam.vp)
-   for(let {geo,mat,actors} of lists){
-    drawMesh(geo,mat,u)
+   for(let {geo,mat,actors,i} of lists){
+    drawSet(geo,mat,u,i,lightCam.vp,true)
     for(let [obj,m,attr] of actors)if(!attr.noShadow)drawMesh(obj,m,u)
    }
   }
@@ -380,11 +399,15 @@ export class Renderer{
    this.texture(8,this.blank);this.texture(9,this.blank)
    if(this.seaField){this.seaField.release();this.seaField=null}
   }
-  this.surfaces.forEach((a,i)=>this.texture(i,a,true));this.texture(5,this.shadow.z)
+  this.texture(11,this.heights,true)
+  this.surfaces.forEach((a,i)=>this.texture(i,a,true))
   const wet=shore&&Q===0&&c[1]>.061&&here===shore
   const wetLine=shore?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
   const mirror=wet?mat4.multiply(mat(),view.vp,pose([0,2*wetLine,0],0,0,0,[1,-1,1])):null
   if(wet&&!this.quay)this.quay=target(gl,max(4,round(this.main.w*.59)),max(4,round(this.main.h*.59)),this.hdr,true)
+  // target() binds its depth texture on the active unit. Bind the shadow
+  // after every lazy allocation, including the very first wet frame.
+  this.texture(5,this.shadow.z)
   for(let pass=wet?2:(Q<2&&S.reflections&&rY<c[1]-.02)?1:0;pass>=0;pass--){
    const surface=pass===2?this.quay:pass?this.refl:this.main
    const vp=pass===2?mirror:pass?refl:view.vp
@@ -445,7 +468,8 @@ export class Renderer{
     if(shadows.length)gl.uniform4fv(u.occluder,shadows.flatMap(([,m,o])=>[...pt(m,...o.occluder.slice(0,3)),o.occluder[3]]))
     this.texture(3,tex)
     gl.uniform1i(u.dynamic,0);gl.uniform1i(u.kind,0)
-    drawMesh(geo,mat,u)
+    drawSet(geo,mat,u,i,vp,!!pass)
+    if(!pass)stats.parts+=actors.reduce((sum,[a])=>sum+a.len/3,0)
     gl.uniform1i(u.dynamic,1)
     for(let [obj,m,o] of actors){
      if(pass&&o.noMirror||o.translucent)continue
