@@ -1,5 +1,5 @@
-import {escarpment,gridFrame} from './reef.ts'
-import {windPosts, fairway, surgeAmplitude} from './squall.ts'
+import { escarpment, gridFrame } from './reef.ts'
+import { windPosts, fairway, surgeAmplitude } from './squall.ts'
 // Sea space uses metres. Each end of a call sees the same water.
 type Pile = readonly [x: number, z: number, radius: number]
 type Wave = readonly [wavelength: number, amplitude: number, bearing: number, phase: number, steepness: number]
@@ -48,7 +48,7 @@ for (const [x, z, w, d] of [
 }
 export const piles: ReadonlyArray<Pile> = piers
 const columns = piers.map(([x, z, r]) => `vec3(${fixed(x)},${fixed(z)},${fixed(r)})`)
-const windColumns = windPosts.map(([x,z,r]) => 'vec3('+fixed(x)+','+fixed(z)+','+fixed(r)+')')
+const windColumns = windPosts.map(([x, z, r]) => 'vec3(' + fixed(x) + ',' + fixed(z) + ',' + fixed(r) + ')')
 const harbor = `
 uniform bool gale,reef;
 ${escarpment}
@@ -216,7 +216,14 @@ export const oceanFetch = `
 uniform sampler2D wavesMap,wavesDir;
 uniform bool reef;
 vec2 oceanUV(vec2 p){return reef?.5+(p-vec2(${gridFrame[0]}.,${gridFrame[1]}.))/${gridFrame[2]}.:.5+(p-vec2(.0,27.))/60.;}
-vec3 seaOffset(vec2 p){return (textureLod(wavesMap,oceanUV(p),.0).xyz-.5)*(1./.64);}
+float pastBreakwater(vec2 uv){
+ vec2 d=abs(uv-.5);
+ return reef?smoothstep(.451,.507,max(d.x,d.y)):0.;
+}
+vec3 seaOffset(vec2 p){
+ vec2 uv=oceanUV(p);
+ return (textureLod(wavesMap,uv,.0).xyz-.5)*((1.-pastBreakwater(uv))/.64);
+}
 `
 export const sprayVS = `#version 300 es
 precision highp float;
@@ -326,13 +333,13 @@ export class Breakwater {
       gl.deleteTexture(f.normal)
     }
   }
-  advance(t: number, nightQuay = false, gale=false, reef=false): Field {
-    if (this.clock === t && nightQuay === this.nightQuay && gale===this.gale) return this.front
+  advance(t: number, nightQuay = false, gale = false, reef = false): Field {
+    if (this.clock === t && nightQuay === this.nightQuay && gale === this.gale) return this.front
     const gl = this.gl,
       { prog, u } = this.program
-    const dt = this.nightQuay === nightQuay && this.gale===gale && this.reef===reef ? t - this.clock : -1
-    this.gale=gale
-    this.reef=reef
+    const dt = this.nightQuay === nightQuay && this.gale === gale && this.reef === reef ? t - this.clock : -1
+    this.gale = gale
+    this.reef = reef
     this.nightQuay = nightQuay
     gl.useProgram(prog)
     gl.bindVertexArray(null)
@@ -343,8 +350,8 @@ export class Breakwater {
     gl.bindTexture(gl.TEXTURE_2D, this.front.move)
     gl.uniform1i(u.history, 8)
     gl.uniform1i(u.nightQuay, nightQuay ? 1 : 0)
-    gl.uniform1i(u.gale, gale?1:0)
-    gl.uniform1i(u.reef,reef?1:0)
+    gl.uniform1i(u.gale, gale ? 1 : 0)
+    gl.uniform1i(u.reef, reef ? 1 : 0)
     gl.uniform1f(u.dt, dt > 0 && dt < 0.21 ? dt : -1)
     gl.uniform1f(u.t, t)
     gl.uniform1i(u.fine, this.res > 480 ? 1 : 0)

@@ -1,10 +1,11 @@
 // Close examination. The film plane for a dial number and the matching mouse
 // hotspot both use a square measuring min(100vh, 60vw), centred at (31%,49%).
+import {spyRay,northEye,holdBulb,firstStep} from '../play/spyglass.ts'
 import {gradient} from '../play/exposure.ts'
 import {PI,TAU,mat,mat4,clamp,sin,cos,min,max,mix,smooth,abs} from '../core/math.ts'
 import {camera} from './render.js'
 export const macroType=u=>u?.numbers!=null?'dial':u?.def?.type
-export const propStage=u=>u?.id==='tape1'?'casclose':({carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
+export const propStage=u=>u?.id==='tape1'?'casclose':({spy:'tower',carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
 export const travel=(digit)=>.859+((Number(digit)||10)-1)*TAU/13.2
 export function turnKnob(u,digit,t,reduced=false){
  let n=travel(digit)
@@ -40,7 +41,22 @@ export function inspect(lens,dt){
  }
  let cam,yaw=0,o={time:t,exposure:.942*g.options.light,macro:{values:V},feet:[]},m=o.macro
  let y=.49
- if(w==='dial'){
+ if(w==='spy'){
+  const [ry,rx]=spyRay(v[0],v[1])
+  const field=sizeFor(asp,(15.664-v[4]*(v[0]>7?13.61:12.12))*PI/360)
+  cam=camera(northEye,ry,rx,2*Math.atan(field),asp,.185,79)
+  const lit=V[2]===1
+  o.open=+lit
+  o.flags=g.s.flags
+  o.exposure=g.options.light*.984
+  o.survey=true
+  o.lighting=[[[firstStep[0]+.259,firstStep[1]+.625,firstStep[2]-.354],[1.147,.78,.314],.27,2.151]]
+  if(lit){
+   o.glows=[...holdBulb,1.27,.817,.37,.94,.318]
+   o.lighting.push([holdBulb,[1.56,.83,.249],.364,4.826])
+  }
+  m.busy=true
+ }else if(w==='dial'){
   const a=.504,len=.425
   m.wheel=spring(u,t)
   let dial=[0,.131+(.0197+len)*cos(a),1.021+(.0197+len)*sin(a)]

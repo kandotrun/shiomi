@@ -36,6 +36,31 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'spy':{
+   const plumb=(x,y)=>`<path d="M${x} ${y}h3m-1.5 -1.5v3"/>`
+   let ticks='',edge=''
+   for(let i=0;i<120;i++){
+    const a=i*PI/60,c=cos(a),s=sin(a),r=i%5?320:309
+    edge+='M'+(c*327)+' '+(s*327)+' L'+(c*r)+' '+(s*r)+' '
+   }
+   for(let i=-8;i<=8;i++){
+    if(!i)continue
+    const n=i%4?4:9
+    ticks+='M'+27*i+' '+(-n)+'v'+2*n+'M'+(-n)+' '+27*i+'h'+2*n
+   }
+   const field=`<svg viewBox="-350 -350 700 700" aria-hidden="true">
+     <g fill="none" stroke="currentColor"><circle r="330" stroke-width="1.7"/><circle r="303" stroke-width=".82"/>
+      <path d="${edge}" stroke-width="2.21"/>
+      <path d="M-303 0h282m42 0h282M0 -303v282m0 42v282 ${ticks}" stroke-width="1.22"/>
+      <circle r="16.64" stroke-width="1.33"/>
+      ${plumb(-1.5,0)}
+      <path d="M-6 -298L0 -306L6 -298M-6 298L0 306L6 298" stroke-width="2.37"/>
+     </g></svg>`
+   return '<div class="ocular90">'+field+'</div><div class="annulus90">'+
+    d.options.slice(0,4).map((name,i)=>ctl('key',i,'<span>'+d.keys[i]+'</span>'+['左','右','上','下'][i],'dial90 knob90-'+i,0,'aria-label="'+name+'へ回す"')).join('')+
+    '<output class="northing90">横　'+v[0]+'　 縦　'+v[1]+'</output>'+
+    '<div class="cord90">'+(v[2]?'保留中':'切　断')+'</div></div>'
+  }
   case 'carbon':return d.options.slice(0,6).map((opt,i)=>ctl('key',i,'<b>'+d.keys[i]+'</b>','reportRow',0,'aria-label="'+opt+'" aria-pressed="'+!!(v[2]&(1<<i))+'" style="top:'+(54.23+(i-2.5)*7.716)+'%"')).join('')
   case 'wrist':
    return d.options.map((opt,i)=>{
@@ -138,9 +163,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='spy')return ctl('key',4,'Ｆ　記録','stencil')+ctl('key',5,u.values[2]?'Ｑ　保留を切る':'Ｑ　線を戻す','stencil')+'<span>見張り簿　'+((u.values[3]&1)+(u.values[3]>>1&1)+(u.values[3]>>2&1))+' ／ 3</span>'
  if(d.type==='carbon')return ctl('key',6,'Ａ　上の行','stencil')+ctl('key',7,'Ｄ　下の行','stencil')+'<span>丸をつける　１ 〜 ６</span>'
  if(d.type==='wrist')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>名札を取る　１ 〜 ４</span>'
  if(['chart','bearing'].includes(d.type))return ctl('undo',0,'ひとつ戻す','stencil')+d.options.slice(4).map((who,i)=>ctl('key',i+4,(i+1)+'　'+who,'nail',0,'aria-pressed="'+(u.values[2]===i)+'"')).join('')

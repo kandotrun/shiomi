@@ -136,7 +136,7 @@ export class Lens{
   let tall=smooth(1.25,.422,this.aspect)
   let bank=weight*((m?.lean||0)*.61+sin(walk*PI+.373)*.0065*amp)
   let nod=weight*(-.221*(m?.land||0)-.029*(m?.hand||0)+.0027*cos(walk*PI*2)*amp)
-  let cam=camera([x,y,z],p.yaw,p.pitch+nod,radians(f+tall*21),this.aspect,.036,67,bank)
+  let cam=camera([x,y,z],p.yaw,p.pitch+nod,radians(f+tall*21),this.aspect,.036,s.room==='tower'||s.link==='tower'?194:67,bank)
   let fear=g.fear||0,lights={},wet=s.tide
   if(!flags.powerOn)lights.night=.79
   if(flags.firstCall&&!flags.ship)lights.night=.871+.044*cos(t*.711)

@@ -129,7 +129,14 @@ function step(s,dt,a,open,factor,assist,effects){
  let m=p.legs||=nextLeg(s,g,k,p)
  if(m.released&&(m.released.t+=dt)>2.7)m.released=null
  if(m.ride){
-  if(advanceLine(p,m,dt))effects.push({type:'letGo'})
+  const cart=m.ride.cart,from=cart?.u, length=m.ride.line.length
+  const done=advanceLine(p,m,dt)
+  if(cart){
+   // Trigger joints by distance so a slow frame never detunes the sheaves.
+   if(Math.floor(from/1.779)!==Math.floor(cart.u/1.779))effects.push({type:'sheaves',speed:cart.speed})
+   if(from<length-13.1&&cart.u>=length-13.1)effects.push({type:'brake'})
+  }
+  if(done)effects.push({type:'letGo'})
   return
  }
  if(m.grip){mantle(p,m,dt,effects);return}
@@ -259,6 +266,6 @@ export function runMotion(s,dt,input,opening,factor=1,assist=false){
 export function lessonFor(s,options){
  const id=side(s),k=s.link===id?-1:1,g=layout(id),p=s.player
  if(!options.showKeys)return ''
- for(let t of g.coaching)if(abs(t.p[0]-k*p.x)<t.w&&abs(t.p[2]-k*p.z)<t.d&&(!t.test||phaseSet(t.test,s.flags,s.link)))return t.hint
+ for(let t of g.coaching)if((t.floorY==null||Math.abs(feet(s)-t.floorY)<1.891)&&abs(t.p[0]-k*p.x)<t.w&&abs(t.p[2]-k*p.z)<t.d&&(!t.test||phaseSet(t.test,s.flags,s.link)))return t.hint
  return ''
 }

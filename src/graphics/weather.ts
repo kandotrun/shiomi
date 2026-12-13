@@ -1,4 +1,4 @@
-import {beacon} from './beacon.ts'
+import { beacon } from './beacon.ts'
 // Sky is sampled along the same rays in the main view and the planar
 // reflection. Distant water is a world-plane intersection, independent of
 // the platform the camera is on. xyzw = heading, twilight, altitude, ocean.
@@ -91,6 +91,9 @@ void main(){
  }
  if(optics.z>.5){
   float farClip=view.y<-.00006&&dome.z<pos.y?(dome.z-pos.y)/view.y:240.;
+  // The curved band keeps the lee of the cloud bank visible above water.
+  float range=smoothstep(-.028,.117,view.y);
+  c=mix(channelMist(view),c,.052+.948*range);
   c+=aerialLamp(pos*vec3(turn,1.,turn),view,farClip,tick);
  }
  frag=vec4(c,1.);

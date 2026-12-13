@@ -242,6 +242,12 @@ export const diverMeshes={breathGlass:g=>helmet(g,false,true),skipperCap,siebe:h
 
 
 import {quat,length} from '../core/math.ts'
+diverMeshes.hoistTape=g=>{
+ g.cyl(0,-.5,0,.0228,1.021,rubber,16)
+ g.cyl(0,-.036,0,.027,.071,bronze,18,.004)
+ g.cyl(0,-.925,0,.028,.146,chrome,18,.006)
+ g.cyl(0,-.897,0,.029,.021,rust,17,.003)
+}
 diverMeshes.reed=g=>{
  g.cyl(0,-.5,0,.033,1.112,rubber,14)
  g.cyl(0,-.51,0,.0362,.287,dead,16)
@@ -275,7 +281,8 @@ export function bellman(record,o,t){
   show('hollow',mask)
   let frame=offset(mask,[-.143,.174,.201],-clamp(o.unseal)*1.878)
   show('latch',frame)
-  let call=offset(mask,[-.011,.19,.058],-.097,0,.721)
+  const sway=o.bail?.184*sin(t*3.122+.356)+.03*sin(t*8.6):0
+  let call=offset(mask,[-.011+.051*sway,.19-.022*sway,.058],-.097,.31*sway,.721+sway)
   show('whisper',offset(call,[0,0,0],0,-1.563,0,.598))
   const seeded=rand(919)
   if(o.unseal>.29)for(let j=0;j<24;j++){
@@ -294,6 +301,11 @@ export function bellman(record,o,t){
   let x=f*(.162-.039*walk+.012*rise),z=mix(.032*f,(.269-gait+smooth(0,1,pass))*stride,walk)
   let foot=o.foot?.[f]||[x,.120+rise*.135*walk,z]
   show('sole',pose(foot,.153*f,.424*sin(1.51*PI*pass+.406)*rise*walk,-.052*f*rise))
+  if(o.bail){
+   const q=pt(chest,f*.239,.419,-.053)
+   const hook=pt(mat4.invert(mat(),base),o.bail[0],o.bail[1]-.397,o.bail[2]-f*.303)
+   show('hoistTape',part(mat(),hook,sub(q,hook)))
+  }
   let hip=pt(chest,f*.113,-.069,.002),knee=twoBones(hip,foot,[.124*f,0,1],.431,.428)
   show('quad',part(mat(),hip,sub(knee,hip)))
   show('calf',part(mat(),knee,sub(foot,knee)))

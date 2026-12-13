@@ -24,6 +24,7 @@ import {gaugeMotion,gaugeParts} from '../place/gauges.js'
 import {driftParts,estuary} from '../place/littoral.js'
 import {bunkParts,talkThrough} from '../place/bunks.js'
 import {passageParts} from '../place/duct.js'
+import {travel,wirePoint,freight90,wheelRadius,axleHeight} from '../play/trolley.ts'
 import {barTilt} from '../play/line.ts'
 import {winchParts,haul} from '../place/gantry.js'
 import {scaleMotion,scaleParts} from '../place/scale.js'
@@ -65,6 +66,17 @@ export function animate(g,i,opt){
  }
  if(g.def.macro){lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  for(let {id,mesh,matrix:m} of g.actors){
+  if(mesh==='signalGlass'&&!up)continue
+  if(mesh==='freight90Rig'){
+   const {u,sway}=travel(opt.body?.m,id,opt.flags?.landed90)
+   const p=wirePoint(freight90,u)
+   const tilt=Math.atan(freight90.initialSlope+u/freight90.tension)
+   const axle=offset(m,p,0,0,tilt)
+   obj(mesh,axle)
+   obj('trolleySling',offset(m,p,0,0,sway))
+   for(const x of [-.189,.189])obj('trolleyWheel',offset(axle,[x,axleHeight,0],0,0,-u/wheelRadius))
+   continue
+  }
   if(mesh==='lensWheel'){obj(mesh,offset(m,[0,0,0],spindle(t))); continue}
   if(mesh==='stormLamp'){
    const j=Number(id.slice(10))

@@ -178,7 +178,7 @@ export class Cinema {
   let q=movieShot(this.film.id,this.elapsed,g.options.noMotion?1:0,g.s?.flags||{})
   let A=[q.x,q.y,q.z]
   let [y,x]=lookAt(A,q.target)
-  const v=camera(A,y,x,q.fov*PI/180,l.aspect,.036,67,q.roll)
+  const v=camera(A,y,x,q.fov*PI/180,l.aspect,.036,q.a==='tower'||q.b==='tower'?194:67,q.roll)
   q.temporal=g.options.temporal&&this.cut===q.cutIndex&&!this.paused
   if(this.cut!==q.cutIndex)r.historyFrame=0
   q.exposure*=g.options.light;this.cut=q.cutIndex

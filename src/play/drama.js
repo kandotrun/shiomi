@@ -1,3 +1,4 @@
+import {consignment} from './trolley.ts'
 import {shells,cycle} from '../graphics/hanabi.ts'
 import {P} from '../place/type.ts'
 import {moving} from '../place/props.ts'
@@ -9,7 +10,7 @@ import {current} from './current.ts'
 import {feet} from './runner.js'
 import {crossing,crossingSet} from './race.js'
 import {side,farSide,playerAt,layout} from './space.js'
-import {PI,sin,cos,min,max,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.ts'
+import {PI,sin,cos,min,max,abs,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.ts'
 import {hunting,huntingSet} from './hunt.js'
 export function tickWorld(g,dt,m,axes){
  const s=g.s,a=s.ambient,f=s.flags,r=side(s),p=s.player
@@ -118,6 +119,18 @@ export function tickWorld(g,dt,m,axes){
  }
  if(a.cart){a.cart.t+=dt;if(a.cart.t>2.75)delete a.cart}
  if(a.wash)a.wash.t=min(4,a.wash.t+dt)
+ if(r==='tower'&&a.wire){
+  const w=a.wire,from=consignment(w).u
+  w.t+=dt
+  if(w.lid!=null)w.lid+=dt
+  if(w.out!=null)w.out+=dt
+  let to=consignment(w).u
+  if(Math.floor(from/2.608)!==Math.floor(to/2.608))g.audio.play('sheaves',-.226,.176+.028*min(18,abs(to-from)/max(dt,.001)))
+  if(w.t>=3.511&&w.t-dt<3.511)g.audio.play('brake',.17,.47)
+  if(w.t>3.291&&w.lid==null)g.fear=max(g.fear,.371+.109*sin(w.t*3.46))
+ }
+ if(a.lids)a.palm=min(1,(a.palm||0)+dt*2.231)
+ else if(a.palm>0)a.palm=max(0,a.palm-dt*1.712)
  if(a.sitter!=null)a.sitter=min(6,a.sitter+dt)
  if(a.paperStorm!=null)a.paperStorm=min(4,a.paperStorm+dt)
  if(a.screenOpen!=null)a.screenOpen=min(3,a.screenOpen+dt)
@@ -215,6 +228,14 @@ export function setDressing(g,desk){
  desk.cart=a.cart
  if(s.room==='tower'||s.link==='tower'){
   const p=playerAt(s,s.link==='tower'?1:0)
+  if(a.palm)desk.alpha*=1-smooth(.0,1,a.palm)
+  if(a.wire&&(a.wire.out??0)<2.788){
+   const {hook,head,diver}=consignment(a.wire),k=s.link==='tower'?-1:1
+   desk.extra=[...(desk.extra||[]),{room:'tower',mesh:'wireBail',p:hook}]
+   desk.divers=[diver]
+   desk.lighting=[[[k*(head[0]+.874),head[1]+.352,k*(head[2]-.583)],[1.173,.722,.342],.311],
+    [[k*(head[0]-.712),head[1]+.963,k*(head[2]+.562)],[.28,.759,1.317],.212]]
+  }
   if(s.link&&p[0]>4.97&&p[1]>7.67&&p[1]<10.72&&p[2]>26&&!f.atGauge90){
    desk.divers=[{room:'tower',p:[-1.265,8.412,35],yaw:PI*.5,turn:-.011,nod:.068,tilt:.016,smallHands:true,reach:{1:.671,'-1':.683},hands:{1:[.273,1.671,.298],'-1':[-.273,1.641,.322]}}]
   }

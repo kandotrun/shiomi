@@ -3,7 +3,9 @@
 // follow exactly the same constrained point, even in the linked room.
 import { abs, cos, sin, smooth, clamp, mix } from '../core/math.ts'
 import type { V3 } from '../core/math.ts'
+import { grip, rideCart, type FreightLine, type Travel } from './trolley.ts'
 export type FallLine = {
+  cable?: FreightLine
   id: string
   at: V3
   dir: number
@@ -14,6 +16,7 @@ export type FallLine = {
   width: number
 }
 export type LineRide = {
+  cart?: Travel
   line: FallLine
   side: number
   start: V3
@@ -22,7 +25,8 @@ export type LineRide = {
   elapsed: number
   hold: V3
 }
-type Body = {
+export type Body = {
+  delivery?: string
   base: number
   vx: number
   vy: number
@@ -40,9 +44,10 @@ type Body = {
   ride?: LineRide | null
   released?: { id: string; t: number; angle: number; speed: number }
 }
-type Point = { x: number; y: number; z: number }
+export type Point = { x: number; y: number; z: number }
 const G = 17.08
 export function barPos(line: FallLine, angle: number, k: number): V3 {
+  if (line.cable) return grip(line.cable, 0, k)
   const { at, length: L, dir } = line
   const d = dir * L * sin(angle)
   return [k * (at[0] + (line.across ? d : 0)), at[1] - L * cos(angle), k * (at[2] + (line.across ? 0 : d))]
@@ -76,6 +81,7 @@ export function tryLine(lines: FallLine[], p: Point, m: Body, k: number, assist:
     const vt = velocity * cos(line.rest) + m.vy * sin(line.rest)
     m.ride = {
       line,
+      cart: line.cable ? { u: 0, speed: clamp(vt, 4.89, 5.764), sway: 0, angular: 0 } : undefined,
       side: k,
       angle: line.rest,
       angularSpeed: clamp(vt, 5.187, 6.323) / line.length,
@@ -98,6 +104,7 @@ export function advanceLine(p: Point, m: Body, dt: number): boolean {
   const L = line.length,
     k = line.dir * side
   c.elapsed += dt
+  if (line.cable && c.cart) return rideCart(p, m, c, line.cable, c.cart, dt)
   c.angularSpeed -= dt * ((G / L) * sin(c.angle) + 0.041 * c.angularSpeed)
   c.angle += dt * c.angularSpeed
   c.hold = barPos(line, c.angle, side)

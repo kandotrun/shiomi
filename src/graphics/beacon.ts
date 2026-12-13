@@ -2,15 +2,23 @@
 // the illuminated faces, distant haze and camera all share this phase.
 // A full rotation takes fourteen and a half seconds. A flash every half turn.
 export const period = 14.5
-export const beaconCenter = [0,22,27] as const
-export function spindle(t:number){return ((t%period)*(Math.PI*2/period)+.13213)%(Math.PI*2)}
-export function shaftLight(t:number):[number,number,number]{
- const a=spindle(t)
- return [Math.sin(a),Math.cos(a),1]
+export const beaconCenter = [0, 22, 27] as const
+export function spindle(t: number) {
+  return ((t % period) * ((Math.PI * 2) / period) + 0.13213) % (Math.PI * 2)
 }
-export const beacon=String.raw`
+export function shaftLight(t: number): [number, number, number] {
+  const a = spindle(t)
+  return [Math.sin(a), Math.cos(a), 1]
+}
+export const beacon = String.raw`
 uniform vec3 optics;
 const vec3 beamOrigin=vec3(0.,22.,27.);
+// The dome and the end of the geometric ocean use the same extinction
+// colour. Its bearing is locked to the last light behind the headland.
+vec3 channelMist(vec3 dir) {
+ float warm=pow(clamp(dot(dir,normalize(vec3(.862,.057,.577))),0.,1.),6.41);
+ return vec3(.037,.071,.103)+vec3(.161,.060,.024)*warm;
+}
 const vec3 halide=vec3(.895,1.064,1.098);
 vec3 lanternSpace(vec3 q){
  return vec3(dot(q.xz,vec2(optics.y,-optics.x)),q.y,dot(q.xz,optics.xy));

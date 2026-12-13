@@ -29,7 +29,7 @@ export function tester(id,n=0,fps=60,assist=false){
  const pause=(secs=.249)=>{let q=t;go(()=>t-q>secs,{x:0,z:0})}
  const hop=(wait=true)=>{
   once({jump:true,hold:true})
-  if(wait){go(p=>p.legs.grounded,{hold:true})}
+  if(wait){go(p=>p.legs.grounded,{hold:true},g.lines.some(b=>b.cable)?6.5:4)}
  }
  return {s,g,P,result,go,aim,once,pause,hop,record}
 }

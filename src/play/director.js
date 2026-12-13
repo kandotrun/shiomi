@@ -238,6 +238,12 @@ export function pump(s,events=()=>{}){
     if(e.id==='screenOpen')s.ambient.screenOpen=0
     if(e.id==='pair')s.ambient.pair=0
     if(e.id==='rap')s.ambient.rap={face:e.data,t:0}
+    if(e.id==='onWire')s.ambient.wire={t:0}
+    if(e.id==='onWireLatch'){s.ambient.wire||={t:4.712};s.ambient.wire.t=Math.max(s.ambient.wire.t,4.712);s.ambient.wire.lid=0}
+    if(e.id==='shutEyelid')s.ambient.lids=true
+    if(e.id==='openEyelid')delete s.ambient.lids
+    if(e.id==='onWireReturn'&&s.ambient.wire)s.ambient.wire.out=0
+    if(e.id==='offWire')delete s.ambient.wire
     if(e.id==='windUp')s.ambient.haul=0
     if(e.id==='chain')s.ambient.chain=0
     if(e.id==='sail')s.ambient.boat=0

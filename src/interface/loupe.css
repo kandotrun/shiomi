@@ -280,3 +280,35 @@
 .loupe .tray .reportRow b{position:absolute;right:106%;top:50%;translate:0 -50%;font:.879em var(--mono,monospace);color:#f3dfbc;text-shadow:0 2px 4px #130801}
 .loupe .tray .reportRow[aria-pressed=true] b{color:#df7239}
 .loupe.work-carbon .holdMenu{bottom:6%;gap:2.23em}
+
+/* The reticle is a fixed part of the eyepiece. Its centre is also the
+   optical axis of the asymmetric projection in inspect(). */
+.work-spy {--tray-y:49%;--field:min(100vh,60vw)}
+.work-spy.inhand {background:linear-gradient(90deg,transparent 58%,#0a0908 68%)}
+.work-spy .tray {isolation:isolate}
+.work-spy .ocular90,.work-spy .annulus90{position:absolute;inset:13.7%;border-radius:50%;pointer-events:none}
+.work-spy .ocular90{
+ color:#d0bea0c9;
+ background:radial-gradient(circle at 47% 50%,#f1d3a000 34%,#06101516 51%,#0c12138c 63%,#040707 71%);
+ box-shadow:inset .15em .4em 1.71em .893em #020403,0 0 0 .17em #24231f,0 0 0 .26em #5c5541,
+  -.16em -.14em .06em .33em #292824,.16em .14em .076em .34em #080707,0 0 0 .81em #111210,
+  0 0 0 .88em #302e24,0 0 0 .93em #030507,0 0 0 220vmax #080806;
+}
+.work-spy .ocular90:after{content:"";position:absolute;inset:-2%;border-radius:50%;box-shadow:0 .31em .71em #000d;background:linear-gradient(124deg,#d0ad680d,transparent 29%,transparent 71%,#76a49908)}
+.ocular90 svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px .5px #090e0e)}
+.work-spy .dial90,.northing90,.cord90{position:absolute;margin:0;color:#dfd1b2;font:400 .86em/1.65 var(--goth);letter-spacing:.059em;white-space:nowrap}
+.work-spy .dial90{pointer-events:auto;background:transparent;padding:.431em .481em;color:#d6c69e;cursor:pointer;border:0}
+.work-spy .dial90 span{color:#f2e8cf;margin-right:.49em;border-bottom:1px solid #b09460a3}
+.work-spy .dial90:is(:hover,:focus-visible){color:#fff9da;text-shadow:0 0 .84em #e8b761}
+.knob90-0{right:104%;top:50%;translate:0 -50%}
+.knob90-1{left:104%;top:50%;translate:0 -50%}
+.knob90-2{bottom:103%;left:50%;translate:-50%}
+.knob90-3{top:103%;left:50%;translate:-50%}
+.work-spy .northing90,.work-spy .cord90{top:-4%;font:500 .893em/1.724 var(--goth);letter-spacing:.074em;font-variant-numeric:tabular-nums}
+.northing90{left:-7%}.cord90{right:-7%}
+.work-spy .holdMenu{bottom:1.71%;gap:2.73vw}
+@media(max-aspect-ratio:13/10){
+ .work-spy .dial90{font-size:.77em}
+ .work-spy .knob90-1{left:103%}
+ .work-spy .knob90-0{right:103%}
+}

@@ -520,7 +520,7 @@ export class Renderer{
     gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'?2:g.id==='harbor'||g.id==='refuge'?1:g.id==='festival'?.25:0)
     gl.uniform1i(u.reef,g.id==='tower'?1:0)
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
-    gl.uniform4fv(u.air,g.fog)
+    gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
     gl.uniform1i(u.lanterns,cones.length)
     if(cones.length){

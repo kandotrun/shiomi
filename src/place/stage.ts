@@ -68,7 +68,7 @@ export type Beam = { a: V3; b: V3; w: number; h: number; c: V3; ripple: number; 
 export type Flare = { p: V3; c: V3; r: number; style: number }
 export type Usable = { id: string; p: V3; r: number; reach: number; flags: number }
 export type Safe = { p: V3; target: V3; r: number; name: string }
-export type Coaching = { p: V3; w: number; d: number; hint: string; test: string }
+export type Coaching = { p: V3; w: number; d: number; hint: string; test: string; floorY?: number }
 export type Piece = { id: string; mesh: string; matrix: Float32Array; p: V3 }
 export type Phase = { test: string; mesh: string; surfaces: Surface[]; blocks: Block[]; matrix: Float32Array; drop: V3 }
 export type Region = { id: string; x: number; z: number; w: number; d: number }
@@ -221,8 +221,15 @@ export class Stage extends Mesh {
     this.checks.push({ p: this.at(x, y, z), target: this.at(lookX, lookY, lookZ), r, name })
     return this
   }
-  lesson(x: number, z: number, w: number, d: number, hint: string, test = '') {
-    this.coaching.push({ p: this.at(x, 0, z), w: w / 2, d: d / 2, hint, test })
+  lesson(x: number, z: number, w: number, d: number, hint: string, test = '', height?: number) {
+    this.coaching.push({
+      p: this.at(x, 0, z),
+      w: w / 2,
+      d: d / 2,
+      hint,
+      test,
+      floorY: height == null ? undefined : this.at(x, height, z)[1]
+    })
     return this
   }
   pin(id: string, x: number, y: number, z: number) {

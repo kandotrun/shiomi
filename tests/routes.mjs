@@ -123,6 +123,11 @@ walk('tower',`
 a8,35 z+26.938 j z+34.574 w
 a-7.246,35 x-7.371 j x--3.912 j x--6.781 w a-7.212,27 z-27.311 w
 `,17,10)
+walk('tower',`
+:entered90 :readWind :putItOut90
+a-3.793,27 x+-4.175 w a-2.682,29.846 z+29.271 w a0,30.831 x+-.577 w
+a2.702,29.752 x+2.293 w a3.86,27 z-27.44 w a10.239,27 x+9.119 j x+54.318 w
+`,22,17)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

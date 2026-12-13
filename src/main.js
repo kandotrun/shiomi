@@ -370,6 +370,8 @@ class Game extends Panels{
   if(['jump','vault','climb','swing'].includes(e.type))this.input.buffer=0
   if(e.type==='slide')this.input.crouchPress=0
   if(e.type==='swing'){a.play('vault');a.play('clackHigh',.036,.72);a.play('hinge',.118,.53);return}
+  if(e.type==='sheaves'){a.play('sheaves',.021,e.speed/15);return}
+  if(e.type==='brake'){a.play('brake');return}
   if(e.type==='letGo'){a.play('jump',0,.73);a.play('scrape',.07,.314);return}
   if(e.type==='land'){
    a.play(m.last||'boot',0,e.strength+.192)

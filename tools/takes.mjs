@@ -302,3 +302,40 @@ export const rise90={job:'skySign',room:'tower',check:0,cap:80,prep(s){s.redial=
  ['aim',1.278,-8,12.19,19],['go','z',32.936,-1],['go','z',30.743,-1,{duck:true,slide:true}],['go','z',28.217,-1],['jump'],['go','z',22.551,-1],['wait',9.792],['stand',.355],['check','atGauge90'],
  ['aim',1.078,-8,12.845,17.721],['go','z',18.647,-1,{slow:true}],['wait',1.844]
 ]}
+
+const observe90=[
+ ['aim',1.155,-8.544,21.866,26.31],['wait',.48],['use','scope90'],['wait',3.28],
+ ...[0,0,2,2,4,5,4,1,1,1,1,1,1,1,3,3,4].flatMap((i,j)=>[['press','[data-command="key"][data-index="'+i+'"]'],['wait',i===4?3.294:i===5?1.916:j%4===0?.568:.401]]),
+ ['wait',.75],['press','[data-command="submit"]'],['wait',19.813]
+]
+export const spy90={job:'putItOut90',room:'tower',check:17,cap:63,prep(s,{connect}){connect(s,'refuge')},seq:observe90}
+
+
+export const climb90={job:'onLens90',room:'tower',check:10,cap:94,prep(s){s.redial='refuge'},seq:[
+ ['aim',.436,-8.46,12.215,17.31],['wait',.518],['aim',1.782,8,14.184,19],['wait',.52],['q'],['wait',1.814],
+ ['go','x',-2.956,1],['jump'],['go','x',1.61,1],['jump'],['go','x',4.421,1],['jump'],['go','x',7.562,1],['wait',.306],
+ ['aim',1.285,8,17.921,35],['go','z',26.938,1],['jump'],['go','z',34.574,1],['wait',.317],['aim',1.193,3.22,18.763,35],
+ ['wait',1.168],['aim',1.073,-7.246,17.463,35],['go','x',7.371,-1],['jump'],['go','x',-3.912,-1],['jump'],['go','x',-6.781,-1],['wait',.434],
+ ['aim',1.106,-7.212,21.967,27],['go','z',27.708,-1],['wait',10.72],['stand',.418],['check','onLens90'],
+ ...observe90,
+ ['press','[data-do="forward"]'],['wait',9.064],['press','[data-do="forward"]'],['wait',1.374],['stand',.32],['check','putItOut90']
+]}
+
+const slideWire=[
+ ['aim',1.784,-3.794,22.26,27],['go','x',-4.175,1],['wait',.38],
+ ['aim',.992,-2.682,21.995,29.846],['go','z',29.271,1],['wait',.418],
+ ['aim',.597,0,21.683,30.831],['go','x',-.577,1],['wait',.257],
+ ['aim',.771,2.702,21.511,29.752],['go','x',2.293,1],['wait',.287],
+ ['aim',.744,3.86,21.591,27],['go','z',27.44,-1],['wait',.351],
+ ['aim',1.09,8.837,22.66,27],['wait',.707],['go','x',7.036,1],['wait',.344],
+ ['aim',1.116,53.566,1.716,27],['wait',.886],['aim',.607,10.351,22.781,27],['wait',.455],
+ ['go','x',9.119,1],['run',.443,null,null,null,{hold:true,jump:true}],['look',1.082,-1.576,-.523,null,{z:1,run:true,hold:true}],
+ ['look',1.364,-1.615,-.351,null,{z:1,run:true,hold:true}],['look',1.584,-1.56,.042,null,{z:1,run:true,hold:true}],
+ ['wait',4.53],['stand',.456],['check','landed90']
+]
+export const ride90={job:'landed90',check:17,prep(s){s.redial='refuge'},room:'tower',cap:36,seq:slideWire}
+
+const closeLatch=[['aim',.457,51.283,2.618,27],['wait',.517],['use','coat90'],['wait',8.977],
+ ['press','[data-do="answer"][data-index="2"]'],['wait',14.93],['stand',.831],['check','answeredCoat']]
+export const again90={job:'landed90',check:17,prep(s){s.redial='refuge'},room:'tower',cap:65,seq:[...slideWire,...closeLatch]}
+export const hinge90={job:'landed90',check:22,prep(s){s.redial='refuge';s.player.x=53.231;s.player.yaw=-1.56;s.player.pitch=.042},room:'tower',cap:42,seq:[['wait',8.47],['stand',.4],...closeLatch]}

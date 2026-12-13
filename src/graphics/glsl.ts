@@ -1,4 +1,4 @@
-import {beacon} from './beacon.ts'
+import { beacon } from './beacon.ts'
 import { oceanFetch, surfaceOptics } from './sea.ts'
 export const objectVS = `#version 300 es
 precision highp float;
@@ -705,9 +705,26 @@ void main(){
    float fleck=.634*noise(loc*1.731)+.366*noise(loc*8.141);
    float rim=P.y-tideY+.332*fleck;
    float mineral=smoothstep(.441,1.122,rim)*(1.-smoothstep(1.421,1.917,rim));
-   float crack=1.-smoothstep(.009,.046+min(.17,footprint),abs(fract(P.y*1.717+.239*loc.x+.155*fleck)-.5));
-   albedo=mix(albedo,vec3(.521,.611,.659),.189+.184*fleck);
-   albedo+=mineral*fleck*.163-.124*crack;
+   // Intersect two domains of non-periodic veins, not parallel contour bands.
+   vec2 vein=P.xz*handed+vec2(.516,-.448)*P.y;
+   float stratum=noise(vein*.816+.38*fleck)+.36*noise(vein*1.98);
+   float fault=abs(noise(vein*.532+.079*stratum)-.358);
+   float crack=(1.-smoothstep(.002,.024+.139*footprint,fault))*smoothstep(.35,.751,stratum);
+   float stain=fbm(loc*.73);
+   albedo*=mix(vec3(.618,.676,.742),vec3(1.197,1.12,.999),smoothstep(.23,.714,stain));
+   // Project a broken mineral field in local metres. Cliffs stay sharp
+   // above the tide and on the crests where a radial chart pinches closed.
+   vec3 rockUVW=P*vec3(handed,1.,handed)*.616;
+   vec3 rdx=dFdx(rockUVW),rdy=dFdy(rockUVW);
+   vec3 a0=textureGrad(sheets,vec3(rockUVW.zy,8.),rdx.zy,rdy.zy).rgb;
+   vec3 a1=textureGrad(sheets,vec3(rockUVW.xz,23.),rdx.xz,rdy.xz).rgb;
+   vec3 a2=textureGrad(sheets,vec3(rockUVW.xy,8.),rdx.xy,rdy.xy).rgb;
+   vec3 tr=abs(raw*raw);
+   vec3 sediment=(a0*tr.x+a1*tr.y+a2*tr.z);
+   albedo=mix(albedo,sediment,.677+.192*fleck);
+   albedo=mix(albedo,vec3(.362,.403,.435),.166+.087*fleck);
+   albedo*=.746+.37*stratum-.097*smoothstep(.62,.97,stain);
+   albedo+=mineral*fleck*.111-.146*crack;
    albedo*=mix(vec3(.882,1.029,.847),vec3(1.),smoothstep(.711,1.233,rim));
    rough=mix(.184,.648,smoothstep(.453,1.913,rim));
   }
@@ -896,6 +913,9 @@ void main(){
    vec2 uv=oceanUV(U);
    swellHeight=textureLod(wavesMap,uv,0.);
    swellShape=textureLod(wavesDir,uv,0.);
+   float deep=pastBreakwater(uv);
+   swellHeight=mix(swellHeight,vec4(.5,.5,.5,0.),deep);
+   swellShape=mix(swellShape,vec4(.5,.5,0.,0.),deep);
    vec2 tilt=swellShape.xy*2.-1.;
    vec2 crest=shortWaves(U,time,footprint)+.19*rainRings(P.xz,time,footprint);
    float up=sqrt(max(.014,1.-dot(tilt,tilt)));
@@ -1185,12 +1205,27 @@ void main(){
   haze=air.rgb*(.367+.312*wool+.371*lowBank);
   haze+=vec3(.273,.088,.029)*sunlit*(.327+.816*wool);
   haze+=vec3(.028,.064,.087)*smoothstep(29.,71.,D)*(.574+.531*wool);
+  if(optics.z>.5){
+   // Sea mists are densest near the water. Keep cliffs in front of
+   // the distant town and leave a shadow under the rails even at night.
+   float highWater=1.-smoothstep(-9.1,3.,P.y);
+   float diffuse=air.a*D*(.498+.218*high+.245*highWater)*(.737+.362*wool+.079*sin(.03*time));
+   fog=1.-exp(-diffuse);
+   vec3 airlight=channelMist(ray*vec3(handed,1.,handed));
+   haze=mix(airlight*(.531+.349*wool),airlight,smoothstep(38.,134.,D));
+   if(!storm)haze*=.841;
+   if(storm)haze*=.831+.131*wool;
+   haze+=vec3(.011,.017,.019)*highWater*smoothstep(.343,.694,wool);
+  }
   float rim=pow(sat(dot(raw,normalize(vec3(.85*handed,.19,.446*handed)))),1.561);
   light*=mix(vec3(.751,.859,.959),vec3(.976,.944,.885),rim);
  }
  if(sea==1)haze+=spill*.092*portal;
  if(sea==0&&mode!=3)light*=vec3(1.0,.944,.865);
  light=mix(light,haze,fog)+scattering*fadeLight;
+ if(optics.z>.5&&D>77.){
+  light=mix(light,channelMist(-v*vec3(handed,1.,handed)),smoothstep(77.,153.,D));
+ }
  if(reflecting==0&&lanterns>0){
   for(int j=0;j<8;j++){
    if(j>=lanterns)break;
