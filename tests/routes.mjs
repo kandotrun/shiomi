@@ -137,6 +137,18 @@ a54.817,1.677 z-21.6 w #refuge z-12.443 w # z-2.257 w
 #refuge dx-18.68 dx-14.124 dx-11.72 x-10.591 w
 :homeward90 # a6.44,1.485 x-6.927 w a3.24,1.554 x-3.661 w
 `,30,22)
+walk('deep',`
+:threaded02 #tower a0,22 z+8.423 j z+14.257 j z+18.749 w
+# a0,31 z+20.31 j z+25.884 j z+30.277 w
+a0,42 z+31.981 c dz+33.941 z+34.951 j z+39.656 w
+`,5)
+walk('deep',`
+:threaded02 :heard02 a-8.413,39.424 x--8.18 w
+#tower a-8.413,21.747 z-37.921 j z-31.48 j z-27.22 w
+# :released02 a-8.413,9.75 z-25.755 c dz-23.713 z-22.586 w
+#tower z-21.576 j z-15.509 j z-11.156 w
+# a-8.413,2.271 z-9.679 j z-4.31 w
+`,10,5)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

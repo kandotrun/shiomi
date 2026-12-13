@@ -1258,6 +1258,26 @@ void main(){
   light+=c*K.z*lampFalloff*(1.-.192*rib*(1.-smoothstep(.01,.027,pixelUV))+.17*thread)
         *vec3(1.13,.817+.283*lampFalloff,.612+.221*lampFalloff);
  } else light+=c*K.z;
+ if(mode==48){
+  // Winking line selectors. Phase is continuous between switch banks.
+  vec3 pos=vec3(handed,1.,handed)*P;
+  float center=fract(time*.069+pos.z*.018);
+  float s=smoothstep(.36,.481,.5-abs(center-.5));
+  float address=dot(floor(pos*2.+.5),vec3(.419,.863,.257));
+  float call=sin(time*(.313+fract(address))+.744)*sin(time*.724+address);
+  float glow=.021+1.853*s+.782*smoothstep(.36,.89,call);
+  light=light*.663+mix(vec3(1.,.343,.079),vec3(.21,.817,1.),openDoor)*glow;
+ }
+ if(mode==49){
+  vec2 d=P.xz*handed-vec2(.0,24.84);
+  float bulb=(1.475+.236*sin(time*4.61)+.04*sin(time*11.61));
+  float pat=noise(P.xy*8.)*.21;
+  float wire=pow(.5+.5*cos(atan(d.y,d.x)*36.),3.)*.28;
+  float center=1.-smoothstep(.25,2.037,abs(P.y-7.354));
+  float slice=1.-smoothstep(.0,.034,abs(P.y-6.013));
+  light=light*.51+(bulb+pat+wire)*(.32+.68*center)*mix(vec3(1.,.214,.043),vec3(1.,.51,.17),nv);
+  light+=vec3(.672,.159,.051)*slice;
+ }
  if(mode==47){
   vec3 r=reflect(-v,n);
   float rim=pow(1.-sat(dot(n,v)),2.133);

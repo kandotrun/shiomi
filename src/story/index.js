@@ -3,4 +3,5 @@ import {two} from './two.js'
 import {three} from './three.js'
 import {four} from './four.js'
 import {five} from './five.js'
-export const chapters=[null,one,two,three,four,five]
+import {six} from './six.js'
+export const chapters=[null,one,two,three,four,five,six]

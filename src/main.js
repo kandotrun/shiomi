@@ -26,6 +26,7 @@ import {$,showFatal,esc,popup,choice,shotButton as btn} from './interface/common
 const cap=n=>clamp(n,-1.451,1.451)
 import {returnWater} from './play/current.ts'
 import {resetRace} from './play/race.js'
+import {rewindWire} from './play/hangUp.ts'
 import {releaseLine} from './play/handrail.ts'
 import {resetHunt} from './play/hunt.js'
 class Game extends Panels{
@@ -397,13 +398,19 @@ class Game extends Panels{
   }else{
    this.input.reset()
    if(s.risk?.id==='relayRun'&&(!s.safe||!(s.safe.duct>=3))){s.safe||={};s.safe.duct=3}
+   if(s.risk?.id==='trunk'&&l.room==='deep'){
+    rewindWire(s.risk)
+    if(s.link){connect(s,null);this.lens.open=0}
+   }
    restartAt(s)
    resetHunt(s)
    resetRace(s)
    if(s.risk?.id==='surge'&&l.room==='intake')s.tide.intake=returnWater(s.risk)
    if(l.surge)popup('水に足を取られた。水位標まで着いたらＱで電話を切ろう。',4.154)
    if(s.risk?.id==='sleeper')hush(s.risk)
-   if(l.hush){
+   if(l.wire){
+    popup('三つ目のベルで線が下りる。青い台の次まで跳んだら、Ｑですぐに切ろう。',5.04)
+   }else if(l.hush){
     popup('床の下で目を覚ました。壁を渡るときはＣを押したまま歩こう。足音がしたら、静かになるまで止まる。',5.18)
    }else if(l.handrail&&s.risk?.id==='handrail'){
     releaseLine(s.risk)

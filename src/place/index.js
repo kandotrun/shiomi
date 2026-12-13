@@ -37,7 +37,11 @@ import {chart} from './chart.ts'
 import {westGate} from './west.ts'
 import {tower} from './tower.ts'
 import {sleepOver,waitingRoom} from './thread.ts'
+import {exchange02} from './exchange.ts'
+import {parentRack} from './trunk.ts'
 export const sets={
+ trunk:{build:parentRack,macro:true,reflections:false,density:841,width:2048,amb:[.084,.067,.063],fog:[.064,.047,.03,.019]},
+ deep:{build:exchange02,precise:true,density:16,width:3584,sea:true,water:-2.714,route:{kill:-2.814},headroom:15.167,amb:[.029,.037,.042],fog:[.014,.041,.062,.024],spill:[.404,.47,.526]},
  waitingRoom:{build:waitingRoom,macro:true,density:372,width:3072,reflections:true,sea:true,water:-.03,amb:[.035,.048,.061],fog:[.027,.044,.058,.077]},
  sleepOver:{build:sleepOver,macro:true,density:188,width:3072,reflections:false,amb:[.048,.051,.071],fog:[.046,.042,.04,.028]},
  tower:{build:tower,outdoor:true,precise:true,density:14,width:3584,sky:[.295,1.074,-10,1],water:-10,rain:[3.464,55.124,-9.6,1.428],wind:[3.131,-1.354],route:{kill:-3.527},headroom:28.53,amb:[.039,.063,.087],fog:[.041,.079,.099,.019],spill:[.181,.169,.146]},

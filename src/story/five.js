@@ -605,6 +605,9 @@ const headland=[
   I('oneLieOnly','一回きり','八月十日の夜。すずちゃんも、お父さんも、一回ずつ。私は……まだ。'),
   S('tower.phone',1.418,'relay',44),
   C('電話帳の最後に、赤い糸が挟まっている。沈んだ交換室。〇二。')
+ ]),
+ J('lastDive','oneOnly','tower.phone','赤い糸をたどる','沈んだ交換室へ電話をかける','灯台の事務室にある電話。|交換室は〇二。二度目のベルが鳴るまで待つ。',[
+  H(),Call('deep','沈んだ交換室'),D('deep'),Next(6)
  ])
 ]
 export const five={chapter:5,rooms:['intake','pier','ward','refuge','tower'],intro:[],jobs:[...intake,...west,...ward,...refuge,...headland]}

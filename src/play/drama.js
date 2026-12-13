@@ -1,3 +1,4 @@
+import {lineStroke,dangling} from './hangUp.ts'
 import {stir} from './lullaby.ts'
 import {consignment} from './trolley.ts'
 import {shells,cycle} from '../graphics/hanabi.ts'
@@ -28,6 +29,23 @@ export function tickWorld(g,dt,m,axes){
     a.procession=i
     g.audio.play(i%7===0?'bunny':i%2?'relay':'hook',.794,i%6===0?.431:.243)
    }
+  }
+ }
+ if(r==='deep'&&s.risk?.id==='trunk'&&(!g.current||g.current.op==='door')){
+  const k=s.link===r?-1:1
+  const v=lineStroke(s.risk,dt,{x:p.x*k,y:p.y,z:p.z*k,call:!!s.link,assist:!!g.options.assist,
+   released:!!f.released02,cutting:g.current?.op==='door'&&!g.current.to})
+  if(v.start)g.audio.play('grateMask',-.68,.771)
+  if(v.strike)g.audio.play('flowBell',v.bells===1?.6:v.bells===2?-.54:.1,.703+v.bells*.094)
+  if(v.strike&&v.bells===2)g.audio.play('scrape',.17,.94)
+  if(v.stopped)g.audio.play('liftShell',.617,.67)
+  if(v.cleanCut)f.escapedWire=true
+  g.fear=max(g.fear,v.fear)
+  if(v.warn&&g.options.subtitles)g.huntText=v.bells>=2?'二つ目のベル　Ｑで切る':v.bells?'一つ目のベル　島に着いたら電話を切る':'頭の上で線がほどける音'
+  if(v.lost){
+   s.loss={room:r,k,t:0,caught:true,wire:true}
+   s.athletics||={};s.athletics.caught=(s.athletics.caught||0)+1
+   g.audio.play('fever',-.232,.853);g.audio.play('hook',.211,1.036);g.input.reset()
   }
  }
  if(r==='ward'){
@@ -165,6 +183,7 @@ export function tickWorld(g,dt,m,axes){
  else if(a.palm>0)a.palm=max(0,a.palm-dt*1.712)
  if(a.sitter!=null)a.sitter=min(6,a.sitter+dt)
  if(a.paperStorm!=null)a.paperStorm=min(4,a.paperStorm+dt)
+ if(a.ripTime!=null&&a.ripTime<3.5)a.ripTime=min(3.5,a.ripTime+dt)
  if(a.screenOpen!=null)a.screenOpen=min(3,a.screenOpen+dt)
  if(a.pair!=null)a.pair=min(2,a.pair+dt)
  if(a.rap){a.rap.t+=dt;if(a.rap.t>1.61)delete a.rap}
@@ -257,7 +276,19 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ desk.ripTime=a.ripTime
  desk.cart=a.cart
+ if(s.risk?.id==='trunk'&&s.risk.t&&side(s)==='deep'){
+  const k=s.link==='deep'?-1:1,p=playerAt(s,k<0?1:0)
+  const arms=dangling(s.risk,p,s.time)
+  const q=s.risk.t,n=smooth(.156,.97,q)
+  desk.extra=[...(desk.extra||[]),...arms]
+  desk.light.deep=1-n*.513+n*.085*sin(s.time*18.763)
+  if(arms.length){
+   const [x,y,z]=arms[2].p
+   desk.lighting=[[[x*k,y-.362,(z+.331)*k],[1.64,.324,.084],.53,.181+.984*n]]
+  }
+ }
  if(s.room==='tower'||s.link==='tower'){
   const p=playerAt(s,s.link==='tower'?1:0)
   if(s.risk?.id==='sleeper'){

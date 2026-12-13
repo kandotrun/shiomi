@@ -359,3 +359,34 @@ const belowTheHouse=[
  ['wait',4.979],['stand',.317],['check','starOnWall']
 ]
 export const quiet90={job:'borrow90',check:22,room:'tower',cap:87,prep(s){s.redial='refuge'},seq:belowTheHouse}
+const plug02=k=>['press','[data-command="key"][data-index="'+k+'"]']
+const overhead02=[
+ ['aim',1.218,.03,4.677,17.077],['wait',1.437],['aim',1.036,-3.17,1.513,4.523],['go','x',-1.725,-1,{slow:true}],['wait',.482],
+ ['aim',.463,-3.171,1.529,4.552],['use','knots02'],['wait',4.461],
+ plug02(0),['wait',5.196],plug02(5),['wait',.671],plug02(1),['wait',5.531],plug02(4),['wait',.921],plug02(2),['wait',4.693],plug02(3),['wait',1.861],
+ ['press','[data-command="submit"]'],['wait',14.279],['stand',.17],['check','threaded02'],
+ ['aim',.817,0,1.471,6.11],['go','x',-.12,1,{slow:true}],['wait',.329],['aim',.649,0,2.573,21.141],['go','z',7.023,1,{slow:true}],['wait',.77],
+ ['aim',.667,0,.167,12.714],['q'],['wait',1.637],['aim',.361,0,1.512,21.283],
+ ['go','z',8.487,1],['jump'],['go','z',14.263,1],['jump'],['go','z',18.762,1],['wait',3.61],['stand',.271],['check','dry02'],
+ ['aim',1.073,-.271,7.448,24.64],['wait',.726],['aim',.994,0,1.267,24.61],['q'],['wait',1.389],
+ ['aim',.328,0,2.596,31.093],['go','z',20.336,1],['jump'],['go','z',25.913,1],['jump'],['go','z',30.269,1],['wait',3.851],['stand',.213],['check','underBell02'],
+ ['aim',.471,0,2.933,40.011],['go','z',31.981,1],['go','z',33.947,1,{slide:true,duck:true}],['go','z',34.973,1],['jump'],['go','z',39.392,1],['wait',3.426],['stand',.276],['check','behind02'],
+ ['aim',.921,.727,3.318,43.185],['wait',.763],['go','z',41.716,1,{slow:true}],['wait',.362],['aim',.641,.847,3.124,42.964],['wait',2.263]
+]
+export const call02={job:'threaded02',check:0,room:'deep',prep(s){s.redial='tower'},cap:106,seq:overhead02}
+const runReturn02=[
+ ['aim',.89,-8.413,4.361,36.871],['wait',.721],['aim',.757,-8.413,2.64,29.22],
+ ['q'],['wait',1.697],['aim',.493,-8.433,3.612,30.637],['wait',.693],
+ ['aim',.333,-8.413,2.692,31.671],['go','z',37.921,-1],['jump'],['go','z',31.48,-1],['jump'],['go','z',27.69,-1],['wait',.29],
+ ['aim',.473,-8.422,3.997,25.821],['wait',.233],['q'],['wait',1.748],['aim',.901,-7.624,2.391,26.587],['wait',.938],['use','release02'],
+ ['wait',4.051],['stand',.361],['check','released02'],
+ ['aim',.61,-8.414,2.675,22.652],['go','z',25.659,-1],['go','z',23.381,-1,{slide:true,duck:true}],['go','z',22.743,-1],['wait',.531],
+ ['aim',.629,-8.413,1.257,17.132],['q'],['wait',1.489],['aim',.441,-8.413,2.45,15.182],
+ ['go','z',21.644,-1],['jump'],['go','z',15.426,-1],['jump'],['go','z',11.323,-1],['wait',2.172],['stand',.371],['check','clean02'],
+ ['aim',.731,-8.408,1.21,5.412],['go','z',9.71,-1],['jump'],['wait',9.041],['skip'],['stand',.211],['check','backAgain02']
+]
+export const grasp02={job:'released02',check:6,prep(s){s.redial='tower'},room:'deep',cap:94,seq:runReturn02}
+export const fall02={job:'released02',check:6,prep(s){s.redial='tower';s.safe={...s.safe,deep:6}},room:'deep',cap:97,seq:[
+ ['aim',.819,-8.413,2.173,33.155],['q'],['wait',1.739],['aim',1.183,-8.35,6.791,34.663],['wait',2.621],['aim',.918,-8.413,4.035,36.84],['drown',4.628],
+ ...runReturn02
+]}

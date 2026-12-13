@@ -2,10 +2,10 @@ import {bumps,bellAt,stride,cutGap} from "../play/proof.ts"
 import {TAU,PI,sin,cos,rand,clamp,mix,dist,hypot,min,max,dot,sub,norm} from '../core/math.ts'
 import {timing} from './timing.js'
 const r=rand(50177)
-const titles=['kitchen','depths','return','signal','quay']
+import {AudioBank} from './bank.ts'
 export class Sound {
  constructor(){
-  this.cache=new Map()
+  this.cache=new AudioBank()
   this.id=0;this.options={volume:.78,score:.59,voices:1,effects:.83,mute:false}
  }
  start(opts){
@@ -81,17 +81,12 @@ export class Sound {
  }
  getFile(k){
   if(typeof __CAST__!=='undefined'&&!__CAST__&&/^(lines\/|index-)|-cast$/.test(k))return Promise.resolve(null)
-  if(this.cache.has(k))return this.cache.get(k)
   const audio=this.ctx
-  const p=fetch('./assets/sounds/'+k+'.mp3').then(r=>{
+  return this.cache.request(k,async()=>{
+   const r=await fetch('./assets/sounds/'+k+'.mp3')
    if(!r.ok)throw Error(k)
-   return r.arrayBuffer()
-  }).then(bytes=>audio.decodeAudioData(bytes)).catch(()=>null)
-  this.cache.set(k,p)
-  if(this.cache.size>28)for(let old of this.cache.keys()){
-   if(old.startsWith('lines/')){this.cache.delete(old);break}
-  }
-  return p
+   return audio.decodeAudioData(await r.arrayBuffer())
+  })
  }
  preload(keys){
   if(!this.ctx)return
@@ -100,6 +95,7 @@ export class Sound {
  async playMusic(track,how=.63){
   if(!this.ctx||this.now===track)return
   this.now=track
+  const request=this.tuneRequest=(this.tuneRequest||0)+1
   if(this.music){
    this.level(this.music.volume,0,how)
    this.music.node.stop(this.ctx.currentTime+max(.1,how*5))
@@ -107,7 +103,7 @@ export class Sound {
   }
   if(!track)return
   let buffer=await this.getFile(track)
-  if(!buffer||this.now!==track)return
+  if(!buffer||this.now!==track||request!==this.tuneRequest)return
   let n=this.ctx.createBufferSource(),volume=this.bus(.001,this.score)
   n.buffer=buffer;n.loop=true;n.connect(volume)
   this.music={node:n,volume}

@@ -1,6 +1,10 @@
 import {say as V} from './language.js'
 // Kept separate so the voice recordings can be spotted to a precise picture frame.
+import {messages} from '../play/children.ts'
 export const performances={
+ fan02:V(messages[0][0],'r',messages[0][1],'r','息子が年取った父に、船の片付けを報告している。','おやじ。あのせんぷうき、ふねからはずしとくぞ。はこはまだあるんか。','call'),
+ paper02:V(messages[1][0],'すず',messages[1][1],'n','配達が上手な九歳の女の子。はにかんで小さな声で頼む。','おかあさん、かみのおかね、おきゅうりょうからひいとって。きいろいの、いちまいね。','call'),
+ count02:V(messages[2][0],'k',messages[2][1],'k','六歳の子が、思い切って提案する。','きょうはみおが、みっつかぞえるけえ、そっちがさきにきって。','call'),
  nagiOrderTwo:V('nagiOrderTwo','f','うん。おじさんね、いまから迎えに行くから、そこにおって。','f','同じ人なのに、全く違う優しさで。','','tape'),
  promiseLoop:V('promiseLoop','f','そこで待っていてください。必ず迎えに行きます。','f','子ども電話教室用に穏やかに読み上げた案内。','そこで、まっていてください。かならず、むかえにいきます。','tape'),
  oneLie:V('oneLie','すず','ひとり一個だけ、うそ言っていいことにしようや。','n','泊まりに来た九歳の子が、寝る前にこっそり遊びを思いついた。','ひとり、いっこだけ、うそいっていいことにしようや。','room'),

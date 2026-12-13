@@ -46,7 +46,9 @@ import {reservoirParts,pressureMotion} from '../place/reservoir.ts'
 import {spindle} from './beacon.ts'
 import {towerParts} from '../place/tower.ts'
 import {threadParts} from '../place/thread.ts'
-export const parts={...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+import {exchangeParts} from '../place/exchange.ts'
+import {trunkParts,trunkMotion} from '../place/trunk.ts'
+export const parts={...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -70,8 +72,22 @@ export function animate(g,i,opt){
   }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  for(let {id,mesh,matrix:m} of g.actors){
+  if(mesh==='ripCord02'||mesh==='ratchet02'){
+   const v=opt.ripTime??(opt.flags?.released02?3:0)
+   const u=clamp(v/.287),grip=(u*u*(3-2*u))
+   const w=grip*(1.031-.328*(1-Math.exp(-max(0,v-.287)*9.1)))+.131*sin(max(0,v-.287)*22)*Math.exp(-3.675*v)
+   const swing=.064*sin(3.151*t)+grip*.442*sin(7.48*v)*Math.exp(-2.41*v)
+   if(mesh==='ratchet02')obj(mesh,offset(m,[0,0,0],0,w))
+   else obj(mesh,offset(m,[0,-sin(w)*.246,.246*cos(w)],.109*sin(t*1.331),swing,-.423*swing))
+   continue
+  }
+  if(mesh==='watch02'){
+   const slow=opt.flags?.heard02?.098:.41
+   obj(mesh,offset(m,[0,0,0],slow*sin(t*1.937+.61+.083*sin(t*.724))-.078,.017*cos(t*1.934)))
+   continue
+  }
   if(mesh==='signalGlass'&&!up)continue
   if(mesh==='freight90Rig'){
    const {u,sway}=travel(opt.body?.m,id,opt.flags?.landed90)

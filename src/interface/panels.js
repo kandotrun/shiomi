@@ -166,6 +166,7 @@ export class Panels{
   u.tween??=u.values.slice()
   let result=change(u,cmd,index,arg)
   if(cmd==='reset')this.audio.stopVoice()
+  if(result?.voice)this.audio.speak(result.voice,'call',result.pan||0)
   if(result?.sample)this.audio.slice(result.sample,result.offset,result.len)
   this.lens.onStand=true;this.lens.refresh=true
   this.audio.play(result?.sound||(result?.win?'ok':result?.wrong?'error':u.def.fx||'click'),result?.pan||0,direct?.12:.714)
