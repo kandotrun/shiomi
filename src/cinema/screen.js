@@ -129,7 +129,11 @@ export class Cinema {
   try{
    r.optician()
    let rooms=this.room
-   await Promise.all([sound(),...f.rooms.map(async id=>{rooms[id]=await r.load(id)})])
+   // Sculpt hero props once under the leader. Never tessellate the first
+   // life-size hand in the middle of a dolly shot or miss the impact sound.
+   let ready=Promise.all([sound(),...f.rooms.map(async id=>{rooms[id]=await r.load(id)})])
+   if(id==='twins')for(const part of ['guestHand','guestTop','guestEye','guestFrock','guestLeg','guestArm','guestSleeve','mirrorPane','stampView'])r.instance(part)
+   await ready
    if(seq!==this.seq)return
    this.ready=true;lens.refresh=true
    this.box.classList.remove('loading');meter.textContent=''

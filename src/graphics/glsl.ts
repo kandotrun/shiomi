@@ -318,6 +318,38 @@ void main(){
  // This separates actual worked edges from a scratch in the normal map.
  vec3 dnX=dFdx(raw),dnY=dFdy(raw);
  float curve=sqrt(max(dot(dnX,dnX)/max(dot(a,a),.00000001),dot(dnY,dnY)/max(dot(b,b),.00000001)));
+ if(mode==30){
+  // Condensation moving down the glass. Use metric coordinates so adjacent
+  // sliding panels share the same breath-cloud and the same drip lengths.
+  vec2 st=P.xy;
+  float breath=1.-smoothstep(.061,.41,length((st-vec2(.55,1.156))*vec2(1.05,1.39)));
+  float thumb=length((st-vec2(.351,1.245))*vec2(1.,.793));
+  float clean=1.-smoothstep(.033,.111,thumb);
+  float curd=fbm(st*19.7)+.31*noise(st*146.1);
+  vec2 beadUV=(st+vec2(.004*sin(37.*st.y),time*.023))*vec2(123.,21.4);
+  float drip=smoothstep(.779,.927,noise(beadUV))*(1.-smoothstep(.077,.259,footprint*15.));
+  float milk=(.051+.144*curd+.203*breath+.076*drip)*(1.-.739*clean);
+  vec3 reflection=mix(vec3(.092,.063,.044),vec3(.457,.238,.127),curd*.9);
+  outColor=vec4(reflection*fadeLight+vec3(.1,.147,.197)*drip,milk);return;
+ }
+ if(mode==31){
+  // Hard backlight from the gap between the two shops. Cotton and the red
+  // hair slide still pick up some of the tungsten from inside.
+  float facing=sat(dot(n,v));
+  float edge=pow(1.-facing,2.677);
+  float sky=pow(sat(dot(n,normalize(vec3(.12,.36,1.)))),1.54);
+  float fuzz=pow(sat(dot(n,normalize(vec3(.721,.212,.478)))),3.63);
+  float beam=sat(dot(n,normalize(vec3(-.257,.913,-.413))));
+  float pupil=pow(sat(dot(n,normalize(vec3(.411,.739,-.512)))),71.)*(1.-rough);
+  float rim=(.077*edge+.191*fuzz+.619*sky);
+  float hand=(1.-smoothstep(8.783,8.878,P.z));
+  float velvet=.061+noise(P.xy*413.)*.027;
+  vec3 light=c*(vec3(.926,.772,.578)*(.079+.204*beam+.241*hand+velvet)+K.z);
+  light+=vec3(1.12,.567,.306)*rim*(.626+.71*hand);
+  light+=vec3(.391,.561,.717)*pupil*.279;
+  light*=.942+.109*noise(P.xy*326.19);
+  outColor=vec4(light*fadeLight,1.);return;
+ }
  if(mode==29){
   // Pressed soda glass in a wooden shop. The long highlights are individual
   // transoms of the sliding door in reflection, not a pre-painted rim.

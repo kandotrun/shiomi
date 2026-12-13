@@ -32,7 +32,9 @@ import {developMotion,darkroomParts,darkActors} from '../place/photograph.ts'
 import {cartPath,cartTime} from '../play/proof.ts'
 import {twilightParts} from '../place/twilight.ts'
 import {proofParts,proofMotion} from '../place/proof.ts'
-export const parts={...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+import {petitionParts} from '../place/receipt.ts'
+import {guestParts,guestMotion,coldPane} from '../place/guest.ts'
+export const parts={...guestParts,...petitionParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -169,6 +171,8 @@ export function animate(g,i,opt){
   obj('foot'+n,pose([x,k?.082:.002,z],r),{noShadow:true,noMirror:true})
  }
  estuary(g,obj,opt)
+ guestMotion(g,obj,opt)
+ coldPane(g,obj,opt)
  for(let part of g.actors)if(part.id.startsWith('glass'))obj(part.mesh,part.matrix,{translucent:true,noShadow:true,noMirror:true})
  return a
 }

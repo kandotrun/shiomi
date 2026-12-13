@@ -26,7 +26,9 @@ import {hoistTower} from './gantry.js'
 import {balanceScale} from './scale.js'
 import {familyRoom} from './tatami.ts'
 import {inkTest,paperTrace} from './proof.ts'
+import {petition} from './receipt.ts'
 export const sets={
+ petition:{build:petition,macro:true,density:638,width:2048,reflections:false,amb:[.046,.04,.035],fog:[.071,.052,.03,.023]},
  inkTest:{build:inkTest,macro:true,density:1163,width:1536,reflections:false,amb:[.082,.057,.05],fog:[.092,.044,.03,.011]},
  paperTrace:{build:paperTrace,macro:true,density:991,width:1536,reflections:false,amb:[.106,.082,.071],fog:[.087,.041,.03,.011]},
  summer:{build:western,precise:true,density:48,width:2560,amb:[.052,.039,.041],fog:[.131,.063,.042,.028],sky:[-.08,.238,.08,1],spill:[.642,.268,.121]},

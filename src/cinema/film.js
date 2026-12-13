@@ -218,3 +218,5 @@ reel('glass','窓に張り付く魚',46.125,[
 ])
 import {birdFilm} from './bird.js'
 birdFilm(reel,prop,pulse,blackout)
+import {atTheShop} from './twins.js'
+atTheShop(reel,prop,pulse,blackout)
