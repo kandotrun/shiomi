@@ -1,4 +1,4 @@
-import {volumes,lobes,probeSide} from '../src/place/lightfield.js'
+import {volumes,lobes,probeSide} from '../src/place/lightfield.ts'
 import fs from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'

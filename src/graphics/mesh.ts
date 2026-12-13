@@ -35,7 +35,7 @@ import {
   linear,
   abs
 } from '../core/math.ts'
-import { physical } from '../place/type.js'
+import { physical } from '../place/type.ts'
 import type { Color, V2, V3, V4, Scale } from '../core/math.ts'
 export type Material = { id: number; c: V3; tile: number; r: number; m: number; emit: number; fx: number }
 export type Sample = [number, number, number, number, number, number, number?, number?]
@@ -63,6 +63,67 @@ export function segments(n: number, r: number, arc = TAU, tolerance = 0.00048) {
   const delta = 2 * Math.acos(clamp(1 - tolerance / r, -1, 1))
   return max(n, min(96, 4 * ceil((abs(arc) / delta) * 0.25)))
 }
+/** Thickness controls the edge profile. Large joined panels meet almost
+ * flush, whereas exposed wooden stock and castings have wider arrises.
+ * An explicit zero preserves a mitre, a cut plane or a hidden face.
+ */
+export function stockRadius(w: number, h: number, d: number, m: Material) {
+  const s = min(w, h, d),
+    run = max(w, h, d),
+    wide = w + h + d - s - run
+  if (s <= 0.0025 || m.id >= 32 || m.fx === 3 || m.fx === 9 || m.fx === 12 || m.fx === 14) return 0
+  if (m.emit > 0.16 && m.id < 0) return min(0.031, s * 0.347)
+  if (m.id === 18) return min(0.00113, 0.199 * s)
+  if (m.id === 17) return min(0.031, 0.246 * s)
+  if (wide > 1.64 && run > 2.44) return min(0.00156, s * 0.063)
+  if (m.id === 13 || m.id === 14 || m.id === 15) return min(0.0087, 0.086 * s)
+  if ((m.id >= 8 && m.id <= 12) || m.id === 20 || m.id === 21) return min(0.014, 0.095 * s)
+  if (m.id === 19) return min(0.019, s * 0.142)
+  return min(0.0075, s * 0.105)
+}
+export function endRadius(r: number, h: number, n: number, cap: number, m: Material) {
+  if (cap !== 3 || n <= 6 || r < 0.014 || h < 0.004 || m.id >= 32) return 0
+  return min(r * 0.067, h * 0.157, m.emit > 0.2 ? 0.012 : 0.005)
+}
+
+// Insert tangent-continuous bends at actual joints. Pieces along a spline,
+// closed loops, knots, wire and sections with changing radius stay untouched.
+export function elbows(line: Path, r: number): Path {
+  if (
+    line.length < 3 ||
+    line.length > 42 ||
+    r < 0.004 ||
+    line.some((p) => p.length === 4) ||
+    dist(line[0], line[line.length - 1]) < 1e-5
+  )
+    return line
+  let out: Path | undefined
+  for (let j = 1; j < line.length - 1; j++) {
+    const p = line[j] as V3,
+      u = sub(line[j - 1], p),
+      v = sub(line[j + 1], p)
+    const a = length(u),
+      b = length(v),
+      d = dot(u, v) / max(1e-8, a * b)
+    const reach = min(0.414 * min(a, b), r * 3.49)
+    if (d < -0.926 || d > 0.913 || reach < r * 0.49) {
+      out?.push(p)
+      continue
+    }
+    out ??= line.slice(0, j)
+    const steps = min(12, max(4, ceil(Math.acos(-d) * sqrt(reach / 0.0098))))
+    const left = mul(u, reach / a),
+      right = mul(v, reach / b)
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps
+      out.push(mad(mad(p, left, (1 - t) ** 2), right, t * t))
+    }
+  }
+  if (!out) return line
+  out.push(line[line.length - 1])
+  return out
+}
+
 export const stride = 18
 export const M = (id: number, c: Color = 0xffffff, tile = 1, r = 0.5, m = 0, emit = 0, fx = 0): Material => ({
   id,
@@ -267,13 +328,31 @@ export class Mesh {
     return this.grid(1, 1, w, h, m, (a, b) => [...mad(mad([x, y, z], u, (a - 0.5) * w), v, (b - 0.5) * h), ...N, a, b])
   }
   // Rounded boxes use tangent continuous normals. Additional rows are concentrated at the edges.
-  box(x: number, y: number, z: number, w: number, h: number, d: number, m: Material, rad = 0, quality = 1, mask = 63) {
+  box(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    m: Material,
+    rad = stockRadius(w, h, d, m),
+    quality = 1,
+    mask = 63
+  ) {
     let a = [w / 2, h / 2, d / 2],
       p = [x, y, z],
       r = min(rad, ...a.map((t) => t * 0.99))
-    let c = r > 0 ? max(quality, this.physicalUV && r > 0.016 ? 2 : 1) : 0,
+    let c = r > 0 ? max(quality, r > 0.035 ? 4 : r > 0.018 ? 3 : r > 0.0085 ? 2 : 1) : 0,
       L = 1 + 2 * c
-    const value = (i: number, e: number) => (c === 0 ? (i ? e : -e) : i <= c ? -e + (r * i) / c : e - (r * (L - i)) / c)
+    const value = (i: number, e: number) =>
+      c === 0
+        ? i
+          ? e
+          : -e
+        : i <= c
+          ? -e + r * (1 - Math.tan((1 - i / c) * PI * 0.25))
+          : e - r * (1 - Math.tan((1 - (L - i) / c) * PI * 0.25))
     for (let k = 0; k < 3; k++) {
       let [i, j, f] = faces[k]
       for (let s = -1; s <= 1; s += 2) {
@@ -331,13 +410,24 @@ export class Mesh {
       return [x + si * r, y + h, z + co * r, b * si, c, b * co, R * a, ds[j]]
     })
   }
-  cyl(x: number, y: number, z: number, r: number, h: number, m: Material, n = 20, bevel = 0, cap = 3) {
+  cyl(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    h: number,
+    m: Material,
+    n = 20,
+    bevel: number | undefined = undefined,
+    cap = 3
+  ) {
+    bevel ??= endRadius(r, h, n, cap, m)
     let t = h / 2,
       b = min(h * 0.48, r * 0.95, bevel)
     n = segments(n, this.radius(r))
     const rings: Profile[] = []
     if (b) {
-      const cuts = b > 0.018 ? 5 : b > 0.005 ? 3 : 2
+      const cuts = b > 0.018 ? 6 : b > 0.006 ? 4 : b > 0.0028 ? 3 : 2
       for (let j = 0; j <= cuts; j++) {
         const a = (half * j) / cuts
         rings.push([r - b + b * sin(a), -t + b - b * cos(a), sin(a), -cos(a)])
@@ -379,7 +469,7 @@ export class Mesh {
     return this.lathe(x, y, z, rings, m, n, arc, start)
   }
   ball(x: number, y: number, z: number, rx: number, ry: number, rz: number, m: Material, n = 16, f = 8) {
-    n = segments(n, this.radius(max(rx, rz)), TAU, 0.00087)
+    n = segments(n, this.radius(max(rx, rz)), TAU, 0.00043)
     f = max(f, ceil(n * 0.478))
     return this.grid(n, f, TAU * max(rx, rz), PI * ry, m, (u, v) => {
       let a = TAU * u,
@@ -392,7 +482,8 @@ export class Mesh {
   }
   // Pipe/cable uses parallel transport to avoid twisting near elbows.
   tube(path: Path, r: number, m: Material, n = 8) {
-    n = segments(n, this.radius(r), TAU, 0.00054)
+    if (n > 6) path = elbows(path, r)
+    n = segments(n, this.radius(r), TAU, 0.00037)
     const K = path.length - 1
     let L = 0,
       U: V3,
@@ -416,7 +507,7 @@ export class Mesh {
   rod(a: V3, b: V3, r: number, m: Material, n = 10) {
     return this.tube([a, b], r, m, n)
   }
-  beam(a: V3, b: V3, w: number, d: number, m: Material, bevel = 0) {
+  beam(a: V3, b: V3, w: number, d: number, m: Material, bevel?: number) {
     let v = sub(b, a)
     this.push(...mul(add(a, b), 0.5), Math.atan2(v[0], v[2]), Math.atan2(hypot(v[0], v[2]), v[1]))
     this.box(0, 0, 0, w, length(v), d, m, bevel)

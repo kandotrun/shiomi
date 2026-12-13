@@ -1,8 +1,8 @@
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
 import {bolt,archPath,panel,bulb,dial} from './fittings.js'
-import {P} from './type.js'
+import {P} from './type.ts'
 const japan=M(1,0x231d17,.35,.23,.07)
 export function receiver(g,b=bakelite){
  // Carved ear and mouth pieces on a slightly bowed, flared Bakelite grip.

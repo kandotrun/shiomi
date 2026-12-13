@@ -1,9 +1,9 @@
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
-import {P} from './type.js'
+import {P} from './type.ts'
 import {pose,mat4,mix,smooth,clamp} from '../core/math.ts'
 // The face of the ticket lies on a mast-green pad. Die-cut pieces have a
 // real aperture in the paper. The punch rotates about a brass pivot.

@@ -1,9 +1,10 @@
+import {sashLight} from './lamps.ts'
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
-import {P} from './type.js'
+import {P} from './type.ts'
 import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,toll,drum,ropeDrop,festoon,routeSign} from './routes.js'
 import {plant,bowl} from './house.js'
 // A hillside town, late summer. Reusable carpentry and fixtures. Everything is
@@ -36,7 +37,7 @@ export function facade(g,x,y,z,w,h,a=0,lit=true,div=3,m=sash,slide=false){
   let shine=lit===true?g.rng(.217,.64):lit||0
   let front=shine?M(17,[1.31,.923,.547],.72,.673,.023,shine):M(1,0x303f48,.78,.132,.669)
   if(k<.25&&lit)front=M(17,[1.07,1.141,1.061],.67,.655,.023,.762*shine)
-  g.box(dx,0,.029,W-.047,h-.041,.035,front)
+  sashLight(g,dx,0,.029,W-.047,h-.041,.035,front,j+Math.floor(k*171))
   for(let l of [-1,1]){
    g.box(dx+(W/2-.037)*l,0,.061,.015,h-.053,.047,m)
    g.box(dx,l*(h*.5-.044),.061,W-.048,.023,.055,m)

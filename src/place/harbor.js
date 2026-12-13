@@ -1,9 +1,10 @@
+import {floodTube,signal,marineLight} from './lamps.ts'
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
-import {P} from './type.js'
+import {P} from './type.ts'
 import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,toll,drum,ropeDrop,festoon,routeSign} from './routes.js'
 import {plant,bowl} from './house.js'
 import {earth,stucco,mortar,ash,wet,tar,plank,post,brick,bone,skyline,sash,tile,sod,navy,salmon,skyLights,facade,canopy,rooftop,ac,aerial,shopfront,power,drops,stack,scooter} from './town.js'
@@ -268,41 +269,88 @@ export function fender(g,x,y,z,angle=PI,n=1){
 }
 export function redPost(g,x,y,z,height=2.504,col=0xf13d20){
  g.push(x,y,z).detail(8)
- g.cyl(0,height*.5,0,.061,height,gun,10)
- for(let j=0;j<6;j++)g.cyl(0,.162+j*height/6,0,.064,height/12,faded,9)
- g.cyl(0,height,.0,.134,.054,zinc,12)
- g.cyl(0,height+.178,.0,.094,.291,lamp(col,5.46),19,.039)
- g.cyl(0,height+.343,.0,.128,.046,zinc,18,.009)
- g.cyl(0,height+.369,.0,.093,.024,gun,18,.007)
- for(const y of [.036,.128,.221,.291])g.ring(0,height+y,0,.105,.007,gun,22,6)
- for(let j=0;j<7;j++){
-  const a=j*TAU/7
-  g.cyl(.11*sin(a),height+.169,.11*cos(a),.006,.314,gun,7)
- }
- g.box(0,.058,0,.244,.106,.251,gun,.011)
- g.cyl(0,.133,.0,.099,.088,faded,19,.014)
- g.cyl(.0,.0,.0,.137,.044,anti,16,.009)
- g.glow(0,height+.189,0,col,.913,.924)
- g.light(0,height+.186,0,col,2.241,.127)
+ g.cyl(0,height*.5,0,.061,height,gun,33)
+ for(let j=0;j<6;j++)g.cyl(0,.154+j*(height-.168)/6,0,.062,height/12,faded,32)
+ marineLight(g,height,col)
+ g.box(0,.058,0,.244,.106,.251,gun,.023,3)
+ g.cyl(0,.126,.0,.099,.075,faded,35,.014)
+ g.cyl(.0,.0,.0,.166,.044,anti,42,.009)
+ for(let s of [-1,1])for(let k of [-1,1])g.cyl(s*.089,.117,k*.089,.014,.013,brass,6)
  g.pop()
 }
 function boardingGate(g){
  g.push(5.115,0,10.08,PI)
+ g.push().detail(38)
+ const enamelFrame=M(10,[1.124,1.046,.926],.72,.285,.34)
+ const trim=M(3,[.746,.797,.805],.47,.257,.651)
  for(let s of [-1,1]){
-  g.box(1.664*s,1.267,.0,.152,2.548,.172,ash,.013)
-  g.block(1.664*s,0,.173,.193,2.684)
-  g.box(1.664*s,.505,0,.374,1.03,.67,liner,.019)
-  g.box(1.664*s,1.035,0,.398,.041,.698,cream,.006)
-  g.block(1.664*s,0,.387,.673,1.06)
-  g.box(1.66*s,1.39,.132,.163,.134,.172,ink,.01)
-  bulb(g,1.66*s,1.394,.219,.052,0xffa035)
-  g.light(1.66*s,1.382,.444,0xff9735,.644,.13)
-  g.box(1.659*s,1.934,0,.162,.198,.187,blue)
+  g.push(1.664*s,0,0)
+  g.cyl(0,1.693,0,.089,1.431,enamelFrame,53)
+  g.block(0,0,.173,.193,2.684)
+  g.box(0,.505,0,.374,1.03,.67,liner,.047,4)
+  g.box(0,.937,0,.382,.034,.679,trim,.01,3)
+  g.box(0,1.011,0,.393,.044,.681,rubber,.017,3)
+  g.box(0,1.035,0,.398,.053,.698,cream,.019,3)
+  g.block(0,0,.387,.673,1.06)
+  g.box(0,.477,.334,.224,.667,.008,green,.004)
+  for(const i of [-1,1]){
+   g.box(i*.122,.478,.333,.013,.736,.012,trim,.006)
+   for(const m of [.163,.797]){
+    g.push(i*.093,m,.339,0,half)
+    g.cyl(0,0,0,.009,.011,brass,6,.0012)
+    g.pop()
+   }
+   g.rod([-s*.188,.047,i*.214],[-s*.188,.914,i*.214],.0088,chrome,18)
+  }
+  for(const h of [1.07,1.39,1.936,2.308]){
+   const m=h>1.9&&h<2?blue:trim,t=h===1.39?.098:.048
+   g.cyl(0,h+.027,0,.101,t*2,m,53,.012)
+   for(const k of [-1,1])g.ring(0,h+.027+k*(t-.014),0,.101,.004,brass,41,7)
+  }
+  g.lathe(0,1.046,0,[[.148,.011],[.144,.027],[.141,.034],[.137,.038],[.117,.044],[.108,.052],[.101,.067],[.099,.102],[.092,.109],[.089,.122]],trim,46)
+  g.ring(0,1.089,0,.122,.006,brass,46,7)
+  for(let i=0;i<8;i++)g.cyl(.131*sin(i*PI/4),1.087,.131*cos(i*PI/4),.009,.012,brass,6,.0011)
+  g.push(0,1.394,0,0,half)
+  g.lathe(0,0,0,[[.073,.013],[.079,.055],[.082,.086],[.085,.114],[.088,.162],[.092,.173],[.097,.181],[.097,.192],[.094,.206],[.086,.214]],blue,48)
+  g.ring(0,.112,0,.087,.0047,rubber,44,7)
+  g.ring(0,.161,0,.088,.0041,brass,44,7)
+  g.pop()
+  signal(g,0,1.394,.212,.052,0xff9a2b,2.72)
+  g.light(0,1.382,.444,0xff9735,.374,.13)
+  // The rolled knee brace lies behind the edge of the cabinet.
+  const curve=[]
+  for(let k=0;k<24;k++){
+   let a=half*k/23
+   curve.push([-s*(.453-.384*cos(a)),1.965+.399*sin(a),-.044])
+  }
+  g.tube(curve,.034,trim,19)
+  g.box(-s*.415,2.359,-.044,.205,.044,.107,blue,.016,3)
+  // A slightly slack conduit and its cable clips.
+  g.tube([[.074*s,1.087,-.077],[.089*s,1.119,-.089],[.094*s,1.163,-.09],[.108*s,1.756,-.096],[.089*s,2.13,-.077],[.097*s,2.291,-.073],[.096*s,2.412,-.072]],.0132,rubber,13)
+  for(const y of [1.518,1.863,2.273])g.box(.083*s,y,-.072,.069,.022,.063,trim,.006)
+  g.pop()
  }
- g.box(0,2.691,0,3.604,.646,.26,hull)
- g.print(0,2.695,.14,1.758,.571,P.boarding,X,Y,.317)
- g.box(0,2.346,.048,2.039,.062,.102,lamp(0xe9f2fd,2.78))
- g.light(0,2.261,.072,0xfceddb,2.039,[1.011,.1,.42])
+ g.box(0,2.691,0,3.604,.646,.26,hull,.043,4)
+ for(const x of [-1.766,1.766]){
+  g.box(x,2.691,0,.091,.655,.286,trim,.035,4)
+  for(const y of [2.451,2.913]){
+   g.push(x,y,.143,0,half)
+   g.cyl(0,0,0,.014,.014,brass,6,.002)
+   g.pop()
+  }
+ }
+ for(const y of [2.407,2.956])g.rod([-1.715,y,.125],[1.715,y,.125],.01,trim,18)
+ g.box(0,3.016,.002,3.627,.048,.36,blue,.019,4)
+ g.box(0,2.695,.141,1.827,.618,.051,rubber,.022,3)
+ g.box(0,2.695,.171,1.79,.596,.027,trim,.011,3)
+ g.print(0,2.695,.186,1.758,.571,P.boarding,X,Y,.317)
+ for(const s of [-1,1])for(const k of [-1,1]){
+  g.push(s*.825,2.695+k*.237,.188,0,half)
+  g.cyl(0,.001,0,.0096,.005,brass,6,.001)
+  g.pop()
+ }
+ g.pop()
+ floodTube(g,0,2.367,.017,1.846,0xfff1d9,2.45,.118)
  g.pop()
  g.push(3.363,0,9.418,-2.632).detail(24)
  g.block(0,0,.532,.392,1.218)
@@ -507,8 +555,9 @@ function boatSide(g){
    g.cyl(0,1.508,.0,.097,3.172,hullWhite,10)
    g.cyl(0,.15,.0,.211,.244,zinc,12)
    g.tube([[0,3.088,.0],[0,3.246,.0],[-.427*s,3.421,0],[-.79*s,3.421,.0]],.068,hullWhite,10)
-   g.cyl(-.723*s,3.397,.0,.208,.181,lead,11)
-   g.cyl(-.723*s,3.306,.0,.161,.039,lamp(0xffbd71,2.55),11)
+   g.cyl(-.723*s,3.397,.0,.208,.181,lead,38,.048)
+   g.ring(-.723*s,3.312,.0,.174,.012,zinc,38,8)
+   g.ball(-.723*s,3.306,.0,.161,.054,.161,lamp(0xffbd71,2.55),38,14)
    g.light(-.723*s,3.206,.0,0xffbb73,1.831,.203)
    g.pop()
   }
@@ -523,7 +572,7 @@ function mast(g,x,y,z,scale=1){
   g.box(0,.011+j*1.409,0,w*2,.095,.111,hullWhite)
   for(let k of [-1,1]){
    g.rod([.042*k,j*1.409-.547,0],[w*k,j*1.409,.0],.029,zinc,6)
-   g.cyl(w*k,j*1.409+.097,0,.073,.157,lamp(j===1?0xff8637:0xfff2d2,3.057),9)
+   g.cyl(w*k,j*1.409+.097,0,.073,.157,lamp(j===1?0xff8637:0xfff2d2,3.057),29,.019)
    g.glow(w*k,j*1.409+.104,0,j===1?0xff8637:0xffeaba,.332,.354)
    if(j===1)g.rod([w*k,j*1.409,0],[1.633*k,.014,-.84],.012,ink,5)
   }

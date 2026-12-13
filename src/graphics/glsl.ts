@@ -242,6 +242,87 @@ void main(){
  float pixelUV=max(length(uvX),length(uvY));
  float alignWave=1.-smoothstep(.008,.05,footprint);
  vec3 scattering=vec3(0.);
+ // Curvature is measured on the unperturbed normal field in metres.
+ // This separates actual worked edges from a scratch in the normal map.
+ vec3 dnX=dFdx(raw),dnY=dFdy(raw);
+ float curve=sqrt(max(dot(dnX,dnX)/max(dot(a,a),.00000001),dot(dnY,dnY)/max(dot(b,b),.00000001)));
+ if(mode==23){
+  vec2 f=vec2(fract(U.x),U.y);
+  float seed=hash(vec2(floor(.5*U.x),2.69));
+  vec2 borders=min(f,1.-f);
+  vec2 width=abs(uvX)+abs(uvY);
+  float side=smoothstep(.0,.12,min(borders.x,borders.y));
+  vec3 reflected=reflect(-v,n);
+  float plane=pow(sat(.4+.58*reflected.y),3.2);
+  float glancing=pow5(1.-sat(dot(n,v)));
+  float roomLine=f.y+v.y*.28-.073*seed;
+  float join=smoothstep(.269,.299+width.y,roomLine);
+  float curtain=.16+.38*seed+.051*sin(f.y*3.7);
+  float lace=1.-smoothstep(curtain-.033,curtain+.033+width.x,f.x+.098*v.x);
+  float roll=.62+.152*sin(f.x*52.31+.89*f.y+seed*37.)*(1.-smoothstep(.041,.128,width.x));
+  float folds=mix(1.,roll,lace);
+  float small=pow(sat(1.-length((f-vec2(.29+seed*.45,.79))*vec2(1.52,2.54))),1.79);
+  float drip=noise(f*vec2(81.,2.53))*noise(f*vec2(25.,11.61));
+  vec3 room=c*K.z*mix(.174,.962,join)*folds*(.48+.52*side)*(1.39*small+.73+seed*.367);
+  vec3 film=vec3(.017,.031,.053)+vec3(.167,.267,.315)*plane*(.335+.725*drip);
+  vec3 lit=mix(room*fadeLight,film,.13+.71*glancing)+.63*film;
+  outColor=vec4(mix(lit,air.rgb,1.-exp(-D*air.a*.88)),1.);
+  return;
+ }
+ if(mode==22){
+  float face=sat(dot(v,n));
+  vec3 ref=reflect(-v,n);
+  float q=2.*U.y-1.;
+  float width=length(vec2(uvX.y,uvY.y));
+  float offset=clamp(v.y*.31,-.21,.21);
+  float W=abs(q-offset);
+  float ribs=max(0.,abs(q)-.183)*7.1;
+  float ring=cos(6.283185*ribs);
+  float belt=1.-smoothstep(.116,.22+width,abs(q));
+  float stripe=1.-smoothstep(.113,.481,width*14.);
+  // Images of a warm filament refracted around the equator of the drum.
+  float bent=(.415+.293*ring+.19*cos(ribs*12.566)) * stripe + .36*(1.-stripe);
+  float depth=.138+.73*face*face;
+  float reflectance=.146+.44*pow(1.-face,1.73);
+  float transmission=.129+depth*(.584+mix(bent,1.,belt))*pow(max(.001,1.-q*q),.471);
+  float spark=.31+3.72*exp(-37.*W*W)*pow(face,13.);
+  vec3 warm=mix(c,vec3(1.,.792,.473),.518);
+  vec3 shade=K.z*(c*transmission+warm*spark*.561)*fadeLight;
+  float spec=pow(sat(.5+.5*dot(normalize(vec2(ref.x,ref.z)),vec2(-.706,-.707))),189.);
+  shade+=reflectance*vec3(.321,.383,.422)*(1.+spec*13.)*(.7+.3*ring*stripe);
+  outColor=vec4(mix(shade,air.rgb,1.-exp(-D*air.a)),1.);
+  return;
+ }
+ if(mode==19||mode==20){
+  float face=sat(dot(v,n));
+  float edge=1.-face;
+  vec3 shade;
+  vec3 r=reflect(-v,n);
+  if(mode==19){
+   // Grey end bands and grazing absorption around the phosphor coating.
+   float d=min(U.x,1.-U.x);
+   float cap=smoothstep(.0,.032,d);
+   float age=1.-.18*exp(-52.*d)-.44*exp(-277.*d);
+   float lengthVar=.961+.039*sin(U.x*3.1416)+.043*(noise(U*vec2(142.,6.))-.5);
+   float rim=pow(sat(.5+.5*dot(r,vec3(.0,.85,-.527))),94.);
+   vec3 phosphor=mix(vec3(.61,.465,.345),c,cap);
+   float band=.245+1.164*pow(face,1.63);
+   shade=phosphor*(.067+age*lengthVar*band*K.z*fadeLight)+vec3(.61,.76,.89)*rim*.421;
+  }else{
+   // Prismatic amber dome. Fade the ridges before they fall below a pixel.
+   float spacing=U.y*9.;
+   float grooves=cos(6.283185*spacing);
+   float weight=1.-smoothstep(.125,.513,9.*length(vec2(uvX.y,uvY.y)));
+   float lathe=1.+(.53*grooves-.28*cos(spacing*12.56637))*weight;
+   float amber=K.z*(.133+.984*smoothstep(.09,.83,U.y)+.861*pow(U.y,4.))*lathe;
+   float spec=pow(sat(dot(r,normalize(vec3(.339,.74,-.46)))),28.);
+   float second=pow(sat(dot(r,normalize(vec3(-.6,.568,.875)))),9.);
+   float wall=pow(edge,3.);
+   shade=c*(.096+amber*(1.-.71*wall)*fadeLight)+vec3(1.,.78,.42)*wall*.45+vec3(1.,.88,.7)*spec*2.11+vec3(.381,.671,.832)*second*.41;
+  }
+  outColor=vec4(mix(shade,air.rgb,1.-exp(-D*air.a)),1.);
+  return;
+ }
  if(mode==13){
   float fres=pow(1.-sat(dot(n,v)),1.728);
   float dome=sat(dot(n,normalize(vec3(.368,.683,-.12))));
@@ -385,6 +466,26 @@ void main(){
    rough=mix(rough,.194,lacquer);
    c*=1.-.415*lacquer;
    n=normalize(mix(n,raw,.844*lacquer));
+  }
+  if(low==0&&mode==0&&layer!=17&&layer!=18&&D<7.8){
+   float workingEdge=smoothstep(36.,121.,curve)*(1.-smoothstep(3.6,7.8,D));
+   vec2 xyz=P.xz+P.y*vec2(.746,-.931);
+   float fleck=noise(21.41*xyz)+.46*alignWave*noise(xyz*133.72);
+   float patina=smoothstep(.513,.968,fleck+.174*(albedo.r-.491));
+   float metalEdge=workingEdge*(.12+.88*patina);
+   if(layer<8||layer==22){
+    vec3 worn=layer==1?vec3(.403,.351,.281):vec3(.326,.258,.211);
+    float pol=metalEdge*(.12+.64*metal);
+    c=mix(c,worn,pol);
+    metal=mix(metal,.772,pol);
+    rough=mix(rough,.257,pol);
+   }else if(layer>=13&&layer<=15){
+    c=mix(c,vec3(.347,.186,.083),metalEdge*.31);
+    rough=mix(rough,.356,metalEdge*.39);
+   }else{
+    c*=1.+.213*metalEdge;
+    rough+=.067*metalEdge;
+   }
   }
   grain=albedo.r;
  }else if(layer>=32){
@@ -634,9 +735,36 @@ void main(){
   if(sea==1)light+=vec3(.012,.023,.013);
  }
  if(mode==4)light+=.11*c;
- light+=c*K.z;
+ if(mode==21){
+  float band=pow(sat(dot(reflect(-v,n),normalize(vec3(.0,-1.,.0)))),17.);
+  light+=vec3(.745,.681,.589)*(.137+band*.61)*fadeLight;
+ } else light+=c*K.z;
  float fog=1.-exp(-D*air.a);
  vec3 haze=air.rgb;
+ if(fxTime.z>.5&&mode!=3){
+  // Project the sightline through a moving bank of cold sea fog, with
+  // warm forward scatter at the western opening in the breakwater.
+  vec3 ray=-v;
+  float sunlit=pow(sat(dot(ray,normalize(vec3(.885,.129,.624)*vec3(handed,1.,handed)))),4.);
+  float lowBank=exp(-.534*max(.0,P.y+.59));
+  vec2 current=vec2(-.311,.136)*time;
+  float wool=.5;
+  if(D>4.&&low==0){
+   float reach=min(36.,D);
+   vec3 mid=eye+ray*reach*.78;
+   vec2 fogUV=mid.xz*handed+vec2(.371,2.78)*mid.y+current;
+   wool=.51*noise(fogUV*.154)+.311*noise(fogUV*.419)+.179*noise(fogUV*1.18);
+  }
+  float veil=.556+.631*wool+.71*lowBank+.142*sin(.027*time);
+  float high=1.-smoothstep(3.2,13.7,P.y);
+  float extinction=air.a*D*(.55+.358*high)*veil;
+  fog=1.-exp(-extinction);
+  haze=air.rgb*(.367+.312*wool+.371*lowBank);
+  haze+=vec3(.273,.088,.029)*sunlit*(.327+.816*wool);
+  haze+=vec3(.028,.064,.087)*smoothstep(29.,71.,D)*(.574+.531*wool);
+  float rim=pow(sat(dot(raw,normalize(vec3(.85*handed,.19,.446*handed)))),1.561);
+  light*=mix(vec3(.751,.859,.959),vec3(.976,.944,.885),rim);
+ }
  if(sea==1)haze+=spill*.092*portal;
  if(sea==0&&mode!=3)light*=vec3(1.0,.944,.865);
  light=mix(light,haze,fog)+scattering*fadeLight;

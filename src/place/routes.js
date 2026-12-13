@@ -1,19 +1,21 @@
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
-import {P} from './type.js'
+import {P} from './type.ts'
 import {boarding,quay,panelFloor} from './surfaces.ts'
 export const cement=M(9,0xabaeac,3.4,.72),pool=M(0,0x3b6a78,2.42,.241,.51,0,6)
 export const faded=M(2,[1.368,.914,.363],1.33,.408,.241),rope=M(17,[1.1,.89,.63],.09,.85),pedal=M(7,[.842,1.017,1.067],1.184,.384,.433),cat=M(22,[1.45,1.58,1.62],1.804,.48,.51)
 export const yellow=M(2,[1.52,1.143,.462],.66,.33,.21,.046)
 export function edge(g,x,y,z,w,a=0,m=yellow){
  g.push(x,y,z,a)
- g.box(0,-.036,0,w,.083,.098,m,.008)
+ g.box(0,-.036,0,w,.083,.098,m,.012,2)
+ g.box(0,-.015,-.042,w-.049,.034,.024,gun,.005)
  for(let s of [-1,1]){
   g.box(s*w*.42,-.019,0,.041,.069,.101,brass)
-  g.box(s*w*.39,-.034,.001,.073,.085,.104,ink)
+  g.box(s*w*.39,-.034,.001,.073,.085,.104,ink,.008)
+  g.cyl(s*w*.391,.009,0,.011,.0055,zinc,6,.001)
  }
  g.pop()
 }
@@ -33,10 +35,26 @@ export function rails(g,x,y,z,w,angle=0,height=1.01,style='rail',m=faded){
  let n=ceil(w/2.327)
  for(let i=0;i<=n;i++){
   let a=w*(i/n-.5)
-  g.box(a,.032,0,.124,.092,.153,gun,.006)
-  g.cyl(a,height*.49,0,.033,height,m,8)
+  g.push(a,.0,0).detail(19)
+  g.box(0,.021,0,.146,.047,.176,gun,.012)
+  g.cyl(0,.066,0,.052,.061,gun,18,.007)
+  g.ring(0,.094,0,.046,.006,brass,20,6)
+  for(const sign of [-1,1])g.cyl(.051*sign,.049,.062*sign,.01,.018,zinc,6)
+  g.cyl(0,height*.5,0,.033,height,m,18,.009)
+  for(const [p,r] of [[.536,.026],[.972,.041]]){
+   g.push(0,p*height,0,0,0,half)
+   g.cyl(0,0,0,r,.106,p>.7?m:zinc,18,.006)
+   for(const side of [-1,1])g.cyl(0,.049*side,0,r+.001,.008,hull,18,.003)
+   if(p>.7&&(i===0||i===n)){
+    const sign=i===0?1:-1
+    g.cyl(0,.052*sign,0,r*.93,.012,gun,18,.003)
+    g.ball(0,.058*sign,0,r*.849,.012,r*.849,m,18,6)
+   }
+   g.pop()
+  }
+  g.pop()
  }
- for(let r of [.536,.972])g.rod([-w*.5-.031,r*height,0],[w*.5+.031,r*height,0],r>.8?.036:.02,m,10)
+ for(let r of [.536,.972])g.rod([-w*.5-.018,r*height,0],[w*.5+.018,r*height,0],r>.8?.036:.02,m,18)
  if(style==='vault'){
   for(let i=-1;i<=1;i++){
    let s=i*.421
@@ -55,7 +73,7 @@ export function deck(g,x,y,z,w,d,{m=pedal,tag='wet',edgePaint=0,support=0,thick=
  else if(surface==='quay')quay(g,w,d,m)
  else if(surface==='plate')panelFloor(g,w,d,m)
  else g.plane(0,0,0,w,d,m,X,back)
- g.box(0,-thick*.5-(surface?.024:.008),0,w,thick,d,hull,surface?.017:0)
+ g.box(0,-thick*.5-(surface?.024:.008),0,w,thick,d,hull,surface?.017:.009)
  g.block(0,0,w,d,thick-.002,-thick,'climb')
  for(let k of [-1,1]){
   let dx=k*(w/2-.063)

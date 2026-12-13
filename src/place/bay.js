@@ -1,9 +1,10 @@
+import {sashLight} from './lamps.ts'
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
-import {P} from './type.js'
+import {P} from './type.ts'
 import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,toll,drum,ropeDrop,festoon,routeSign} from './routes.js'
 import {plant,bowl} from './house.js'
 import {earth,stucco,mortar,ash,wet,tar,plank,post,brick,bone,skyline,sash,tile,sod,navy,salmon,skyLights,facade,canopy,rooftop,ac,aerial,shopfront,power,drops,stack,scooter} from './town.js'
@@ -52,12 +53,12 @@ function hill(g,x,z,r,h,a,m){
   const cut=.531+.319*sin(j*18.741)
   const tall=s*(.846+.78*cut)
   const branches=j%3===0?3:2
-  g.grid(7,branches*2,s*2.773,tall,j%3?skyline:sod,(u,v,i,k)=>{
+  g.grid(11,branches*2+2,s*2.773,tall,j%3?skyline:sod,(u,v,i,k)=>{
    const f=u*TAU
-   const swell=s*(.013+.731*(1-v**(2.24-cut)))*(k%2===1?.697:1.)
+   const swell=s*(.036+.931*Math.sqrt(max(.001,1-v**(2.07-cut))))*(.84+.11*sin(j*13.+k*.387))
    const dx=.113*s*cos(f*3.+k*1.732+j*.718)
-   const dy=.093*s*sin(f*2.-k*.714+j*17.31)
-   return [a+(swell+dx)*sin(f)-.266*s*v,b+v*tall+dy,c+cos(f)*(swell+dx),sin(f),.38+v,cos(f)]
+   const dy=.086*s*sin(f*5.-k*.714+j*17.31)
+   return [a+(swell+dx)*sin(f)-.266*s*v,b+v*tall*.596+dy,c+cos(f)*(swell+dx),sin(f),.38+v,cos(f)]
   })
  }
  g.pop()
@@ -74,9 +75,9 @@ export function bay(g,lamps=true,az=.0){
   for(let j=0;j<11;j++){
    let x=-17.5+3.424*j
    if(j%2===0){
-    g.cyl(x,1.621,1.352,.081,2.674,ink,6)
-    g.box(x,2.916,1.452,.44,.157,.344,lead)
-    g.box(x,2.819,1.477,.358,.04,.34,lamp(0xffae49,.939))
+    g.cyl(x,1.621,1.352,.067,2.674,ink,16)
+    g.lathe(x,2.884,1.521,[[.172,-.038],[.214,-.022],[.208,.021],[.167,.052],[.095,.091],[.0,.104]],lead,22)
+    g.ball(x,2.854,1.521,.173,.085,.173,lamp(0xffae49,1.103),22,9)
     if(lamps)g.glow(x,2.787,1.519,0xff9f43,.63,.507)
    }
    if(k<0&&j===3||k>0&&j===8)continue
@@ -90,7 +91,8 @@ export function bay(g,lamps=true,az=.0){
   g.box(x,-.731,52.411,3.05,2.656,3.327,earth)
   if(j%3===0){
    g.cyl(x,1.17,52.411,.122,1.181,faded,9)
-   g.box(x,1.876,52.411,.346,.267,.418,lamp(0xffd592,2.546))
+   g.cyl(x,1.876,52.411,.151,.291,lamp(0xffd592,2.546),24,.053)
+   g.cyl(x,2.028,52.411,.174,.078,ink,24,.019)
    if(lamps)g.glow(x,1.86,52.299,0xffdd9e,.643,.448)
   }
  }
@@ -109,7 +111,7 @@ function alley(g,x,i,h,r,lit){
  g.box(0,h*.5,-1.922,w,h,3.779,m)
  for(const s of [-1,1]){
   g.box((w/2-.026)*s,h*.5,.001,.092,h,.108,ash)
-  g.cyl(s*(w*.5-.139),h*.487,.076,.047,h*.941,sash,6)
+  g.cyl(s*(w*.5-.139),h*.487,.076,.047,h*.941,sash,14)
  }
  const ridge=.379+1.463*r(.41,.833)
  const angle=atan2(ridge,w*.5)
@@ -144,7 +146,7 @@ function alley(g,x,i,h,r,lit){
   const lampy=bright?lamp(i%4===3?0x88bbb9:0xffbd72,r(.73,1.783)):glass
   const width=w*(run?.84:.723)
   g.box(0,y,.0,width+.142,1.272,.127,ink)
-  for(let q=-1;q<=1;q++)g.box(q*(width/3),y,.074,width/3-.047,1.167,.049,lampy)
+  for(let q=-1;q<=1;q++)sashLight(g,q*(width/3),y,.074,width/3-.047,1.167,.049,lampy,i*13+j*5+q+1)
   if(lit&&bright&&i%2===0)g.glow(.19,y,.162,0xffba61,.863,.163)
   for(let k of [-1,1]){
    g.box(0,y+k*.592,.131,width+.19,.066,.187,bark)

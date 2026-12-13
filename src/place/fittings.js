@@ -1,13 +1,19 @@
+import {batten} from './lamps.ts'
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
-import {P} from './type.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
+import {P} from './type.ts'
 export const back=[0,0,-1],left=[-1,0,0]
 // Fasteners face the local +Z unless the parent has been rotated.
 export function bolt(g,x,y,z,r=.018,m=gun,n=8){
  g.push(x,y,z,0,half).detail(13)
- if(r>.017)g.cyl(0,.12*r,0,1.35*r,.3*r,m,10,0,2)
- g.cyl(0,.47*r,0,r,r,m,n,min(.002,r*.2),2).pop()
+ if(r>.017)g.cyl(0,.12*r,0,1.35*r,.3*r,m,16,.062*r,2)
+ g.cyl(0,.47*r,0,r,r,m,n,min(.002,r*.2),2)
+ if(r>.016&&n>6){
+  g.push(0,r*.983,0,sin(x*19.16+y*631.7)*PI)
+  g.box(0,0,0,r*1.34,.0011,r*.177,rubber).pop()
+ }
+ g.pop()
 }
 export function panel(g,x,y,z,w,h,d,m,r=.012,studs=true){
  g.box(x,y,z,w,h,d,m,r)
@@ -31,17 +37,18 @@ export function dial(g,x,y,z,r,m=gun,mark=P.clock,n=32){
 }
 export function pipe(g,x,y,z,h,r=.07,m=zinc,bands=2,side=0){
  g.push(x,y,z,side===2?half:0,side?half:0).detail(26)
- let n=r>=.055?20:10
+ let n=r>=.055?24:14
  g.cyl(0,0,0,r,h,m,n,0,0)
  let B=r*1.4
  for(let k=0;k<bands;k++){
   let u=bands>1?h*.86*(k/(bands-1)-.5):0
-  g.cyl(0,u,0,B,r*.44,m,n,.003)
+  g.cyl(0,u,0,B,r*.44,m,n,min(.006,r*.07))
+  if(r>.075)for(let s of [-1,1])g.cyl(0,u+s*r*.237,0,r*1.073,r*.121,m,n,.003,3)
   if(r>.05){
-   g.cyl(0,u-r*.07,0,B+.001,r*.045,ink,n,0,0)
+   g.cyl(0,u-r*.032,0,B+.001,r*.044,ink,n,0,0)
    for(let i=0;i<6;i++){
     let a=TAU*i/6
-    g.cyl(1.19*r*sin(a),u,1.19*r*cos(a),r*.115,r*.68,i%2?brass:fuse,6)
+    g.cyl(1.19*r*sin(a),u,1.19*r*cos(a),r*.117,r*.68,i%2?brass:fuse,6,r>.097?.0014:0)
    }
   }
  }
@@ -192,16 +199,12 @@ export function electricBox(g,x,y,z,w=.295,h=.44,m=zinc,style=0){
  g.pop()
 }
 export function bulb(g,x,y,z,r=.036,color=0xff451d,power=4){
- g.push(x,y,z,0,half).cyl(0,0,0,r*1.41,r*.94,fuse,16,.002).ball(0,r*.56,0,r,r,r,lamp(color,power),15,6).pop()
+ g.push(x,y,z,0,half).cyl(0,0,0,r*1.41,r*.94,fuse,28,.004).ball(0,r*.56,0,r,r,r,lamp(color,power),32,16).pop()
  if(g.glow)g.glow(x,y,z+r*1.79,color,r*4,.13*power)
 }
 export function strip(g,x,y,z,w=1.15,ry=0,color=0xaeeaff,power=2){
  g.push(x,y,z,ry)
- g.box(0,0,0,w+.174,.087,.263,fuse,.021)
- for(let s of [-1,1]){
-  g.box(s*(w/2+.031),-.051,0,.052,.113,.202,cream,.011)
-  g.push(0,-.077,s*.051,0,0,half).cyl(0,0,0,.024,w+.02,lamp(color,power?5:0),10).pop()
- }
+ batten(g,w,color,power)
  if(power)g.light(0,-.12,0,color,power,ry?[.06,.02,w*.37]:[w*.37,.02,.06],1.15)
  g.pop()
 }

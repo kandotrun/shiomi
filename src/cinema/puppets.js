@@ -1,9 +1,9 @@
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from '../place/stage.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from '../place/stage.ts'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from '../place/fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from '../place/objects.js'
-import {P} from '../place/type.js'
+import {P} from '../place/type.ts'
 import {dir,pt,pose,mat4,mat,mix,smooth,clamp} from '../core/math.ts'
 // A puppet theatre made from dowels and felt. Units in metres. The mouths
 // have no motors. A single rod below the desk controls the telephone.

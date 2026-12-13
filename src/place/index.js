@@ -1,4 +1,4 @@
-import {makeSet} from './stage.js'
+import {makeSet} from './stage.ts'
 import {night} from './night.js'
 import {kitchen} from './house.js'
 import {shaft} from './shaft.js'

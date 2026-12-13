@@ -2,8 +2,8 @@
 // with the back of the hand facing Y. The right glove mirrors the thumb.
 import {clamp,smooth,mix,min,max,abs,sin,cos,atan2,PI,TAU,half,pose,mat,mat4,sub,dist,dir,pt,blend,rand,add,norm,mad,X,Y,Z} from '../core/math.ts'
 import {M,solid,tint,lamp} from './mesh.ts'
-import {P} from '../place/type.js'
-import {gun,chrome,red,copper,ink,rust,zinc} from '../place/stage.js'
+import {P} from '../place/type.ts'
+import {gun,chrome,red,copper,ink,rust,zinc} from '../place/stage.ts'
 const cotton=M(17,0x606667,.122,.796),latex=M(19,[3.981,2.354,1.881],.0816,.486),matte=M(17,0x282b28,.1,.608)
 const seam=M(17,0x9aa2a0,.0613,.85),cuff=M(17,0x22292c,.196,.87),sleeve=M(17,0x364553,.309,.431,.037)
 const stripe=M(17,[1.368,.396,.215],.109,.717),brass=M(0,[1.632,1.339,.712],.428,.295,.655)

@@ -1,9 +1,9 @@
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
-import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.js'
+import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
 import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,electricBox,strip,marking,poster,back,left} from './fittings.js'
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
-import {P} from './type.js'
+import {P} from './type.ts'
 import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,toll,drum,ropeDrop,festoon,routeSign} from './routes.js'
 import {aqua,bare,oxide,chalky,contact,creamCord,tin,jar,vinyl,cementGreen,rind,signed,cage,coil,chain,wallSeam,handwheel,switches,breaker,snare,toolbox,boots,glassBottle,gasBottle,shipLocker} from './deepsea.js'
 import {pose,mat4,clamp,smooth} from '../core/math.ts'
@@ -227,7 +227,7 @@ function room(g){
 // Three voice trumpets copied by eye from different parts of a household:
 // a long horn, a cracked cradle and the cup of a school telephone.
 export function flareCup(g,x,y,z,m=brass,a=0,r=.138){
- g.push(x,y,z,a,half,0,r)
+ g.push(x,y,z,a,half,0,r).detail(g.density*r)
  g.lathe(0,0,0,[[.41,-1.],[.421,.274],[.472,.513],[.782,.88],[1,1.19],[1.013,1.356],[.91,1.462],[.811,1.337],[.586,1.056],[.357,.759],[.347,.653],[0,.631]],m,29)
  g.ring(0,1.293,0,.979,.057,railSteel,26,6)
  g.cyl(0,.991,0,.418,.017,coalBlack,25)

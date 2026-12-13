@@ -49,6 +49,20 @@ vec3 dusk(vec3 v){
  vec3 nightSky=vec3(.143,.317,.57)*(.017+.101*cloud*cloud);
  nightSky+=vec3(.272,.476,.617)*pow(max(0.,d),42.)*.137;
  color=mix(color,nightSky,night);
+ if(night>.71){
+  // Storm front. The last light sits low enough to backlight the skyline.
+  float air=1.-smoothstep(.01,.49,y);
+  vec2 cloudUV=v.xz/max(.127,.092+y*.81)*.341;
+  vec2 w=vec2(tick*.013,-tick*.006);
+  float vapor=noise(cloudUV-w)*.549+.294*noise(2.38*cloudUV-1.6*w+9.)+.109*noise(4.77*cloudUV-2.3*w);
+  float shafts=pow(max(0.,dot(v,normalize(vec3(.816,.152,.53)))),6.);
+  float band=exp(-abs(y-.047)*7.6);
+  vec3 fuel=vec3(.284,.126,.058)*shafts*band*(.432+.831*vapor);
+  vec3 blue=vec3(.011,.032,.055)*pow(.223+.971*cloud+vapor,1.6)*mix(.67,1.24,air);
+  float shelf=smoothstep(.298,.67,vapor+.28*y);
+  color=mix(color*vec3(.832,.752,.681),blue,.213+.581*shelf);
+  color+=fuel+vec3(.029,.055,.062)*band*(.478+.613*vapor);
+ }
  color+=flash*vec3(.89,.94,1.265)*(.17+.865*cloud*cloud);
  return color;
 }
