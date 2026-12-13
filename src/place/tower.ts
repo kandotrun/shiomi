@@ -1672,7 +1672,7 @@ function signalGlass(g: Mesh) {
   g.ball(0, 0, 0, 0.131, 0.097, 0.131, amber, 36, 13)
   for (let i = 0; i < 7; i++) g.ring(0, 0.027 * (i - 3), 0, 0.126, 0.011, core, 44, 7)
 }
-function roofBell(g: Stage) {
+export function roofBell(g: Stage) {
   g.push(-1.814, 3.948, 0.749).detail(38)
   g.cyl(0.0, 0.277, 0.0, 0.053, 0.686, coldSteel, 35, 0.006)
   g.cyl(0.0, 0.032, 0.0, 0.195, 0.061, verdigris, 43, 0.011)
@@ -1727,7 +1727,7 @@ function roofBell(g: Stage) {
 
 // A single child's rain boot, left on the first tread. The wet cuff is
 // hollow; its reflection, sole and shadow remain visible from the gallery.
-function firstBoot(g: Mesh) {
+export function firstBoot(g: Mesh) {
   const lacquer = M(3, 0xffd43c, 0.117, 0.233, 0.103, 0.432),
     clay = M(17, 0xd49835, 0.074, 0.343, 0.088)
   g.push(0, 0, 0.031, -1.664, 0.0, 0.047, 1.031).detail(91)

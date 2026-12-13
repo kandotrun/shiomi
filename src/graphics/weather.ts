@@ -1,3 +1,4 @@
+import { roomRain } from './quay.ts'
 import { beacon } from './beacon.ts'
 // Sky is sampled along the same rays in the main view and the planar
 // reflection. Distant water is a world-plane intersection, independent of
@@ -102,6 +103,7 @@ export const rainVS = `#version 300 es
 precision highp float;
 uniform mat4 vp;
 uniform vec3 eye;
+uniform bool waiting;
 uniform vec4 climate;
 uniform vec2 wind;
 uniform vec3 right;
@@ -122,6 +124,7 @@ void main(){
  vec3 t=vec3(p.x,y-eye.y,p.y)+eye;
  float zz=t.z*signZ;
  float wet=step(climate.x,zz)*step(zz,climate.y)*step(climate.z,t.y);
+ ${roomRain}
  float d=length(t-eye);
  float fade=smoothstep(.831,2.36,d)*(1.-smoothstep(.361*extent,.49*extent,d));
  coord=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;

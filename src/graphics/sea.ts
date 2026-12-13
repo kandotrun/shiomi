@@ -1,3 +1,4 @@
+import { quayDistance, quayUniforms } from './quay.ts'
 import { escarpment, gridFrame } from './reef.ts'
 import { windPosts, fairway, surgeAmplitude } from './squall.ts'
 // Sea space uses metres. Each end of a call sees the same water.
@@ -51,6 +52,7 @@ const columns = piers.map(([x, z, r]) => `vec3(${fixed(x)},${fixed(z)},${fixed(r
 const windColumns = windPosts.map(([x, z, r]) => 'vec3(' + fixed(x) + ',' + fixed(z) + ',' + fixed(r) + ')')
 const harbor = `
 uniform bool gale,reef;
+${quayUniforms}
 ${escarpment}
 const int pierCount=${windPosts.length};
 const vec3 dolphins[pierCount]=vec3[pierCount](${windColumns.join(',')});
@@ -133,6 +135,8 @@ vec3 lanternShore(vec2 p){
  m.y*=sign(p.x);
  return m;
 }
+
+${quayDistance}
 vec3 westJetty(vec2 p){
  vec3 nearest=boxWake(p-vec2(0.,3.8),vec2(11.72,3.8));
  vec3 by=boxWake(p-vec2(5.848,43.136),vec2(4.328,4.693));
@@ -183,6 +187,7 @@ void main(){
   s.dz=mix(vec3(0,0,1),s.dz,.739);
   coast=lanternShore(q+s.move.xz);
  }else if(reef)coast=tidepool(q+s.move.xz);
+ else if(waiting)coast=terminalDistance(q+s.move.xz);
  else if(gale)coast=westJetty(q+s.move.xz);
  else coast=clearance(q+s.move.xz);
  float nearWall=max(coast.x,0.);
@@ -237,7 +242,7 @@ ${harbor}
 float hash(float a){return fract(15.133*fract(a*.0667)*(a*.0471+7.613));}
 void main(){
  int id=gl_InstanceID%total;
- vec3 post=reef?skerries[gl_InstanceID%rocks]:gale?dolphins[gl_InstanceID%pierCount]:mooring[id];
+ vec3 post=waiting?fenders[gl_InstanceID%wharfJets]:reef?skerries[gl_InstanceID%rocks]:gale?dolphins[gl_InstanceID%pierCount]:mooring[id];
  float who=float(gl_InstanceID)+1.;
  float dice=hash(who*1.013);
  float span=.497+.261*hash(who+.126);
@@ -314,6 +319,7 @@ export class Breakwater {
   private clock = -Infinity
   private nightQuay = false
   private reef = false
+  private waiting = false
   private gale = false
   private readonly gl: GL
   private readonly program: SimulationProgram
@@ -333,11 +339,13 @@ export class Breakwater {
       gl.deleteTexture(f.normal)
     }
   }
-  advance(t: number, nightQuay = false, gale = false, reef = false): Field {
-    if (this.clock === t && nightQuay === this.nightQuay && gale === this.gale) return this.front
+  advance(t: number, nightQuay = false, gale = false, reef = false, waiting = false): Field {
+    const same = nightQuay === this.nightQuay && gale === this.gale && reef === this.reef && waiting === this.waiting
+    if (this.clock === t && same) return this.front
     const gl = this.gl,
       { prog, u } = this.program
-    const dt = this.nightQuay === nightQuay && this.gale === gale && this.reef === reef ? t - this.clock : -1
+    const dt = same ? t - this.clock : -1
+    this.waiting = waiting
     this.gale = gale
     this.reef = reef
     this.nightQuay = nightQuay
@@ -352,6 +360,7 @@ export class Breakwater {
     gl.uniform1i(u.nightQuay, nightQuay ? 1 : 0)
     gl.uniform1i(u.gale, gale ? 1 : 0)
     gl.uniform1i(u.reef, reef ? 1 : 0)
+    gl.uniform1i(u.waiting, waiting ? 1 : 0)
     gl.uniform1f(u.dt, dt > 0 && dt < 0.21 ? dt : -1)
     gl.uniform1f(u.t, t)
     gl.uniform1i(u.fine, this.res > 480 ? 1 : 0)

@@ -94,7 +94,8 @@ export function floodTube(
   length: number,
   color: Color,
   power: number,
-  width = 0.096
+  width = 0.096,
+  throwScale = 1
 ) {
   const w = length + 0.16,
     r = 0.0245
@@ -134,9 +135,9 @@ export function floodTube(
   g.push(w * 0.5 + 0.006, -0.016, 0.0, 0, 0, half)
   g.cyl(0, 0, 0, 0.018, 0.024, brass, 6, 0.004)
   g.pop()
-  g.light(0, -0.169, 0.029, color, 1.72, [length * 0.456, 0.026, 0.062], 1.017)
+  g.light(0, -0.169, 0.029, color, 1.72*throwScale, [length * 0.456, 0.026, 0.062], 1.017)
   for (const k of [-1, 1]) {
-    g.light(k * length * 0.447, -0.102, 0.087, color, 0.286, [0.086, 0.036, 0.07], 0.341)
+    g.light(k * length * 0.447, -0.102, 0.087, color, 0.286*throwScale, [0.086, 0.036, 0.07], 0.341)
   }
   g.pop()
 }

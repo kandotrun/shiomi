@@ -505,6 +505,39 @@ void main(){
   vec3 light=(ice+.031*c+glint)*(1.+.376*stipple+drop*.326)*fadeLight;
   outColor=vec4(mix(light,air.rgb,1.-exp(-D*air.a)),1.);return;
  }
+ if(mode==50){
+  // Hurricane glazing. Vertical runs have independent velocities and pause
+  // on the beads. The diagonal mesh integrates to its area in the distance.
+  vec2 st=vec2(dot(P.xz,abs(raw.zx)),P.y);
+  float edge=min(U.x,1.-U.x);
+  float bed=min(U.y,1.-U.y);
+  float rim=1.-smoothstep(.003,.104,min(edge,bed));
+  vec2 warp=vec2(st.x+st.y,st.y-st.x)*14.765;
+  vec2 wid=clamp(fwidth(warp),.001,1.);
+  vec2 d=abs(fract(warp)-.5);
+  vec2 wire=clamp((.019+.5*wid-d)/wid,0.,1.)*min(vec2(1.),.038/wid);
+  float steel=mix(max(wire.x,wire.y),.061,smoothstep(.21,.75,max(wid.x,wid.y)));
+  float col=floor(st.x*36.);
+  float seed=hash(vec2(col,123.));
+  float shift=sin(st.y*12.+seed*94.)*.074+.071*sin(st.y*28.+col);
+  float progress=time*(.12+.27*seed)+seed*3.;
+  vec2 track=vec2(st.x*36.+shift,st.y*5.7+progress-.039*sin(11.9*progress));
+  vec2 bead=fract(track)-.5;
+  bead.x+=.173*sin(col);
+  float line=(1.-smoothstep(.009,.06+.5*footprint*36.,abs(bead.x)))*.57*max(bead.y,0.);
+  float b=length(bead*vec2(1.,4.11));
+  float power=smoothstep(.446,.891,seed)*(1.-smoothstep(.002,.017,footprint));
+  float glint=(1.-smoothstep(.077,.123+footprint*34.,b))*power;
+  float stain=pow(sat(.4*noise(st*17.7)+.77*noise(st*vec2(72.,4.75))+.426*rim),2.);
+  float grazing=pow(1.-abs(dot(v,raw)),3.);
+  float head=max(.0,reflect(-v,n).y);
+  vec3 haze=mix(vec3(.022,.065,.073),vec3(.153,.257,.342),head);
+  vec3 coat=mix(haze,vec3(.123,.149,.122),stain*.47)+line*power*.271;
+  coat+=vec3(.441,.793,.972)*glint*(.248+sat(-bead.y*57.));
+  coat*=1.-.81*steel;
+  float alpha=.076+.146*stain+.317*steel+.224*rim+.344*glint+.432*grazing+.381*line*power;
+  outColor=vec4(coat,min(.82,alpha));return;
+ }
  if(mode==30){
   // Condensation moving down the glass. Use metric coordinates so adjacent
   // sliding panels share the same breath-cloud and the same drip lengths.
@@ -817,6 +850,34 @@ void main(){
    albedo+=mineral*fleck*.111-.146*crack;
    albedo*=mix(vec3(.882,1.029,.847),vec3(1.),smoothstep(.711,1.233,rim));
    rough=mix(.184,.648,smoothstep(.453,1.913,rim));
+  }
+  if(mode==51){
+   // Lime plaster exposed to a southwesterly sea. Salt lift at the sill,
+   // warm bleed under rail bolts and charcoal streaks beneath the coping.
+   vec2 run=vec2(P.x+P.z,P.y-.19);
+   float base=fbm(run*2.17);
+   float fine=1.-smoothstep(.002,.026,footprint);
+   float pits=noise(run*238.)*fine+.5*(1.-fine);
+   float cal=abs(run.y-.942);
+   float line=noise(vec2(run.x*20.1,run.y*2.26)+.443*base);
+   float thread=noise(vec2(run.x*93.1+.47*line,run.y*5.92));
+   float underCoping=smoothstep(2.437,3.482,run.y+.165*base+.24*(line-.62));
+   float underSill=(1.-smoothstep(.0,.347,cal))*step(run.y,1.);
+   float foot=1.-smoothstep(.063,.41,run.y+.19*base-.11*line);
+   float brow=max(underCoping,max(underSill,foot));
+   float grain=fbm(run*10.+base);
+   float soak=noise(vec2(run.x*.939,run.y*2.376))*.65+.27*base+.08*line;
+   float chip=smoothstep(.716,.879,grain*.37+base*.23+.271*soak+.29*brow+.139*pits+.088*thread);
+   float stain=smoothstep(.753,.943,line*.377+thread*.191+.127*base+.393*soak)*brow;
+   float iron=smoothstep(.782,.953,line*.364+soak*.363+base*.31+.213*underCoping+.117*thread);
+   vec3 old=vec3(.224,.236,.243)*(.717+.423*pits);
+   vec3 bloom=vec3(.558,.217,.101)*(.63+.342*thread);
+   vec3 paint=mix(albedo,old,chip*.833);
+   paint*=.939+.234*base-.259*stain-.082*brow;
+   paint*=mix(vec3(.481,.541,.508),vec3(1.),smoothstep(.004,.142,run.y+.071*base));
+   paint=mix(paint,bloom,(.051+.551*stain+.109*brow)*iron);
+   albedo=mix(albedo,paint,1.-smoothstep(.241,.681,abs(raw.y)));
+   rough=.621+.133*base-.12*line;
   }
   if(mode==40){
    // The render is streaked by water in world space. Keep the metre scale

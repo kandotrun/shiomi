@@ -6,7 +6,7 @@ import {propStage} from './graphics/closeup.js'
 import {Cinema} from './cinema/screen.js'
 import {Lens} from './graphics/lens.js'
 import {Input,directionAt} from './play/controls.js'
-import {Swash} from './audio/shore.ts'
+import {Swash,shelterAt} from './audio/shore.ts'
 import {Sound} from './audio/mix.js'
 import {timing} from './audio/timing.js'
 import {side,rot,layout,walk,playerAt,walkAt,farSide} from './play/space.js'
@@ -431,12 +431,14 @@ class Game extends Panels{
    let v=norm(sub(pos,playerAt(s))),p=s.player
    a.play('ring',.84*(v[0]*cos(p.yaw)-v[2]*sin(p.yaw)),.762)
   }
-  if(h==='harbor'||h==='pier'){
+  const isWest=h==='waiting',d=s.room===h?1:-1
+  const sheltered=isWest?shelterAt(d*s.player.x,s.player.y,d*s.player.z):0
+  if(h==='harbor'||h==='pier'||isWest){
    this.swash??=new Swash()
-   this.swash.play(this.lens.t,s.player,s.room===h?1:-1,a,h==='pier')
+   this.swash.play(this.lens.t,s.player,d,a,h==='pier'||isWest,isWest,sheltered)
   }
   this.ringing=ring
-  a.space(g.isSea,s.link?smooth(3,.32,abs(s.player.z)):0,this.fear,this.under,g.outdoor)
+  a.space(g.isSea,s.link?smooth(3,.32,abs(s.player.z)):0,this.fear,this.under,g.outdoor,sheltered,isWest)
   const track=chapters[s.chapter]?.music?.(s,h)??(!f.adult?'kitchen':s.chapter===1?(f.powerOn&&!f.firstCall?'signal':f.retry?'':'depths'):'')
   if(this.trial?.kind!=='feet')a.playMusic(track||null)
  }

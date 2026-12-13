@@ -575,9 +575,12 @@ function booth(g: Stage) {
   g.cyl(-0.001, 0.054, 0, 0.023, 0.008, naval, 31, 0.002)
   g.pop()
 }
-export function waitingRoom(g: Stage) {
+export function switchboard40(g: Stage) {
   ironwork(g)
   booth(g)
+}
+export function waitingRoom(g: Stage) {
+  switchboard40(g)
   g.light(0.487, 0.489, 0.64, 0x6cbae1, 0.281, [0.21, 0.192, 0.34])
   g.light(-0.794, 0.317, 1.282, 0xff8137, 0.284, [0.124, 0.236, 0.178])
   g.light(-.111,.137,1.219,0xffc7a1,.0059,[.046,.043,.021])

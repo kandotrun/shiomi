@@ -167,6 +167,11 @@ walk('archive',`
  a-2.51,4.71 z-8.694 j z-3.289 w
  a0,1.84 z-1.973 w
 `,0,6)
+walk('waiting',`
+:onWharf40 #archive a0,24 z+6.413 j z+11.387 j z+14.728 w
+# a0,27 z+16.776 j z+21.846 j z+25.463 w
+a5.384,27.891 x+4.931 w.39 a5.433,32.471 z+32.347 w.321
+`,4)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

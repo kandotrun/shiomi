@@ -1,5 +1,6 @@
 import { clamp, cos, sin, hypot, sqrt, TAU, max } from '../core/math.ts'
-import {windPosts,surgeAmplitude} from '../graphics/squall.ts'
+import { cutwater, westSpray } from '../graphics/quay.ts'
+import { windPosts, surgeAmplitude } from '../graphics/squall.ts'
 import { seaState, piles } from '../graphics/sea.ts'
 
 type Listener = { x: number; z: number; yaw: number }
@@ -26,20 +27,29 @@ interface AudioBed {
     verb: number
   ): void
 }
-const group=(posts:typeof piles,scale=1)=>posts.map(([x, z]) => ({
-  x,
-  z,
-  components: seaState.slice(0, 12).map(([wavelength, a, d, phase]) => {
-    const k = TAU / wavelength
-    return { a:a*scale, omega: sqrt(9.81 * k * Math.tanh(k * 6.5)), phase: phase + k * (x * sin(d) + z * cos(d)) }
-  })
-}))
+const group = (posts: typeof piles, scale = 1) =>
+  posts.map(([x, z]) => ({
+    x,
+    z,
+    components: seaState.slice(0, 12).map(([wavelength, a, d, phase]) => {
+      const k = TAU / wavelength
+      return { a: a * scale, omega: sqrt(9.81 * k * Math.tanh(k * 6.5)), phase: phase + k * (x * sin(d) + z * cos(d)) }
+    })
+  }))
 
-const groups = [group(piles),group(windPosts,surgeAmplitude)]
+const groups = [group(piles), group(windPosts, surgeAmplitude), group(westSpray, surgeAmplitude)]
+// Smooth the transition over the width of a sliding door. Enable the wind
+// again on crossing the sill or when the player is on the roof.
+export function shelterAt(x: number, y: number, z: number) {
+  const [cx, cz, w, d] = cutwater.building
+  const dist = Math.min(w / 2 - Math.abs(x - cx), d / 2 - Math.abs(z - cz), cutwater.floor + cutwater.roof - y)
+  const fall = clamp((dist + 0.192) * 0.986)
+  return fall * fall * (3 - 2 * fall)
+}
 // Use the same wave phases as the spray shader, in harbour coordinates.
 // Reduce a whole row of piles to the loudest impact inside the listening cone.
-export function breakerAt(t: number, player: Listener, orientation: number, gale=false) {
-  const sources = groups[gale?1:0]
+export function breakerAt(t: number, player: Listener, orientation: number, gale = false, waiting = false) {
+  const sources = groups[waiting ? 2 : gale ? 1 : 0]
   let level = 0.0,
     pan = 0.0,
     best = 0,
@@ -71,10 +81,15 @@ export class Swash {
   private check = -Infinity
   private next = -Infinity
   private last = -1
-  play(t: number, ear: Listener, turn: number, bed: AudioBed,gale=false) {
-    if (t < this.check || Math.abs(ear.z) < 7.19) return
+  play(t: number, ear: Listener, turn: number, bed: AudioBed, gale = false, waiting = false, sheltered = 0) {
+    if (t < this.check - 1) {
+      this.next = this.check = -Infinity
+      this.last = -1
+    }
+    if (t < this.check || Math.abs(ear.z) < (waiting ? 4.683 : 7.19)) return
     this.check = t + 0.041
-    const b = breakerAt(t, ear, turn,gale)
+    const b = breakerAt(t, ear, turn, gale, waiting)
+    b.level *= 1 - 0.88 * sheltered
     if (b.hit < 0 || this.next > t || b.level < 0.31 || b.rate < 0.17 || (this.last === b.hit && t < this.next + 0.541))
       return
     this.next = t + 0.324 + clamp(0.859 - b.level) * 0.515

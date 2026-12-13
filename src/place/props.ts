@@ -85,5 +85,6 @@ export const moving: number[] = [
   P.grew90,
   P.coatDuty,
   P.arm03,
-  P.belt03
+  P.belt03,
+  P.stub40
 ]

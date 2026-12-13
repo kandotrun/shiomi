@@ -227,7 +227,7 @@ export class Sound {
   }
   this.environ[which]={node:b,v:vol}
  }
- space(sea,mixWet=0,tension=0,flood=0,wide=false){
+ space(sea,mixWet=0,tension=0,flood=0,wide=false,shelter=0,western=false){
   if(!this.ctx)return
   if(!this.environ.motor){
    this.field('motor',this.bed,.047,49.43,'sine')
@@ -245,6 +245,13 @@ export class Sound {
   this.last=t
   const m=sea?1-mixWet*.21:mixWet*.24,w=1-m,sw=.81+.18*cos(t*.37)+.111*sin(t*.813)
   const levels={motor:m,beat:m,air:m*sw,surf:sw*(wide?.9:m*.547),closed:m*.221,shore:w*(.38+.22*sin(5.6*t)),out:w*sw,fear:tension,flood:flood}
+  if(western){
+   levels.motor+=.29*shelter
+   levels.closed+=.41*shelter
+   levels.shore*=1-.89*shelter
+   levels.out*=1-.84*shelter
+   levels.surf*=1-.79*shelter
+  }
   for(let [id,x] of Object.entries(levels)){
    let n=this.environ[id];this.level(n.node,n.v*x,.37)
   }
@@ -253,6 +260,14 @@ export class Sound {
    if(sea){
     if(r()<.61)this.play('drip',r(-.8,.8),.394+r(0,.21))
     else this.tone(r(103,111),r(.044,.071),r(2.18,4.127),0,92,r(-.61,.61),'sine',.33,1.83)
+   }else if(western){
+    if(shelter>.3){
+     this.play('drip',r(-.76,.71),.331+r(0,.36))
+    }else{
+     const pan=r(-.87,.73)
+     this.noise(.139,2.31,0,382,pan,.34,.622,.239)
+     this.tone(218+r(-2,3),.024,1.73,.037,164,pan,'sine',.333,.462)
+    }
    }else if(wide)this.play('bird',r(-.61,.61),.36)
    else this.noise(.016,2.6,0,1611,r(-.61,.61),.193,.98,.84)
   }
@@ -674,6 +689,29 @@ export class Sound {
     hit(.37,.719,352,.011,.73,.66,.093)
     for(let j=0;j<6;j++)tone(227+(j%3)*9,.045,.29,j*.08,252+j*16,.65,'triangle',.038)
     click(.573);break
+   case 'chain':
+    for(let i=0;i<7;i++){
+     const t=.037*i+.013*i*i,f=r(624,814)
+     tone(f,.029,.128,t,f+17,.444,'triangle')
+     tone(f*2.931,.016,.207,t+.003,f*2.927,.53)
+     hit(.111,.077,3144,t,.374,1.74)
+    }
+    break
+   case 'shoes':
+    for(let j of [0,.377]){
+     hit(.204,.176,146,j,.276,.53)
+     hit(.064,.157,1963,j+.016,.273,.791)
+     tone(167,.068,.153,j,79,.336,'sine')
+    }
+    break
+   case 'knock':
+    for(let t of [0,.317,.672]){
+     hit(.173,.091,1097,t,.262,1.31)
+     tone(261,.092,.224,t,242,.531)
+     tone(481,.059,.136,t+.006,463,.319)
+    }
+    hit(.034,.418,1131,1.045,.336,.349,.077)
+    break
    case 'tapGlass':for(let j=0;j<3;j++){let t=[0,.35,1.17][j];hit(.16,.095,472,t);tone(851,.049,.447,t,721,2);tone(298,.081,.251,t,214)}break
    case 'brake':{
     hit(.127,.734,398,.013,1,.638,.267)
