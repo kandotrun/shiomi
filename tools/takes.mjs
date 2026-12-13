@@ -479,3 +479,13 @@ export const open40={job:'latch40',room:'waiting',check:4,cap:78,seq:[
  ['go','x',-.711,-1,{slow:true}],['wait',.341],['aim',.408,-1.694,1.487,32.961],
  ['use','sash40'],['wait',16.417],['skip'],['wait',23.8],['skip'],['stand',1.34],['check','liftSash40'],['check','latch40']
 ]}
+const onBar40=[
+ ['wait',1.033],['aim',1.143,7.921,10.822,20.121],['wait',.884],['aim',1.328,7.817,4.955,26.418],
+ ['go','z',32.164,-1],['jump'],['go','z',27.906,-1],['go','z',26.161,-1,{slide:true,duck:true}],['go','z',24.757,-1],['jump'],
+ ['wait',16.07],['stand',1.06],['check','yardLand40'],
+ ['aim',.839,5.387,4.712,16.797],['step',.478,{slow:true}],['wait',.483],['aim',.846,5.211,4.425,17.102],['wait',.447],
+ ['use','switch40'],['wait',18.13],['press','[data-do="answer"][data-index="2"]'],['wait',13.67],['skip'],['stand',1.39],['check','recount40'],
+ ['aim',1.973,5.21,2.271,9.847],['wait',.712],['q'],['stand',.961],['wait',1.362],
+ ['aim',.614,5.166,1.445,8.117],['go','z',15.528,-1],['jump'],['go','z',9.844,-1],['jump'],['wait',20.483],['skip'],['stand',.65],['check','eastEnd40']
+]
+export const gantry40={job:'yardLand40',room:'waiting',check:7,mode:2,single:false,cap:130,seq:onBar40}

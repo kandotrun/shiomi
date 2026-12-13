@@ -1,3 +1,4 @@
+import {pressurePlate, wetTracks, drumTurn} from '../place/gangway.ts'
 import {fallingCoin} from '../play/change.ts'
 import {runMill} from '../place/return03.ts'
 import {mat4,mat,pose,pt,PI,TAU,half,sin,cos,rand,abs,smooth,clamp,max,min,X,Y,Z,zero} from '../core/math.ts'
@@ -71,6 +72,17 @@ export function animate(g,i,opt){
  for(let l of g.phases){
   if(!l.mesh)continue
   let n=phaseTravel(l.test,opt.flags,open)
+  if(l.mesh==='gateArm40'){
+    const open=opt.service40??(opt.flags?.service40?2:-1)
+    const angle=smooth(.187,1.525,open)
+    const R=-1.569*angle+.018*sin(open*13.31)*angle*Math.exp(-max(0,open-1.48)*6.79)
+    obj(l.mesh,offset(l.matrix,[0,.632*(1-cos(R))+.062*sin(R),.062*(1-cos(R))-.632*sin(R)],0,R))
+    continue
+  }
+  if(l.mesh==='span40'){
+    obj(l.mesh,offset(l.matrix,[0,l.drop[1]*(1-n),0]))
+    continue
+  }
   if((l.mesh==='beam03'||l.mesh==='drum03')&&opt.flags?.aligned03){
    const arm=opt.exchangeArm??2.182
    const advance=l.test.startsWith('!')?1-smooth(0,1.099,arm):smooth(.378,l.mesh==='drum03'?2.057:1.662,arm)
@@ -88,6 +100,17 @@ export function animate(g,i,opt){
  if(g.def.macro){exchangeMoney(g,obj,opt);mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  if(g.id==='archive')runMill(obj,opt.returnOffset||0)
  for(let {id,mesh,matrix:m} of g.actors){
+  if(mesh==='drum40'){
+    const t=opt.tally40??(opt.flags?.yardLand40?4:-1)
+    obj(mesh,offset(m,[0,0,0],0,drumTurn(t)))
+    const q=opt.third40??(opt.flags?.yardLand40?5:-1),b=pressurePlate
+    for(const [n,dx,dz,r,size] of wetTracks){
+      if(q<(n<2?0:-.998))continue
+      const scale=n<2?smooth(0,.097,q):1
+      if(scale>.02)obj('foot'+n,pose([b.x+dx,b.top+.003,b.z+dz],r,0,0,[size*scale,1,size*(.64+.36*scale)]),{noShadow:true,noMirror:true})
+    }
+    continue
+  }
   if(mesh==='pennyDrawer40'||id.startsWith('refund40')){
     const cur=opt.change40??(opt.flags?.returned40?6:-1)
     if(mesh==='pennyDrawer40')obj(mesh,offset(m,[0,0,.113*(smooth(.039,.423,cur)-1)]))

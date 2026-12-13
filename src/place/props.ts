@@ -91,5 +91,9 @@ export const moving: number[] = [
   P.cage40,
   P.open40,
   P.over40,
-  P.locker40
+  P.locker40,
+  P.ring40,
+  P.passenger400,
+  P.passenger401,
+  P.passenger402
 ]

@@ -176,6 +176,11 @@ walk('waiting',`
 :hangUp40 :found40 :sold40 :liftSash40 a-0.16,31.524 x-1.952 w.274 a-3.144,31.46 x--1.201 j w.416
 a-2.929,36.664 z+34.481 w.312 a4.217,34.708 x+1.772 w.223 a4.145,31.872 x+2.854 w.316
 `,6,4)
+walk('waiting',`
+:liftSash40 :service40 #archive a7.824,33.631 x+7.411 w.36
+a7.818,0 z-32.164 j z-27.906 c dz-26.161 z-24.757 j z-15.867 w
+:yardLand40 :recount40 # a4.771,16.488 x-5.671 w.31 a5.211,0 z-15.537 j z-9.918 j z-5.343 w
+`,9,6)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

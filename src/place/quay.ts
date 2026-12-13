@@ -122,6 +122,7 @@ import { hawser } from './finishing.ts'
 import { floodTube, signal, marineLight, batten } from './lamps.ts'
 import { skyLights, ac, aerial } from './town.js'
 import { stationParts, switchBox } from './stationBell.ts'
+import {carriageParts,semaphore} from './gangway.ts'
 import { firstBoot, roofBell } from './tower.ts'
 import { bay, point } from './bay.js'
 import { cutwater, wharfPoles, type PierSection } from '../graphics/quay.ts'
@@ -312,6 +313,7 @@ function lostSpan(g: Mesh, reverse: boolean) {
 }
 export const westRoomParts = {
   ...stationParts,
+  ...carriageParts,
   mantleWindow40: (g: Mesh) => {
     g.push().detail(31)
     for (const k of [-1, 1]) {
@@ -423,6 +425,7 @@ export function terminal40(g: Stage) {
   piles(g)
   basin(g)
   mainHall(g)
+  semaphore(g)
   g.inspect('line40', [2.442, 5.371, 32.427], [0.723, 0.399, 0.894])
   g.lesson(3.951, 32.348, 5.09, 4.712, 'ランプの下、取っ手の側に回って調べる。', 'lastSail40 !leave40', ground + ceiling)
 }
@@ -677,7 +680,8 @@ function roof(g: Stage) {
   for (let k of [-1, 1]) {
     rails(g, 0, ceiling, k * 2.639, 8.564, 0, 0.973, 'rail', railsRust)
   }
-  rails(g, -4.269, ceiling, 0, 5.267, half, 0.974, 'rail', railsRust)
+  rails(g, -4.269, ceiling, 1.428, 2.406, half, .974,'rail',railsRust)
+  rails(g, -4.269, ceiling,-2.303,.662,half,.974,'rail',railsRust)
   rails(g, 4.271, ceiling, 0.561, 4.14, half, 0.974, 'rail', railsRust)
   g.box(-1.814, ceiling + 0.429, 0.749, 1.088, 0.861, 1.117, railsBlue, 0.027)
   g.box(-1.814, ceiling + 0.841, 0.749, 1.187, 0.101, 1.181, tinEdge, 0.017)

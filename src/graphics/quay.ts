@@ -45,13 +45,23 @@ for (const [x, z, w, d] of islands)
   }
 const f = (x: number) => x.toFixed(5)
 const p = (v: RoundPile) => 'vec3(' + v.map(f).join(',') + ')'
-export const westSpray = [...wharfPoles, ...apronSpray]
+// Caissons under the signal bridge. They stay in the water pass even
+// while the deck itself moves on the call line.
+export const gantryFeet: readonly RoundPile[] = [
+  [5.985, 20.494, 0.405],
+  [9.651, 20.494, 0.405],
+  [4.63, 13.682, 0.314],
+  [8.716, 13.682, 0.314],
+  [4.63, 17.066, 0.314],
+  [8.716, 17.066, 0.314]
+]
+export const westSpray = [...wharfPoles, ...gantryFeet, ...apronSpray]
 export const quayUniforms = `
 uniform bool waiting;
 uniform vec4 overwash; // sea level, x, z, immersed radius
 const vec2 waitingCentre=vec2(${f(cutwater.building[0])},${f(cutwater.building[1])});
-const vec2 waitingHull=vec2(${f(cutwater.building[2]/2)},${f(cutwater.building[3]/2)});
-const int hinges=${wharfPoles.length};
+const vec2 waitingHull=vec2(${f(cutwater.building[2] / 2)},${f(cutwater.building[3] / 2)});
+const int hinges=${wharfPoles.length + gantryFeet.length};
 const int wharfJets=${westSpray.length};
 const vec3 fenders[wharfJets]=vec3[wharfJets](${westSpray.map(p).join(',')});
 `
@@ -77,6 +87,14 @@ vec3 wallWake(vec2 p){
  vec2 axis=sign(local)*(r.x>r.y?vec2(1.,.0):vec2(.0,1.));
  if(r.x>0.&&r.y>0.)axis=sign(local)*normalize(r);
  vec3 front=vec3(abs(sd),sd<0.?-axis:axis);
+ if(p.x>3.0&&p.y<24.2){
+  for(int j=${wharfPoles.length};j<hinges;j++){
+    vec3 c=fenders[j];vec2 v=p-c.xy;
+    float z=length(v);
+    float s=z-c.z*mix(1.,.49,smoothstep(.6,1.5,overwash.x));
+    if(s<front.x)front=vec3(s,v/max(.001,z));
+  }
+ }
  vec2 d=p-overwash.yz;
  float w=length(d);
  if(overwash.w>.004&&w-overwash.w<front.x)front=vec3(w-overwash.w,d/max(.001,w));

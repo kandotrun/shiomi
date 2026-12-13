@@ -163,3 +163,54 @@ for (let mode of [0, 1, 2]) {
   a(s.items.some((it) => it.id === 'through40'))
 }
 console.log('Three saved watches, six refunds and the empty fifth pocket checked')
+
+// The bridge has no dry return trip before weighing the passenger.
+// Every part of the deck is a valid landing, even if we reconnect
+// the west telephone from the opposite side.
+import { drumTurn, wetTracks, pressurePlate } from '../src/place/gangway.ts'
+import { edgeState } from '../src/play/phase.js'
+import { automatic } from '../src/play/director.js'
+import { TAU } from '../src/core/math.ts'
+const jetty = layout('waiting')
+near(drumTurn(-1), 0)
+near(drumTurn(1.371), -TAU / 3)
+near(drumTurn(3.775), (-2 * TAU) / 3)
+a.equal(wetTracks.length, 3)
+for (const [n, x, z] of wetTracks) {
+  a(Math.abs(x) + 0.184 < 0.535 && Math.abs(z) + 0.184 < 0.589)
+  a(Number.isFinite(n))
+}
+near(pressurePlate.top, jetty.checks[8].p[1] + 0.022)
+for (const mode of [0, 1, 2]) {
+  const { s } = runStory({ mode, resave: true, unready: true, until: (s) => s.flags.eastEnd40 })
+  a(s.flags[['called40', 'daddy40', 'letSpeak40'][mode]])
+  a(s.items.some((it) => it.id === ['ringHand40', 'ache40', 'self40'][mode]))
+  a(s.flags.yardLand40 && s.flags.recount40 && s.flags.eastEnd40)
+  a(edgeState(jetty, 'cradle40', s.flags, false))
+  a(!edgeState(jetty, 'cradle40', s.flags, true))
+}
+const before = runStory({ resave: true, unready: true, until: (s) => s.flags.turn40 }).s
+// The graph runner has already queued the next automatic event.
+// Move its cursor back to the physics frame just before touching down.
+a.equal(before.active, 'yardLand40')
+before.active = null
+before.source = null
+before.q = []
+a(!edgeState(jetty, 'cradle40', before.flags, false))
+for (const k of [1, -1])
+  for (const x of [4.38, 6.53, 8.99])
+    for (const z of [13.41, 15.33, 17.35]) {
+      const s = structuredClone(before)
+      const p = s.player
+      s.room = k > 0 ? 'waiting' : 'archive'
+      s.link = k < 0 ? 'waiting' : 'archive'
+      p.x = x * k
+      p.y = 4.99
+      p.z = z * k
+      p.legs = { base: 3.416, grounded: false }
+      a(!automatic(s))
+      p.legs.grounded = true
+      a(automatic(s))
+      a.equal(s.active, 'yardLand40')
+    }
+console.log('Deck contact, passenger counter and all three answers checked after load')
