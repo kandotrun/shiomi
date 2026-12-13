@@ -229,6 +229,10 @@ export function pump(s,events=()=>{}){
     events(e);break
    case 'event':
     if(e.id==='past'){s.contacts=[];s.known=[];s.history=[];s.visited=[];s.redial=null;s.calls=s.cuts=0;s.log=[];s.ambient={}}
+    if(e.id==='emulsion')s.ambient.wash={tray:e.data,t:0}
+    if(e.id==='paperStorm')s.ambient.paperStorm=0
+    if(e.id==='sitter')s.ambient.sitter=0
+    if(e.id==='clearSeat')delete s.ambient.sitter
     if(e.id==='screenOpen')s.ambient.screenOpen=0
     if(e.id==='pair')s.ambient.pair=0
     if(e.id==='rap')s.ambient.rap={face:e.data,t:0}

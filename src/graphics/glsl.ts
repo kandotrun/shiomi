@@ -127,6 +127,7 @@ uniform vec4 lampStart[8],lampEnd[8],lampBleed[8];
 uniform vec3 eye,fxTime,spill,flashColor,cameraDir;
 uniform vec2 size;
 uniform int lights,kind,sea,dynamic,reflecting,useShadow,low;
+uniform vec4 printLight;
 uniform float tideY,cutPlane,openDoor,pulse,fadeLight;
 out vec4 outColor;
 ${noise}
@@ -581,6 +582,35 @@ void main(){
   grain=albedo.r;
  }else if(layer>=32){
   vec4 texel=texture(prints,vec3(st.x,1.-st.y,float(layer-32)));
+  if(mode==27){
+   vec2 uvWash=vec2(st.x,1.-st.y);
+   float flow=sin(st.x*8.+st.y*14.+printLight.z*5.);
+   float lift=noise(st*9.+flow*.08)*.223+.006*flow;
+   float level=printLight.w*1.58+lift;
+   float fogEdge=smoothstep(.17,.89,level+st.x*.31-.51*st.y);
+   float stepTwo=smoothstep(1.5,2.,printLight.y),stepThree=smoothstep(2.5,3.,printLight.y);
+   float show=mix(0.,fogEdge,stepThree);
+   vec3 latent=texture(prints,vec3(uvWash,printLight.x)).rgb;
+   // The edge of the paper darkens first when submerged.
+   float clear=printLight.y<.5?0.:mix(fogEdge,1.,stepTwo);
+   float stain=(1.-stepThree)*stepTwo*fogEdge;
+   vec3 image=mix(texel.rgb,latent,show+.344*stain);
+   texel=vec4(mix(vec3(.934,.926,.858),image,clear),1.);
+  }
+  if(mode==26){
+   // The yellow safelight remains on. Model defocus on a coarser mip
+   // pyramid, then the print's short toe and long highlight shoulder.
+   vec2 film=vec2(st.x,1.-st.y);
+   float fog=printLight.y;
+   vec3 q=vec3(film,printLight.x);
+   vec3 src=textureLod(prints,q,log2(1.+fog*4.5)).rgb;
+   float density=dot(src,vec3(.311,.565,.124));
+   float s=exp2(printLight.z*.512);
+   float emulsion=smoothstep(.039,1.,pow(max(.0,density),s));
+   float dust=noise(floor(714.*film))*.081;
+   float corner=1.-dot(st-.5,st-.5)*.397;
+   texel=vec4((vec3(.144,.151,.174)+emulsion*vec3(.885,.822,.692)+dust)*corner,1.);
+  }
   if(texel.a<(mode==4?.623:.508))discard;
   c*=texel.rgb*texel.rgb;
   grain=texel.r;

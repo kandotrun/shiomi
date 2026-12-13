@@ -1,6 +1,9 @@
 // Every puzzle is authored. Facts can be inspected again; the final hint is deliberately explicit.
 import {unbalanced,weights} from '../play/load.ts'
+import {enlarge} from '../play/exposure.ts'
 export const games={
+ printRabbit:enlarge(0),
+ printLadder:enlarge(3),
  counterpoise:{
   type:'balance',title:'籠の中の人',at:'揚収塔　釣合錘',
   clue:'海側が四十二キロ重い。\n\n錘を押すたびに、陸側、海側、元の位置の順で動く。左右が釣り合うように、錘を振り分けよう。',

@@ -113,3 +113,12 @@ export const tatami={job:'homeRule',check:1,mode:0,cap:74,prep(s,{connect}){
  ['aim',.962,2.417,.922,6.372],['wait',.543],['aim',1.679,-.804,.469,8.431],
  ['go','z',7.73,1,{slow:true}],['wait',.287],['aim',.558,-.714,.441,8.473],['wait',.613],['use','fever'],['wait',16.633]
 ]}
+export const enlarge={job:'printed',check:1,cap:84,seq:[
+ ['wait',.721],['aim',1.133,2.419,1.888,8.309],['step',.447],['wait',.392],['aim',1.069,.0,1.42,10.691],['go','z',9.73,1],['wait',.417],['aim',.595,0,1.24,10.809],['wait',.628],['use','paperGate'],['wait',2.292],
+ ['press','.frameKey[data-index="0"]'],['wait',1.042],['press','.nail[data-index="5"]'],['wait',.712],['press','.nail[data-index="5"]'],['wait',1.237],['press','.nail[data-index="7"]'],['wait',.463],['press','.nail[data-index="7"]'],['wait',.527],['press','.nail[data-index="7"]'],['wait',.694],['press','.nail[data-index="7"]'],['wait',1.456],['press','[data-command="submit"]'],
+ ['wait',5.15],['press','[data-do="forward"]'],['stand',.625],['check','printed'],
+ ['aim',.83,-2.86,.984,7.516],['step',1.482],['wait',.216],['aim',.731,-3.545,1.012,7.561],['wait',.417],['use','firstBath'],['stand',.41],
+ ['aim',.844,-3.6,1.021,8.761],['step',.271],['wait',.369],['use','secondBath'],['stand',.488],
+ ['aim',.811,-3.574,.976,9.951],['step',.446],['wait',.377],['use','thirdBath'],['wait',7.332],['press','[data-do="forward"]'],['stand',.572],
+ ['check','thirdBath'],['wait',.688],['aim',.691,2.411,1.901,8.308],['step',1.53],['wait',.473],['aim',.841,2.364,1.864,8.321],['wait',1.425],['aim',1.048,2.227,1.602,6.135],['wait',.971]
+]}

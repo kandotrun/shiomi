@@ -44,7 +44,7 @@ try{
  let client=await page.context().newCDPSession(page)
  let startLoad=Date.now()
  page.on('pageerror',e=>console.log('error',e.message))
- page.on('console',e=>{if(e.type()==='error'||e.text().startsWith('--'))console.log(e.text().slice(0,400))})
+ page.on('console',e=>{if(e.type()==='error'||e.text().startsWith('--')||/Closeup:|failed/i.test(e.text()))console.log(e.text().slice(0,400))})
  await page.addInitScript(()=>{
   const raf=requestAnimationFrame
   window.requestAnimationFrame=cb=>{if(cb!==window.game?.frame)return raf(cb);return 0}
@@ -304,6 +304,13 @@ try{
    },Math.round(at*60)-(old<0?0:Math.round(old*60)))
    old=at
    let name=(env.PREFIX||'pr')+title+Math.round(10*at)
+   await page.evaluate(async()=>{let g=window.game
+    if(document.getElementById('action').classList.contains('blind'))throw Error('Cannot display '+g.tool?.id+' on stand')
+    if(g.current?.op==='note'||g.modal) {
+     await Promise.all(Array.from(document.querySelectorAll('#action img')).map(n=>n.decode().catch(()=>{})))
+     for(let a of document.getAnimations())if(isFinite(a.effect.getComputedTiming().iterations))a.finish()
+    }
+   })
    await page.screenshot({path:'.work/screens/'+name+'.jpg',quality:96})
    console.log(name)
    if(end)break

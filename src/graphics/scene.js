@@ -27,7 +27,8 @@ import {barTilt} from '../play/line.ts'
 import {winchParts,haul} from '../place/gantry.js'
 import {scaleMotion,scaleParts} from '../place/scale.js'
 import {memoryParts} from '../place/tatami.ts'
-export const parts={...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+import {developMotion,darkroomParts,darkActors} from '../place/photograph.ts'
+export const parts={...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -46,8 +47,30 @@ export function animate(g,i,opt){
   let n=phaseTravel(l.test,opt.flags,open)
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  for(let {id,mesh,matrix:m} of g.actors){
+  if(id==='movingPrint'){
+   if(!opt.flags?.printed||opt.flags?.myPostcard)continue
+   let row=opt.tray??0
+   let k=opt.startPrint??0
+   let height=sin(PI*k)
+   let prev=row===0?0:row===1?0:row-2
+   let next=max(0,row-1)
+   obj(mesh,offset(m,[-(prev*(1-k)+next*k)*1.202,.011+.178*height,.081*height],sin(k*PI)*.267-.086,-.213*height,.317*height,1))
+   continue
+  }
+  if(id.startsWith('airDry')){
+   const n=Number(id.slice(6))
+   const slant=.241*sin(t*1.857+n*.547)+.072*cos(t*3.086+n*2.131)
+   const lost=opt.flags?.negativeTurn||opt.flags?.lightLeft
+   const side=opt.chemTurn??(lost?1:0)
+   const dry=mesh==='strip35'
+   const swing=clamp(side*1.23-.211*((n*.447%1)))
+   const k=swing*swing*(3-2*swing)
+   const opened=k>=.47&&!dry
+   obj(opened?(opt.flags?.lightLeft?'pin11':'pin2'):(!dry&&opt.flags?.lightLeft?'pin2':mesh),offset(m,[0,0,0],slant*.326+TAU*k,slant*(dry?.44:1),.044*sin(n+t*1.94)))
+   continue
+  }
   if(mesh==='fathersShoes'){
    const n=id==='sandalL'?1:-1
    const slide=opt.pair??(opt.flags?.dadShoes?1:0)

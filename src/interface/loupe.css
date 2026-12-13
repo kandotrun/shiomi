@@ -215,3 +215,15 @@
 .loupe .ballast small{left:12%;font:400 .89em/1.33 var(--serif,var(--min))}
 .loupe .ballast span{right:12%}
 .blind .ballast::after{content:attr(aria-label)}
+
+.loupe.work-enlarge{--tray-y:46.4%;background:linear-gradient(90deg,transparent 51%,#090605e8 68%,#080403fa),radial-gradient(ellipse farthest-side at 31% 46.4%,transparent 37%,#150804a1 89%)}
+.work-enlarge .holdMenu{bottom:3.4%}
+.loupe .frameKey{position:absolute;top:18.79%;translate:-50% -50%;width:17.45%;height:15%;font:400 .9em/1 var(--goth);letter-spacing:.12em}
+.loupe .frameKey b{position:absolute;bottom:120%;left:50%;translate:-50% 0;color:#f2dfc9;text-shadow:0 1px 4px #050200}
+.loupe .frameKey:is(:hover,:focus-visible){box-shadow:0 0 1.3em #f2c57d82,inset 0 0 .2em #fff7d1aa}
+.loupe .frameKey[aria-pressed=true] b{color:#ffe494;border-bottom:1px solid}
+.loupe .photoDial{display:flex;align-items:center;justify-content:space-between;position:absolute;top:81.2%;translate:-50% -50%;width:37.41%;font:400 .838em/1.47 var(--goth);color:#f8dfc2;letter-spacing:.048em}
+.loupe .photoDial span{position:absolute;top:215%;left:50%;translate:-50% 0;white-space:nowrap;text-shadow:0 1px 5px #000,0 1px 3px #000;color:#fff0d6}
+.loupe .photoDial .nail{border-block-end:1px solid #ab865d9c;font:500 1.024em/1.6 var(--goth);padding:.46em .69em;background:#090603bd;white-space:nowrap;letter-spacing:normal}
+.loupe .photoDial .nail:is(:hover,:focus-visible){background:#713320;color:#fff;box-shadow:0 0 .73em #f0a6666e}
+@media(max-aspect-ratio:3/2){.loupe .photoDial .nail{font-size:.892em}.loupe .photoDial span{top:138%}}

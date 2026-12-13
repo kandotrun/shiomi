@@ -1,3 +1,4 @@
+import {developer} from './exposure.ts'
 import {moveCounterpoise} from './load.ts'
 import {cleanIce} from './frost.js'
 import {games} from '../story/cases.js'
@@ -32,6 +33,7 @@ export function change(u,cmd,num=0,arg=0){
   for(let k in u)delete u[k]
   Object.assign(u,freshPuzzle(id),{n,helper:h});return
  }
+ if(d.type==='enlarge'&&(cmd==='key'||cmd==='undo'))return developer(u,num,cmd==='undo')
  if(d.type==='balance'&&(cmd==='key'||cmd==='undo'))return moveCounterpoise(u,num,cmd==='undo')
  if(d.type==='frost'&&cmd==='key'){cleanIce(u,num);return {sound:'frost',pan:num?.41:-.41}}
  if(d.type==='frost'&&cmd==='undo')return

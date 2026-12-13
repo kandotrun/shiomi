@@ -1,3 +1,4 @@
+import {P} from '../place/type.ts'
 import {crossing,crossingSet} from './race.js'
 import {side,farSide,playerAt,layout} from './space.js'
 import {PI,sin,cos,min,max,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.ts'
@@ -25,6 +26,9 @@ export function tickWorld(g,dt,m,axes){
    g.audio.play(beat(a.angle)%2?'pumpUp':'pumpDown',pan,(g.current?.op==='say'?.432:1)*Math.min(1,3.92/(.21+d)))
   }
  }
+ if(a.wash)a.wash.t=min(4,a.wash.t+dt)
+ if(a.sitter!=null)a.sitter=min(6,a.sitter+dt)
+ if(a.paperStorm!=null)a.paperStorm=min(4,a.paperStorm+dt)
  if(a.screenOpen!=null)a.screenOpen=min(3,a.screenOpen+dt)
  if(a.pair!=null)a.pair=min(2,a.pair+dt)
  if(a.rap){a.rap.t+=dt;if(a.rap.t>1.61)delete a.rap}
@@ -67,6 +71,26 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if([s.room,s.link].includes('clinic')){
+  if(a.wash){
+   const q=a.wash
+   desk.tray=q.tray
+   desk.startPrint=smooth(.043,.83,q.t)
+   desk.printLight=[P.lipstick,q.tray,q.t,smooth(.17,1.972,q.t)]
+  }
+  if(a.paperStorm!=null){
+   desk.chemTurn=smooth(.29,1.858,a.paperStorm)
+   desk.light.clinic=1-.437*Math.pow(sin(PI*desk.chemTurn),2)
+  }
+  if(a.sitter!=null){
+   const k=s.room==='clinic'?1:-1,at=a.sitter
+   const lit=smooth(.032,.137,at)-smooth(.147,.83,at)
+   const wake=smooth(.41,3.451,at)
+   desk.light.clinic=1+.887*lit-.533*wake
+   desk.lighting=[[[2.523*k,1.422,1.888*k],[1,.901,.728],.377,6.2*lit]]
+   if(at>=.126)desk.divers=[{room:'clinic',p:[2.777,.011,4.346],yaw:PI-.064,tilt:-.17*(1-wake),turn:-.533*wake,lean:.224*wake,nod:-.199-.544*wake,reach:{1:.408+.52*wake},hands:{1:[2.611,1.72,4.165]}}]
+  }
+ }
  if([s.room,s.link].includes('tatami')){
   if(a.screenOpen!=null)desk.fusuma=smooth(.04,1.394,a.screenOpen)
   if(a.pair!=null)desk.pair=smooth(.03,1.022,a.pair)

@@ -36,6 +36,14 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'enlarge':{
+   const strip=d.options.map((label,i)=>ctl('key',i,'<b>'+d.keys[i]+'</b>','frameKey',0,'style="left:'+(50+17.81*(i-1.5))+'%" aria-pressed="'+(v[0]===i)+'" aria-label="ネガ '+(i+1)+'番"')).join('')
+   const wheel=['ピント','露光時間'].map((label,k)=>{
+    const move=(i,n)=>ctl('key',i,d.keys[i]+'　'+(n?'＋':'−'),'nail',0,'aria-label="'+label+(n?'を増やす':'を減らす')+'"')
+    return '<div class="photoDial" style="left:'+(50+(k-.5)*38.01)+'%">'+move(k*2+4,0)+'<span>'+label+'　'+v[k+1]+(k?' 秒':'')+'</span>'+move(k*2+5,1)+'</div>'
+   }).join('')
+   return strip+wheel
+  }
   case 'balance':
    return d.options.map((label,i)=>{
     const place=v[i]===1?'陸':v[i]===-1?'海':'外す'
@@ -112,9 +120,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='enlarge')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>ネガを選ぶ　　１ 〜 ４</span>'
  if(d.type==='balance')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>錘を動かす　　１ 〜 ５</span>'
  if(d.type==='frost')return ctl('key',0,'Ａ　左をぬぐう','stencil')+ctl('key',1,'Ｄ　右をぬぐう','stencil')
  if(d.type==='knot')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>つまみを引く　　１ 〜 ５</span>'

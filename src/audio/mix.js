@@ -373,6 +373,35 @@ export class Sound {
     hit(.149,.546,979,.147,.35,1.01,.19);tone(178,.104,.282,0,76)
     if(id==='climb'){hit(.173,.291,212,.24);hit(.091,.584,641,.189,.51,.56,.13)}
     break
+   case 'shutter':case 'farShutter':{
+    let far=id==='farShutter'
+    let target=far?-.736:.273
+    let loud=(far?.376:1)*gain
+    for(let [t,k] of [[0,.773],[.039,1.279],[.142,.92],[.235,.168]]){
+     this.noise(loud*.492*k,.074,t,far?1232:2066,target,far?.75:.216,1.37,.001)
+     this.tone(844,loud*.116,.063,t+.004,474,target,'sine',.001,.442)
+     this.noise(loud*.219*k,.038,t+.012,4414,target,.26,2.31,.003)
+    }
+    hit(.218*loud,.613,371,.179,1.07,.528)
+    break
+   }
+   case 'developer':
+    hit(.128,.954,1223,.004,.377,.515,.06);hit(.191,.196,537,.031,.232,1.211)
+    for(let j=0;j<7;j++)drop(.08+r(0,.819),.4+r(.1,.39))
+    tone(143,.065,.416,.184,196);break
+   case 'magenta':
+    click(0,1.293);tone(118,.033,.91,.017,99)
+    hit(.131,.113,1712,.114);click(.674,.724);break
+   case 'blind':
+    hit(.141,.351,176,.01,.499,.971);click(.184,1.341);tone(243,.052,.26,.194,125);break
+   case 'pull':hit(.146,.388,1377,.1,.746,.926);click(.277,.431);break
+   case 'ruffle':
+    for(let k=0;k<22;k++){
+     const dt=k*.056+r(.0,.111),side=Math.sin(k*.217-1)
+     this.noise(.021*gain,.321,dt,784+k*137,side,.66,1.63,.047)
+     this.tone(1142+r(-185,162),.008*gain,.174,dt+.047,721,side,'sine',.004,.322)
+    }
+    hit(.087,1.113,264,.246,.686,.421,.338);break
    case 'frost':
     hit(.108,.246,3216,.0,.236,.91,.035);hit(.086,.142,1447,.027,.13,.51,.009)
     for(let i=0;i<8;i++)hit(.033,.151,2143+317*i,.013*i,.041,1.76,.003)

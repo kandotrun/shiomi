@@ -441,6 +441,7 @@ export class Renderer{
    if(mirror)gl.uniformMatrix4fv(u.wetVP,false,mirror)
    this.texture(10,!pass&&wet?this.quay.tex:this.blank)
    gl.uniform1i(u.low,Q)
+   gl.uniform4fv(u.printLight,opt.printLight||[0,0,0,0])
    gl.uniformMatrix4fv(u.vp,false,vp)
    gl.uniformMatrix4fv(u.mirrorVP,false,refl)
    gl.uniform3fv(u.eye,pass?[c[0],2*line-c[1],c[2]]:c)
