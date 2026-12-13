@@ -23,14 +23,14 @@ const nextLeg=(s,g,k,p)=>{
  return {base:y,vy:0,vx:0,vz:0,grounded:true,coyote:.11,acc:0,lean:0,cool:0,eye:H,slide:0,land:0,hand:0,stumble:0,spin:0,thrust:0,
   airtime:0,stride:0,sway:0,gait:0,dropping:0}
 }
-function blocks(g,x,z,y,h,open,except=null){
+function blocks(g,x,z,y,h,open,except=null,lip=stepHeight){
  if(z<0)return true
  if(z<.215+radius&&(!open||abs(x)>1.121-radius||y+h>2.31))return true
  if(!g.route&&!walkAt(g,x,z))return true
  if(!g.route&&z>.411&&(!walkAt(g,x+radius*.922,z)||!walkAt(g,x-radius*.922,z)||!walkAt(g,x,z-radius*.922)||!walkAt(g,x,z+radius*.922)))return true
  let cap=h+y
  for(let b of g.colliders){
-  if(b===except||b.h<=y+(b.type==='climb'?stepHeight:skin)||b.y>=cap||b.type==='hint')continue
+  if(b===except||b.h<=y+(b.type==='climb'?lip:skin)||b.y>=cap||b.type==='hint')continue
   if(hit(b,x,z,radius))return true
  }
  return false
@@ -85,7 +85,7 @@ function gripPlan(g,p,m,k,dirX,dirZ,open,air,assist){
    if(dy<.248||dy>high||!hit(b,at,to,.018))continue
    // The player must be able to plant a foot beyond the barrier. Never jump through a ceiling.
    let depth=rail?1.61:.953
-   for(let q=.376;q<depth;q+=.101){
+   for(let q=rail?.594:.376;q<depth;q+=.101){
     let tx=at+dx*q,tz=to+dz*q
     let target=floorAt(g,tx,tz,b.h+.216,-.131)
     if(!target||target.y<h-1.53||mantle&&abs(b.h-target.y)>.321)continue
@@ -102,17 +102,24 @@ function mantle(p,m,dt,effects){
  const a=m.grip
  a.elapsed+=dt
  let t=a.t=clamp(a.elapsed/a.span),vault=a.kind==='vault'
- let pos=vault?smooth(-.062,1.062,t):smooth(.269,.997,t)
+ let pos=vault?smooth(-.046,.961,t):smooth(.402,.997,t)
  let peak=a.edge+(vault?.192:.084)
- let up=smooth(0,vault?.467:.672,t),down=smooth(vault?.579:.765,1,t)
- p.x=mix(a.x,a.tx,pos);p.z=mix(a.z,a.tz,pos)
+ // Meet the rail at its actual crossing time. The take-off distance varies
+ // with input buffering. A fixed halfway descent cuts the hip through the bar.
+ const reach=hypot(a.tx-a.x,a.tz-a.z)
+ const fraction=reach>.001?hypot(a.gx-a.x,a.gz-a.z)/reach:.5
+ const apex=clamp(.461+.688*(fraction-.5),.274,.723)
+ let up=smooth(0,vault?apex-.102:.672,t),down=smooth(vault?apex+.197:.765,1,t)
+ // Pull the hips away from a deep lip as the forearms take weight.
+ const standOff=vault?0:max(0,.286-reach*fraction)*sin(PI*smooth(0,.758,t))
+ p.x=mix(a.x,a.tx,pos)-standOff*a.dirX;p.z=mix(a.z,a.tz,pos)-standOff*a.dirZ
  m.base=mix(mix(a.y,peak,up),a.ty,down)
  m.eye=H-(vault?.598:.551)*sin(t*PI)
  m.hand=sin(t*PI);m.lean=(vault?.091:-.031)*sin(PI*t)
  p.y=m.base+m.eye
  if(t>=1){
   m.vx=a.dirX*a.exit;m.vz=a.dirZ*a.exit
-  m.grip=null;m.base=a.ty;m.eye=H;m.vy=0;m.grounded=true;m.cool=.189;m.coyote=.097
+  m.grip=null;m.base=a.ty;m.eye=H;m.vy=0;m.grounded=true;m.cool=vault?.124:.189;m.coyote=.097
   m.land=vault?.073:.04;m.thrust=.32
   effects.push({type:'land',strength:.621})
  }
@@ -202,7 +209,7 @@ function step(s,dt,a,open,factor,assist,effects){
   let y=max(m.base,dest?.y??-100.)
   if(m.grounded&&y>oldY+stepHeight)return false
   if(!m.grounded&&m.base<oldY&&dest&&oldY>=dest.y-.043&&m.base<dest.y)y=dest.y
-  if(blocks(stage,k*x,k*z,y,height,open))return false
+  if(blocks(stage,k*x,k*z,y,height,open,null,m.grounded?stepHeight:.121))return false
   return true
  }
  let dx=m.vx*dt,dz=m.vz*dt

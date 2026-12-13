@@ -1,3 +1,4 @@
+import {beacon} from './beacon.ts'
 // Sky is sampled along the same rays in the main view and the planar
 // reflection. Distant water is a world-plane intersection, independent of
 // the platform the camera is on. xyzw = heading, twilight, altitude, ocean.
@@ -23,6 +24,7 @@ float noise(vec2 p){
  vec2 q=floor(p),a=fract(p);a=a*a*(3.-2.*a);
  return mix(mix(hash(q),hash(q+vec2(1,0)),a.x),mix(hash(q+vec2(0,1)),hash(q+1.),a.x),a.y);
 }
+${beacon}
 vec3 dusk(vec3 v){
  float bearing=atan(v.x,v.z)-dome.x;
  float night=dome.y;
@@ -86,6 +88,10 @@ void main(){
   vec3 pool=mix(vec3(.028,.079,.084),vec3(.012,.021,.052),dome.y);
   vec3 water=mix(pool,refl,.086+.39*decay*flag+eff);
   c=mix(c,water,.33+decay*.67);
+ }
+ if(optics.z>.5){
+  float farClip=view.y<-.00006&&dome.z<pos.y?(dome.z-pos.y)/view.y:240.;
+  c+=aerialLamp(pos*vec3(turn,1.,turn),view,farClip,tick);
  }
  frag=vec4(c,1.);
 }`

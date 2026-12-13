@@ -427,22 +427,22 @@ function hung(
 function passageDoor(g: Stage, x: number, z: number, a: number, width: number, height: number, id: number) {
   g.push(x, 0, z, a)
   const W = width * 0.5,
-    H = 2.737
+    H = z > 12 && z < 13 && x < 0 ? 3.42 : 2.737
   g.box(0, (H + height) * 0.5, 0, width + 0.11, height - H, 0.197, wash, 0.012)
   g.box(0, H, 0, width + 0.12, 0.164, 0.243, walnut, 0.017)
   for (let k of [-1, 1]) {
     const X = k * (W - 0.151)
-    g.box(k * W, 1.332, 0, 0.157, 2.684, 0.23, pine, 0.014)
-    g.box(X, 1.336, 0, 0.168, 2.677, 0.155, moss, 0.011)
+    g.box(k * W, H*.5, 0, 0.157, H, 0.23, pine, 0.014)
+    g.box(X, H*.5, 0, 0.168, H, 0.155, moss, 0.011)
     for (let f of [-1, 1]) {
       g.box(X, 0.246, f * 0.091, 0.174, 0.438, 0.039, nickel, 0.004)
       g.box(X, 1.136, f * 0.102, 0.092, 0.342, 0.061, brass, 0.009)
       g.rod([X, 1.028, f * 0.198], [X, 1.26, f * 0.198], 0.019, ivoryTube, 16)
       for (let y of [1.026, 1.26]) g.rod([X, y, f * 0.111], [X, y, f * 0.211], 0.014, nickel, 11)
     }
-    g.block(X, 0, 0.18, 0.22, 2.677)
+    g.block(X, 0, 0.18, 0.22, H)
   }
-  signed(g, 0, 3.089, 0.132, 1.979, 0.592, id, 0, walnut)
+  signed(g, 0, H+.352, 0.132, 1.979, 0.592, id, 0, walnut)
   g.pop()
 }
 function floorTiles(g: Stage, x: number, z: number, w: number, d: number) {

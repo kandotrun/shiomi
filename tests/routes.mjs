@@ -112,6 +112,17 @@ a-10.82,30 z-45.447 j z-38.684 j z-30.846 j z-27.342 j z-24.933 w
 #ward a-10.82,9.315 z-24.059 j z-17.653 j z-9.71 w
 a-4.793,9.328 x--9.738 j x--5.23 w a-4.611,4.351 z-5.13 w a3.71,4.474 x+2.691 w
 `,15,9)
+walk('tower',`
+:entered90 #refuge a0,19 z+7.189 j z+12.118 j z+18.632 w
+a8,19 x+7.573 w a8,35 z+28.238 j z+34.524 w
+# a-8,35 x-6.898 j x-2.153 j x--7.568 w
+a-8,19 z-32.936 c dz-30.743 z-28.217 j z-19.542 w
+`,10)
+walk('tower',`
+:entered90 :readWind #refuge a8,19 x+-2.956 j x+1.61 j x+4.421 j x+7.562 w
+a8,35 z+26.938 j z+34.574 w
+a-7.246,35 x-7.371 j x--3.912 j x--6.781 w a-7.212,27 z-27.311 w
+`,17,10)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

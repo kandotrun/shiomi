@@ -293,7 +293,7 @@ function neighbourhood(g){
  g.pop()
  g.push().detail(10)
  for(let j=0;j<2;j++){
-  const X=j?1.691:-3.638,H=j?12.472:10.271
+  const X=j?1.691:-3.638,H=j?15.127:13.984
   let list=j?[13.489,25.718,39.421]:[9.123,21.83,37.328]
   for(let z of list)power(g,X,ground,z,H,0,z>35)
   drops(g,list.map(z=>[X,ground+H-.03,z]),1.311,j?5:4)
@@ -371,10 +371,10 @@ function roof(g,x,y,z,w,d,sign=0,slope=false){
   g.pop()
  }
  if(slope||sign>0){
-  g.push(0,-1.31,d*.5-.016)
+  g.push(0,-1.31,d*.5-.007,0,0,0,[1,1,.417])
   facade(g,0,0,0,w*.679,1.457,0,sign>0,3,post)
   g.pop()
-  g.push(0,-1.349,-d*.5+.015,PI)
+  g.push(0,-1.349,-d*.5+.007,PI,0,0,[1,1,.417])
   facade(g,0,0,0,w*.571,1.314,0,sign!==0,3,post)
   g.pop()
  }
@@ -464,10 +464,10 @@ function walkRoof(g){
  roof(g,-1.422,2.171,29.422,4.673,5.639,1,true)
  g.safe(-1.433,2.171,29.125,-8.172,1.977,29.346,1.929)
  edge(g,.889,2.171,29.456,3.057,half)
- shutter(g,-1.34,2.171,29.266,4.371,2.328,1.101,half)
+ shutter(g,-1.685,2.171,29.266,4.371,2.395,1.191,half)
  edge(g,-3.751,2.171,29.4,3.079,half)
  rails(g,-1.433,2.171,32.008,4.339,0,.93,'rail',zinc)
- g.push(-1.313,3.971,29.263,half)
+ g.push(-1.656,4.033,29.263,half)
  g.box(0,0,.116,4.119,.919,.094,post)
  g.print(0,0,.171,4.033,.891,P.pawn,X,Y,.643)
  g.pop()

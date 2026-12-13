@@ -236,9 +236,11 @@ function transmitter(g){
   for(let j=0;j<6;j++)g.box(k*(1.351+j*.974),1.719,.122,.036,1.796,.052,coffee)
   g.box(k*3.75,3.614,3.08,.169,.181,6.133,coffee)
   g.box(k*3.753,2.941,3.474,.034,.024,6.891,fuse)
-  g.box(k*4.69,2.581,5.878,3.517,.201,.314,coffee)
-  g.box(k*4.69,3.289,5.948,3.517,1.422,.171,acoustic)
-  for(let y of [1.19,2.041])g.box(k*3.429,y,5.792,.156,2.082,.243,oldWood)
+  // Keep the west return opening high enough for the descending jump.
+  const lintel=k>0?2.581:3.644
+  g.box(k*4.69,lintel,5.878,3.517,.201,.314,coffee)
+  g.box(k*4.69,(lintel+4)/2,5.948,3.517,4-lintel,.171,acoustic)
+  for(let y of [1.19,k>0?2.041:2.727])g.box(k*3.429,y,5.792,.156,2.082,.243,oldWood)
   for(let q of [1.601,2.441])g.box(k*6.189,q,5.829,.156,2.692,.261,coffee)
   for(let v of [3.403,6.149])g.block(k*v,5.877,.166,.22,3.51)
   g.box(k*6.693,1.222,5.897,.972,2.55,.141,oldWood)
@@ -537,7 +539,7 @@ function catwalk(g){
   g.box(4.841*k,.023,6.368,2.571,.137,.637,oldWood)
   g.floor(4.841*k,6.369,2.577,.637,.097,'wood')
   edge(g,4.841*k,.097,6.663,2.577)
-  g.push(4.841*k,2.902,5.768,PI)
+  g.push(4.841*k,k>0?2.902:3.793,5.768,PI)
   marking(g,1.561,.519,k>0?P.backstage:P.cutting,ink)
   g.pop()
  }
@@ -548,7 +550,7 @@ function catwalk(g){
  ledges(g,x,1.342,11.47,2.21,1.937)
  g.safe(x,1.342,11.467,x,2.504,15.174,1.433)
  ledges(g,x,1.793,15.791,2.311,4.144,3)
- shutter(g,x,1.793,15.864,2.381,2.653,1.123,PI)
+ shutter(g,x,1.793,16.31,2.381,2.653,1.191,PI)
  g.lesson(x,14.378,2.581,2.459,'<kbd>C</kbd> 滑り込む','overSeats !upstage')
  edge(g,3.669,1.799,16.892,1.932,half)
  g.safe(x,1.793,17.167,1.537,2.491,16.997,1.041)
@@ -656,7 +658,8 @@ function workshops(g){
  g.item('hand',.0,1.239,.0,.222,2.051)
  g.pop()
  // Cables, control bar and a bigger-than-usual bird.
- g.push(-2.112,.0,21.163)
+ g.push(-2.271,.0,21.474)
+ g.block(0,0,1.432,1.068,.855)
  crate(g,.0,.0,0,1.402,1.016,.793,-.049)
  g.box(.0,.811,.0,1.437,.081,1.071,walnut,.012)
  g.item('gull',.226,2.043,-.283,.331,2.097)

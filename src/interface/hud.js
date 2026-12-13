@@ -123,7 +123,7 @@ export class Hud{
   insert($('under'),under)
   let lesson=g.lesson||''
   $('keys').style.opacity=free&&o.showKeys&&lesson?1:0
-  insert($('keys'),lesson)
+  insert($('keys'),free?lesson:'')
   let target=free?this.actionAt(cam.pos,lookDir(cam.ry,cam.rx),g.input.touch):null
   this.sel=target
   $('way').hidden=!free
@@ -132,7 +132,7 @@ export class Hud{
 
   let call=$('callStatus')
   let reachable=free&&afford(s,here,'@hook')
-  call.hidden=!(trial||reachable||line)
+  call.hidden=!(trial||free&&(reachable||line))
   if(!call.hidden){
    let text=trial?g.hookText:line?'切る　'+roomName(line):reachable?.label
    call.className=(line||trial?'live':'')+(g.ringing?' bell':'')

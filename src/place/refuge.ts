@@ -355,7 +355,7 @@ function deck78(g: Stage, x: number, y: number, z: number, w: number, d: number,
 }
 function rail78(g: Stage, x: number, y: number, z: number, w: number, angle: number, h = 0.92, crossable = false) {
   g.push(x, y, z, angle)
-  const n = ceil(w / 1.82)
+  const n = crossable ? 1 : ceil(w / 1.82)
   for (let j = 0; j <= n; j++) {
     let dx = w * (j / n - 0.5)
     g.box(dx, h * 0.47, 0, 0.17, h * 1.17, 0.17, redGate, 0.017)

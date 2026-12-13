@@ -1,3 +1,4 @@
+import {shaftLight} from './beacon.ts'
 import {cycle,shells,sparks,flareVS,flareFS} from './hanabi.ts'
 import {aperture} from './aperture.ts'
 import {drawPartition,uploadStage} from './refinement.ts'
@@ -464,10 +465,10 @@ export class Renderer{
   const horizon=here.g.def.sky?here:lists.find(z=>z.g.def.sky)
   const weather=horizon?.g.def
   const flash=opt.flare||0
-  const shore=lists.find(({g})=>g.id==='harbor'||g.id==='festival'||g.id==='pier')
-  const fair=shore?.g.id==='festival',gale=shore?.g.id==='pier'
+  const shore=lists.find(({g})=>g.id==='harbor'||g.id==='festival'||g.id==='pier'||g.id==='tower')
+  const fair=shore?.g.id==='festival',gale=shore?.g.id==='pier',tower=shore?.g.id==='tower'
   if(shore){
-   const {move,normal}=this.prepareSea().advance(t,!!fair,!!gale)
+   const {move,normal}=this.prepareSea().advance(t,!!fair,!!gale||tower,tower)
    this.texture(8,move);this.texture(9,normal)
   }else{
    this.texture(8,this.blank);this.texture(9,this.blank)
@@ -475,7 +476,7 @@ export class Renderer{
   }
   this.texture(11,this.heights,true)
   this.surfaces.forEach((a,i)=>this.texture(i,a,true))
-  const wet=shore&&Q===0&&c[1]>.061&&here===shore
+  const wet=shore&&!tower&&Q===0&&c[1]>.061&&here===shore
   const wetLine=gale?clamp((abs(c[2])-8.4)*.224)*((c[0]*(shore.i?-1:1)>1)?.644:.113):shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
   const mirror=wet?mat4.multiply(mat(),view.vp,pose([0,2*wetLine,0],0,0,0,[1,-1,1])):null
   if(wet&&!this.quay)this.quay=target(gl,max(4,round(this.main.w*.59)),max(4,round(this.main.h*.59)),this.hdr,true)
@@ -516,7 +517,9 @@ export class Renderer{
     }
     if(limit){gl.enable(gl.SCISSOR_TEST);gl.scissor(...limit.rect)}
     let other=lists[1-i]?.g
-    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'?2:g.id==='harbor'||g.id==='refuge'?1:g.id==='festival'?.25:0)
+    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'?2:g.id==='harbor'||g.id==='refuge'?1:g.id==='festival'?.25:0)
+    gl.uniform1i(u.reef,g.id==='tower'?1:0)
+    gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
     gl.uniform1i(u.lanterns,cones.length)
@@ -580,6 +583,7 @@ export class Renderer{
     gl.uniformMatrix4fv(a.inv,false,mat4.invert(mat(),vp))
     gl.uniform3fv(a.pos,pass?[c[0],2*line-c[1],c[2]]:c)
     gl.uniform4fv(a.dome,opt.skies?.[horizon.g.id]||weather.sky)
+    gl.uniform3fv(a.optics,horizon.g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform1f(a.turn,horizon.i?-1:1)
     gl.uniform1f(a.tick,t)
     gl.uniform1f(a.flash,flash)
@@ -610,7 +614,7 @@ export class Renderer{
    gl.uniformMatrix4fv(u.vp,false,view.vp)
    gl.uniform3fv(u.eye,c)
    gl.uniform3f(u.right,cos(view.ry),0,-sin(view.ry))
-   gl.uniform1i(u.gale,gale?1:0);gl.uniform1f(u.signZ,shore.i?-1:1);gl.uniform1f(u.seaLevel,shore.g.water)
+   gl.uniform1i(u.reef,tower?1:0);gl.uniform1i(u.gale,gale||tower?1:0);gl.uniform1f(u.signZ,shore.i?-1:1);gl.uniform1f(u.seaLevel,shore.g.water)
    gl.uniform1f(u.clock,t)
    gl.drawArraysInstanced(gl.TRIANGLES,0,3,Q===0?4992:2400)
    gl.disable(gl.BLEND);gl.depthMask(true)

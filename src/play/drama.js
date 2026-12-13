@@ -189,7 +189,7 @@ export function tickWorld(g,dt,m,axes){
   if(a.squall>3.21)delete a.squall
  }
  if(r==='studio'&&f.redThread)a.pulled=min(.994,(a.pulled||0)+.81*dt)
- if(r==='harbor'||r==='refuge'){
+ if(r==='harbor'||r==='refuge'||r==='tower'){
   a.stormTime=(a.stormTime||0)+dt
   if(a.stormTime>(a.gustAt||15.016)&&g.trial?.kind!=='lastShip'){
    a.gustAt=a.stormTime+18.68+8.324*sin(s.time*.17)
@@ -213,6 +213,12 @@ export function tickWorld(g,dt,m,axes){
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
  desk.cart=a.cart
+ if(s.room==='tower'||s.link==='tower'){
+  const p=playerAt(s,s.link==='tower'?1:0)
+  if(s.link&&p[0]>4.97&&p[1]>7.67&&p[1]<10.72&&p[2]>26&&!f.atGauge90){
+   desk.divers=[{room:'tower',p:[-1.265,8.412,35],yaw:PI*.5,turn:-.011,nod:.068,tilt:.016,smallHands:true,reach:{1:.671,'-1':.683},hands:{1:[.273,1.671,.298],'-1':[-.273,1.641,.322]}}]
+  }
+ }
  if(s.room==='refuge'||s.link==='refuge'){
   desk.procession=a.procession
   if(f.return78&&a.procession!=null&&a.procession<24&&a.procession>4){

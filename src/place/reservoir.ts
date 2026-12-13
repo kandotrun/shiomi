@@ -675,7 +675,7 @@ function rigging(g: Stage) {
   for (let side of [1, -1]) {
     let x = side * line
     for (let z of [16.871, 28.89, 42.395]) {
-      const y = z < 20 || z > 39 ? 3.919 : 3.277
+      const y = z < 20 ? 4.91 : z > 39 ? 5.619 : 4.597
       const code = z < 20 ? P.waterFall : z > 39 ? P.intakeClock : P.floodStop
       g.push(x, 0, z, side > 0 ? PI : 0)
       for (let u of [-1, 1]) g.cyl(0.697 * u, (9.972 + y) / 2, 0, 0.025, 10.031 - y, gun, 13)

@@ -1,3 +1,4 @@
+import {beacon} from './beacon.ts'
 import { oceanFetch, surfaceOptics } from './sea.ts'
 export const objectVS = `#version 300 es
 precision highp float;
@@ -190,6 +191,7 @@ out vec4 outColor;
 ${noise}
 ${oceanFetch}
 ${surfaceOptics}
+${beacon}
 // Intersection of a finite camera ray with a cone of projected light.
 // Integrate around the closest approach. The visible object's depth is the
 // far clip, so a foreground rail can obscure part of the beam.
@@ -352,6 +354,38 @@ float shadow(vec3 n){
  if(p1.z>1.||min(p1.x,p1.y)<0.||max(p1.x,p1.y)>1.)return 1.;
  p1.z-=.00048;
  return (texture(shadowMap,p1)+texture(shadowMap,p1+vec3(.0014,0,0))+texture(shadowMap,p1+vec3(0,.0014,0))+texture(shadowMap,p1+vec3(.0014,.0014,0)))*.25;
+}
+// Condensation lives under the convex port glass: blotches of contact at
+// each finger pad, a fainter palm and a wet trace below each sinking hand.
+float digitContact(vec2 p,vec2 a,vec2 b,float radius){
+ vec2 v=b-a;
+ float s=clamp(dot(p-a,v)/dot(v,v),0.,1.);
+ return length(p-a-s*v)-radius*(1.-.172*sin(s*6.283-2.02));
+}
+vec3 portBreath(vec2 g,float time,float frost,float mist,vec3 lamp){
+ float hand=sign(g.x);
+ float breath=sin(time*2.36+hand*.871);
+ vec2 q=vec2(abs(g.x)-.374,g.y+.14+hand*.065-.023*breath);
+ q=mat2(.992,-.125,.125,.992)*q;
+ q+=.012*vec2(mist-.39,frost-.1);
+ float pad=length((q+vec2(.0,.083))*vec2(1.,.779))-.221;
+ float d=min(pad,length((q-vec2(-.114,-.11))*vec2(1.39,.798))-.123);
+ d=min(d,digitContact(q,vec2(-.153,-.113),vec2(-.299,.083+.015*breath),.069));
+ for(int j=0;j<4;++j){
+  float k=float(j)-1.5;
+  vec2 p=vec2(.113*k,.013-.029*k*k);
+  vec2 tip=vec2(.167*k-.027+.009*sin(9.113*k+time*1.724),.444-.064*(k+.372)*(k+.372));
+  d=min(d,digitContact(q,p,tip,.056-.0031*k));
+ }
+ float noiseFine=noise(q*64.)*.83+mist*.44;
+ float printOn=1.-smoothstep(-.037,.016,d+.014*noiseFine);
+ float damp=1.-smoothstep(-.092,.118,d);
+ float rim=1.-smoothstep(.002,.017,abs(d+.005));
+ float heel=1.-smoothstep(-.104,.043,pad);
+ vec3 color=vec3(.081,.053,.038)+vec3(.109,.082,.069)*noiseFine;
+ color*=1.-.384*heel+.216*breath;
+ vec3 condensate=vec3( .031,.048,.059)*damp*(.64+noiseFine)+rim*vec3(.03,.047,.048);
+ return lamp*(1.-damp*.527)+printOn*color+condensate;
 }
 void main(){
  vec3 a=dFdx(P),b=dFdy(P);vec2 uvX=dFdx(U),uvY=dFdy(U);
@@ -663,6 +697,36 @@ void main(){
     albedo*=mix(vec3(1.),vec3(.869,.593,.448),oxidized);
     rough+=.163*oxidized;
    }
+  }
+  if(mode==39){
+   // Iron-rich seams in the basalt hold a dark band of wet kelp. On the
+   // upper face, salt and flakes form a rim just above the high tide mark.
+   vec2 loc=P.xz*handed+vec2(1.132,-2.364)*P.y;
+   float fleck=.634*noise(loc*1.731)+.366*noise(loc*8.141);
+   float rim=P.y-tideY+.332*fleck;
+   float mineral=smoothstep(.441,1.122,rim)*(1.-smoothstep(1.421,1.917,rim));
+   float crack=1.-smoothstep(.009,.046+min(.17,footprint),abs(fract(P.y*1.717+.239*loc.x+.155*fleck)-.5));
+   albedo=mix(albedo,vec3(.521,.611,.659),.189+.184*fleck);
+   albedo+=mineral*fleck*.163-.124*crack;
+   albedo*=mix(vec3(.882,1.029,.847),vec3(1.),smoothstep(.711,1.233,rim));
+   rough=mix(.184,.648,smoothstep(.453,1.913,rim));
+  }
+  if(mode==40){
+   // The render is streaked by water in world space. Keep the metre scale
+   // of both erosion and old mortar joints across the cylinder seam.
+   vec2 wall=P.xz*handed;
+   float y=P.y;
+   vec2 coarseWall=wall+vec2(.312,.282)*y;
+   float lichen=fbm(coarseWall*.474);
+   float striation=noise(wall*7.722+.132*y)*.618+.382*noise(wall*23.94+.31*y);
+   float crack=1.-smoothstep(.003,.009+.361*footprint,abs(fract(y*.451+.017*lichen)-.5));
+   float salt=smoothstep(-7.8,1.07,y+.743*lichen+.631*striation);
+   vec3 mixedWall=textureGrad(sheets,vec3(uvw.xy*.577,8.),rx*.577,ry*.577).rgb;
+   albedo=mix(albedo,mixedWall,.253+.539*lichen);
+   albedo=mix(albedo*vec3(.611,.719,.733),albedo*(1.172-.164*striation),salt);
+   albedo*=1.-.149*crack-.173*smoothstep(.673,.846,striation);
+   float brown=smoothstep(.631,.844,lichen*.817+.316*striation);
+   albedo*=mix(vec3(1.),vec3(1.073,.717,.526),brown);
   }
   c*=albedo*albedo;
   if(mode==25){
@@ -1059,6 +1123,32 @@ void main(){
   light=mix(light,light*.36+vec3(.007,.014,.016)*(.61+grain),.512*gust);
   light+=vec3(.004,.008,.011)*(.86*grain+.592*vein);
  }
+ if(optics.z>.5){
+  vec3 mirrorSign=vec3(handed,1.,handed);
+  vec3 P0=P*mirrorSign;
+  light+=lightReceiver(P0,n*mirrorSign,v*mirrorSign,rough);
+  if(mode==38){
+   // Through the annular lenses a moving line of caustics surrounds the wick.
+   vec3 center=lanternSpace(P0-beamOrigin);
+   vec3 viewer=lanternSpace(v*mirrorSign);
+   vec2 a=center.xy+.376*viewer.xy;
+   float radial=length(a);
+   float align=smoothstep(.319,.998,abs(viewer.z));
+   float ring=sin(79.33*radial-.68*viewer.y);
+   float lamp=pow(max(.0,align),6.);
+   vec3 reflected=reflect(-v,n);
+   float sky=pow(.5+.5*reflected.y,2.);
+   float lip=pow(max(.0,1.-nv),2.2);
+   float facet=.49+.51*sin(a.y*8.626+9.03*n.y);
+   float well=exp(-16.3*radial*radial);
+   float trace=pow(max(0.,dot(normalize(vec3(.41,.298,.396)),reflected)),7.);
+   vec3 glassColor=vec3(.084,.277,.341)*(.3+2.021*sky+.743*lip+trace);
+   vec3 sun=vec3(1.181,.826,.543)*(.16+.237*facet+well*.921);
+   float opticalAxis=pow(abs(viewer.z),10.);
+   light=min(light,vec3(2.))* .104+glassColor*.633+sun*(.366+.161*ring)+halide*lamp*
+    (.152+.256*facet+.178*ring+2.161*well)*(.416+.584*opticalAxis);
+  }
+ }
  if(mode==4)light+=.11*c;
  if(mode==21){
   float band=pow(sat(dot(reflect(-v,n),normalize(vec3(.0,-1.,.0)))),17.);
@@ -1107,6 +1197,10 @@ void main(){
    light+=glowPath(eye,-v,D,lampStart[j],lampEnd[j],lampBleed[j])*fadeLight;
   }
  }
+ if(optics.z>.5&&reflecting==0){
+  vec3 local=vec3(handed,1.,handed);
+  light+=aerialLamp(local*eye,-local*v,D,fxTime.x);
+ }
  if(kind==4){
   vec3 sn=normalize(vec3(.077,1.,-.351));
   light=max(light,c*vec3(.266,.36,.461))+.026*c+sat(dot(sn,raw))*(c*vec3(.308,.376,.45)+vec3(.018,.018,.012));
@@ -1124,7 +1218,7 @@ void main(){
   vec3 sheen=vec3(.079,.154,.185)*sky+vec3(.196,.379,.412)*bar*slats;
   sheen+=vec3(.62,.74,.764)*slit*slats;
   sheen+=vec3(.38,.229,.156)*glass*(.17+.83*sky);
-  if(mode==10){
+  if(mode==10||mode==41){
    vec2 g=(U*.097-.5)*2.;
    float r2=dot(g,g);
    float haze=fbm(g*13.19);
@@ -1142,6 +1236,7 @@ void main(){
    vec3 scatter=vec3(.028,.049,.052)*spot+.017*vec3(.6,.81,.92)*fog;
    float glitter=water*sat(dot(drop,vec2(-2.7,5.61))+.121);
    light=light*.524+scatter+.009*indirect*mist;
+   if(mode==41)light=portBreath(vec2(g.x,-g.y),time,frost,mist,light);
    light+=sheen*(.133+.013*frost+.161*water+pow(1.-nv,3.))*(1.-.76*edge);
    light+=vec3(.257,.462,.586)*glitter*(.111+.934*sky);
    light*=.99-.469*edge-.29*water;

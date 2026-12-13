@@ -24,7 +24,7 @@ const stripe=M(17,[1.757,.746,.241],.087,.5,.11)
 const sign=M(32+P.seal,0xc1a366,1,.529,.182,.111,2)
 // The silhouette of an empty seven-bolt helmet echoes the shape of a dial.
 // World +Z is forwards. Faceplate is shallow domed glass held by a real rim.
-function aperture(g,x,y,z,r,ry=0,rx=0,front=false){
+function aperture(g,x,y,z,r,ry=0,rx=0,front=false,breath=false){
  g.push(x,y,z,ry,rx)
  g.push(0,0,0,0,half)
  g.cyl(0,.003,0,r*1.291,.044,bronze,56,.006)
@@ -35,7 +35,7 @@ function aperture(g,x,y,z,r,ry=0,rx=0,front=false){
  g.ring(0,.047,0,r*1.013,.00161,gold,56,5)
  g.cyl(0,.035,0,r,.008,blank,55)
  // A convex spherical cap; normals point upwards in disk space.
- g.grid(62,16,TAU*r,r,visor,(u,v)=>{
+ g.grid(62,16,TAU*r,r,breath?trace(visor,41):visor,(u,v)=>{
   let a=TAU*u,rad=r*(1-v),t=rad/r,n=norm([sin(a)*t*.273,1,cos(a)*t*.273])
   return [rad*sin(a),.0396+(1-t*t)*r*.1443,rad*cos(a),...n,.462*t*sin(a)+.5,.462*t*cos(a)+.5]
  })
@@ -69,7 +69,7 @@ function aperture(g,x,y,z,r,ry=0,rx=0,front=false){
  }
  g.pop()
 }
-export function helmet(g,unseal=false){
+export function helmet(g,unseal=false,breath=false){
  if(unseal)hollow(g)
  else g.ball(.0,.169,-.018,.204,.221,.211,bronze,46,31)
  g.lathe(0,0,-.025,[[.142,-.041],[.186,-.024],[.19,.004],[.178,.009],[.164,.053],...(unseal?[[.136,.061]]:[[.178,.124],[.178,.177]])],bronze,48)
@@ -79,7 +79,7 @@ export function helmet(g,unseal=false){
   let a=(v-.5)*2.707-(unseal?.221:0),b=(u-.5)*.088,k=Math.sqrt(1-b*b/.042)
   return [b,.171+cos(a)*.224*k,-.018+sin(a)*.212*k,b/.203,cos(a),sin(a)]
  })
- if(!unseal)aperture(g,0,.174,.151,.106,0,-.028,true)
+ if(!unseal)aperture(g,0,.174,.151,.106,0,-.028,true,breath)
  for(let s of [-1,1]){
   aperture(g,.172*s,.193,-.007,.067,s*1.348,-.073,false)
   g.push(.102*s,.318,.089,s*.746,-.817)
@@ -236,7 +236,7 @@ export function skipperCap(g){
  g.tube([[-.017,.013,.009],[-.011,.013,.014],[0,.013,.019],[.013,.013,.014],[.018,.013,.008]],.003,gold,8)
  g.pop()
 }
-export const diverMeshes={skipperCap,siebe:helmet,load:tunic,sole:shoe,
+export const diverMeshes={breathGlass:g=>helmet(g,false,true),skipperCap,siebe:helmet,load:tunic,sole:shoe,
  quad:g=>flexible(g,false,false),calf:g=>flexible(g,true,false),
  bicep:g=>flexible(g,false,true),fore:g=>flexible(g,true,true)}
 
@@ -285,7 +285,7 @@ export function bellman(record,o,t){
    let wet=pt(mask,X+sin(tt*7.25+j)*.014,.109+Y+tt*tt*seeded(.257,.608),.184+tt*.197)
    show('bubble',pose(wet,0,0,0,seeded(.0017,.0127)*sin(PI*tt)*k*smooth(.29,.71,o.unseal)))
   }
- }else show('siebe',mask)
+ }else show(o.smallHands?'breathGlass':'siebe',mask)
  if(o.skippersHat)show('skipperCap',offset(mask,[-.011,.353,.012],.094,-.093,.191,1.144))
  show('load',chest)
  for(let f of [-1,1]){
