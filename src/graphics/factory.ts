@@ -1,6 +1,8 @@
 // Across the worker boundary we transfer only the already sorted draw plan
 // and a single vertex stream. The CPU-side topology and chart list can die
 // in the worker, independent of the browser's animation thread.
+import { volumes } from '../place/lightfield.ts'
+import { probeCells } from './probecells.ts'
 import { Stage, type SetDesign } from '../place/stage.ts'
 import { levels, measureSorted, plan, type Level, type Plan } from './refinement.ts'
 export type Layout = Pick<
@@ -18,11 +20,19 @@ export type Layout = Pick<
   | 'phases'
   | 'water'
 >
-export type Product = { layout: Layout; vertices: Float32Array<ArrayBuffer>; support: Plan; detail?: Plan }
+export type Product = {
+  layout: Layout
+  vertices: Float32Array<ArrayBuffer>
+  support: Plan
+  detail?: Plan
+  candidates?: Uint8Array<ArrayBuffer>
+}
 export type Request = { index: number; id: string; level: Level }
 export type Reply = { index: number; product?: Product; error?: string }
 export function prepare(g: Stage, level: Level): Product {
   const { id, size, lights, hazeLights, screens, glows, actors, points, regions, lines, phases, water } = g
+  const field = volumes(g)
+  const candidates = field.length >= 4 ? probeCells(field) : undefined
   const rows = measureSorted(g)
   const support = plan(g, rows, 'compact')
   const vertices = g.finish().buf as Float32Array<ArrayBuffer>
@@ -33,13 +43,15 @@ export function prepare(g: Stage, level: Level): Product {
   return {
     layout: { id, size, lights, hazeLights, screens, glows, actors, points, regions, lines, phases, water },
     vertices,
+    candidates,
     support,
     detail
   }
 }
 export function transfer(product: Product) {
   const { vertices, support, detail } = product
-  const views = [vertices, support.coarse, support.payload]
+  const views: ArrayBufferView<ArrayBuffer>[] = [vertices, support.coarse, support.payload]
+  if (product.candidates) views.push(product.candidates)
   if (detail) views.push(detail.coarse, detail.payload)
   return [...new Set(views.map((v) => v.buffer))]
 }

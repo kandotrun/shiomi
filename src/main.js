@@ -155,7 +155,11 @@ class Game extends Panels{
    slots.save(s,'chapter'+this.saveChapter);this.saveChapter=null
   }
   if(this.pendingSave)this.autosave()
-  if(!e)return
+  if(!e){
+   const soon=objective(s)?.program.find(v=>v.op==='puzzle'||v.op==='dial')
+   if(soon)this.lens.anticipate(soon.op==='dial'?'dialclose':propStage(freshPuzzle(soon.id)))
+   return
+  }
   if(e.op==='move'){
    done(s);this.alpha=.01;this.lens.select(s)
    this.load(s.room,s.link,()=>{this.pendingSave=true;this.updateQueue()})
@@ -175,7 +179,7 @@ class Game extends Panels{
   // Only look along an already committed sequence (no unchosen branches).
   // Prepare the far side while picking the line up / reading / listening.
   const target=s.q.slice(1).find(v=>v.op==='move'||v.op==='door'&&v.to)
-  if(target)this.lens.anticipate(target.room||target.to)
+  if(target&&e.op!=='puzzle'&&e.op!=='dial')this.lens.anticipate(target.room||target.to)
   let content=''
   switch(e.op){
    case 'film':this.cinema.begin(e.id);return
@@ -223,7 +227,7 @@ class Game extends Panels{
    $('action').innerHTML=content
    thaw(this.tool)
    $('action').className=propStage(this.tool)?'acquiring':''
-   this.lens.examine(this.tool)
+   this.lens.examine(this.tool).then(()=>{if(target&&this.current===e)this.lens.anticipate(target.room||target.to)})
    $('hud').inert=true
   }
  }

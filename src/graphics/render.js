@@ -1,3 +1,4 @@
+import {aperture} from './aperture.ts'
 import {drawPartition,uploadStage} from './refinement.ts'
 import {mat4,mat,pose,dir,pt,lookDir,lookAt,add,sub,dot,norm,mad,mul,PI,abs,min,max,floor,round,clamp,hypot,dist,zero,X,Y,Z,TAU,sin,cos} from '../core/math.ts'
 import {stride,Mesh,M,solid} from './mesh.ts'
@@ -8,7 +9,6 @@ import {P} from '../place/type.ts'
 import {Factory,revive} from './factory.ts'
 import {stage,sets} from '../place/index.js'
 import {projectScreens} from './screens.ts'
-import {probeCells} from './probecells.ts'
 import {volumes} from '../place/lightfield.ts'
 import {arms} from './body.js'
 import {parts,animate} from './scene.js'
@@ -244,9 +244,9 @@ export class Renderer{
   this.b1=target(gl,max(4,w>>2),max(4,h>>2),this.hdr)
   this.b2=target(gl,max(4,w>>2),max(4,h>>2),this.hdr)
  }
- async load(id){
+ async load(id,stream=false){
   if(this.rooms.has(id))return this.rooms.get(id)
-  let promise=this._load(id).catch(e=>{if(this.rooms.get(id)===promise)this.rooms.delete(id);throw e})
+  let promise=this._load(id,stream).catch(e=>{if(this.rooms.get(id)===promise)this.rooms.delete(id);throw e})
   this.rooms.set(id,promise);return promise
  }
  async sky(){
@@ -270,7 +270,8 @@ export class Renderer{
   this.seaField??=new Breakwater(gl,this.seaProgram,this.hdr,this.quality)
   return this.seaField
  }
- async _load(id){
+ async _load(id,stream){
+  const split=()=>stream?new Promise(ok=>setTimeout(ok,17)):null
   const gl=this.gl,t=gl.TEXTURE_2D
   // Submit the first wave field before the CPU starts on the pier geometry.
   // Do not put shader compilation or texture allocation on the first jump.
@@ -292,16 +293,23 @@ export class Renderer{
    gl.texImage2D(t,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
    return tex
   }
-  let tex=load(img),fieldMaps=field.length?[load(capture),load(moments)]:[]
+  const tex=load(img),fieldMaps=[]
+  if(field.length){
+   await split()
+   fieldMaps.push(load(capture))
+   await split()
+   fieldMaps.push(load(moments))
+  }
   if(field.length>=4){
    const grid=gl.createTexture()
    gl.bindTexture(t,grid)
    gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
    gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,gl.NEAREST)
-   gl.texImage2D(t,0,gl.RGBA8,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,probeCells(field))
+   gl.texImage2D(t,0,gl.RGBA8,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,product.candidates)
    fieldMaps.push(grid)
   }
   g.field={count:field.length,centres:field.flatMap(v=>v.slice(0,3)),lo:field.flatMap(v=>v.slice(3,6)),hi:field.flatMap(v=>v.slice(6)),maps:fieldMaps}
+  await split()
   const geo={model:uploadStage(gl,g,level,()=>stage(id),product)}
   g.buf=g.indices=g.charts=null
   return {id,g,geo,tex,dispose(){geo.model.dispose();gl.deleteTexture(tex);fieldMaps.forEach(t=>gl.deleteTexture(t))}}
@@ -446,7 +454,14 @@ export class Renderer{
    gl.uniform4fv(u.waterA,opt.ripple||[100,100,0,0])
    gl.uniform4fv(u.waterB,opt.ripple2||[100,100,0,0])
    this.texture(4,pass?this.blank:this.refl.tex)
+   const crop=lists.length===2&&abs(c[2])>.42&&!opt.noPortal?aperture(vp,surface.w,surface.h):undefined
    for(let {g,geo,tex,actors,mat,i,l} of lists){
+    const limit=i===here.i?undefined:crop
+    if(limit===null){
+     if(!pass)stats.total+=geo.model.select(level).faces
+     continue
+    }
+    if(limit){gl.enable(gl.SCISSOR_TEST);gl.scissor(...limit.rect)}
     let other=lists[1-i]?.g
     gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='harbor'?1:0)
     gl.uniform4fv(u.air,g.fog)
@@ -485,7 +500,7 @@ export class Renderer{
     if(shadows.length)gl.uniform4fv(u.occluder,shadows.flatMap(([,m,o])=>[...pt(m,...o.occluder.slice(0,3)),o.occluder[3]]))
     this.texture(3,tex)
     gl.uniform1i(u.dynamic,0);gl.uniform1i(u.kind,0)
-    drawSet(geo,mat,u,i,vp,!!pass)
+    drawSet(geo,mat,u,i,limit?.matrix||vp,!!pass)
     if(!pass)stats.parts+=actors.reduce((sum,[a])=>sum+a.len/3,0)
     gl.uniform1i(u.dynamic,1)
     for(let [obj,m,o] of actors){
@@ -501,6 +516,7 @@ export class Renderer{
      }
      gl.disable(gl.BLEND);gl.depthMask(true)
     }
+    if(limit)gl.disable(gl.SCISSOR_TEST)
     if(!pass)for(let a of g.glows)glows.push(...place(a.p,i),...mul(a.c,opt.light?.[g.id]??1),a.r,a.style)
    }
    if(horizon){

@@ -102,3 +102,29 @@ assert.deepEqual(restored.isSea, raw.isSea)
 const local = await new Factory().build('home', 'compact', () => stage('home'))
 assert.equal(local.layout.id, 'home')
 assert(!local.detail && local.support.tiles.length)
+
+// Rays that actually cross anywhere in the opening must survive the cropped
+// frustum. Include a mirrored camera and corner cases near the sill.
+const { aperture } = await import('../src/graphics/aperture.ts')
+const { rand, mat4, mat, pose } = await import('../src/core/math.ts')
+const rng = rand(471)
+let crossings = 0
+for (let i = 0; i < 4800; i++) {
+  const origin = [rng(-11, 11), rng(-2, 7), rng(0.41, 37) * (i % 2 ? 1 : -1)]
+  const mirror = i % 3 === 1
+  const from = [origin[0], mirror ? 0.18 - origin[1] : origin[1], origin[2]]
+  const through = [rng(-1.21, 1.21), rng(0.054, 2.321), 0]
+  const k = rng(1, 3.471)
+  const point = through.map((v, j) => from[j] + (v - from[j]) * k)
+  const [ry, rx] = lookAt(origin, [through[0], mirror ? 0.18 - through[1] : through[1], 0])
+  const v = camera(origin, ry + rng(-1.41, 1.41), rx + rng(-1, 1), rng(0.414, 1.78), rng(1.22, 2.35), 0.034, 144)
+  const vp = mirror ? mat4.multiply(mat(), v.vp, pose([0, 0.18, 0], 0, 0, 0, [1, -1, 1])) : v.vp
+  const p = { x: point[0], y: point[1], z: point[2], r: 0, s: 0, t: 0 }
+  if (!visible(vp, p)) continue
+  ++crossings
+  const crop = aperture(vp, 1479, 769)
+  assert.notEqual(crop, null, 'valid doorway rejected')
+  if (crop) assert(visible(crop.matrix, p), 'clipped a visible ray')
+}
+assert(crossings > 650)
+console.log('View through the door', crossings, 'visible rays')

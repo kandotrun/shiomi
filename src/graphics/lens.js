@@ -53,7 +53,7 @@ export class Lens{
   const r=this.renderer
   if(!id||r.rooms.has(id)||document.hidden)return
   r.geometry=this.geometry()
-  r.load(id).catch(()=>{}) // a foreground request retries the download
+  r.load(id,true).catch(()=>{}) // a foreground request retries the download
  }
  async load(a,b){
   let render=this.renderer
