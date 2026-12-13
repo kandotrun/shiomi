@@ -38,6 +38,7 @@ function cord(g,path,turns,r=.009,wire=.0033){
  }
  g.push().detail(12).tube(A,wire,coal,6).pop()
 }
+/** @param {boolean|null} active null for a detached receiver */
 export function phone(g,active=true,loose=true,macro=false,colour=bakelite){
  g.push().detail(macro?392:91)
  let b=colour

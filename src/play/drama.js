@@ -25,6 +25,9 @@ export function tickWorld(g,dt,m,axes){
    g.audio.play(beat(a.angle)%2?'pumpUp':'pumpDown',pan,(g.current?.op==='say'?.432:1)*Math.min(1,3.92/(.21+d)))
   }
  }
+ if(a.screenOpen!=null)a.screenOpen=min(3,a.screenOpen+dt)
+ if(a.pair!=null)a.pair=min(2,a.pair+dt)
+ if(a.rap){a.rap.t+=dt;if(a.rap.t>1.61)delete a.rap}
  if(a.haul!=null)a.haul=min(a.haul+dt,5)
  if(a.chain!=null)a.chain=min(a.chain+dt,17)
  if(s.threat)hunting(g,dt,m,axes)
@@ -64,6 +67,15 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if([s.room,s.link].includes('tatami')){
+  if(a.screenOpen!=null)desk.fusuma=smooth(.04,1.394,a.screenOpen)
+  if(a.pair!=null)desk.pair=smooth(.03,1.022,a.pair)
+  if(a.rap)desk.rap=a.rap
+  if(f.unlatched&&!f.pillow&&a.screenOpen>1.41){
+   const at=Math.floor((a.screenOpen+1.08)*3)
+   if(at===9)desk.light.tatami=.711
+  }
+ }
  if([s.room,s.link].includes('gantry')){
   if(a.haul!=null)desk.hauling=smooth(.02,3.312,a.haul)
   const k=s.link==='gantry'?-1:1

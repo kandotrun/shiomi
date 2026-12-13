@@ -100,3 +100,16 @@ export const swing={job:'riseOver',check:1,mode:1,cap:64,seq:[
  ['aim',.713,-5.03,2.347,32.056],['go','x',3.672,-1],['jump'],['go','x',-.712,-1],['jump'],['wait',.727],
  ['aim',.921,-5.269,3.317,33.452],['wait',1.148]
 ]}
+export const tatami={job:'homeRule',check:1,mode:0,cap:74,prep(s,{connect}){
+ Object.assign(s.player,{x:-.184,y:1.771,z:3.012,yaw:-1.482,pitch:-.548})
+ connect(s,'gantry')
+},seq:[
+ ['wait',.619],['aim',.842,.763,.581,3.197],['wait',.512],['use','hands'],['wait',4.025],['skip'],['stand',.426],['wait',.468],
+ ['aim',1.212,-.036,1.513,5.317],['go','z',4.093,1,{slow:true}],['wait',.32],['aim',.97,-1.411,.644,5.297],['wait',.417],['use','whiteBird'],['stand',.433],['check','firstTap'],
+ ['aim',1.639,1.391,.808,5.283],['wait',.651],['use','branch'],['stand',.536],['check','nextTap'],
+ ['aim',1.021,.013,1.027,5.296],['wait',.323],['use','shoal'],['stand',.615],['check','homeGame'],
+ ['wait',.472],['q'],['stand',.517],['check','parting'],
+ ['aim',.526,.003,1.179,6.662],['go','z',6.21,1,{slow:true}],['wait',.549],
+ ['aim',.962,2.417,.922,6.372],['wait',.543],['aim',1.679,-.804,.469,8.431],
+ ['go','z',7.73,1,{slow:true}],['wait',.287],['aim',.558,-.714,.441,8.473],['wait',.613],['use','fever'],['wait',16.633]
+]}

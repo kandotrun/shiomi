@@ -21,7 +21,9 @@ import {gallery} from './duct.js'
 import {bunks,icebox} from './bunks.js'
 import {hoistTower} from './gantry.js'
 import {balanceScale} from './scale.js'
+import {familyRoom} from './tatami.ts'
 export const sets={
+ tatami:{build:familyRoom,precise:true,density:68,width:2560,water:-100,route:{kill:-1.891},headroom:2.867,amb:[.024,.03,.042],fog:[.047,.039,.037,.0272],spill:[.722,.422,.146]},
  scale:balanceScale,
  gantry:{build:hoistTower,precise:true,density:21,width:2560,sea:true,route:{kill:-2.39},water:-2.19,headroom:13.931,amb:[.018,.03,.036],fog:[.019,.032,.041,.0287],spill:[.51,.4,.38]},
 

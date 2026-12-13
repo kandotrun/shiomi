@@ -26,7 +26,8 @@ import {passageParts} from '../place/duct.js'
 import {barTilt} from '../play/line.ts'
 import {winchParts,haul} from '../place/gantry.js'
 import {scaleMotion,scaleParts} from '../place/scale.js'
-export const parts={...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+import {memoryParts} from '../place/tatami.ts'
+export const parts={...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -47,6 +48,27 @@ export function animate(g,i,opt){
  }
  if(g.def.macro){scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  for(let {id,mesh,matrix:m} of g.actors){
+  if(mesh==='fathersShoes'){
+   const n=id==='sandalL'?1:-1
+   const slide=opt.pair??(opt.flags?.dadShoes?1:0)
+   const q=Math.min(1,Math.max(0,slide*1.74-(n>0?.74:0)))
+   obj(mesh,offset(m,[-n*.064*q,.081*sin(q*PI),-.191*q],(n>0?.557:-.424)*(1-q)+PI*q,0,-.13*n*sin(q*PI),1.36))
+   continue
+  }
+  if(id==='panel1'||id==='panel2'){
+   const open=opt.fusuma??(opt.flags?.unlatched?1:0)
+   const tap=opt.rap
+   let shake=0
+   if(tap){
+    const beats=tap.face==='whiteBird'?[.88,1.11]:tap.face==='branch'?[.71,.97,1.27]:[.173,.227,.417]
+    for(let b of beats){
+     let age=tap.t-b
+     if(age>0)shake+=Math.exp(-14*age)*sin(age*47)*(tap.face==='shoal'?.024:.009)
+    }
+   }
+   obj(mesh,offset(m,[(id==='panel1'?-1:1)*.9204*open,0,shake]))
+   continue
+  }
   if(id.startsWith('glass')||id==='hisPhoto'&&opt.flags?.photograph)continue
   if(mesh==='hanger'){
    let line=g.lines.find(row=>row.id===id)

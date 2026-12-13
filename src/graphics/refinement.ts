@@ -155,7 +155,32 @@ export function measure(g: Stage) {
       quality
     })
   }
+  protectInlays(rows, f)
   return rows
+}
+
+// Decals can sit a fraction of a millimetre above the backing board. Limit
+// the relief of that board by the measured clearance, not the asset type.
+// Work in the final, rotated room space and only compare parallel planes.
+function protectInlays(rows: Item[], f: Float32Array) {
+  const labels = rows.filter((a) => a.layer >= 32 && a.chart.nx === 1 && a.chart.ny === 1)
+  if (!labels.length) return
+  for (const a of rows) {
+    if (!a.quality || !a.density) continue
+    const { b, nx, ny, rim } = a.chart
+    if (!rim && (nx > 1 || ny > 1)) continue
+    const off = (b + (nx + 2) * rim) * stride
+    const i = f[off + 3],
+      j = f[off + 4],
+      k = f[off + 5]
+    for (const b of labels) {
+      if (abs(a.x - b.x) > a.r + b.r || abs(a.y - b.y) > a.s + b.s || abs(a.z - b.z) > a.t + b.t) continue
+      const o = b.chart.b * stride
+      if (i * f[o + 3] + j * f[o + 4] + k * f[o + 5] < 0.99999) continue
+      const d = i * (f[o] - f[off]) + j * (f[o + 1] - f[off + 1]) + k * (f[o + 2] - f[off + 2])
+      if (d >= -0.00001 && d < 0.91 * a.density) a.density = min(a.density, max(0, 1.21 * d))
+    }
+  }
 }
 
 function steps(n: number) {
