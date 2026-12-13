@@ -1,5 +1,15 @@
 // Every puzzle is authored. Facts can be inspected again; the final hint is deliberately explicit.
+import {unbalanced,weights} from '../play/load.ts'
 export const games={
+ counterpoise:{
+  type:'balance',title:'籠の中の人',at:'揚収塔　釣合錘',
+  clue:'海側が四十二キロ重い。\n\n錘を押すたびに、陸側、海側、元の位置の順で動く。左右が釣り合うように、錘を振り分けよう。',
+  help:['軽い錘を全部合わせても三十七キロ。五十キロを陸側にかけてから、余分な八キロを調節しよう。','五十キロと二キロを一度ずつ押して陸へ。十キロを二度押して海へ。他は元の位置に戻す。'],
+  keys:'12345',options:weights.map(w=>w+' kg'),init:[0,0,0,0,0],solution:[4,2,2,0],
+  check:v=>unbalanced(v)===0,
+  button:'止め金を外す',fx:'pumpUp',
+  fail:v=>(unbalanced(v)>0?'海側':'陸側')+'が、まだ'+Math.abs(unbalanced(v))+'キロ重い。'
+ },
  flurries:{
   type:'frost',title:'夏の氷',at:'宿直棟　炊事場',
   clue:'みかん氷が二つ。厚い霜がついている。\n\nマウスの左ボタンを押したまま、ふたの上を指でこする。書いてあることが読めるだろうか。',

@@ -99,7 +99,9 @@ export function findTargets(s,eye,dir,allowed,touch=false,all=false){
 }
 export function rotatePlayer(p){
  p.x=-p.x;p.z=-p.z;p.yaw=angleDiff(p.yaw,PI)
- if(p.legs){let m=p.legs;m.vx=-m.vx;m.vz=-m.vz;delete m.grip}
+ if(p.legs){let m=p.legs;m.vx=-m.vx;m.vz=-m.vz
+  if(m.ride){let a=m.ride;a.side=-a.side;for(let v of [a.start,a.hold]){v[0]=-v[0];v[2]=-v[2]}}
+  if(m.grip)for(let k of ['x','z','tx','tz','gx','gz','dirX','dirZ'])m.grip[k]*=-1}
 }
 export function side(s){return s.player.z<0&&s.link?s.link:s.room}
 export function player(id,point,look,child=false){

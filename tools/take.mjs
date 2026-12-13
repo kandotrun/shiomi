@@ -91,6 +91,12 @@ try{
     return q
    }
   }
+  const examine=g.lens.examine.bind(g.lens)
+  if(!live)g.lens.examine=(...a)=>{
+   const wait=examine(...a)
+   pending.push(wait)
+   return wait
+  }
   g.begin(s)
   async function settle(){
    while(g.busy||g.waitVoice||pending.length){
@@ -160,7 +166,7 @@ try{
     control={z:1,hold:true,jump:n===0,run:true}
     return n>0&&P.legs.grounded&&!P.legs.grip
    }
-   if(cmd==='stand')return !g.current&&n>=wait-1
+   if(cmd==='stand')return !g.current&&!g.busy&&!g.s.q.length&&n>=wait-1
    if(cmd==='quiet'){control.duck=true;return n>=wait-1}
    if(cmd==='wait'||cmd==='drown')return n>=wait-1
    return true

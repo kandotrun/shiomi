@@ -1,3 +1,4 @@
+import {moveCounterpoise} from './load.ts'
 import {cleanIce} from './frost.js'
 import {games} from '../story/cases.js'
 import {roomLine,roomName} from '../story/places.js'
@@ -31,6 +32,7 @@ export function change(u,cmd,num=0,arg=0){
   for(let k in u)delete u[k]
   Object.assign(u,freshPuzzle(id),{n,helper:h});return
  }
+ if(d.type==='balance'&&(cmd==='key'||cmd==='undo'))return moveCounterpoise(u,num,cmd==='undo')
  if(d.type==='frost'&&cmd==='key'){cleanIce(u,num);return {sound:'frost',pan:num?.41:-.41}}
  if(d.type==='frost'&&cmd==='undo')return
  if(d.type==='knot'&&(cmd==='key'||cmd==='undo')){

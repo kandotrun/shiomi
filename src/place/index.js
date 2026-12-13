@@ -19,7 +19,12 @@ import {relaySets} from './circuit.js'
 import {gaugeSets} from './gauges.js'
 import {gallery} from './duct.js'
 import {bunks,icebox} from './bunks.js'
+import {hoistTower} from './gantry.js'
+import {balanceScale} from './scale.js'
 export const sets={
+ scale:balanceScale,
+ gantry:{build:hoistTower,precise:true,density:21,width:2560,sea:true,route:{kill:-2.39},water:-2.19,headroom:13.931,amb:[.018,.03,.036],fog:[.019,.032,.041,.0287],spill:[.51,.4,.38]},
+
  frostTin:{build:icebox,density:1391,width:1536,macro:true,reflections:false,amb:[.11,.132,.169],fog:[.087,.132,.131,.012]},
  bunks:{build:bunks,precise:true,density:27,width:2560,water:-100,route:{kill:-1.891},headroom:3.37,amb:[.014,.021,.024],fog:[.021,.034,.039,.022]},
  

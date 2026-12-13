@@ -4,6 +4,7 @@
 import {phaseSet,bindPhases} from './phase.js'
 import {PI,TAU,cos,sin,hypot,smooth,mix,min,max,clamp,abs,dist,angleDiff,lookAt,ceil} from '../core/math.ts'
 import {radius,hit,layout,walkAt,playerAt,side,nearest,rotatePlayer,canStand,walk} from './space.js'
+import {tryLine,advanceLine} from './line.ts'
 const H=1.574,skin=.014,stepHeight=.289
 const decay=(k,dt)=>1-Math.exp(-k*dt)
 const approach=(n,target,delta)=>n+clamp(target-n,-delta,delta)
@@ -119,6 +120,11 @@ function mantle(p,m,dt,effects){
 function step(s,dt,a,open,factor,assist,effects){
  let p=s.player,k=p.z<0&&s.link?-1:1,g=layout(k<0?s.link:s.room)
  let m=p.legs||=nextLeg(s,g,k,p)
+ if(m.released&&(m.released.t+=dt)>2.7)m.released=null
+ if(m.ride){
+  if(advanceLine(p,m,dt))effects.push({type:'letGo'})
+  return
+ }
  if(m.grip){mantle(p,m,dt,effects);return}
  let x=p.x*k,z=p.z*k
  let lx=cos(p.yaw),lz=-sin(p.yaw),fwdX=lz,fwdZ=-lx
@@ -155,6 +161,12 @@ function step(s,dt,a,open,factor,assist,effects){
  let air=!m.grounded&&!m.coyote
  if(m.cool<=.002&&(!duck||air)&&az>=-.01&&!m.slide){
   if((a.jump&&m.coyote>0||air&&m.airtime>.073&&(a.hold||assist&&az>0||a.jump))&&g.route){
+   if(air&&g.lines.length&&tryLine(g.lines,p,m,k,assist)){
+    effects.push({type:'swing'})
+    a.jump=false
+    advanceLine(p,m,dt)
+    return
+   }
    let grip=gripPlan(g,p,m,k,fwdX,fwdZ,open,air,assist)
    if(grip){
     let limits=true

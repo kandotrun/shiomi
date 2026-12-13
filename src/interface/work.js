@@ -36,6 +36,11 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'balance':
+   return d.options.map((label,i)=>{
+    const place=v[i]===1?'陸':v[i]===-1?'海':'外す'
+    return ctl('key',i,'<small>'+d.keys[i]+'</small><span>'+place+'</span>','ballast',0,'style="left:'+(50+(i-2)*16.02)+'%" aria-label="'+label+'　'+place+'"')
+   }).join('')
   case 'frost':return ['左','右'].map((name,i)=>'<canvas width="384" height="384" aria-label="'+name+'のふた" data-cup="'+i+'" class="iceLid"></canvas>').join('')
   case 'knot':return d.labels.map((tag,i)=>{
    let where=v.indexOf(i)
@@ -107,9 +112,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='balance')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>錘を動かす　　１ 〜 ５</span>'
  if(d.type==='frost')return ctl('key',0,'Ａ　左をぬぐう','stencil')+ctl('key',1,'Ｄ　右をぬぐう','stencil')
  if(d.type==='knot')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>つまみを引く　　１ 〜 ５</span>'
  if(d.type==='trumpet')return '<span>管に耳を当てる　　A　S　D</span>'

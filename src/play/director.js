@@ -229,6 +229,7 @@ export function pump(s,events=()=>{}){
     events(e);break
    case 'event':
     if(e.id==='past'){s.contacts=[];s.known=[];s.history=[];s.visited=[];s.redial=null;s.calls=s.cuts=0;s.log=[];s.ambient={}}
+    if(e.id==='windUp')s.ambient.haul=0
     if(e.id==='chain')s.ambient.chain=0
     if(e.id==='sail')s.ambient.boat=0
     if(e.id==='pageDesks')s.ambient.paging=0

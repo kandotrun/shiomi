@@ -91,3 +91,12 @@ export const wake={job:'onboard',check:5,cap:75,seq:[
  ['aim',.922,-1.394,3.547,36.26],['wait',.467],['aim',1.877,4.819,1.537,17.42],['wait',.873],
  ['aim',1.441,-5.739,1.433,22.747],['wait',.367]
 ]}
+export const swing={job:'riseOver',check:1,mode:1,cap:64,seq:[
+ ['aim',1.019,.0,.93,8.036],['wait',.788],['aim',1.394,5.031,.574,14.74],['wait',.322],['go','z',11.137,1],['jump'],['wait',.513],
+ ['aim',.742,6.008,1.413,16.843],['wait',.481],['aim',.762,5.03,3.263,19.708],['wait',.198],
+ ['go','z',17.028,1],['jump'],['go','z',28.686,1],['jump'],['go','z',31.924,1],['wait',.482],['aim',.663,4.784,3.419,33.479],['wait',.216],['use','hauler'],['wait',1.48],
+ ['press','.ballast[data-index="4"]'],['wait',.972],['press','.ballast[data-index="2"]'],['wait',.811],['press','.ballast[data-index="2"]'],['wait',.894],['press','.ballast[data-index="0"]'],['wait',1.124],['press','[data-command="submit"]'],['stand',.643],['check','riseOver'],
+ ['q'],['stand',.527],['check','scaleCut'],
+ ['aim',.713,-5.03,2.347,32.056],['go','x',3.672,-1],['jump'],['go','x',-.712,-1],['jump'],['wait',.727],
+ ['aim',.921,-5.269,3.317,33.452],['wait',1.148]
+]}

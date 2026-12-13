@@ -25,6 +25,7 @@ export function tickWorld(g,dt,m,axes){
    g.audio.play(beat(a.angle)%2?'pumpUp':'pumpDown',pan,(g.current?.op==='say'?.432:1)*Math.min(1,3.92/(.21+d)))
   }
  }
+ if(a.haul!=null)a.haul=min(a.haul+dt,5)
  if(a.chain!=null)a.chain=min(a.chain+dt,17)
  if(s.threat)hunting(g,dt,m,axes)
  if(s.risk)crossing(g,dt,m,axes)
@@ -63,6 +64,12 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if([s.room,s.link].includes('gantry')){
+  if(a.haul!=null)desk.hauling=smooth(.02,3.312,a.haul)
+  const k=s.link==='gantry'?-1:1
+  const pulse=.57+.39*cos(s.time*3.41)
+  if(f.scaleOn)desk.lighting=[[[.0,1.642,7.331*k],[.966,.382,.122],1.42,.92+pulse]]
+ }
  if(s.threat)huntingSet(s,desk)
  crossingSet(s,desk)
  if([s.room,s.link].includes('bunks')){

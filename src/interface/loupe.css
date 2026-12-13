@@ -208,3 +208,10 @@
 .loupe canvas.iceLid{position:absolute;translate:-50% -50%;top:50%;left:29.341%;width:31.586%;height:31.586%;border-radius:50%;touch-action:none;cursor:grab;user-select:none;box-shadow:inset 0 0 .62em #fffffa5e}
 .loupe .iceLid[data-cup="1"]{left:70.659%}
 .loupe .iceLid:active{cursor:grabbing}
+.work-balance{--tray-y:46%}
+.loupe .ballast{position:absolute;top:48.5%;translate:-50% 0;width:15.2%;height:32.8%;border:solid 1px transparent;outline:none}
+.loupe .ballast:hover,.loupe .ballast:focus-visible{border-color:#ffd28a70;background:#bf774114;box-shadow:0 .3em 2em #ffae6631}
+.loupe .ballast small,.loupe .ballast span{position:absolute;bottom:-.7em;color:#fce7c5;text-shadow:0 1px 4px #070404;font:500 .778em/1.46 var(--goth)}
+.loupe .ballast small{left:12%;font:400 .89em/1.33 var(--serif,var(--min))}
+.loupe .ballast span{right:12%}
+.blind .ballast::after{content:attr(aria-label)}

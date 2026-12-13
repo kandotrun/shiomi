@@ -112,7 +112,7 @@ export function arms(q,cam){
   let reach=max(jump*(s<0?1:.715),swim)
   let low=slide*(s>0?1:.24)
   let A=clamp(max(span*.413,knot,reach*.793,low*.519,lean*3.197))
-  let light=s>0&&flash&&!grip&&!slide
+  let light=s>0&&flash&&!grip&&!slide&&!m?.ride
   if(!light&&A<.062)continue
   let px=s*(.243+.039*run-.061*knot+.06*reach+.058*low)
   let py=-.365+.282*knot+.222*reach+.144*low+.176*span
@@ -136,6 +136,18 @@ export function arms(q,cam){
     roll=mix(roll,-cam.roll-s*.081,lock)
     if(lock>.327)mesh=vault?'clamp':'cup'
    }
+  }
+  if(cam&&m?.ride){
+   const c=m.ride,gz=c.line.dir*c.side
+   const q=pt(cam.view,c.hold[0]-s*gz*.238,c.hold[1]+.026,c.hold[2]-.076*gz)
+   const face=smooth(.071,-.18,q[2])
+   const lock=face*smooth(0,.131,c.elapsed)
+   px=mix(px,q[0],lock);py=mix(py,q[1],lock);pz=mix(pz,q[2],lock)
+   const a=dir(cam.view,0,.144,gz)
+   yaw=mix(yaw,atan2(-a[0],-a[2]),lock)
+   pitch=mix(pitch,atan2(a[1],Math.hypot(a[0],a[2]))+.053,lock)
+   roll=mix(roll,-cam.roll-s*.034,lock)
+   if(lock>.51)mesh='clamp'
   }
   if(light){
    px=.194+.013*swing;py=-.146+.011*span-.038*lean;pz=-.237+.012*cos(stride*PI)

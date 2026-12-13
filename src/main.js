@@ -338,9 +338,11 @@ class Game extends Panels{
    if(!this.current)this.autosave()
    return
   }
-  if(['jump','vault','climb','slide','fall'].includes(e.type))s.athletics[e.type]=(s.athletics[e.type]||0)+1
-  if(['jump','vault','climb'].includes(e.type))this.input.buffer=0
+  if(['jump','vault','climb','slide','fall','swing'].includes(e.type))s.athletics[e.type]=(s.athletics[e.type]||0)+1
+  if(['jump','vault','climb','swing'].includes(e.type))this.input.buffer=0
   if(e.type==='slide')this.input.crouchPress=0
+  if(e.type==='swing'){a.play('vault');a.play('clackHigh',.036,.72);a.play('hinge',.118,.53);return}
+  if(e.type==='letGo'){a.play('jump',0,.73);a.play('scrape',.07,.314);return}
   if(e.type==='land'){
    a.play(m.last||'boot',0,e.strength+.192)
    if(layout(side(s)).isSea||side(s)==='harbor')this.wave(s.player.x,s.player.z,e.strength)

@@ -23,7 +23,10 @@ import {gaugeMotion,gaugeParts} from '../place/gauges.js'
 import {driftParts,estuary} from '../place/littoral.js'
 import {bunkParts,talkThrough} from '../place/bunks.js'
 import {passageParts} from '../place/duct.js'
-export const parts={...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+import {barTilt} from '../play/line.ts'
+import {winchParts,haul} from '../place/gantry.js'
+import {scaleMotion,scaleParts} from '../place/scale.js'
+export const parts={...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -42,9 +45,14 @@ export function animate(g,i,opt){
   let n=phaseTravel(l.test,opt.flags,open)
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  for(let {id,mesh,matrix:m} of g.actors){
   if(id.startsWith('glass')||id==='hisPhoto'&&opt.flags?.photograph)continue
+  if(mesh==='hanger'){
+   let line=g.lines.find(row=>row.id===id)
+   obj(mesh,offset(m,[0,0,0],0,barTilt(line,opt.body?.m)))
+   continue
+  }
   if(id==='wirePair'){talkThrough(obj,m,opt);continue}
   if(id.startsWith('classRing')){
    let i=Number(id.slice(9))
@@ -70,6 +78,7 @@ export function animate(g,i,opt){
   }else obj(mesh,m)
  }
  pistonShow(g,obj,opt)
+ haul(g,obj,opt)
  puppetShow(g,obj,opt)
  castDolls(g,obj,opt)
  if(!i&&!g.def.mini&&g.id!=='night'&&!g.actors.some(q=>q.id==='hatch')&&open<.999)obj(g.isSea?'bulkhead':'shutter',pose([0,2.48*open,.021]))

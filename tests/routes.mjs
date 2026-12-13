@@ -62,6 +62,11 @@ walk('duct',`
 :alarms a1.721,3 z-41.834 j z-35.852 c dz-33.78 z-31.663 w
 #air a1.719,4 z-28.813 j z-23.337 j z-17.273 j z-12.886 j z-4.625 w
 `,5,3)
+walk('gantry',`
+a5.03,12 z+11.197 j z+17.073 j z+28.731 j z+31.548 w
+:winchRaised a-5.03,32.06 x-3.538 j x--.773 j x--4.51 w
+a-5.03,14 z-26.026 j z-14.18 j z-7.923 w
+`,8,1)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){
