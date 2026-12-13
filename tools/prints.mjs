@@ -1129,5 +1129,132 @@ await make('fairStamp',()=>{
  ring(256,256,231,11,'#fff4c0')
 })
 
+for(let [name,fraction,...v] of [["westShop",2.979,"磯 辺 商 店","汐見　八〇四","#204738","#ffefbf"],["fishTreat",2.223,"おつかい券","駄菓子はひとり三つまで","#7d2714","#f6bd56"],["iceHouse",2.531,"冷たいラムネ","栓を開けます","#456165","#fff9cd"],["greenSpecial",3.052,"ただいま配達中","お急ぎの方は商店街の西口へ","#a65824","#f7f2d7"],["stockList",3.17,"明朝　朝いちばんで","渡船待合所　売店　氷　二袋","#d6c698","#3b251c"],["takaShelf",2.416,"たかせ みお","うさぎのぶん","#f1d396","#73311b"],["westDeck",3.065,"西　店の奥","踏み台を戸口から電話まで","#274743","#eee4be"],["eastDeck",3.065,"東　家の中","転がしたときの音に注意","#4f2e22","#ffe99c"],["rollW",2.696,"四角い台","磯辺商店","#c57638","#fff1c7"],["rollE",2.696,"丸い台","高瀬家","#4b6b78","#fff1c7"],["dolbyPrint",2.702,"帰宅の報告","八月三十一日","#362c20","#ffd584"],["clockFrame",2.533,"切る前に数える","いち　に　さん","#e0c697","#883c23"]]){
+ sheetRatios[name]=fraction
+ await make(name,()=>sign(...v))
+}
+const roomsAlbum=await loadImage('art/evenings.png')
+for(let i=0;i<4;i++){
+ const name=['candyShop','lemonStep','counterPhoto','yellowFold'][i]
+ sheetRatios[name]=1.51
+ await make(name,()=>ctx.drawImage(roomsAlbum,6+(i%2)*768,6+Math.floor(i/2)*512,756,500,0,0,512,512),512)
+ await sharp('art/evenings.png').extract({width:756,height:500,left:6+(i%2)*768,top:6+Math.floor(i/2)*512}).webp({quality:96}).toFile('assets/images/album'+(i+20)+'.webp')
+}
+for(let [name,dye,trim,title,deco,sub] of [
+ ['kissGold','#eabf43','#ae2815','こんぺいとう','★','おまけ｜ほしひとつ'],
+ ['kissRose','#b92916','#fff2c7','いちごあめ','●','やまの くだもの'],
+ ['kissSalt','#174553','#f5e8c9','塩キャラメル','◎','波の形の　ミルク味'],
+ ['kissBean','#5d7856','#fef7dc','小豆かすてら','❀','ふっくら　ほくほく'],
+ ['kissNight','#5d4340','#ffcb74','千鳥ミルク','♬','とりのこ　ココア'],
+ ['kissCloud','#ffeeb2','#073d44','汐見サイダー','☀','瓶は　お店まで']
+]){
+ sheetRatios[name]=1.981
+ await make(name,()=>{
+  bg(dye)
+  ctx.save();ctx.scale(.5048,1)
+  ctx.strokeStyle=trim;ctx.lineWidth=5;ctx.strokeRect(16,16,980,480)
+  for(let k of [-1,1])for(let n=0;n<14;n++){
+   ctx.fillStyle=trim
+   ctx.beginPath();ctx.arc(52+70*n,k<0?35:477,15,0,TAU);ctx.fill()
+  }
+  ctx.lineWidth=10
+  ctx.translate(157,253)
+  for(let j=0;j<10;j++){
+   ctx.rotate(TAU*.1);ctx.beginPath();ctx.arc(103,0,18,0,TAU);ctx.stroke()
+  }
+  ctx.restore()
+  type(deco,79,259,145,trim,700)
+  type(title,311,222,137,trim,700,'Noto Serif CJK JP','center',326)
+  type(sub,311,376,51,trim,500,'Noto Sans CJK JP','center',303)
+ })
+}
+sheetRatios.summerDot=1
+await make('summerDot',()=>{
+ bg('#ebdbbb')
+ for(let i=0;i<10;i++)for(let j=0;j<10;j++)
+   dot(25.6+51.2*i,25.6+51.2*j,9,((i+j)%2)?'#803326':'#6a6851')
+})
+sheetRatios.creamPeony=1
+await make('creamPeony',()=>{
+ bg('#27506a')
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+  ctx.save();ctx.translate(85+171*i,85+171*j);ctx.rotate(.33*i+.77*j)
+  for(let r=0;r<6;r++){
+   ctx.rotate(TAU/6)
+   ctx.fillStyle=(i*j%2)?'#e1e3d0':'#d1a481'
+   ctx.beginPath();ctx.ellipse(26,0,26,13,0,0,TAU);ctx.fill()
+   dot(51,0,6,'#c7d7ba')
+  }
+  dot(0,0,12,'#f5ce3e')
+  ctx.restore()
+ }
+})
+sheetRatios.woodenHen=1.818
+await make('woodenHen',()=>{
+ bg('#d9ad57')
+ ctx.save();ctx.scale(.55,1)
+ ctx.translate(465,264)
+ ctx.fillStyle='#e4d9b2'
+ for(let a of [[46,12,192,116,.18],[-124,-31,83,83,.23],[-77,-126,91,32,-.777],[-24,-121,91,29,-.473],[213,-3,52,52,.23]]){
+  ctx.beginPath();ctx.ellipse(...a,0,TAU);ctx.fill()
+ }
+ for(let n of [-1,1]){ctx.beginPath();ctx.ellipse(17+n*126,121,62,32,.061,0,TAU);ctx.fill()}
+ ctx.restore()
+ dot(177,205,12,'#6d3121')
+})
+
+sheetRatios.petition=.727
+await make('petition',()=>{
+ const fg='#332b22',rule='#86755d',ink='#544437'
+ for(let i=0;i<15;i++)line(35,89+27*i,477,89+27*i,.43,'#ab9774')
+ type('訂　正　の　お　願　い',254,61,24,fg,600,'Noto Serif CJK JP')
+ type('汐見町役場　放送課　御中',172,106,14,ink,500,'Noto Serif CJK JP')
+ type('八月三十日',419,106,13,ink,500,'Noto Serif CJK JP')
+ line(35,80,477,80,.9,fg);line(35,84,477,84,.47,rule)
+ for(let [n,t] of [
+  '何回聞いても、これは',
+  'うちの子じゃありません。',
+  '',
+  'うちに帰ってきたときの声は、',
+  '私がいちばんよう知っています。',
+  '',
+  '放送で使うのを、',
+  'もうやめてください。'
+ ].entries()){
+  ctx.save()
+  ctx.translate(58,156+27*n)
+  ctx.rotate(.011*sin(2.636*n+1))
+  type(t,0,0,18.25,fg,500,'Noto Serif CJK JP','left',421)
+  ctx.restore()
+ }
+ type('磯辺すずの母',372,406,18,fg,600,'Noto Serif CJK JP')
+ type('放送課　受付欄',97,386,11,ink,500)
+ for(let y of [393,475])line(44,y,151,y,1,rule)
+ for(let x of [44,151])line(x,393,x,475,1,rule)
+ for(let x of [19,25,483,489])line(x,23,x,492,.81,rule)
+})
+sheetRatios.returnSeal=1
+await make('returnSeal',()=>{
+ let ink='#831e17'
+ for(let i=0;i<12;i++){
+  ctx.save()
+  let a=i%4,x=a*128+64,y=Math.floor(i/4)*128+64
+  ctx.translate(x,y)
+  ctx.rotate(.057*sin(i*5))
+  ring(0,0,58,3,ink);ring(0,0,54.7,1,ink)
+  for(let j of [-1,1])line(-54,j*15,54,j*15,1.45,ink)
+  type('汐見町',0,-31,18,ink,700)
+  type('受　付',0,32,18,ink,700)
+  type((1988+i)+'.8.30',0,0,18.5,ink,800)
+  ctx.globalCompositeOperation='destination-out'
+  for(let k=0;k<126;k++)dot(rng(-60,60),rng(-59,59),rng(.113,1.315),'#fff')
+  ctx.restore()
+ }
+})
+sheetRatios.replyTag=2.38
+await make('replyTag',()=>sign('処 理 済','汐見町　放送課','#a4875a','#3b2920'))
+sheetRatios.dropBack=2.38
+await make('dropBack',()=>sign('返 信 用','八月三十日','#ddd6b4','#712916'))
+
 fs.writeFileSync('src/place/type.ts','// Generated by tools/prints.mjs\nexport const P='+JSON.stringify(manifest)+'\nexport const physical='+JSON.stringify(optics)+'\n')
 console.log(manifest)

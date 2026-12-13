@@ -1,3 +1,4 @@
+import {eastHome,western} from './twilight.ts'
 import {fishPond,evening} from './festival.ts'
 import {lightbox,photoShop} from './photograph.ts'
 import {makeSet} from './stage.ts'
@@ -24,7 +25,12 @@ import {bunks,icebox} from './bunks.js'
 import {hoistTower} from './gantry.js'
 import {balanceScale} from './scale.js'
 import {familyRoom} from './tatami.ts'
+import {inkTest,paperTrace} from './proof.ts'
 export const sets={
+ inkTest:{build:inkTest,macro:true,density:1163,width:1536,reflections:false,amb:[.082,.057,.05],fog:[.092,.044,.03,.011]},
+ paperTrace:{build:paperTrace,macro:true,density:991,width:1536,reflections:false,amb:[.106,.082,.071],fog:[.087,.041,.03,.011]},
+ summer:{build:western,precise:true,density:48,width:2560,amb:[.052,.039,.041],fog:[.131,.063,.042,.028],sky:[-.08,.238,.08,1],spill:[.642,.268,.121]},
+ eastern:{build:eastHome,precise:true,density:63,width:2560,amb:[.048,.037,.041],fog:[.121,.067,.045,.036]},
  fishPond:{build:fishPond,macro:true,width:1536,density:941,reflections:false,amb:[.127,.091,.083],fog:[.143,.097,.071,.016]},
  festival:{build:evening,outdoor:true,precise:true,density:15,width:2560,sky:[-1.17,.991,-2.001,1],water:-1.987,route:{kill:-2.253},headroom:16,amb:[.022,.026,.047],fog:[.026,.043,.073,.031],spill:[.397,.227,.072]},
  clinic:{build:photoShop,precise:true,density:43,width:2560,water:-100,route:{kill:-1.79},headroom:3.91,amb:[.009,.01,.016],fog:[.019,.015,.017,.027],spill:[.583,.278,.186]},

@@ -2,7 +2,9 @@
 import {unbalanced,weights} from '../play/load.ts'
 import {pond} from '../play/fishing.ts'
 import {enlarge} from '../play/exposure.ts'
+import {starPrint,sourceCheck} from '../play/proof.ts'
 export const games={
+ starPrint,sourceCheck,
  oneDay:pond,
  printRabbit:enlarge(0),
  printLadder:enlarge(3),

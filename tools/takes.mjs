@@ -122,7 +122,7 @@ export const enlarge={job:'printed',check:1,cap:84,seq:[
  ['aim',.811,-3.574,.976,9.951],['step',.446],['wait',.377],['use','thirdBath'],['wait',7.332],['press','[data-do="forward"]'],['stand',.572],
  ['check','thirdBath'],['wait',.688],['aim',.691,2.411,1.901,8.308],['step',1.53],['wait',.473],['aim',.841,2.364,1.864,8.321],['wait',1.425],['aim',1.048,2.227,1.602,6.135],['wait',.971]
 ]}
-export const matsuri={job:'acrossFair',check:0,mode:0,cap:53,prep(s){
+export const matsuri={job:'acrossFair',check:0,mode:0,cap:62,prep(s){
  s.player.pitch=.146;s.player.yaw=3.125
  s.redial='clinic';s.ambient.fairTime=.114
 },seq:[
@@ -157,4 +157,33 @@ export const casting={job:'fishPrize',check:0,cap:48,prep(s){
  ['press','.castLine [data-index="2"]'],['wait',.64],
  ['press','.castLine [data-index="4"]'],['wait',1.38],
  ['press','[data-command="submit"]'],['wait',18.333]
+]}
+export const hoshi={job:'shopGirl',cap:73,prep(s){
+ s.player={x:.022,y:1.573,z:.626,yaw:3.12,pitch:-.08,child:false}
+},seq:[
+ ['wait',.84],['aim',1.383,1.758,1.215,2.714],['wait',.618],['aim',1.617,-.011,1.372,8.788],['wait',.474],
+ ['go','z',3.818,1,{slow:true}],['wait',.238],['aim',1.326,2.589,1.381,5.407],['wait',.476],
+ ['aim',1.834,-.941,1.257,5.964],['go','z',5.026,1,{slow:true}],['aim',.883,-1.137,1.24,5.841],['wait',.62],['use','till'],['wait',7.796],['press','[data-do="forward"]'],['stand',.597],['check','shopGirl'],
+ ['wait',.511],['aim',.814,-.636,1.174,5.753],['wait',.54],['use','stampBox'],['wait',2.151],['press','.inkTip[data-index="1"]'],['wait',1.911],['press','.inkTip[data-index="2"]'],['wait',1.633],
+ ['press','.tipButtons [data-index="3"]'],['wait',1.122],['press','.tipButtons [data-index="3"]'],['wait',1.836],['press','[data-command="submit"]'],['wait',6.514],['press','[data-do="forward"]'],['stand',.546],['check','greenProof'],
+ ['aim',1.692,.171,1.292,8.991],['wait',.799],
+ ['aim',.731,.902,1.136,6.463],['go','x',.639,1,{slow:true}],['aim',.92,2.172,.786,7.797],['go','z',7.213,1,{slow:true}],['wait',.54],['aim',.672,2.172,.786,7.797],['wait',1.472]
+]}
+export const wheels={job:'westMoved',cap:98,prep(s){
+ s.player={x:-.511,y:1.574,z:2.404,yaw:.184,pitch:-.202,child:false}
+},seq:[
+ ['wait',.72],['aim',.811,-.312,.219,1.241],['wait',.53],['use','redCart'],['wait',14.88],['press','[data-do="forward"]'],['stand',.261],['check','westMoved'],
+ ['aim',.915,-2.81,1.091,2.34],['go','x',-1.593,-1,{slow:true}],['aim',.613,-2.81,1.091,2.34],['wait',.447],['use','kphone'],['wait',1.293],['press','[data-do="ring"][data-id="eastern"]'],['stand',.72],['check','kitchenJoin'],
+ ['aim',1.49,.278,1.315,.266],['go','z',1.173,-1,{slow:true}],['aim',.812,.055,1.216,-2.445],['go','z',-.363,-1,{slow:true}],['stand',.562],['check','backHere'],
+ ['wait',.791],['aim',1.43,-2.699,1.898,-2.266],['go','x',-1.299,-1,{slow:true}],['wait',.246],['aim',.691,-2.699,1.898,-2.266],['wait',.397],['use','beyond'],['wait',5.421],['press','[data-do="forward"]'],['stand',.437],
+ ['aim',1.16,-.151,.251,-1.296],['wait',.643],['use','yellowCart'],['wait',13.553],['press','[data-do="forward"]'],['stand',.463],['check','eastMoved'],['wait',.748]
+]}
+export const compare={job:'myOwnVoice',cap:50,prep(s){
+ s.player={x:1.829,y:1.653,z:1.296,yaw:-1.826,pitch:-.134,child:false}
+},seq:[
+ ['aim',.813,2.529,1.266,2.45],['wait',.462],['use','kphone'],['wait',1.231],['press','[data-command="key"][data-index="2"]'],['wait',2.562],
+ ['press','[data-command="key"][data-index="0"]'],['wait',2.511],['press','[data-command="key"][data-index="1"]'],['wait',2.393],
+ ['press','[data-command="key"][data-index="5"]'],['wait',2.992],
+ ['press','[data-command="key"][data-index="4"]'],['wait',.52],['press','[data-command="key"][data-index="4"]'],['wait',.669],['press','[data-command="key"][data-index="4"]'],['wait',.676],
+ ['press','[data-command="key"][data-index="5"]'],['wait',3.206],['press','[data-command="submit"]'],['wait',20.833]
 ]}

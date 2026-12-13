@@ -1,3 +1,4 @@
+import {cartPath} from './play/proof.ts'
 import {thaw} from './interface/frost.js'
 import {clamp,smooth,dist,mix,angleDiff,abs,min,max,PI,cos,sin,lookAt,lookDir,sub,dot,norm} from './core/math.ts'
 import {runMotion,lessonFor,restartAt} from './play/runner.js'
@@ -106,6 +107,9 @@ class Game extends Panels{
   this.load(s.room,s.link,()=>{
    this.lens.select(s);this.hud.mount();this.view()
    this.updateQueue()
+   // The retained side of a call is already resident during normal play.
+   // After a restore it has to be rebuilt before a mid-jump redial.
+   if(!s.link&&s.redial&&s.contacts.includes(s.redial))this.lens.anticipate(s.redial)
    if(first)slots.save(s,'chapter1')
    this.autosave()
   })
@@ -254,6 +258,20 @@ class Game extends Panels{
  }
  focus(t){
   let a=this.motion,p=this.s.player,e=this.current,k=smooth(0,.936,t)
+  const cart=this.s.ambient.cart
+  if(cart&&t<1&&['rollEast','rollWest'].includes(e.beat)&&!this.options.noMotion){
+   const [x,y,z]=cartPath(cart.side==='west',cart.t+.083)
+   const side=this.s.link===e.where.split('.')[0]?-1:1
+   const [yaw,pitch]=lookAt(playerAt(this.s),[side*x,y+.232,side*z])
+   const follow=smooth(0,.211,t),finish=smooth(.831,1,t)
+   const ideal=a[0]+a[2]*k
+   // Allow a player to stand over the cart without a 180-degree camera snap.
+   const weight=follow*(1-finish)
+   p.yaw=ideal+clamp(angleDiff(yaw,ideal),-.744,.744)*weight*smooth(-1.561,-1.334,pitch)
+   p.pitch=cap(mix(mix(a[1],a[3],k),pitch,weight))
+   this.lens.fov=mix(a[4],e.fov,k)+7*sin(PI*t)
+   return
+  }
   if(this.options.noMotion)k=t>.4?1:0
   p.yaw=a[0]+a[2]*k;p.pitch=cap(mix(a[1],a[3],k))
   this.lens.fov=mix(a[4],e.fov,k)

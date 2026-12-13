@@ -147,7 +147,7 @@ export function cupboard(g,x,y,z,w,h,d,m=walnut,n=2){
  }
  g.pop()
 }
-function refrigerator(g,x,z){
+export function refrigerator(g,x,z){
  g.push(x,0,z)
  g.block(0,0,.667,.733,1.72)
  g.box(0,.843,0,.669,1.673,.664,enamel,.031,2)

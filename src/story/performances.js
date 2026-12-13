@@ -1,6 +1,15 @@
 import {say as V} from './language.js'
 // Kept separate so the voice recordings can be spotted to a precise picture frame.
 export const performances={
+ requestMother:V('requestMother','磯辺さん','ちがいます。あれは、うちの子の声じゃないです。','m','若い母親。怒る前に、相手が書き取るのを待つ。','','tape'),
+ requestClerk:V('requestClerk','放送課','はい。では、お返事は、こちらのお電話でよろしいですか。','j','机で書類に目を落としたまま、丁寧な声。','はい。では、おへんじは、こちらのおでんわで、よろしいですか。','tape'),
+ requestPlease:V('requestPlease','磯辺さん','はい。うち、朝七時から開けとります。','m','店でいつでも待つと、安堵して答える。','','tape'),
+ requestNext:V('requestNext','磯辺さん','あの、去年もお電話したんですけど。','m','相手が忙しいのが、声だけで伝わってきた。','','tape'),
+ requestAgain:V('requestAgain','放送課','順番に、お答えしております。','j','丁寧に流す。','','tape'),
+ requestWriting:V('requestWriting','磯辺さん','紙にも、書いたんです。','m','ようやくつながったのに聞こえづらい。','','tape'),
+ helloGuest:V('helloGuest','磯辺さん','こんにちは。','m','相手の息遣いに気がついた。期待を抑えて、すごく優しく、慎重に。','','room'),
+ endOfDay:V('endOfDay','磯辺さん','……あの子ね、お店、閉めるのが好きでね。','m','年をとったお母さんが、電話の向こうの女の子に、少し笑って。','','room'),
+ underTill:V('underTill','磯辺さん','先に外に出て、私が鍵かけるまで、こうやって、のぞいとるんです。','m','目線を低くする。母の語尾が、おかしくて、笑って、少し揺れる。','先にそとにでて、わたしがかぎかけるまで、こうやって、のぞいとるんです。','room'),
  psaBell:V('psaBell','a','汐見のみなさん、夏休みのお約束です。','s','昭和の教育番組のように、子どもたちにはっきり語りかける。','しおみのみなさん、夏休みのお約束です。','tape'),
  psaGirl:V('psaGirl','a','ある台風の夜、ひとりで道に迷った女の子がいました。','s','紙芝居を読むような調子で。','','tape'),
  psaBench:V('psaBench','a','ちゃんと、白い電話の前で待っていたので、','s','やさしくて明快な声。','ちゃんと、白い電話の前で、待っていたので、','tape'),

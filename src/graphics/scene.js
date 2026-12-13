@@ -1,4 +1,4 @@
-import {mat4,mat,pose,pt,PI,TAU,half,sin,cos,rand,clamp,max,min,X,Y,Z,zero} from '../core/math.ts'
+import {mat4,mat,pose,pt,PI,TAU,half,sin,cos,rand,abs,clamp,max,min,X,Y,Z,zero} from '../core/math.ts'
 import {boardingParts,boardingMotion} from '../place/boarding.js'
 import {pondMotion,pondParts,festivalParts} from '../place/festival.ts'
 import {harborParts} from '../place/harbor.js'
@@ -29,7 +29,10 @@ import {winchParts,haul} from '../place/gantry.js'
 import {scaleMotion,scaleParts} from '../place/scale.js'
 import {memoryParts} from '../place/tatami.ts'
 import {developMotion,darkroomParts,darkActors} from '../place/photograph.ts'
-export const parts={...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+import {cartPath,cartTime} from '../play/proof.ts'
+import {twilightParts} from '../place/twilight.ts'
+import {proofParts,proofMotion} from '../place/proof.ts'
+export const parts={...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -48,8 +51,22 @@ export function animate(g,i,opt){
   let n=phaseTravel(l.test,opt.flags,open)
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  for(let {id,mesh,matrix:m} of g.actors){
+  if(id==='windClip'||id==='windClip2'){
+   let m1=t+(id==='windClip2'?.783:0)
+   const air=.438+.374*cos(.921*m1)+.156*sin(1.743*m1)
+   obj(mesh,offset(m,[0,0,0],-.719*cos(m1*1.477),air*.18*cos(3.832*m1),.113*air*sin(5.104*m1)))
+   continue
+  }
+  if(id==='isobeStep'||id==='tinyStool'){
+   const west=id==='isobeStep', rolling=opt.cart?.side===(west?'west':'east')
+   const q=rolling?clamp(opt.cart.t/cartTime):opt.flags?.[west?'westMoved':'eastMoved']?1:0
+   const p=q*q*(3-2*q)
+   const bob=sin(PI*q)
+   obj(mesh,pose(cartPath(west,cartTime*q),west?-.236+1.743*p:-.47-.971*p-.231*sin(PI*p),.025*bob*sin(PI*19*p),.071*bob*sin(PI*10*p)))
+   continue
+  }
   if(id==='votive'){
    const k=Math.max(0,Math.min(1,(opt.looking||0)*.524))
    const dir=opt.flags?.boatAlone?-1:1

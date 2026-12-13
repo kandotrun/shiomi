@@ -1,3 +1,4 @@
+import {compare,impress} from './proof.ts'
 import {fish} from './fishing.ts'
 import {developer} from './exposure.ts'
 import {moveCounterpoise} from './load.ts'
@@ -33,6 +34,11 @@ export function change(u,cmd,num=0,arg=0){
   const id=u.id
   for(let k in u)delete u[k]
   Object.assign(u,freshPuzzle(id),{n,helper:h});return
+ }
+ if(d.type==='stamp'&&(cmd==='key'||cmd==='undo'))return impress(u,num,cmd==='undo')
+ if(d.type==='phase'&&(cmd==='key'||cmd==='undo')){
+  u.played=cmd==='undo'?-1:num
+  return compare(u,num,cmd==='undo')
  }
  if(d.type==='pond'&&(cmd==='key'||cmd==='undo'))return fish(u,num,cmd==='undo')
  if(d.type==='enlarge'&&(cmd==='key'||cmd==='undo'))return developer(u,num,cmd==='undo')

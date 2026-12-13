@@ -1,3 +1,4 @@
+import {bumps,bellAt,stride,cutGap} from "../play/proof.ts"
 import {TAU,PI,sin,cos,rand,clamp,mix,dist,hypot,min,max,dot,sub,norm} from '../core/math.ts'
 import {timing} from './timing.js'
 const r=rand(50177)
@@ -243,7 +244,51 @@ export class Sound {
    tone(317,.031,.12,.251,141,.637,'triangle')
    return
   }
+  if(id.startsWith('hearBoth')||['recordE','recordW','paperTrack','rollEast','rollWest'].includes(id)){
+   const stereo=id.startsWith('hearBoth')
+   const duet=id==='paperTrack'||stereo
+   const east=id==='recordE'||id==='rollEast'||id.startsWith('hearBoth1')
+   const shift=stereo?Number(id.at(-1)):0
+   if(this.lastCup)this.level(this.lastCup,0,.012)
+   this.cup=this.lastCup=this.bus(stereo?.864:1,this.fx)
+   this.cup.connect(this.bus(duet?.111:.233,this.room))
+   for(let tr of stereo?[0,1]:[duet?0:1]){
+    let isBell=tr?east:true
+    let wait=.04+(stereo?(tr?shift:cutGap+4)*stride:0)
+    let approach=id.startsWith('roll')
+    for(let [j,x] of bumps[Number(isBell)].entries()){
+     let t=wait+x
+     if(approach)pan=(isBell?.63:-.69)*(j/(bumps[Number(isBell)].length-1)-.21)
+     if(stereo)pan=tr?.872:-.872
+     const A=(.648+.31*cos(j*4))*(tr?.993:.822)
+     let f=isBell?163:118
+     hit(.306*A,.122,isBell?419:286,t,.165,.842)
+     tone(f,.119*A,.139,t+.005,83,.218,'triangle')
+     hit(.211*A,.051,2146,t+.009)
+     if(j%3===1)tone(631,.033,.107,t,194,.117,'triangle')
+    }
+    if(isBell)for(let [k,pt] of bellAt.entries()){
+     let t=wait+pt
+     for(let [j,f] of [1538,1544,3414,4893].entries()){
+      let a=(k===2?.081:.049)*[1,.62,.351,.156][j]
+      tone(f,a,.491,t+j*.002,f*(j===0?.996:1),.23)
+     }
+    }
+    hit(.191,.113,553,wait+1.682,.217)
+    tone(146,.124,.264,wait+1.682,75,.17,'triangle')
+    if(tr===0)hit(.039,2.11,1614,wait,.08,.545,.17)
+   }
+   this.cup=null
+   return
+  }
   switch(id){
+   case 'stamp':
+    hit(.167,.079,491,.145);tone(279,.084,.127,.142,174,.31,'triangle')
+    hit(.236,.151,1633,.241,.137,.64,.019);tone(911,.021,.081,.244,1334)
+    break
+   case 'shiftPaper':
+    if(this.lastCup)this.level(this.lastCup,0,.012)
+    hit(.116,.176,1645,.0,.143,.93,.06);click(.117,.53);break
    case 'iceAnswer':case 'extraAnswer':case 'manAnswer':{
     // Each cup has its own resonance and a momentary contact with the pipe.
     // Fade the old contact even when notes are still scheduled.

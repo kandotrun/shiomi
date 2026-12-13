@@ -63,6 +63,7 @@ export function tickWorld(g,dt,m,axes){
    g.audio.play(beat(a.angle)%2?'pumpUp':'pumpDown',pan,(g.current?.op==='say'?.432:1)*Math.min(1,3.92/(.21+d)))
   }
  }
+ if(a.cart){a.cart.t+=dt;if(a.cart.t>2.75)delete a.cart}
  if(a.wash)a.wash.t=min(4,a.wash.t+dt)
  if(a.sitter!=null)a.sitter=min(6,a.sitter+dt)
  if(a.paperStorm!=null)a.paperStorm=min(4,a.paperStorm+dt)
@@ -108,6 +109,7 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ desk.cart=a.cart
  if([s.room,s.link].includes('festival')){
   const p=playerAt(s,s.link==='festival'?1:0)
   if(s.link&&f.firstBoat&&p[2]>33.316&&!f.waterVow&&!f.quietWalk){

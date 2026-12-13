@@ -318,6 +318,27 @@ void main(){
  // This separates actual worked edges from a scratch in the normal map.
  vec3 dnX=dFdx(raw),dnY=dFdy(raw);
  float curve=sqrt(max(dot(dnX,dnX)/max(dot(a,a),.00000001),dot(dnY,dnY)/max(dot(b,b),.00000001)));
+ if(mode==29){
+  // Pressed soda glass in a wooden shop. The long highlights are individual
+  // transoms of the sliding door in reflection, not a pre-painted rim.
+  if(dot(raw,v)<=0.)discard;
+  float bands=sin(P.y*177.+.037*sin(P.x*18.));
+  vec3 R=reflect(-v,normalize(raw+vec3(.001,.0047*bands,-.001)));
+  float fres=.041+.929*pow5(1.-sat(dot(v,raw)));
+  vec2 r=R.xy/max(.211,R.z);
+  float aa=.009+clamp(length(dnX)+length(dnY),.001,.333)*.668;
+  float frame=1.-smoothstep(.853-aa,.873+aa,abs(r.x));
+  float bar=smoothstep(.029,.031+aa,abs(fract(r.x*3.3+.5)-.5)*.31);
+  float panes=smoothstep(-.294-aa,-.29+aa,r.y)*(1.-smoothstep(.519-aa,.557+aa,r.y))*frame*smoothstep(.26,.436,R.z);
+  float rail=smoothstep(.021,.047+aa,abs(r.y-.073));
+  float spot=pow(sat(dot(R,normalize(vec3(.276,.911,-.34)))),123.);
+  float table=.27+.73*smoothstep(.21,.793,-R.y);
+  vec3 bounce=vec3(.115,.047,.027)*table+vec3(.033,.039,.041);
+  vec3 glint=vec3(1.,.797,.539)*(spot*3.46+panes*(.211+bar*rail*1.849));
+  float spec=dot(glint,vec3(.21,.514,.227));
+  vec3 light=bounce+glint*(.178+fres*.669)+c*(.017+.121*fres);
+  outColor=vec4(light*fadeLight,clamp(.096+.943*fres+.239*spec,.056,.882));return;
+ }
  if(mode==24){
   // A small convex-water lens, blue from above, warmer at its lower edge.
   vec3 R=reflect(-v,n);
