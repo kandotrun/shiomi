@@ -1,3 +1,4 @@
+import {streetHeight} from './cove.ts'
 import {shaftLight} from './beacon.ts'
 import {cycle,shells,sparks,flareVS,flareFS} from './hanabi.ts'
 import {aperture,acrossSill} from './aperture.ts'
@@ -112,7 +113,7 @@ export class Renderer{
   this.factory=new Factory()
   this.geometry=quality===0?'fine':'compact'
   this.rooms=new Map();this.objects=new Map();this.quality=quality
-  this.seaField=null;this.seaProgram=null;this.salt=null
+  this.seaField=null;this.farSea=null;this.seaProgram=null;this.salt=null
   this.scene=shaderProgram(gl,shader.objectVS,shader.objectFS)
   ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment','wavesMap','wavesDir','wetMirror','heights','candidates'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
   this.temporal=shaderProgram(gl,shader.fullVS,shader.temporalFS)
@@ -278,7 +279,7 @@ export class Renderer{
  }
  resize(w,h,quality=this.quality){
   if(this.main&&this.canvas.width===w&&this.canvas.height===h&&this.quality===quality)return
-  if(this.quality!==quality){this.seaField?.release();this.seaField=null}
+  if(this.quality!==quality){this.seaField?.release();this.seaField=null;this.farSea?.release();this.farSea=null}
   this.quality=quality
   this.canvas.width=w;this.canvas.height=h
   let gl=this.gl
@@ -324,8 +325,8 @@ export class Renderer{
   // Submit the first wave field before the CPU starts on the pier geometry.
   // Do not put shader compilation or texture allocation on the first jump.
   if(id==='festival')this.hanabi??=shaderProgram(gl,flareVS,flareFS)
-  if((id==='harbor'||id==='festival'||id==='pier'||id==='waiting'||id==='tower')&&!this.seaField){
-   this.prepareSea().advance(-1,id==='festival',id==='pier'||id==='waiting'||id==='tower',id==='tower',id==='waiting')
+  if((id==='harbor'||id==='festival'||id==='pier'||id==='waiting'||id==='tower'||id==='shore')&&!this.seaField){
+   this.prepareSea().advance(-1,id==='festival',id==='pier'||id==='waiting'||id==='tower',id==='tower',id==='waiting',undefined,id==='shore')
    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
    gl.flush()
   }
@@ -465,20 +466,33 @@ export class Renderer{
   const horizon=here.g.def.sky?here:lists.find(z=>z.g.def.sky)
   const weather=horizon?.g.def
   const flash=opt.flare||0
-  const shore=lists.find(({g})=>g.id==='harbor'||g.id==='festival'||g.id==='pier'||g.id==='tower'||g.id==='waiting')
+  // A call can connect two entirely different seas. Keep the physical
+  // one under the player's feet continuous until they cross the sill.
+  const hasWaves=({g})=>g.id==='harbor'||g.id==='festival'||g.id==='pier'||g.id==='tower'||g.id==='waiting'||g.id==='shore'
+  const shore=hasWaves(here)?here:lists.find(hasWaves)
+  const still=shore?.g.id==='shore'
   const floodWake=opt.wake40||[opt.water?.waiting??-.968,0,0,0]
   const fair=shore?.g.id==='festival',gale=shore?.g.id==='pier',tower=shore?.g.id==='tower',waiting=shore?.g.id==='waiting'
+  // Separate the sea behind the aperture. A view of a quiet street from
+  // the storm pier must not inherit either the storm or the pier's foam.
+  const peer=shore&&lists.find(row=>row!==shore&&hasWaves(row))
   if(shore){
-   const {move,normal}=this.prepareSea().advance(t,!!fair,gale||tower||waiting,tower,waiting,floodWake)
-   this.texture(8,move);this.texture(9,normal)
+   const readWaves=(sim,id)=>sim.advance(t,id==='festival',id==='pier'||id==='tower'||id==='waiting',id==='tower',id==='waiting',floodWake,id==='shore',id==='shore'?streetHeight(opt.flags||{},opt.open??0):undefined)
+   shore.waves=readWaves(this.prepareSea(),shore.g.id)
+   if(peer&&(abs(c[2])<.43||opt.noPortal||aperture(view.vp,this.main.w,this.main.h)!==null)){
+    this.farSea??=new Breakwater(gl,this.seaProgram,this.hdr,min(2,Q+1))
+    peer.waves=readWaves(this.farSea,peer.g.id)
+   }
+   this.texture(8,shore.waves.move);this.texture(9,shore.waves.normal)
   }else{
    this.texture(8,this.blank);this.texture(9,this.blank)
    if(this.seaField){this.seaField.release();this.seaField=null}
   }
+  if(!peer&&this.farSea){this.farSea.release();this.farSea=null}
   this.texture(11,this.heights,true)
   this.surfaces.forEach((a,i)=>this.texture(i,a,true))
   const wet=shore&&!tower&&(!waiting||rY<.24||c[1]>=5.06)&&Q===0&&c[1]>.061&&here===shore
-  const wetLine=waiting?(c[1]>=5.06?3.82:.19*clamp((abs(c[2])-21.)*.4)):gale?clamp((abs(c[2])-8.4)*.224)*((c[0]*(shore.i?-1:1)>1)?.644:.113):shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
+  const wetLine=still?(abs(c[2])>28?.094:0):waiting?(c[1]>=5.06?3.82:.19*clamp((abs(c[2])-21.)*.4)):gale?clamp((abs(c[2])-8.4)*.224)*((c[0]*(shore.i?-1:1)>1)?.644:.113):shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
   const mirror=wet?mat4.multiply(mat(),view.vp,pose([0,2*wetLine,0],0,0,0,[1,-1,1])):null
   if(wet&&!this.quay)this.quay=target(gl,max(4,round(this.main.w*.59)),max(4,round(this.main.h*.59)),this.hdr,true)
   // target() binds its depth texture on the active unit. Bind the shadow
@@ -511,15 +525,16 @@ export class Renderer{
    gl.uniform4fv(u.waterB,opt.ripple2||[100,100,0,0])
    this.texture(4,pass?this.blank:this.refl.tex)
    const crop=lists.length===2&&abs(c[2])>.42&&!opt.noPortal?aperture(vp,surface.w,surface.h):undefined
-   for(let {g,geo,tex,actors,mat,i,l,marks} of lists){
+   for(let {g,geo,tex,actors,mat,i,l,marks,waves} of lists){
     const limit=i===here.i?undefined:crop
     if(limit===null){
      if(!pass)stats.total+=geo.model.select(level).faces
      continue
     }
     if(limit){gl.enable(gl.SCISSOR_TEST);gl.scissor(...limit.rect)}
+    if(peer&&waves){this.texture(8,waves.move);this.texture(9,waves.normal)}
     let other=lists[1-i]?.g
-    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'||g.id==='waiting'?2:g.id==='harbor'||g.id==='refuge'?1:g.id==='festival'?.25:0)
+    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'||g.id==='waiting'?2:g.id==='harbor'||g.id==='refuge'?1:g.id==='festival'||g.id==='shore'?.25:0)
     gl.uniform1i(u.reef,g.id==='tower'?1:0)
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
@@ -615,7 +630,7 @@ export class Renderer{
     gl.useProgram(this.scene.prog)
    }
   }
-  if(shore&&!fair&&Q<2){
+  if(shore&&!fair&&!still&&Q<2){
    gl.bindVertexArray(null);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false)
    let u=this.use(this.salt,this.main,false)
    gl.uniformMatrix4fv(u.vp,false,view.vp)

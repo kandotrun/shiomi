@@ -489,3 +489,41 @@ const onBar40=[
  ['aim',.614,5.166,1.445,8.117],['go','z',15.528,-1],['jump'],['go','z',9.844,-1],['jump'],['wait',20.483],['skip'],['stand',.65],['check','eastEnd40']
 ]
 export const gantry40={job:'yardLand40',room:'waiting',check:7,mode:2,single:false,cap:130,seq:onBar40}
+const digit00=['press','[data-do="digit"][data-num="0"]']
+const nightGate00=[
+ ['wait',1.148],['aim',1.051,-.111,1.466,2.423],['go','x',.1,-1,{slow:true}],['wait',.458],
+ ['aim',1.217,-2.438,1.187,.812],['step',.442],['wait',.381],['aim',.559,-2.376,1.212,.835],['wait',.817],
+ ['use','start40'],['wait',1.422],digit00,['wait',1.61],digit00,['wait',1.79],['press','[data-do="transmit"]'],
+ ['wait',4.45],['aim',1.669,.04,1.34,-4.121],['wait',4.433],['wait',8.421],['stand',.64],['check','houseAt00'],
+ ['aim',1.181,.089,1.61,-2.878],['go','z',-.511,-1,{slow:true}],['wait',13.524],['stand',1.03],['check','beach00'],['aim',1.863,-.313,1.51,5.617],['wait',1.741],
+ ['aim',1.298,1.226,1.426,1.498],['go','z',1.256,1,{slow:true}],['wait',.345],
+ ['aim',.768,1.541,1.167,2.27],['wait',1.34],['use','post00'],['wait',9.113],['skip'],['wait',7.152],['stand',.54],['check','openPost00'],
+ ['aim',.54,1.542,1.064,2.124],['wait',.718],['use','pick00'],['wait',3.883],['press','[data-do="answer"][data-index="0"]'],
+ ['wait',9.881],['skip'],['wait',22.37],['stand',.55],['check','key00']
+]
+export const letter00={job:'houseAt00',room:'waiting',check:9,mode:2,cap:137,seq:nightGate00}
+
+const firstCross00=[
+ ['wait',1.043],['aim',1.344,2.48,1.316,3.707],['go','x',1.222,1,{slow:true}],['wait',.609],
+ ['aim',.926,2.513,1.18,3.241],['wait',1.202],['use','phone'],['wait',13.671],['skip'],['stand',.455],['check','polish00'],
+ ['aim',1.478,.005,1.422,5.317],['go','z',4.488,1,{slow:true}],['wait',.598],['aim',1.339,0,.762,13.563],['wait',1.312],
+ ['go','z',5.693,1],['jump'],['go','z',10.351,1],['jump'],['go','z',15.644,1],['jump'],['wait',9.936],['check','onTinRoof00'],
+ ['aim',1.452,-2.123,2.031,18.794],['wait',1.914],['aim',1.181,-2.124,2.063,19.929],['step',.374],['wait',.641],
+ ['aim',.772,-2.017,2.134,19.947],['wait',2.147],['use','shirt00'],['wait',10.943],['skip'],['wait',12.453],['aim',1.127,-2.027,2.171,19.987],['wait',1.147],['check','hem00']
+]
+export const blueTee00={job:'polish00',room:'shore',mode:2,check:1,cap:106,seq:firstCross00}
+const freeHand00=[
+ ['wait',1.315],['aim',.948,-1.979,2.164,19.914],['step',.352],['wait',.476],['aim',.833,-1.98,2.173,19.924],['wait',.544],
+ ['use','shirt00'],['wait',11.378],['press','[data-do="answer"][data-index="1"]'],['wait',23.36],['skip'],['stand',.517],['check','peg00'],
+ ['aim',1.971,1.344,1.294,25.475],['wait',1.413],['q'],['stand',.791],['wait',1.453],
+ ['aim',.725,1.483,1.332,26.703],['go','z',21.579,1],['jump'],['go','z',26.148,1],['jump'],['wait',16.71],['check','care00']
+]
+export const letGo00={job:'peg00',room:'shore',single:false,mode:1,check:2,prep:(s,{connect})=>{if(!s.link)connect(s,'night')},cap:98,seq:freeHand00}
+const twoFish00=[
+ ['wait',1.249],['aim',.816,.083,1.212,32.628],['step',.388],['wait',.35],['aim',.671,.096,1.086,32.436],['wait',1.018],
+ ['use','lock00'],['wait',13.41],['press','[data-command="key"][data-index="0"]'],['wait',2.723],
+ ['press','[data-command="key"][data-index="2"]'],['wait',3.87],
+ ['press','[data-command="key"][data-index="0"]'],['wait',3.119],['press','[data-command="submit"]'],['wait',11.42],['check','insideHand00'],
+ ['aim',1.227,.502,1.46,33.45],['go','z',33.44,1,{slow:true}],['wait',1.291],['check','landing00'],['aim',1.37,-1.07,1.132,34.463],['wait',1.317]
+]
+export const footprints00={job:'insideHand00',room:'shore',check:3,mode:0,cap:89,seq:twoFish00}

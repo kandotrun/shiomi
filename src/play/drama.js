@@ -1,3 +1,4 @@
+import {mending} from './mending.ts'
 import {ebb,atTheRail,hullCut} from './secondLanding.ts'
 import {beltX,linkLength} from './returnBelt.ts'
 import {figure,onAir,punchLight} from './record.ts'
@@ -303,6 +304,14 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if(s.room==='shore'||s.link==='shore'){
+  if(a.stitch00!=null&&s.active==='key00')desk.divers=[mending(s.time-a.stitch00)]
+  desk.box00=a.openPost00!=null?s.time-a.openPost00:f.openPost00?4:-1
+  desk.steamHands00=a.steamHands00!=null?s.time-a.steamHands00:f.motherOutside00?7:-1
+  desk.sliding00=a.sliding00!=null?s.time-a.sliding00:f.openHouse00?7:-1
+  desk.loose00=a.loose00!=null?s.time-a.loose00:f.peg00?7:-1
+  desk.takeKey00=a.takeKey00!=null?s.time-a.takeKey00:1
+ }
  if(s.room==='waiting'||s.link==='waiting'){
   desk.bellOpen40=f.bellUp40?s.time-(a.bellOpen40??s.time-4):-1
   desk.third40=a.third40!=null?s.time-a.third40:f.yardLand40?4:s.active==='yardLand40'?-.5:-1

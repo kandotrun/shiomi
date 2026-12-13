@@ -1,3 +1,8 @@
+import {latchParts,openingMotion} from '../place/lock.ts'
+import {genkanSlide,homeParts} from '../place/genkan.ts'
+import {pair00,afterWind} from '../place/clothes.ts'
+import {streetParts} from '../place/beach.ts'
+import {mailParts,mailMotion,keyMovement} from '../place/latch.ts'
 import {pressurePlate, wetTracks, drumTurn} from '../place/gangway.ts'
 import {fallingCoin} from '../play/change.ts'
 import {runMill} from '../place/return03.ts'
@@ -55,7 +60,7 @@ import {tillParts,exchangeMoney} from '../place/fare.ts'
 import {deckParts,mixMotion} from '../place/console03.ts'
 import {trunkParts,trunkMotion} from '../place/trunk.ts'
 import {westRoomParts} from '../place/quay.ts'
-export const parts={...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -67,11 +72,15 @@ for(let j=0;j<4;j++){
 function offset(m,p,y=0,x=0,z=0,s=1){return pose(p,y,x,z,s,mat4.clone(m))}
 export function animate(g,i,opt){
  let a=[],t=opt.time||0,open=opt.open??0,up=opt.offhook?.[g.id]??(open>0),k=g.id==='home',w=opt.water?.[g.id]??g.water
- const obj=(mesh,matrix,ex)=>a.push({mesh,matrix,...ex})
+ const obj=(mesh,matrix,ex)=>a.push({mesh,matrix,...(mesh==='handPane00'?{translucent:true}:undefined),...ex})
  for(let a of opt.extra||[])if(a.room===g.id)obj(a.mesh,pose(a.p,a.yaw,a.pitch,a.roll,a.size),a.flags)
  for(let l of g.phases){
   if(!l.mesh)continue
   let n=phaseTravel(l.test,opt.flags,open)
+  if(l.mesh==='leftLeaf00'){
+    obj(l.mesh,offset(l.matrix,genkanSlide(opt.sliding00??(opt.flags?.openHouse00?4:-1))))
+    continue
+  }
   if(l.mesh==='gateArm40'){
     const open=opt.service40??(opt.flags?.service40?2:-1)
     const angle=smooth(.187,1.525,open)
@@ -97,9 +106,43 @@ export function animate(g,i,opt){
   }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
- if(g.def.macro){exchangeMoney(g,obj,opt);mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
+ if(g.def.macro){openingMotion(g,obj,opt);exchangeMoney(g,obj,opt);mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  if(g.id==='archive')runMill(obj,opt.returnOffset||0)
  for(let {id,mesh,matrix:m} of g.actors){
+  if(mesh==='handPane00'){
+    if(id.startsWith('throughBath')){
+     const delay=id==='throughBath00'?0:1.077,elapsed=(opt.steamHands00??-1)-delay
+     const rise=smooth(.019,.586,elapsed)
+     if(rise>0)obj(mesh,offset(m,[0,-.146*(1-rise)-.041*smooth(1.3,3.9,elapsed),0],0,0,0,[id==='throughBath00'?-1:1,rise,1]))
+    }else{
+     const elapsed=(opt.sliding00??(opt.flags?.openHouse00?4:-1)),adult=id==='adultPrint00'
+     const rise=adult?smooth(1.882,2.591,elapsed):smooth(.04,1.194,elapsed)
+     if(rise>.001)obj(mesh,offset(m,[0,-.063*(1-rise),0],0,0,0,[adult?-1:1,rise,1]))
+    }
+    continue
+  }
+  if(id.startsWith('damp00')){
+    const k=Number(id.at(-1))
+    if((opt.steamHands00??-1)>2.63-.348*k)obj(mesh,m)
+    continue
+  }
+  if(mesh==='tee00'){
+    const wave=afterWind(t,opt.loose00??(opt.flags?.peg00?7:-1))
+    obj(mesh,offset(m,[0,0,0],0,-wave))
+    continue
+  }
+  if(mesh==='lid00'||mesh==='keyTray00'||mesh==='old00'||mesh==='new00'){
+    const t=opt.box00??(opt.flags?.openPost00?4:-1)
+    const {tilt,tray}=mailMotion(t)
+    if(mesh==='lid00')obj(mesh,offset(m,[0,0,0],0,tilt))
+    else if(mesh==='keyTray00')obj(mesh,offset(m,[0,0,tray]))
+    else{
+      const i=mesh==='old00'?0:1, drop=keyMovement(i,t)
+      const gone=opt.flags?.[i?'newKey00':'saltKey00']?smooth(0,.395,opt.takeKey00??1):0
+      if(drop&&gone<1)obj(mesh,offset(m,[0,drop.y+.114*gone,tray+drop.z+.385*gone],drop.yaw,-.163*gone,drop.roll+.351*gone))
+    }
+    continue
+  }
   if(mesh==='drum40'){
     const t=opt.tally40??(opt.flags?.yardLand40?4:-1)
     obj(mesh,offset(m,[0,0,0],0,drumTurn(t)))

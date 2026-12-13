@@ -1,3 +1,4 @@
+import { coveDistance } from './cove.ts'
 import { cutwater, quayDistance, quayUniforms } from './quay.ts'
 import { escarpment, gridFrame } from './reef.ts'
 import { windPosts, fairway, surgeAmplitude } from './squall.ts'
@@ -101,7 +102,7 @@ export const oceanFS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform int fine;
-uniform bool nightQuay;
+uniform bool nightQuay,floodedStreet;
 uniform float t,dt;
 uniform sampler2D history;
 in vec2 uv;
@@ -115,6 +116,7 @@ vec3 boxWake(vec2 q,vec2 size){
  float d=length(r);
  return vec3(d,r/max(.001,d));
 }
+${coveDistance}
 vec3 lanternShore(vec2 p){
  vec2 q=vec2(abs(p.x),p.y);
  vec3 m=boxWake(q-vec2(.0,6.0),vec2(6.11,6.023));
@@ -181,7 +183,13 @@ void main(){
  vec2 q=(uv-.5)*width+(reef?oceanFrame.xy:vec2(.0,27.));
  Swell s=surface(q,t);
  vec3 coast;
- if(nightQuay){
+ if(floodedStreet){
+   const float shelter=.248;
+   s.move*=shelter;s.velocity*=shelter;
+   s.dx=mix(vec3(1,0,0),s.dx,shelter);s.dz=mix(vec3(0,0,1),s.dz,shelter);
+   coast=streetEdge(q+s.move.xz);
+   if(fine==1)streetRipples(s,q,t);
+ }else if(nightQuay){
   s.move*=.739;s.velocity*=.739;
   s.dx=mix(vec3(1,0,0),s.dx,.739);
   s.dz=mix(vec3(0,0,1),s.dz,.739);
@@ -206,6 +214,7 @@ void main(){
  float bounce=exp(-1.966*nearWall);
  float inward=max(0.,dot(-coast.yz,s.velocity.xz));
  float surge=clamp(.44+s.move.y*1.8+.32*s.velocity.y+.51*inward,.0,1.49);
+ if(floodedStreet)surge*=.191;
  float curl=nearWall*19.47-t*6.+s.move.y*3.56;
  float ring=bounce*surge*(.107+.027*sin(curl));
  s.move.y+=ring;
@@ -351,6 +360,8 @@ export class Breakwater {
   private nightQuay = false
   private reef = false
   private waiting = false
+  private floodedStreet = false
+  private raised: readonly number[] = []
   private level: number = cutwater.water
   private gale = false
   private readonly gl: GL
@@ -377,19 +388,24 @@ export class Breakwater {
     gale = false,
     reef = false,
     waiting = false,
-    surge: number[] = [cutwater.water, 0, 0, 0]
+    surge: number[] = [cutwater.water, 0, 0, 0],
+    floodedStreet = false,
+    eaves: readonly [number, number, number, number] = [-2, -2, 1, -2]
   ): Field {
     const same =
       nightQuay === this.nightQuay &&
       gale === this.gale &&
       reef === this.reef &&
       waiting === this.waiting &&
+      floodedStreet === this.floodedStreet &&
       this.level === surge[0]
-    if (this.clock === t && same) return this.front
+    if (this.clock === t && same && (!floodedStreet || eaves.every((v, i) => v === this.raised[i]))) return this.front
     const gl = this.gl,
       { prog, u } = this.program
     const dt = same ? t - this.clock : -1
     this.waiting = waiting
+    this.floodedStreet = floodedStreet
+    this.raised = eaves
     this.level = surge[0]
     this.gale = gale
     this.reef = reef
@@ -402,6 +418,8 @@ export class Breakwater {
     gl.activeTexture(gl.TEXTURE8)
     gl.bindTexture(gl.TEXTURE_2D, this.front.move)
     gl.uniform1i(u.history, 8)
+    gl.uniform4f(u.raised, ...eaves)
+    gl.uniform1i(u.floodedStreet, floodedStreet ? 1 : 0)
     gl.uniform1i(u.nightQuay, nightQuay ? 1 : 0)
     gl.uniform1i(u.gale, gale ? 1 : 0)
     gl.uniform1i(u.reef, reef ? 1 : 0)

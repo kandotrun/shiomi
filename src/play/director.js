@@ -249,6 +249,8 @@ export function pump(s,events=()=>{}){
     if(e.id==='sail')s.ambient.boat=0
     if(e.id==='pageDesks')s.ambient.paging=0
     if(e.id==='bellOpen40')s.ambient.bellOpen40=s.time
+    if(e.id==='openPost00'||e.id==='takeKey00'||e.id==='wash00'||e.id==='stitch00'||e.id==='loose00'||e.id==='sliding00'||e.id==='steamHands00')s.ambient[e.id]=s.time
+    if(e.id==='missing00')s.ambient.stitch00=null
     if(e.id==='third40')s.ambient.third40=s.time
     if(e.id==='tally40')s.ambient.tally40=s.time
     if(e.id==='service40')s.ambient.service40=s.time

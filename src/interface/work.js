@@ -37,6 +37,11 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'latch':{
+   const current=v[0]?0:v[1]?2:1
+   return [0,2].map(i=>ctl('key',i,'<small>'+d.keys[i]+'</small>'+d.options[i],'matchFish',0,'aria-pressed="'+(current===i)+'"')).join('')+
+   '<output class="handAt">'+(v[2]?'向こうの手　　左':v[3]?'向こうの手　　右':'')+'</output>'
+  }
   case 'fare':{
    const pay=v.reduce((a,b)=>a+b,0)
    return coins.map(i=>{
@@ -189,9 +194,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['latch','fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='latch')return ctl('undo',0,'ひとつ戻す','stencil')+ctl('key',1,'Ｓ　手を離す','stencil')
  if(d.type==='fare')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>１〜７　十円玉を移す</span>'
  if(d.type==='nulling')return ctl('key',3,'Ａ　−','stencil')+'<span>右の音量　'+u.values[1]+' ／ 10</span>'+ctl('key',4,'＋　Ｄ','stencil')
  if(d.type==='children')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>つないだ線　'+u.values.slice(0,3).filter(a=>a>=0).length+' ／ 3</span>'

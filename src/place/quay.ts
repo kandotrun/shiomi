@@ -278,6 +278,7 @@ function shelter(g: Stage) {
   signed(g, 0, 2.822, 0.161, 2.516, 0.46, P.cycle40)
   signed(g, -2.941, 1.583, 3.421, 0.275, 0.641, P.step40, PI, railsBlue)
   toll(g, -2.431, 0, 0.697, 0.163, P.whiteWest, 'start40')
+  g.pin('door00',0,1.405,0.027)
   g.pin('building40', centre, 1.543, port - 2.625)
   g.pin('point40', -1.768, 5.713, 29.972)
   g.pin('walk40', 0, 0.586, 10.313)

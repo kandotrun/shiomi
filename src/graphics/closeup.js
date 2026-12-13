@@ -1,12 +1,13 @@
 // Close examination. The film plane for a dial number and the matching mouse
 // hotspot both use a square measuring min(100vh, 60vw), centred at (31%,49%).
+import {latchEye,latchZ,latchField} from '../place/lock.ts'
 import {fareField,purseY,fareHeight} from '../play/fare.ts'
 import {spyRay,northEye,holdBulb,firstStep} from '../play/spyglass.ts'
 import {gradient} from '../play/exposure.ts'
 import {PI,TAU,mat,mat4,clamp,sin,cos,min,max,mix,smooth,abs} from '../core/math.ts'
 import {camera} from './render.js'
 export const macroType=u=>u?.numbers!=null?'dial':u?.def?.type
-export const propStage=u=>u?.id==='tape1'?'casclose':({fare:'fare40',nulling:'listen03',children:'trunk',spy:'tower',carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
+export const propStage=u=>u?.id==='tape1'?'casclose':({latch:'catch00',fare:'fare40',nulling:'listen03',children:'trunk',spy:'tower',carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
 export const travel=(digit)=>.859+((Number(digit)||10)-1)*TAU/13.2
 export function turnKnob(u,digit,t,reduced=false){
  let n=travel(digit)
@@ -103,6 +104,9 @@ export function inspect(lens,dt){
   cam=camera([0,.947,1],0,-PI*.5+.000001,2*Math.atan(sizeFor(asp,.821)*.5/.902),asp)
   m.values=v;m.real=V
   m.busy=V.slice(0,2).some((x,j)=>v[j]!==x)
+ }else if(w==='latch'){
+  cam=camera([0,latchEye,latchZ],0,0,2*Math.atan(sizeFor(asp,latchField)*.5/(latchZ-1.117)),asp)
+  m.values=v;m.oldKey=!!g.s.flags.saltKey00
  }else if(w==='fare'){
   cam=camera([0,purseY,1],0,-PI*.5+.000001,2*Math.atan(sizeFor(asp,fareField)*.5/(purseY-fareHeight)),asp)
   m.values=v

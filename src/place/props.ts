@@ -95,5 +95,8 @@ export const moving: number[] = [
   P.ring40,
   P.passenger400,
   P.passenger401,
-  P.passenger402
+  P.passenger402,
+  P.post00,
+  P.myKey00,
+  P.pane00
 ]

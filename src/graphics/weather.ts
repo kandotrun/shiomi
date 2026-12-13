@@ -66,6 +66,27 @@ vec3 dusk(vec3 v){
   color=mix(color*vec3(.832,.752,.681),blue,.213+.581*shelf);
   color+=fuel+vec3(.029,.055,.062)*band*(.478+.613*vapor);
  }
+ if(dome.w>1.5){
+  // The last cold light of night over Chidori. A break in the clouds
+  // warms the eastern bank; above it the cirrus is still in shadow.
+  float skyY=max(y,.0);
+  float glow=pow(max(dot(normalize(vec3(sin(dome.x),.057,cos(dome.x))),v),0.),8.);
+  float haze=exp(-skyY*2.821);
+  vec2 st=v.xz/(.228+abs(v.y));
+  vec2 drift=vec2(tick*.0013,-tick*.0007);
+  float wisps=noise(st*vec2(1.77,3.419)-drift)*.57;
+  wisps+=noise(st*vec2(4.67,9.96)-drift*2.+5.)*.28;
+  wisps+=noise(st*vec2(16.014,38.711)-drift*3.12)*.15;
+  vec3 elevation=mix(vec3(.003,.007,.019),vec3(.043,.105,.195),haze);
+  float band=exp(-abs(y-.074)*8.46);
+  vec3 pearl=vec3(.045,.067,.089)*haze+glow*band*vec3(.391,.194,.157);
+  float bank=smoothstep(.316,.854,.332*cloud+wisps*.863+sin(5.*y)*.043);
+  vec3 slate=elevation*vec3(.54,.47,.53)+vec3(.041,.06,.085)*pow(bank,6.);
+  color=mix(elevation+pearl,slate,.938*bank)+.022*pow(cloud,3.)*glow;
+  float stars=hash(floor(v.xz*427.));
+  float spot=length(fract(v.xz*427.)-.5);
+  color+=vec3(.442,.615,.688)*smoothstep(.9984,1.,stars)*(1.-smoothstep(.011,.31,spot))*smoothstep(.173,.615,y)*(1.-bank);
+ }
  color+=flash*vec3(.89,.94,1.265)*(.17+.865*cloud*cloud);
  return color;
 }

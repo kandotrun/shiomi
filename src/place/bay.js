@@ -37,7 +37,7 @@ export function point(g,x,y,z,H=8.41,angle=0,colour=0xfe5b32){
  g.glow(0,9.848,.08,colour,1.27,1.971)
  g.pop()
 }
-function hill(g,x,z,r,h,a,m){
+export function hill(g,x,z,r,h,a,m){
  g.push(x,-1.847,z,a).detail(2)
  let phases=[g.rng(0,PI),g.rng(0,PI),g.rng(0,PI)]
  function shape(u,v){

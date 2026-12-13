@@ -346,3 +346,14 @@
 .blind .work-fare .tenYen i{visibility:visible;font:400 .76em/1 var(--goth)}
 .work-fare .cashRead{position:absolute;top:82.9%;left:50%;translate:-50% 0;white-space:nowrap;font:500 .97em/1.54 var(--goth);color:#fff6e7;text-shadow:0 1px 2px #070500,0 0 .4em #26150b}
 .work-fare .holdMenu{bottom:5.3%;gap:3.1em}
+
+/* The two pulls are on the moving leaves. Keep captions below the lock
+   and leave the print of the child's hand clear even on a 4:3 screen. */
+.work-latch .matchFish{position:absolute;top:26%;width:31%;height:44%;display:flex;align-items:end;justify-content:center;padding:0 0 .96em;font:500 .852em/1.6 var(--goth);border:0;color:#ffe9c9;background:transparent;text-shadow:0 2px 3px #160b04,0 0 8px #0a0706,0 0 13px #190c04}
+.work-latch .matchFish:first-child{left:13%}
+.work-latch .matchFish:nth-child(2){right:13%}
+.work-latch .matchFish small{font:inherit;margin-right:.83em}
+.work-latch .matchFish:is(:hover,:focus-visible,[aria-pressed="true"]){color:white;text-decoration:underline;text-underline-offset:.45em;background:linear-gradient(0deg,#17060170,transparent 28%)}
+.work-latch .handAt{position:absolute;bottom:19%;left:50%;translate:-50% 0;color:#ffecd6;text-shadow:0 2px 4px #150902,0 0 8px black;white-space:nowrap;font:400 .836em/1.7 var(--goth)}
+.work-latch .holdMenu{bottom:6%}
+.work-latch .matchFish{cursor:pointer}

@@ -402,7 +402,7 @@ function pendant(g: Stage, x: number, z: number, on = true) {
   }
   g.pop()
 }
-function geta(g: Mesh, m: Material = red, deck = trim) {
+export function geta(g: Mesh, m: Material = red, deck = trim) {
   g.push().detail(62)
   for (const y of [0.018, 0.035])
     g.lathe(

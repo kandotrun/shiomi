@@ -23,15 +23,15 @@ const r = 0.156,
   bed = 0.271
 const back: V3 = [0, 0, -1]
 
-export function clothesPin(g: Mesh, x: number, y: number, z: number, yaw = 0, k = 0.98) {
+export function clothesPin(g: Mesh, x: number, y: number, z: number, yaw = 0, k = 0.98, colour = cherry) {
   g.push(x, y + 0.013 * k, z, yaw, 0, 0, k).detail(57)
   for (let d of [-1, 1]) {
     g.push(0, 0, 0, 0, 0, d * 0.131)
-    g.box(0, d * 0.006, 0, 0.087, 0.0064, 0.014, cherry, 0.0019)
-    g.box(-0.031, d * 0.004, 0, 0.019, 0.0041, 0.015, cherry, 0.001)
-    g.box(0.033, d * 0.009, 0, 0.021, 0.0051, 0.016, cherry, 0.0014)
-    for (let i = -3; i <= 3; i++) g.box(0.033 + i * 0.0023, d * 0.0114, 0, 0.0013, 0.0017, 0.013, cherry, 0.00038)
-    for (let i = 0; i < 3; i++) g.box(-0.04 + i * 0.004, d * 0.0016, 0, 0.0011, 0.0015, 0.013, cherry, 0.00031)
+    g.box(0, d * 0.006, 0, 0.087, 0.0064, 0.014, colour, 0.0019)
+    g.box(-0.031, d * 0.004, 0, 0.019, 0.0041, 0.015, colour, 0.001)
+    g.box(0.033, d * 0.009, 0, 0.021, 0.0051, 0.016, colour, 0.0014)
+    for (let i = -3; i <= 3; i++) g.box(0.033 + i * 0.0023, d * 0.0114, 0, 0.0013, 0.0017, 0.013, colour, 0.00038)
+    for (let i = 0; i < 3; i++) g.box(-0.04 + i * 0.004, d * 0.0016, 0, 0.0011, 0.0015, 0.013, colour, 0.00031)
     g.pop()
   }
   g.push(0.0, 0, 0, 0, half)

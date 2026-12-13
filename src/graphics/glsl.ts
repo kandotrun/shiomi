@@ -93,6 +93,20 @@ void main(){
   s.z+=delay*.079*cos(phase*.92+y*3.112);
   p=model*vec4(s,1.);
  }
+ if(params.w>51.97&&params.w<52.03){
+  // Drying cotton. The top edge is clamped to the rail. Delay the
+  // response along each panel and shorten the vertical drop on a gust.
+  bool sock=p.z<19.47;
+  float y0=sock?2.13-.041*sin((19.353-p.z)*3.446):2.458;
+  float drop=max(.0,y0-p.y), len=drop*(sock?3.414:1.061);
+  float a=fxTime.x*2.17+p.z*2.139;
+  float gust=.25+.75*pow(.5+.5*cos(.631*a),2.);
+  float k=a-3.31*len;
+  float swing=(.169+.261*sin(k)+.096*sin(k*1.617))*gust;
+  float tilt=drop*swing;
+  p.xyz+=vec3(tilt,.5*swing*tilt,.076*tilt);
+  normal=normalize(normal+vec3(0.,swing-.428*len*gust*cos(k),-.186*drop*gust*cos(k))*normal.x);
+ }
  if(params.w>35.97&&params.w<36.03){
   // Forty-two blankets share a breath. A shallow lifting front moves
   // under each hem. The child's place never moves.
@@ -987,6 +1001,18 @@ void main(){
   float cutout=mode==4?.623:.508;
   // Minified needles have sparse coverage. Keep the larger branch masses
   // in the fog while filtering away isolated subpixel twigs.
+  if(mode==53){
+   // Backscatter through wet patterned glass. The contact print has a
+   // much softer penumbra than the wooden muntins in front of it.
+   vec2 ripple=vec2(noise(st*34.7),noise(st.yx*47.6))-.5;
+   vec3 spot=vec3(st.x,1.-st.y,float(layer-32));
+   spot.xy+=ripple*.012;
+   float fingers=textureLod(prints,spot,2.42).a;
+   float halation=textureLod(prints,spot,3.83).a;
+   transparency=sat(.756*fingers+.489*halation);
+   cutout=.002;
+   texel=vec4(vec3(.357,.334,.328)-.152*fingers+.116*ripple.x,transparency);
+  }
   if(mode==35){
    cutout=mix(.479,.277,smoothstep(.003,.043,pixelUV));
    n=normalize(mix(n,vec3(.034,.96,.162),.46));
@@ -1546,6 +1572,7 @@ void main(){
  // Centimetres deep at the change counter. Keep the coin edges, ink and
  // telephone visible under a thin film, even when planar reflection is off.
  float opacity=counter?.235+.513*pow(1.-nv,2.)+.184*smoothstep(.04,.127,tideY):1.;
+ if(mode==53)opacity=transparency;
  outColor=vec4(min(vec3(29.),max(light,vec3(.0))),opacity);
 }`
 export const fullVS = `#version 300 es

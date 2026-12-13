@@ -432,8 +432,8 @@ function passageDoor(g: Stage, x: number, z: number, a: number, width: number, h
   g.box(0, H, 0, width + 0.12, 0.164, 0.243, walnut, 0.017)
   for (let k of [-1, 1]) {
     const X = k * (W - 0.151)
-    g.box(k * W, H*.5, 0, 0.157, H, 0.23, pine, 0.014)
-    g.box(X, H*.5, 0, 0.168, H, 0.155, moss, 0.011)
+    g.box(k * W, H * 0.5, 0, 0.157, H, 0.23, pine, 0.014)
+    g.box(X, H * 0.5, 0, 0.168, H, 0.155, moss, 0.011)
     for (let f of [-1, 1]) {
       g.box(X, 0.246, f * 0.091, 0.174, 0.438, 0.039, nickel, 0.004)
       g.box(X, 1.136, f * 0.102, 0.092, 0.342, 0.061, brass, 0.009)
@@ -442,7 +442,7 @@ function passageDoor(g: Stage, x: number, z: number, a: number, width: number, h
     }
     g.block(X, 0, 0.18, 0.22, H)
   }
-  signed(g, 0, H+.352, 0.132, 1.979, 0.592, id, 0, walnut)
+  signed(g, 0, H + 0.352, 0.132, 1.979, 0.592, id, 0, walnut)
   g.pop()
 }
 function floorTiles(g: Stage, x: number, z: number, w: number, d: number) {
@@ -461,7 +461,7 @@ function floorTiles(g: Stage, x: number, z: number, w: number, d: number) {
 
 // Her old step-through bicycle. A bent spoke, a rear rack, dents in the
 // cane basket, an almost unwound elastic strap and one pale child's shoe.
-function bicycle(g: Stage, x: number, z: number, angle: number) {
+export function bicycle(g: Stage, x: number, z: number, angle: number, waiting = true) {
   g.push(x, 0, z, angle)
   g.block(0, 0, 1.949, 0.535, 1.293)
   const spoke = M(1, 0x9c9b91, 0.242, 0.159, 0.641)
@@ -638,8 +638,8 @@ function bicycle(g: Stage, x: number, z: number, angle: number) {
   g.pop()
   g.pop()
   g.pop()
-  g.item('ringBike', 0.343, 1.116, 0.147, 0.133, 2.113)
-  g.item('basketCloth', 0.693, 0.908, -0.127, 0.207, 2.152)
+  if (waiting) g.item('ringBike', 0.343, 1.116, 0.147, 0.133, 2.113)
+  if (waiting) g.item('basketCloth', 0.693, 0.908, -0.127, 0.207, 2.152)
   g.pop()
 }
 const pearlFender = M(1, 0xc5bda1, 0.381, 0.145, 0.438)

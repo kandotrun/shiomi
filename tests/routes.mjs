@@ -181,6 +181,15 @@ walk('waiting',`
 a7.818,0 z-32.164 j z-27.906 c dz-26.161 z-24.757 j z-15.867 w
 :yardLand40 :recount40 # a4.771,16.488 x-5.671 w.31 a5.211,0 z-15.537 j z-9.918 j z-5.343 w
 `,9,6)
+walk('shore',`
+:wash00 #night a0,18 z+5.693 j z+10.351 j z+15.644 j z+19.042 w
+`,2)
+walk('shore',`
+:wash00 :peg00 a1.439,26.703 z+21.579 j z+26.148 j z+30.877 w
+`,3,2)
+walk('shore',`
+:openHouse00 :peg00 a0.43,32.741 z+33.751 w.351 a0.42,36.913 z+36.081 w
+`,4,3)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){
