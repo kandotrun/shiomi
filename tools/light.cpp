@@ -26,7 +26,7 @@ V norm(V a){return a*(1/max(.0000001f,length(a)));}
 V cross(V a,V b){return{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-b.x*a.y};}
 V sat(V v,float s){return{min(s,v.x),min(s,v.y),min(s,v.z)};}
 struct Vertex{V p,n;float u,v,x,y;V color;float id,r,m,e,fx;};
-struct Chart{int base,nx,ny,x,y,w,h;};
+struct Chart{int base,nx,ny,x,y,w,h,rim;};
 struct Light{V p,color,r;float sun;};
 struct Sample{V p,n;};
 struct Hit{u32 a,b,c;};
@@ -50,9 +50,13 @@ void load(auto &dest,size_t n=1){
 void io(auto& v){
  int n;load(n);v.resize(n);if(n)load(v[0],n);
 }
+float chartFraction(float u,int n,int r,int count){
+ float a=min(.279f,1.182f/max(1,count-1));
+ return u<a?u*r/a:u>1-a?n-(1-u)*r/a:r+(u-a)/(1-2*a);
+}
 Sample eval(Chart c,float u,float v){
  int l=c.nx+1;
- float fu=min(float(c.nx)-1.e-5f,u*c.nx),fv=min(float(c.ny)-1.e-5f,v*c.ny);
+ float fu=min(float(c.nx)-1.e-5f,c.rim?chartFraction(u,c.nx,c.rim,c.w):u*c.nx),fv=min(float(c.ny)-1.e-5f,c.rim?chartFraction(v,c.ny,c.rim,c.h):v*c.ny);
  int i=fu,j=fv;
  auto a=&vx[c.base+i+l*j],b=a+l+1,d=a+((fu-i)>(fv-j)?1:l);
  float wb=min(fu-i,fv-j),wd=fabsf(fu-i-fv+j),wa=max(0.f,1-wb-wd);
@@ -63,6 +67,8 @@ Sample eval(Chart c,float u,float v){
 inline RTCRay ray(V p,V d,float end){
  return {p.x,p.y,p.z,.0002f,d.x,d.y,d.z,0.f,end,0xffffffff,0,0};
 }
+// Stratified solid angles for luminous apertures. The converged result must not depend on the size of a light chart.
+float radical(u32);
 vector<V> direction;
 vector<float> openness;
 V shade(Sample s,Rng &rng,V *D=nullptr){
@@ -74,9 +80,20 @@ V shade(Sample s,Rng &rng,V *D=nullptr){
   if(dot(delta,s.n)<-r||(!sun && vmax(l.color)<.001f*d))continue;
   int count= r<.0001f?1:ss;
   if(!sun&&vmax(l.color)<.012*d)count=max(1,count/3);
+  bool port=!sun&&vmax(l.color)>.36f&&vmax(l.r)>.181f&&min(l.r.x,min(l.r.y,l.r.z))<.084f;
+  if(port&&d<7.f)count=max(count,ss<8?24:ss<17?64:144);
+  if(port&&d<1.28f&&ss>4)count=ss>16?224:144;
   float total=0;
+  float phase=rng.next(),jitter=rng.next(),dz=rng.next();
   for(int i=0;i<count;i++){
-   V a=delta+l.r*V{rng.signedf(),rng.signedf(),rng.signedf()};
+   float x=(i+phase)/count,y=radical(i)+jitter,z=(i*.7548776662f+dz);
+   V offset{x*2.f-1.f,2.f*(y-floorf(y))-1.f,2.f*(z-floorf(z))-1.f};
+   if(port){
+    float radius=sqrtf(x),a=6.28318531f*y;
+    if(l.r.x<l.r.z)offset={offset.z,radius*cosf(a),radius*sinf(a)};
+    else offset={radius*cosf(a),radius*sinf(a),offset.z};
+   }
+   V a=delta+l.r*offset;
    float D=length(a),c=dot(a,s.n);
    if(c<=0.f||D<.0001f)continue;
    RTCRay R=ray(s.p,a*(1/D),sun?80:D-.005f);
@@ -123,10 +140,11 @@ V indirect(Sample s,Rng &rng,int pass,int k){
  return L*(.91f/count)+ambient*(.08f+.82f*ao+.1f*ao*ao);
 }
 void filter(vector<V>& L,bool indirect){
- int radius=indirect?2:1;
  #pragma omp parallel for schedule(dynamic,8)
  for(int i=0;i<(int)charts.size();i++){
   auto c=charts[i];
+  bool flat=!indirect&&c.w>33&&c.h>31&&c.nx<=3&&c.ny<=3;
+  int radius=flat?3:(indirect?2:1);
   for(int y=c.y;y<c.y+c.h;y++)for(int x=c.x;x<c.x+c.w;x++){
    int k=y*W+x;Sample p=pts[k];V sum{};float wt=0;
    for(int j=max(c.y,y-radius);j<=min(c.y+c.h-1,y+radius);j++){
@@ -135,7 +153,11 @@ void filter(vector<V>& L,bool indirect){
      float dist2=(u-x)*(u-x)+(j-y)*(j-y);
      float q=max(0.f,dot(p.n,pts[l].n));
      float w=q*q*q/(1+dist2*(indirect?.37f:2.25f));
-     if(!indirect)w/=1+9.f*length(L[l]-L[k])/(.1f+length(L[k]));
+     if(flat){
+      // Filter large coplanar receivers in linear light; stop at the rim or a major shadow discontinuity.
+      float f=length(L[l]-L[k])/(.094f+length(L[k])+length(L[l]));
+      w=q*q*q*q*expf(-.248f*dist2-3.67f*f*f);
+     }else if(!indirect)w/=1+9.f*length(L[l]-L[k])/(.1f+length(L[k]));
      sum+=L[l]*w;wt+=w;
     }
    }

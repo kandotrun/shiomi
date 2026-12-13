@@ -16,7 +16,7 @@ export class Mesh {
  constructor(density=32){
   this.buf=new Float32Array(stride*8192);this.indices=new Uint32Array(24576)
   this.charts=[];this.count=0;this.n=0;this.matrix=mat();this.density=density
-  this.stack=[];this.seed=5;this.shadow=true
+  this.stack=[];this.seed=5;this.shadow=true;this.physicalUV=false
  }
  push(x=0,y=0,z=0,ry=0,rx=0,rz=0,s=1){
   this.stack.push([this.matrix,this.density,this.shadow])
@@ -35,10 +35,15 @@ export class Mesh {
   }
  }
  // callback returns [x,y,z,nx,ny,nz,u,v] in local space. The last two values are optional.
- grid(nx,ny,w,h,m,fn,res=1){
+ grid(nx,ny,w,h,m,fn,res=1,rim=0){
   let M=this.matrix,b=this.count,C=m.c,D=this.density*res,dt=m.tile
-  let sx=min(patchMax,max(1,round(abs(w)*D+1e-6)+1)),sy=min(patchMax,max(1,round(abs(h)*D+1e-6)+1))
-  if(D>0)this.charts.push({b,nx,ny,sx,sy,shadow:this.shadow&&m.fx!==2&&m.fx!==3&&m.emit<=0,first:this.n})
+  const limit=this.physicalUV&&D>48?2048:patchMax
+  let sx=min(limit,max(1,round(abs(w)*D+1e-6)+1)),sy=min(limit,max(1,round(abs(h)*D+1e-6)+1))
+  if(!this.physicalUV)rim=0
+  // A millimetre bevel shouldn't use as many light texels as the rest of a wall.
+  // Each side keeps space for at least one filtered sample where the footprint allows.
+  let aL=rim&&min(.279,1.182/max(sx-1,1)),aH=rim&&min(.279,1.182/max(sy-1,1))
+  if(D>0)this.charts.push({b,nx,ny,sx,sy,rim,shadow:this.shadow&&m.fx!==2&&m.fx!==3&&m.emit<=0,first:this.n})
   this.reserve((nx+1)*(ny+1),nx*ny*6)
   let buf=this.buf,I=this.indices,off=this.n
   let l0=1/(M[0]*M[0]+M[1]*M[1]+M[2]*M[2]),l1=1/(M[4]*M[4]+M[5]*M[5]+M[6]*M[6]),l2=1/(M[8]*M[8]+M[9]*M[9]+M[10]*M[10])
@@ -49,7 +54,8 @@ export class Mesh {
    buf[o]=M[0]*p+M[4]*q+M[8]*r+M[12];buf[o+1]=M[1]*p+M[5]*q+M[9]*r+M[13];buf[o+2]=M[2]*p+M[6]*q+M[10]*r+M[14]
    buf[o+3]=x*k;buf[o+4]=y*k;buf[o+5]=z*k
    buf[o+6]=(P[6]??u*w)/dt;buf[o+7]=(P[7]??v*h)/dt
-   buf[o+8]=u;buf[o+9]=v
+   buf[o+8]=!rim?u:i<=rim?aL*i/rim:1.-aL*(nx-i)/rim
+   buf[o+9]=!rim?v:j<=rim?aH*j/rim:1.-aH*(ny-j)/rim
    buf[o+10]=C[0];buf[o+11]=C[1];buf[o+12]=C[2];buf[o+13]=m.id
    buf[o+14]=m.r;buf[o+15]=m.m;buf[o+16]=m.emit;buf[o+17]=m.fx
    if(i&&j){let c=a-nx-2
@@ -94,7 +100,7 @@ export class Mesh {
       n=norm(sub(b,o));b=mad(o,n,r)
      }else n[f]=s
      return [b[0]+x,b[1]+y,b[2]+z,...n,b[i]*s+a[i]+p[i]*s,b[j]+a[j]+p[j]]
-    })
+    },1,c)
    }
   }
   return this

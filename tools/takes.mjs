@@ -49,3 +49,10 @@ export const thread={job:'photograph',check:0,cap:65,seq:[
  ['aim',.883,2.629,1.316,12.825],['wait',.518],['use','palm'],['wait',4.23],['press','[data-do="forward"]'],['stand',.17],
  ['aim',.864,2.109,.701,12.82],['wait',.331],['use','lowCup'],['wait',30.167]
 ]}
+export const hide={job:'photograph',check:0,cap:75,seq:[
+ ['aim',.87,-1.389,1.14,3.711],['step',.247],['wait',.52],['aim',1.143,.0,1.479,9.633],['step',1.931],['step',1.804,null,-3.122,-.047],
+ ['go','z',13.923,1,{slow:true}],['wait',.291],
+ ['aim',1.131,2.623,1.534,14.13],['go','x',2.114,1,{slow:true}],['wait',.253],
+ ['aim',.883,2.629,1.316,12.825],['wait',.518],['use','palm'],['wait',4.23],['press','[data-do="forward"]'],['stand',.17],
+ ['aim',.864,2.109,.701,12.82],['wait',.331],['use','lowCup'],['wait',24.836],['q'],['stand',.29],['check','hidCup'],['wait',.337],['q'],['stand',.21],['aim',.824,.294,1.306,14.029],['go','x',.429,-1,{slow:true}],['aim',.621,1.093,1.36,18.376],['step',1.521],['aim',.629,1.141,1.548,21.134],['step',1.094],['aim',1.11,-1.341,1.292,22.367],['wait',.718]
+]}

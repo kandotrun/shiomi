@@ -21,7 +21,7 @@ import {gallery} from './duct.js'
 import {bunks,icebox} from './bunks.js'
 export const sets={
  frostTin:{build:icebox,density:1391,width:1536,macro:true,reflections:false,amb:[.11,.132,.169],fog:[.087,.132,.131,.012]},
- bunks:{build:bunks,density:21,width:2048,water:-100,route:{kill:-1.891},headroom:3.37,amb:[.014,.021,.024],fog:[.021,.034,.039,.022]},
+ bunks:{build:bunks,precise:true,density:27,width:2560,water:-100,route:{kill:-1.891},headroom:3.37,amb:[.014,.021,.024],fog:[.021,.034,.039,.022]},
  
  duct:{build:gallery,sea:true,drift:true,density:14,width:2048,water:-1.733,route:{kill:-1.84},headroom:4.259,amb:[.028,.043,.051],fog:[.013,.034,.049,.054]},
  ...relaySets,...gaugeSets,

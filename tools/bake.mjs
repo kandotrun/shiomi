@@ -16,10 +16,10 @@ for(let id of arg.length?arg:Object.keys(sets)){
  console.log(id,W,H,buf.length/18,'vertices',indices.length/3,'triangles',(buf.byteLength/1048576).toFixed(1)+'MB')
  if(H>4096||!H||!g.charts.length)throw Error('check atlas size for '+id)
  let lights=g.lights.flatMap(l=>[...l.p,...l.c,...l.r,l.sun])
- let groups=new Int32Array(g.charts.length*7),idx=new Uint32Array(g.n),off=0
+ let groups=new Int32Array(g.charts.length*8),idx=new Uint32Array(g.n),off=0
  for(let i=0;i<g.charts.length;i++){
-  let {b,nx,ny,x,y,sx,sy,shadow,first}=g.charts[i]
-  groups.set([b,nx,ny,x,y,sx,sy],7*i)
+  let {b,nx,ny,x,y,sx,sy,shadow,first,rim}=g.charts[i]
+  groups.set([b,nx,ny,x,y,sx,sy,rim],8*i)
   if(shadow){idx.set(indices.subarray(first,first+6*nx*ny),off);off+=6*nx*ny}
  }
  let probes=volumes(g)
@@ -28,7 +28,7 @@ for(let id of arg.length?arg:Object.keys(sets)){
  let target=dir+id+'.webp',key='.work/light-'+id+'.key'
  const data=Buffer.concat([ints(W,H,...(draft?[3,8,1]:fine?[24,80,2]:[12,36,2])),floats(...g.ambient),
   ints(tex.length/3),floats(...tex),ints(lights.length/10),floats(...lights),ints(buf.length/18),Buffer.from(buf.buffer,0,buf.byteLength),
-  ints(off/3),Buffer.from(idx.buffer,0,off*4),ints(groups.length/7),Buffer.from(groups.buffer),ints(probes.length),floats(...probes.flat()),ints(probeSide,lobes)])
+  ints(off/3),Buffer.from(idx.buffer,0,off*4),ints(groups.length/8),Buffer.from(groups.buffer),ints(probes.length),floats(...probes.flat()),ints(probeSide,lobes)])
  const hash=createHash('sha256').update(data).update(fs.readFileSync('tools/light.cpp')).update(fs.readFileSync('tools/glossy.hpp')).digest('hex')
  if(!force&&fs.existsSync(key)&&fs.readFileSync(key,'utf8')===hash&&fs.existsSync(target)&&(!probes.length||fs.existsSync(dirPic)&&fs.existsSync(envPic)))continue
  let {stdout,status,error}=spawnSync('.work/light',[],{input:data,stdio:['pipe','pipe','inherit'],maxBuffer:W*H*9+probeSide**2*lobes*probes.length*3+8192})

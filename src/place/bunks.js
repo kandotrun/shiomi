@@ -94,6 +94,100 @@ function blanket(g,id,y,heat=1){
  }
  g.pop()
 }
+export function privacy(g,x,y,z,w,h,m,seed,cinch=false,reverse=1){
+ // Closed over a night shift or tied once with a cotton belt. The hem hangs under gravity.
+ let k=seed*2.731
+ const points=7
+ let phase=k*.1
+ let belt=cinch?.42+.077*sin(k):.58
+ const at=(u,v)=>{
+  let down=1-v,r=down*down
+  let t=2*PI*(points*u+.01*sin(17*u+k)+.014*sin(v*12.31-3.577*u+seed)+.084*down*sin(k+6.6*u))
+  let near=Math.exp(-16.7*(v-belt)**2)
+  let grip=cinch?.79*near+.106*down:.073*near
+  const pinch=cinch?Math.exp(-91*(v-belt)**2):0
+  let ph=.118*cos(k+4*u)*sin(PI*v)
+  let flutter=.5+.421*sin(k-1.844+14.14*u)
+  let shape=.74+.12*flutter+.17*down+ph-.467*pinch
+  let f=sin(t)+.21*sin(2*t-1.79)+.146*cos(2.7*t+v*7.9)
+  let offset=(.036+.009*flutter)*shape*f+ph*.216-.008*pinch
+  let hem=.029*sin(24*u+k)+.011*f+.064*sin(6*u+seed)*down
+  let tuck=cinch?.036*(.6+u)*near*cos(28*(v-belt)+u*4):0.
+  let X=x+w*(u*(1-grip)-.5)+.053*grip+.046*r*sin(k+u)
+  let Y=y+h*(v-.5)+hem*r-.01*(.7+cos(t))*v*v+.0009*cos(36*u+v)
+  let Z=z+reverse*(offset+tuck)
+  return [X,Y,Z]
+ }
+ g.push().detail(43)
+ let count=points*13
+ g.grid(count,36,w*1.71,h,m,(u,v)=>{
+  const pt=at(u,v),s=.0003
+  let n=norm(cross(sub(at(u+s,v),pt),sub(at(u,v+s),pt)))
+  return [...pt,...n]
+ })
+ for(let u of [0,1])g.tube(Array.from({length:34},(_,i)=>at(u,i/33)),.004,m,5)
+ for(let v of [.0,.021,.986])g.tube(Array.from({length:count+1},(_,i)=>at(i/count,v)),v===0?.004:.0017,m,4)
+ for(let i=0;i<=points;i++){
+  let [a,b,d]=at(i/points,1)
+  g.push(a,2.467,z*.989,0,0,half)
+  g.ring(0,0,0,.034,.0033,brass,13,4);g.pop()
+  g.box(a,b+.011,d,.011,.043,.008,brass,.002)
+ }
+ if(cinch){
+  const [a,b,d]=at(.47,belt),q=w*.107+.006
+  g.push(a,b,d,0,.128,-.16,[q,.031,.082])
+  g.cyl(0,0,0,1.031,1.216,creamCord,19,.06);g.pop()
+  for(let side of [-1,1])g.tube([[a,b,d+.069*reverse],[a+.032*side,b-.06,d+.088*reverse],[a+.063*side,b-.138+.054*side,d+.097*reverse]],.0048,creamCord,6)
+ }
+ g.pop()
+}
+// Cotton towels are damp along the gravity line. One or two tie points remain dry.
+function towel(g,x,y,z,w,d,m,k=1){
+ g.push(x,y,z).detail(48)
+ let at=(u,v)=>{
+  const a=u-.5,h=(v-.53)*d
+  const e=abs(h)
+  let turn=hypot(h,.029)
+  let t=11.147*u+sin(e*3)+k
+  return [w*a*(.87+.37*e)+.016*sin(11*v+k),.044-turn-.035*(sin(u*4.23+k)*e)-.015*e*cos(8*t),h/turn*(.031+.047*e+.01*sin(1.3*t))+.047*sin(1.81*t)*e+.012*e*sin(4.873*t)]
+ }
+ flexible(g,w,d,23,31,m,at)
+ g.tube(Array.from({length:30},(_,n)=>at(n/29,.018)),.004,creamCord,6)
+ g.pop()
+}
+function bedside(g,id){
+ // Pull-chain and frosted reading lamp, bolted to the OUTSIDE of the bunk.
+ let on=id===3||id===2
+ let y=id===2?2.137:1.196
+ const z=.569
+ g.push(.933,y,-z,PI-.223,.178,.035).detail(51)
+ g.box(.0,.0,-.034,.16,.254,.078,greenPaint,.024,2)
+ g.box(.0,.091,.026,.183,.044,.183,frame,.011,2)
+ for(let s of [-1,1]){
+  bolt(g,s*.054,-.104,.012,.008,brass)
+  g.cyl(s*.073,.014,.133,.004,.13,contact)
+ }
+ g.push(.0,.023,.071,.0,0,half)
+ g.cyl(0,0,0,.038,.132,on?lamp(0xffd493,5.234):ivory,19,.006)
+ g.pop()
+ g.box(0,-.044,.076,.173,.023,.144,frame,.007)
+ g.tube([[-.048,-.039,.012],[-.056,-.154,.029],[-.051,-.201,.011]],.0025,creamCord,5)
+ g.ball(-.051,-.194,.011,.006,.009,.006,brass,8,4)
+ if(on){
+  g.light(0,.0,.181,0xffc688,id===3?.366:.133,.112)
+  g.glow(0,.007,.14,0xffba78,.229,.191)
+ }
+ g.pop()
+ g.tube([[.932,y,-.53],[1.026,y-.046,-.518],[1.04,y-.187,-.517],[1.055,.424,-.52],[1.044,.097,-.516],[.871,.039,-.417],[.494,.191,-.351]],.008,rubber,6)
+ if(id===3){
+  g.tube([[.92,1.163,-.479],[.896,1.077,-.311],[.891,.94,-.001],[.884,.58,.11]],.004,rubber,5)
+  g.push(.919,.503,.13,.083,0,-.043,.722)
+  book(g,0,0,0,.251,.018,.314,plum,.122)
+  book(g,0,.016,0,.171,.032,.31,yellowPaint,.048)
+  g.pop()
+ }
+}
+
 function crib(g,cx,cz,id){
  let zSign=id%2?1:-1
  let low=id===1||id===4
@@ -101,7 +195,14 @@ function crib(g,cx,cz,id){
  const special=id===3
  for(let s of [-1,1]){
   for(let d of [-1,1]){
-   g.cyl(1.078*s,1.253,.485*d,.028,2.473,frame,11,.007)
+   g.cyl(1.078*s,1.253,.485*d,.029,2.473,frame,special?20:11,.007)
+   g.rod([1.078*s,2.482,.459*d],[1.078*s,2.482,.645*d],.021,greenPaint,12)
+   for(let u of [.0,.621]){
+    g.push(1.078*s,.376+1.213*u/.621,.513*d,d>0?.0:PI)
+    g.ring(.0,.0,-.029,.037,.003,gun,12,4)
+    bolt(g,.0,.0,.01,.012,contact,6)
+    g.pop()
+   }
    g.cyl(1.078*s,.058,.485*d,.053,.116,rubber,10,.006)
    g.ball(1.078*s,2.476,.485*d,.028,.033,.028,contact,8,5)
    for(let h of [.351,1.564,2.244])g.cyl(1.078*s,h,.485*d,.036,.088,frame,10,.005)
@@ -124,20 +225,31 @@ function crib(g,cx,cz,id){
   blanket(g,id+11*i,.0,i?.61:special?1.022:.789)
   g.pop()
   if(i)for(let s of [-1,1]){
-   for(let x of [-.96,.433])g.cyl(x,y+.279,.578*s,.014,.416,frame,8)
+   for(let x of [-.96,.433]){
+    g.cyl(x,y+.218,.59*s,.015,.511,frame,10)
+    g.rod([x,y-.037,.451*s],[x,y-.037,.593*s],.017,frame,9)
+    g.cyl(x,y-.026,.578*s,.027,.088,contact,10,.003)
+   }
    g.rod([-.983,y+.474,.578*s],[.462,y+.474,.578*s],.016,frame,10)
   }
  }
  // Ladder, webbing, personal effects. Beds two and five have no lower bed.
- for(let x of [.577,.939])g.cyl(x,.928,.593,.021,1.839,frame,9)
+ for(let x of [.577,.939]){
+  g.cyl(x,.928,.604,.021,1.839,frame,11)
+  g.cyl(x,.036,.604,.029,.072,rubber,9,.004)
+  for(let y of [.262,1.443])g.rod([x,y,.607],[x,y,.453],.017,frame,9)
+ }
  for(let y=.272;y<1.81;y+=.278)g.rod([.575,y,.593],[.943,y,.593],.017,chrome,11)
  for(let d of [-1,1]){
   let w=low?.485:special?.519:1.09+.677*cos(.91*id+d*.83)
-  curtain(g,-1.044+w*.489,1.511,.619*d,w,1.876,false,low?cloth:id%3?felt:lining,id)
-  for(let i=0;i<8;i++){
-   g.push(-1.044+w*(.059+.12*i),2.471,.609*d,0,0,half)
-   g.ring(0,0,0,.039,.0036,brass,10,4);g.pop()
-  }
+  privacy(g,-1.035+w*.5,1.477,.641*d,w,1.936,low?cloth:id%3?felt:lining,1.417*id+.7*d,!low&&id%3!==1,d)
+ }
+ if(id!==1)bedside(g,id)
+ if(id===0||id===3||id===4)towel(g,.747,1.656,.621,.301,.989,id===3?felt:cloth,id*.831)
+ if(id===2||id===5){
+  g.push(1.081,1.14,0,half)
+  towel(g,0,0,.0,.423,1.125,id===2?creamCord:blue,id)
+  g.pop()
  }
  if(low){
   g.block(0,0,2.312,1.158,1.263,1.372)
@@ -157,11 +269,11 @@ function crib(g,cx,cz,id){
   g.item('lowCup',.321,.699,-.488,.217,2.044)
   g.item('highCup',.32,1.854,-.473,.22,2.142)
   g.pin('lowDown',.391,.643,-.234)
-  g.actor('hisPhoto','hisPhoto',-.19,1.313,-.592)
+  g.actor('hisPhoto','hisPhoto',-.19,1.324,-.617)
   g.item('palm',-.196,1.319,-.616,.157,1.863)
-  g.light(.809,1.248,-.354,0xffc581,.374,.139)
-  g.light(.403,2.309,.28,0xffa15c,.091,.142)
-  g.light(.718,.908,.013,0xffbe89,.127,.082)
+  g.light(.611,1.103,-.827,0xffc490,.147,.146)
+  g.light(.403,2.309,.28,0xffa15c,.061,.142)
+  g.light(.164,1.173,-.896,0xffc077,.082,.103)
  }else{
   if(id===0){
    g.tube([[-1.017,1.136,.166],[-1.186,.704,.134],[-1.217,.271,.26],[-1.018,.06,.893]],.011,rubber,7)
@@ -180,12 +292,15 @@ function crib(g,cx,cz,id){
 // Low cabins under a welded deck. Each doorway has its own trim and threshold.
 function panelled(g,x,z,angle,w,h=H){
  g.push(x,0,z,angle)
- g.box(0,h/2,-.069,w,h,.133,wash,.006)
+ g.push().detail(w>20?82:42)
+ g.box(0,h/2,-.069,w,h,.133,wash,.006,1,2)
+ g.detail(13).box(0,h/2,-.069,w,h,.133,wash,.006,1,61)
+ g.pop()
  g.block(0,-.071,w,.162,h)
  let n=ceil(w/.846)
  for(let i=0;i<n;i++){
   const a=-w/2+(i+.5)*w/n
-  g.box(a,.544,.0,w/n-.014,1.086,.049,cedar)
+  g.push().detail(62).box(a,.544,.0,w/n-.014,1.086,.049,cedar,.0024,1,2).detail(18).box(a,.544,.0,w/n-.014,1.086,.049,cedar,.0024,1,61).pop()
   g.box(a-w/n*.5,1.721,.002,.012,h-.068,.019,bark)
   if(i%4===1&&w>7)g.print(a,2.642,.008,w/n*.723,.782,P.rust)
  }
@@ -228,7 +343,7 @@ function steps(g){
   g.box(.0,.0003,z,side*2,.0009,.009,ink)
   for(let x=-4.7+(i%2)*2.142;x<side;x+=4.07)g.box(x,.0003,z+.339,.007,.0008,.678,ink)
  }
- g.box(0,H+.06,long/2,2*side,.12,long,yellowPaint)
+ g.push().detail(32).box(0,H+.06,long/2,2*side,.12,long,yellowPaint).pop()
  panelled(g,.0,long,PI,side*2)
  for(let s of [-1,1]){
   panelled(g,s*side,long/2,-s*half,long)
@@ -513,11 +628,12 @@ export const bunkParts={
  },
  whisperLine(g){g.cyl(.0,.5,.0,.0027,1.006,creamCord,6)},
  hisPhoto(g){
-  g.push(.0,.0,-.021,PI,0,.013)
+  g.push(.0,.0,-.021,PI,.027,-.049)
   g.box(.0,.0,.017,.318,.239,.004,brownPaper,.002)
-  g.print(.0,.0,.0198,.303,.2,P.palm)
+  g.print(.0,.0,.0198,.303,.2,P.palm,X,Y,.162)
   g.pop()
-  g.box(.0,.121,.0,.026,.049,.067,wood,.006)
+  g.box(.0,.164,.0,.026,.158,.067,wood,.006)
+  g.box(.0,.216,.071,.019,.023,.128,wood,.004)
   g.rod([.0,.117,-.036],[.0,.117,.037],.003,gun,6)
  }
 }
@@ -528,15 +644,15 @@ export function talkThrough(obj,m,opt){
  let slack=u.shake||0
  let rise=slack*(sin(34*t)*.004+.006*cos(23*t))
  // The bottom cup slides to the rail and turns as tension comes on the thread.
- let b=pose([.286-lift*.11,.607+lift*.135+rise,-.17-.452*lift],-.675*tilt,-tilt*1.116,.159+.141*lift,.968)
- let a=pose([.286-.047*lift,1.786+rise*1.4,-.17-lift*.16],.017,-.16*lift,.126+slack*.12*cos(32*t),.968)
+ let b=pose([.286-lift*.11,.592+lift*.168+rise,-.17-.452*lift],-.675*tilt,-tilt*1.116,.159+.141*lift,.968)
+ let a=pose([.286-.047*lift,1.775+rise*1.4,-.17-lift*.16],.017,-.16*lift,.126+slack*.12*cos(32*t),.968)
  const place=q=>mat4.multiply(mat4.create(),m,q)
  if(!off){
   const link=(p,b)=>{
    let [dx,dy,dz]=sub(b,p),l=dist(b,p)
    obj('whisperLine',place(pose(p,atan2(dx,dz),atan2(hypot(dx,dz),dy),0,[1,l,1])))
   }
-  let chain=[pt(a,0,-.067,0),[.391-.146*lift,1.737,-.521],[.397-.152*lift,1.588,-.648]]
+  let chain=[pt(a,0,-.067,0),[.391-.146*lift,1.729,-.521],[.397-.152*lift,1.588,-.648]]
   for(let i=1;i<10;i++){
    const s=i/10,f=sin(PI*s)
    chain.push([.397-.152*lift+f*(.101*(1-lift)+rise*2.211),mix(1.588,.728,s),-.648-f*(.097*(1-lift)+.011+rise)])
@@ -544,5 +660,5 @@ export function talkThrough(obj,m,opt){
   chain.push([.397-.152*lift,.729,-.648],pt(b,0,-.067,0))
   for(let i=1;i<chain.length;i++)link(chain[i-1],chain[i])
  }
- obj('whisperPot',place(a),{occluder:[0,-.017,0,.055]});obj('whisperPot',place(b),{occluder:[0,-.019,0,.055]})
+ obj('whisperPot',place(a),{occluder:[0,-.017,0,.055]});obj('whisperPot',place(b),{occluder:[0,-.011,0,.062]})
 }

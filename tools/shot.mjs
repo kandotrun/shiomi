@@ -9,7 +9,7 @@ const p=await b.newPage({viewport:{width:w,height:h}})
 p.on('console',e=>{if(e.type()==='error'||e.type()==='warning')console.log(e.text().slice(0,1400))})
 p.on('pageerror',e=>console.log(e))
 try{
- await p.goto((mac?.base||'http://127.0.0.1:46791/')+'studio.html?q='+(process.env.Q||0)+(process.env.HD?'&hd':'') )
+ await p.goto((mac?.base||'http://127.0.0.1:46791/')+'studio.html?q='+(process.env.Q||0)+(process.env.HD?'&hd':''),{timeout:71000,waitUntil:'domcontentloaded'})
  await p.waitForFunction(()=>window.ready||window.invalid,null,{timeout:120000})
  if(await p.evaluate(()=>!!window.invalid))throw Error('Failed init')
  if(!args.length)args=['hero','{}']

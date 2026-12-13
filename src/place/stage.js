@@ -17,7 +17,7 @@ export const glass=M(1,0x405152,.84,.16,.74)
 export class Stage extends Mesh {
  constructor(id,definition,layoutOnly=false){
   super(layoutOnly?0:definition.density||32)
-  this.id=id;this.def=definition
+  this.id=id;this.def=definition;this.physicalUV=!!definition.precise
   this.rng=rand(definition.seed||1975);this.layoutOnly=layoutOnly
   this.isSea=!!definition.sea
   this.ambient=definition.amb||(this.isSea?[.032,.056,.065]:[.11,.087,.078])
