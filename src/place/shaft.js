@@ -258,6 +258,7 @@ export function shaft(g){
   g.pop()
  }
  g.push(-2.248,0,2.126,.568);toll(g,0,0,0);g.pop()
+ g.pin('gateEye14',-3.253,.945,5.167)
  g.pin('toward',0,1.179,-.32)
  strip(g,0,2.757,.337,1.824,0,0xbdebca,2.197)
  routeSign(g,0,3.513,.102,P.shaft,2.629)

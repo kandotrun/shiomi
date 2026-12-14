@@ -281,6 +281,21 @@ export function bellman(record,o,t){
   show('hollow',mask)
   let frame=offset(mask,[-.143,.174,.201],-clamp(o.unseal)*1.878)
   show('latch',frame)
+  if(o.child14){
+   // Both hands come out through the same 21 cm opening. Place the
+   // wrists behind the bronze so the gasket covers the joint.
+   for(const f of [-1,1]){
+    const k=smooth(f>0?.169:0,1,o.child14)
+    if(k<.003)continue
+    const slip=sin(t*3.816+f*1.154)*.047
+    const wrist=offset(mask,[.044*f,.146+.011*f,.009+.197*k],.193*f,.863-.471*k+slip*2,-f*(.19+.136*k+slip),[-f*.958,.958,.958])
+    const base=pt(wrist,0,.003,0)
+    const v=norm(dir(mask,.089*f,.519+.051*f,.869))
+    const arm=mat4.fromRotationTranslation(mat(),quat.rotationTo(quat.create(),Y,v),mad(base,v,-.196))
+    show('guestArm',arm)
+    show('guestHand',wrist)
+   }
+  }
   const sway=o.bail?.184*sin(t*3.122+.356)+.03*sin(t*8.6):0
   let call=offset(mask,[-.011+.051*sway,.19-.022*sway,.058],-.097,.31*sway,.721+sway)
   show('whisper',offset(call,[0,0,0],0,-1.563,0,.598))

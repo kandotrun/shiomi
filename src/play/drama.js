@@ -1,3 +1,5 @@
+import {atBack} from './shoulder.ts'
+import {onSteel,stepsBetween} from './footfalls.ts'
 import {filmOfWater} from './lid.ts'
 import {mending} from './mending.ts'
 import {ebb,atTheRail,hullCut} from './secondLanding.ts'
@@ -22,6 +24,11 @@ import {hunting,huntingSet} from './hunt.js'
 export function tickWorld(g,dt,m,axes){
  const s=g.s,a=s.ambient,f=s.flags,r=side(s),p=s.player
  g.huntText=''
+ if(r==='shaft'&&f.secondShift14&&!f.atHook14&&!g.current&&s.steps14){
+  const last=a.tread14??0,now=a.tread14=last+dt
+  const step=stepsBetween(s.steps14,last,now,p)
+  if(step)g.audio.play(step.right?'wet':'rim',step.pan,step.volume)
+ }
  if(r==='waiting'&&a.flush40){
   const since=s.time-a.flush40.at
   s.tide.waiting=ebb(since,a.flush40.y)
@@ -305,6 +312,15 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if(g.trial?.kind==='turn14'){
+  const q=g.trial
+  const suit=atBack(q,q.t)
+  desk.divers=[suit]
+  desk.lighting=[[[suit.p[0]+.361,suit.p[1]+1.827,suit.p[2]-.773],[1.79,.634,.248],1.57,1.29]]
+ }
+ if(s.room==='shaft'&&f.secondShift14&&!f.atHook14&&s.steps14){
+  desk.extra=[...(desk.extra||[]),...onSteel(s.steps14,a.tread14??0,s.player)]
+ }
  if(s.room==='basin'||s.link==='basin'){
   const empty=f.dry41?15:f.drain41?s.time-(a.drain41??s.time-15):-1
   const k=s.room==='basin'?1:-1

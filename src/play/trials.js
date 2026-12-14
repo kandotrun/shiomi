@@ -1,3 +1,4 @@
+import {offered,atBack,listenBehind,behindOutcome} from './shoulder.ts'
 import {runoff,landingCueIds,floodY,fareResult,aboveStairs} from './secondLanding.ts'
 import {feet} from './runner.js'
 import {recorder,onAir} from './record.ts'
@@ -13,7 +14,11 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='carryVoice'){
+ if(q.kind==='turn14'){
+  Object.assign(q,offered(p,g.options.assist),{look:true})
+  g.audio.preload(['chief14','littleFoot14','taller14','couldSee14'])
+  g.hookText='切る'
+ }else if(q.kind==='carryVoice'){
   Object.assign(q,runoff(timing,g.options.assist),{move:true})
   delete s.ambient.flush40
   s.tide.waiting=floodY(q,0)
@@ -121,6 +126,31 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'turn14':{
+   const t=q.t
+   const {seen,knee,stop}=listenBehind(q,t,dt,s.player,!!q.duck)
+   if(beat(q,'chief',.362))live(g,q,pulses.chief14)
+   const d=atBack(q,t)
+   const n=Math.floor(d.cycle*2.01)
+   if(d.walk>.121&&beat(q,'step'+n,0))g.audio.play(n%2?'wet':'boot',.28-.021*n,.663)
+   if(seen){
+    if(beat(q,'loose',q.turn+.379))g.audio.play('relay',-.144,.773)
+    if(beat(q,'took',q.turn+1.321))g.audio.play('sealAir',.353,.571)
+    if(beat(q,'seen',Math.max(q.turn+1.231,q.call)))live(g,q,pulses.couldSee14)
+    g.trialInfo=''
+    const j=smooth(0,.65,t-q.turn)
+    if(!g.options.noMotion)g.lens.fov=64-7*j
+    g.fear=max(g.fear,.669*j)
+   }else{
+    if(beat(q,'ask',q.call))live(g,q,pulses.littleFoot14)
+    if(knee&&beat(q,'caught',q.took+.174))g.audio.play('behindMe',-.72,.842)
+    if(beat(q,'reply',q.seen))live(g,q,pulses.taller14)
+    if(knee)g.trialInfo='背中に、重みがかかる。'
+    else if(t>q.knee&&g.options.showKeys)g.trialInfo='<kbd>C</kbd> 長押しでしゃがむ'
+   }
+   if(stop)return endTrial(g,true)
+   break
+  }
   case 'carryVoice':{
    const t=q.t,h=floodY(q,t),p=s.player,foot=feet(s)
    s.tide.waiting=h
@@ -309,7 +339,10 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='carryVoice'){
+ if(q.kind==='turn14'){
+  result=behindOutcome(q)
+  g.audio.play('hook',-.314,.837)
+ }else if(q.kind==='carryVoice'){
   const head=g.s.player
   const dry=aboveStairs(feet(g.s))&&head.legs?.grounded
   result=fareResult(q,q.t,!!dry,!!q.swallowed)

@@ -65,6 +65,7 @@ export function goThere(s,r,spot,reach){
  p.x=cp[0]*k;p.y=cp[1];p.z=cp[2]*k;delete p.legs;arrive(s,r)
 }
 const outcomeKeys={
+ turn14:[['facedHome14'],['seen14'],['rider14']],
  carryVoice:[['earlyExit40'],['stillOn40','topDeck40','askedHome40'],['namedPort40','topDeck40','askedHome40','twelve40']],
  onRecord:[[ 'short03'],['thief03'],['signed03']],
  nightLine:[['looseThread'],['nightCaptain','spokeBack'],['nightCaptain','hidCup']],

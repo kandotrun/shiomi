@@ -1,3 +1,4 @@
+import {shift14} from './fourteen.js'
 import {pulses} from './pulses.js'
 import {film,job as J,sidejob as E,say as V,tell as L,cue as C,note as N,take as I,mark as F,door as D,cut as H,entry as M,know as K,event as X,hazard as Z,freeze as T,option as Q,iff as If,play as P,next as Next,call as Call,show as S,trial as R,sound as B} from './language.js'
 // There is no spare voice. Every one of the living can still make a call.
@@ -837,4 +838,4 @@ function underscoring(s,room){
  }
  return ''
 }
-export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft'],intro:[],jobs:[...exchange,...archive,...waiting,...house],music:underscoring}
+export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft'],intro:[],jobs:[...exchange,...archive,...waiting,...house,...shift14],music:underscoring}

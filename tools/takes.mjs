@@ -575,3 +575,15 @@ const diverChoice41=i=>({job:'hundred41',room:'basin',mode:1,check:12,cap:49,
  ['press','[data-do="answer"][data-index="'+i+'"]'],['wait',23.11],['wait',i?1.25:4.1]
 ]})
 export const bootOut41=diverChoice41(1),bootIn41=diverChoice41(0)
+import {shaftTest} from '../tests/move.mjs'
+const back14=(mode,beats,flag)=>({mode,job:'atHook14',room:'shaft',check:6,cap:67,
+ prep:s=>{s.steps14=shaftTest().s.steps14;s.ambient.tread14=8.64},
+ seq:[
+ ['wait',1.165],['aim',.912,.67,.799,5.932],['go','z',4.044,-1,{slow:true}],['wait',.473],
+ ['aim',.998,-2.174,1.205,2.241],['go','x',-1.048,-1,{slow:true}],['wait',.517],
+ ['aim',.449,-2.174,1.205,2.241],['wait',.638],['use','phone'],['trial','turn14',1.57],
+ ...beats,['stand',3.82],['check',flag],['check','atHook14'],['wait',1.966]
+]})
+export const turn14=back14(1,[['aim',1.331,.67,1.22,5.811],['aim',1.577,-.278,1.581,4.307],['wait',5.1]],'seen14')
+export const bend14=back14(2,[['wait',2.94],['quiet',5.711],['wait',1.135]],'rider14')
+export const obey14=back14(0,[['wait',1.993],['q'],['wait',.716]],'facedHome14')

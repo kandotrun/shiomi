@@ -1,6 +1,7 @@
 // Distances are in metres, velocities m/s. The camera rides the head, never the collider.
 // Simulation substeps keep thin rails solid at low display rates. Feet and grip ledges
 // are tested against the same boxes and floor planes the level artists use.
+import {openingSteps,leaveStep} from './footfalls.ts'
 import {dropLimit41,mark41,dial41} from './lid.ts'
 import {onConveyor,drive,surface} from './returnBelt.ts'
 import {phaseSet,bindPhases} from './phase.js'
@@ -288,6 +289,10 @@ export function runMotion(s,dt,input,opening,factor=1,assist=false){
  const distance=hypot(p.x-x,p.z-z),m=p.legs
  let r=side(s),id=layout(r),f=floorAt(id,r===s.link?-p.x:p.x,r===s.link?-p.z:p.z,m?.base+.121)
  const walked=m?.carried?hypot(p.x-x,p.z-z+m.carried):distance
+ if(g.id==='shaft'&&s.chapter===1&&!s.flags.runIn&&!s.loss){
+  const ground=m?.grounded&&!m.slide?f:null
+  leaveStep(s.steps14??=openingSteps(),p,ground,dt,ground?walked:0,a.run,effects.some(u=>u.type==='land'))
+ }
  return {distance,steps:m?.grounded&&!m.slide?walked:0,ground:f?.tag||'hard',space:r,effects}
 }
 export function lessonFor(s,options){

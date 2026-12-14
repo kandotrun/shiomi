@@ -1,11 +1,12 @@
 // The left glove is built in wrist space. Its fingers point down the -Z axis,
 // with the back of the hand facing Y. The right glove mirrors the thumb.
 import {clamp,smooth,mix,min,max,abs,sin,cos,atan2,PI,TAU,half,pose,mat,mat4,sub,dist,dir,pt,blend,rand,add,norm,mad,X,Y,Z} from '../core/math.ts'
+import {dipped} from './dipped.ts'
 import {M,solid,tint,lamp} from './mesh.ts'
 import {P} from '../place/type.ts'
 import {gun,chrome,red,copper,ink,rust,zinc} from '../place/stage.ts'
-const cotton=M(17,0x606667,.122,.796),latex=M(19,[3.981,2.354,1.881],.0816,.486),matte=M(17,0x282b28,.1,.608)
-const seam=M(17,0x9aa2a0,.0613,.85),cuff=M(17,0x22292c,.196,.87),sleeve=M(17,0x364553,.309,.431,.037)
+const matte=M(17,0x282b28,.1,.608)
+const cuff=M(17,0x22292c,.196,.87),sleeve=M(17,0x364553,.309,.431,.037)
 const stripe=M(17,[1.368,.396,.215],.109,.717),brass=M(0,[1.632,1.339,.712],.428,.295,.655)
 const fast=M(19,[2.3,1.89,1.844],.176,.487)
 function weave(g,path,m,n=22){
@@ -18,46 +19,8 @@ function weave(g,path,m,n=22){
   return [x+w*a,y+h*b,z,...p]
  })
 }
-function finger(g,x,y,z,len,thick,angle,bend,roll=0,thumb=false){
- g.push(x,y,z,angle,bend*.21,roll)
- let count=thumb?2:3
- for(let i=0;i<count;i++){
-  let w=thick*[1,.943,.889][i],h=w*.919,d=len*(thumb?[.536,.464]:[.426,.322,.252])[i]
-  let f=bend*(thumb?[.262,.711]:[.078,.751,.441])[i]
-  g.push(0,0,0,-angle*.062,f)
-  g.ball(0,0,0,w*.969,h*.962,w*.934,cotton,13,7)
-  weave(g,[[w*.069,w*.974,h*.981],[-d*.109,w,h],[-d*.526,w*1.036,h*.961],[-d,w*.918,h*.916]],cotton,14)
-  g.ball(.0002,-h*.441,-d*.512,w*1.018,h*.694,d*.629,latex,13,7)
-  if(i===count-1)g.ball(0,0,-d*.936,w*.936,h*.97,w*.962,latex,13,8)
-  if(i!==0)g.tube([[-w*.741,h*.614,-d*.059],[0,h*.993,-d*.066],[w*.714,h*.613,-d*.151]],.0007,matte,5)
-  for(let s of [-1,1])g.rod([s*w*.995,0,0],[s*w*.968,.00031,-d*.938],.000649,seam,5)
-  g.push(0,0,-d)
- }
- for(let i=0;i<count;i++)g.pop().pop()
- g.pop()
-}
 function glove(g,grip=0){
- let amount=grip===1?-.951:grip===2?-1.29:grip===3?-.473:-.186
- // A compressed palm, the thumb pad, and the separate arches of the knuckles.
- weave(g,[[.049,.031,.022,0,-.001],[.012,.033,.026,0,-.002],[-.012,.034,.023],[-.029,.039,.025,-.001],[-.049,.044,.024,-.001],[-.068,.047,.021],[-.083,.047,.016,.001],[-.091,.04,.012,.005]],cotton)
- g.ball(.014,-.009,-.043,.033,.018,.045,latex,17)
- g.ball(-.017,-.009,-.052,.029,.016,.043,latex,16)
- g.ball(.035,-.005,-.03,.018,.019,.029,cotton,14)
- let a=grip===0?1:grip===3?.741:.179
- for(let i=0;i<4;i++){
-  let x=[.034,.011,-.012,-.0337][i],y=[.003,.004,.003,-.002][i],z=[-.081,-.086,-.082,-.073][i]
-  g.ball(x,y*.57,z+.005,.013,.0158,.019,cotton,12)
-  let len=[.084,.092,.085,.068][i],w=[.01137,.01142,.01092,.01052][i]
-  finger(g,x,y,z,len,w,[-.136,-.026,.112,.269][i]*a,amount-(grip===0?.037*i:0))
-  let path=[[x*.571,.021,-.016],[x*.764,.023-abs(x)*.143,-.039],[x*.976,.021-abs(x)*.191,z+.014],[x,.014,z]]
-  g.tube(path,.00129,cotton,6)
-  for(let j=0;j<5;j++){
-   let x1=x*.618-.0035,z1=-.033-j*.004
-   g.rod([x1,.024-abs(x)*.143,z1],[x1,.024-abs(x)*.143,z1-.0017],.00046,seam,4)
-  }
- }
- finger(g,.041,-.012,-.04,.068,.014,grip>0?-.598:-.988,grip>0?-.941:-.321,-1.001,true)
- g.tube([[.042,.001,-.078],[.041,.003,-.056],[.037,.011,-.036],[.032,.014,-.011],[.011,.021,.008]],.00116,seam,6)
+ dipped(g,grip)
  weave(g,[[.003,.035,.026],[.005,.035,.027],[.026,.035,.028],[.047,.036,.03]],cuff)
  for(let j=0;j<13;j++)weave(g,[[.005+j*.003,.0352+j*.000096,.0274+j*.000186],[.006+j*.003,.0361+j*.000111,.0285+j*.000173]],j>8&&j<12?stripe:matte,16)
  if(grip===2){

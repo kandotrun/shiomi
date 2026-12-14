@@ -1,6 +1,7 @@
 // Across the worker boundary we transfer only the already sorted draw plan
 // and a single vertex stream. The CPU-side topology and chart list can die
 // in the worker, independent of the browser's animation thread.
+import type { Geometry } from './mesh.ts'
 import { localize, sources } from './pages.ts'
 import { volumes } from '../place/lightfield.ts'
 import { probeCells } from './probecells.ts'
@@ -29,8 +30,9 @@ export type Product = {
   detail?: Plan
   candidates?: Uint8Array<ArrayBuffer>
 }
-export type Request = { index: number; id: string; level: Level }
-export type Reply = { index: number; product?: Product; error?: string }
+export type Request = { index: number; id: string } & ({ part: true; level?: never } | { part?: false; level: Level })
+export type Task = Omit<Request, 'index' | 'level' | 'part'> & ({ part: true } | { level: Level })
+export type Reply = { index: number; product?: Product; shape?: Geometry; error?: string }
 export function prepare(g: Stage, level: Level): Product {
   const { id, size, lights, hazeLights, screens, glows, actors, points, regions, lines, phases, water } = g
   const field = volumes(g)
@@ -66,7 +68,7 @@ export class Factory {
   private worker?: Worker
   private counter = 0
   private disabled = false
-  private queue = new Map<number, { ok: (product: Product) => void; fail: (error: Error) => void }>()
+  private queue = new Map<number, { ok: (answer: Reply) => void; fail: (error: Error) => void }>()
   private connect() {
     if (this.disabled || typeof Worker === 'undefined' || typeof location === 'undefined' || location.protocol === 'file:')
       return
@@ -84,31 +86,52 @@ export class Factory {
         const q = this.queue.get(data.index)
         if (!q) return
         this.queue.delete(data.index)
-        if (data.product) q.ok(data.product)
-        else q.fail(new Error(data.error || 'Cannot prepare room'))
+        q.ok(data)
       }
     }
     return this.worker
   }
+  private pending(query: Task): Promise<Reply> | undefined {
+    const worker = this.connect()
+    if (!worker) return
+    const index = ++this.counter
+    return new Promise<Reply>((ok, fail) => {
+      this.queue.set(index, { ok, fail })
+      try {
+        worker.postMessage({ ...query, index })
+      } catch (error) {
+        this.queue.delete(index)
+        fail(error)
+      }
+    })
+  }
   async build(id: string, level: Level, recipe: () => Stage): Promise<Product> {
     try {
-      const worker = this.connect()
-      if (worker) {
-        const index = ++this.counter
-        return await new Promise<Product>((ok, fail) => {
-          this.queue.set(index, { ok, fail })
-          try {
-            worker.postMessage({ id, level, index } satisfies Request)
-          } catch (error) {
-            this.queue.delete(index)
-            throw error
-          }
-        })
+      const request = this.pending({ id, level })
+      if (request) {
+        const { product, error } = await request
+        if (!product) throw Error(error || 'Cannot prepare room')
+        return product
       }
     } catch (error) {
       console.warn('Preparing ' + id + ' locally', error)
     }
     return prepare(recipe(), level)
+  }
+  async sculpt(id: string, recipe: (name: string) => Geometry): Promise<Geometry> {
+    try {
+      const request = this.pending({ id, part: true })
+      if (request) {
+        const { shape, error } = await request
+        if (!shape) throw Error(error || 'Cannot prepare actor')
+        return shape
+      }
+    } catch (error) {
+      console.warn('Preparing ' + id + ' locally', error)
+    }
+    // On an offline file URL let paint proceed between local meshes.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0))
+    return recipe(id)
   }
   dispose() {
     this.worker?.terminate()

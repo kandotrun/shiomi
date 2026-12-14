@@ -75,6 +75,7 @@ export const parts={...farParts14,window14:kelpBass14,...post14Parts,...wear41,.
  cord:cordOn,shortcord:cordOn,loose:cordOff,
 }
 for(let j=0;j<4;j++){
+ parts['crust'+j]=g=>g.print(0,0,0,j<2?.21:.168,j<2?.321:.224,M(32+(j<2?P.salt14:P.toe14),0xffffff,1,.133,.38,0,5),j%2?X:[-1,0,0],[0,0,-1])
  parts['foot'+j]=g=>g.print(0,0,0,j<2?.214:.269,.347,M(32+(j<2?P.bare:P.boot),0xffffff,1,.158,.23,0,5),j%2?X:[-1,0,0],[0,0,-1])
 }
 function offset(m,p,y=0,x=0,z=0,s=1){return pose(p,y,x,z,s,mat4.clone(m))}

@@ -335,9 +335,13 @@ class Game extends Panels{
   $('frame').classList.toggle('framed',!!(e&&['focus','move','slate'].includes(e.op)))
   // A starter cord is in the free hand: using it must not arrest a jump in mid-air.
   let handCall=e?.op==='door'&&!s.active&&s.flags.adult
-  let axes=this.input.motion(dt),moving=!e||handCall||e.op==='trial'&&this.trialCanMove(),looking=moving||e?.op==='say'
+  let axes=this.input.motion(dt),moving=!e||handCall||e.op==='trial'&&this.trialCanMove(),looking=moving||e?.op==='say'||!!this.trial?.look
   if(looking){p.yaw+=axes.yaw;p.pitch=cap(p.pitch+axes.pitch)}
-  if(!moving){axes.x=axes.z=0;axes.duck=axes.jump=axes.hold=axes.slide=false}
+  if(!moving){
+   axes.x=axes.z=0;axes.jump=axes.hold=axes.slide=false
+   if(this.trial?.kind==='turn14')this.trial.duck=axes.duck
+   else axes.duck=false
+  }
   let m=runMotion(s,dt,axes,this.lens.open,this.speed??1,o.assist)
   this.lesson=(!s.flags.runIn||s.chapter>1)?lessonFor(s,o):''
   if(s.flags.runIn&&!s.flags.woke&&side(s)==='shaft'&&!e){this.fear=.4;this.lesson='扉の向こうへ'}

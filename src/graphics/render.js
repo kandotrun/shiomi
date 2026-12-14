@@ -5,18 +5,18 @@ import {cycle,shells,sparks,flareVS,flareFS} from './hanabi.ts'
 import {aperture,acrossSill} from './aperture.ts'
 import {drawPartition,uploadStage} from './refinement.ts'
 import {mat4,mat,pose,dir,pt,lookDir,lookAt,add,sub,dot,norm,mad,mul,PI,abs,min,max,floor,round,clamp,hypot,dist,zero,X,Y,Z,TAU,sin,cos} from '../core/math.ts'
-import {stride,Mesh,M,solid} from './mesh.ts'
+import {stride,M,solid} from './mesh.ts'
 import {Breakwater,oceanVS,oceanFS,sprayVS,sprayFS} from './sea.ts'
 import {farVS,farFS,rainVS,rainFS} from './weather.ts'
 import * as shader from './glsl.ts'
 import {moving} from '../place/props.ts'
-import {localize} from './pages.ts'
+import {warmProps,propGeometry} from './props.ts'
 import {Factory,revive} from './factory.ts'
 import {stage,sets} from '../place/index.js'
 import {projectScreens} from './screens.ts'
 import {volumes} from '../place/lightfield.ts'
 import {arms} from './body.js'
-import {parts,animate} from './scene.js'
+import {animate} from './scene.js'
 function shaderProgram(gl,vsrc,fsrc){
  const prog=gl.createProgram()
  for(let [type,src] of [[gl.VERTEX_SHADER,vsrc],[gl.FRAGMENT_SHADER,fsrc]]){
@@ -230,7 +230,14 @@ export class Renderer{
    gl.bindTexture(t,this.surfaces[s])
    gl.texSubImage3D(t,0,0,0,i,w,w,1,gl.RGBA,gl.UNSIGNED_BYTE,source)
   }
-  await this.fetchLayers(0,L+48,6,async i=>{
+  const ready=(async()=>{
+   for(let id of warmProps){
+    if(this.objects.has(id))continue
+    const data=await this.factory.sculpt(id,propGeometry)
+    if(!this.objects.has(id))this.objects.set(id,buffer(gl,data))
+   }
+  })()
+  await Promise.all([ready,this.fetchLayers(0,L+48,6,async i=>{
    if(i>=L+24){
     const layer=i-L-24,img=await picture('relief/'+layer)
     gl.bindTexture(t,this.heights)
@@ -243,7 +250,7 @@ export class Renderer{
     upload(0,img,i,A);upload(1,img,i,A,img.width)
    }else upload(2,await this.plate(moving[i-24]),i-24,B)
    progress(++n/(L+48+(hd?48:0)))
-  })
+  })])
   this.mipmaps([this.heights],1)
   this.mipmaps(this.surfaces.slice(0,2),small?1:2)
   this.mipmaps(this.surfaces.slice(2),small?2:4)
@@ -374,11 +381,7 @@ export class Renderer{
  }
  instance(key){
   if(!this.objects.has(key)){
-   if(!parts[key])throw Error('Undefined mesh: '+key)
-   let g=new Mesh(0);parts[key](g)
-   if(g.stack.length)throw Error('Unbalanced prop: '+key)
-   const data=g.finish()
-   localize(data.buf,moving,true)
+   const data=propGeometry(key)
    this.objects.set(key,buffer(this.gl,data))
   }
   return this.objects.get(key)

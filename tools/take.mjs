@@ -143,7 +143,7 @@ try{
    if(start<0)init()
    let P=p(),[cmd,h,x,y,z,mod]=seq[i],n=tick-start
    const wait=Math.max(1,Math.round(h*60)),k=smooth(Math.min(1,(n+1)/wait))
-   if(n>Math.max(1300,wait+900)||g.s.loss&&cmd!=='drown')throw Error('stuck at '+seq[i].join(' ')+' '+at())
+   if(n>(cmd==='trial'?4100:Math.max(1300,wait+900))||g.s.loss&&cmd!=='drown')throw Error('stuck at '+seq[i].join(' ')+' '+at())
    control={}
    if(cmd==='aim'||cmd==='look'){
     let dest=cmd==='aim'?[x,y,z]:[P.x-Math.sin(x),P.y+Math.tan(y),P.z-Math.cos(x)]
@@ -169,6 +169,7 @@ try{
     control={z:1,hold:true,jump:n===0,run:true}
     return n>0&&P.legs.grounded&&!P.legs.grip
    }
+   if(cmd==='trial')return g.trial?.kind===h&&g.trial.t>=(x||0)
    if(cmd==='stand')return !g.current&&!g.busy&&!g.s.q.length&&n>=wait-1
    if(cmd==='quiet'){control.duck=true;return n>=wait-1}
    if(cmd==='wait'||cmd==='drown')return n>=wait-1
