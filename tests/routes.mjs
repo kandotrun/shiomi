@@ -239,6 +239,15 @@ a-0.57,40.418 z+37.022 j a0.73,44.38 z+41.006 j z+43.968 w
 walk('choir',`
 :taut46 #studio a1.455,22.844 z+19.232 j a-0.344,27.043 z+23.511 k a-1.867,31.17 z+27.641 k a-2.15,35.79 z+31.85 j z+35.34 w
 `,3,2)
+walk('aloft',`
+#lantern a3.353,6.433 z+6.117 w a3.35,12.78 z+8.614 j z+14.088 j z+17.981 w # w.8
+`,2)
+walk('aloft',`
+:land55 a1.651,25.5 z+21.144 j z+24.243 c dz+26.554 a-1.69,31.23 z+27.57 j z+31.018 w
+`,3,2)
+walk('aloft',`
+:land55 a-3.031,36.21 z+32.18 j a-1.18,42.33 z+37.44 j z+41.698 w
+`,4,3)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){
