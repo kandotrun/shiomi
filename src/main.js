@@ -1,3 +1,4 @@
+import {mark41,bottom41} from './play/lid.ts'
 import {cartPath} from './play/proof.ts'
 import {thaw} from './interface/frost.js'
 import {clamp,smooth,dist,mix,angleDiff,abs,min,max,PI,cos,sin,lookAt,lookDir,sub,dot,norm} from './core/math.ts'
@@ -200,7 +201,7 @@ class Game extends Panels{
    case 'focus':{
     let p=s.player,origin=playerAt(s)
     let dest=posOf(s,e.where),[y,x]=lookAt(origin,dest)
-    this.motion=[p.yaw,p.pitch,angleDiff(y,p.yaw),x,this.lens.fov]
+    this.motion=[p.yaw,p.pitch,angleDiff(y,p.yaw),x,this.lens.fov,p.x,p.z]
     this.until=e.len
     if(e.beat)this.audio.play(e.beat)
     break
@@ -277,6 +278,20 @@ class Game extends Panels{
    return
   }
   if(this.options.noMotion)k=t>.4?1:0
+  const back=e.where==='basin.returnEye41'
+  if(back||e.where==='basin.chain41'&&e.beat==='scrape'){
+   // Step up to the lip. At the crank the rim occludes the plug when
+   // the water falls. The toe mark leaves 20 cm above the collision seam.
+   const stop=back?mark41.stepBack:mark41.lip
+   const sign=this.s.link==='basin'?-1:1
+   p.x=mix(a[5],stop[0]*sign,k)
+   p.z=mix(a[6],stop[2]*sign,k)
+   if(p.legs){p.legs.vx=0;p.legs.vz=0}
+   if(back){
+    const [y,x]=lookAt(playerAt(this.s),posOf(this.s,e.where))
+    a[2]=angleDiff(y,a[0]);a[3]=x
+   }
+  }
   p.yaw=a[0]+a[2]*k;p.pitch=cap(mix(a[1],a[3],k))
   this.lens.fov=mix(a[4],e.fov,k)
  }
@@ -339,6 +354,9 @@ class Game extends Panels{
    this.swing=this.swing?0:1
    let wet=m.ground==='wet'||(s.tide[room]||-.1)>.003
    this.audio.play(wet?'wet':m.ground,this.swing?.173:-.173,axes.duck?.224:p.child?.422:.637)
+   if(room==='basin'&&s.flags.dry41&&p.y<bottom41+2.1&&!s.flags.shoeHole41&&!axes.duck&&this.swing){
+    this.audio.play('behindMe',.521*sin(3*this.stride),axes.run?.565:.427)
+   }
    if(wet||g.isSea||room==='harbor'||room==='pier')this.wave(p.x+(this.swing?.087:-.087),p.z,axes.run?1.09:.69)
   }
   if(room!==m.space){
@@ -364,6 +382,9 @@ class Game extends Panels{
   const s=this.s,a=this.audio,m=s.player.legs
   s.athletics||={}
   if(e.type==='anchor'){
+   if(e.n>=3&&e.n<=12&&side(s)==='basin'&&s.flags.dry41&&!s.flags.onDrain41){
+    a.play('returnDial'+(12-e.n),.18*cos(e.n*.7),.676)
+   }
    this.pendingSave=true
    if(!this.current)this.autosave()
    return
@@ -408,7 +429,8 @@ class Game extends Panels{
    if(s.risk?.id==='surge'&&l.room==='intake')s.tide.intake=returnWater(s.risk)
    if(l.surge)popup('水に足を取られた。水位標まで着いたらＱで電話を切ろう。',4.154)
    if(s.risk?.id==='sleeper')hush(s.risk)
-   if(l.wire){
+   if(l.missedRung)popup('数字の順にひとつずつ降りよう。橙のところは助走をつけて跳ぶ。',4.58)
+   else if(l.wire){
     popup('三つ目のベルで線が下りる。青い台の次まで跳んだら、Ｑですぐに切ろう。',5.04)
    }else if(l.hush){
     popup('床の下で目を覚ました。壁を渡るときはＣを押したまま歩こう。足音がしたら、静かになるまで止まる。',5.18)

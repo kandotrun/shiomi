@@ -306,11 +306,14 @@ export function tickWorld(g,dt,m,axes){
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
  if(s.room==='basin'||s.link==='basin'){
-  const empty=f.drain41?s.time-(a.drain41??s.time-15):-1
+  const empty=f.dry41?15:f.drain41?s.time-(a.drain41??s.time-15):-1
   const k=s.room==='basin'?1:-1
-  if(side(s)==='basin')Object.assign(desk,filmOfWater(desk.open,s.time,empty,k))
+  const back=desk.back41=a.waterBack41!=null?min(13.9,s.time-a.waterBack41):f.hundred41?13.9:-1
+  if(side(s)==='basin')Object.assign(desk,filmOfWater(desk.open,s.time,empty,k,back))
   desk.water={...desk.water,basin:-100}
   desk.drainTime41=empty
+  desk.flap41=a.unhook41!=null?s.time-a.unhook41:(f.shoeHole41?3:-1)
+  desk.screw41=a.screwIn41!=null?s.time-a.screwIn41:(f.stayLow41?3:-1)
  }
  if(s.room==='shore'||s.link==='shore'){
   if(a.stitch00!=null&&s.active==='key00')desk.divers=[mending(s.time-a.stitch00)]

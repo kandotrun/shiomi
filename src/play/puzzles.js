@@ -1,3 +1,4 @@
+import {runSlot41} from './release.ts'
 import {echoHand} from './copyHand.ts'
 import {passCoin} from './fare.ts'
 import {monitor} from './subtract.ts'
@@ -44,6 +45,7 @@ export function change(u,cmd,num=0,arg=0){
   for(let k in u)delete u[k]
   Object.assign(u,freshPuzzle(id),{n,helper:h});return
  }
+ if(d.type==='eyelet'&&(cmd==='key'||cmd==='undo'))return runSlot41(u,num,cmd==='undo')
  if(d.type==='latch'&&(cmd==='key'||cmd==='undo'))return echoHand(u,num,cmd==='undo')
  if(d.type==='fare'&&(cmd==='key'||cmd==='undo'))return passCoin(u,num,cmd==='undo')
  if(d.type==='nulling'&&(cmd==='key'||cmd==='undo'))return monitor(u,num,cmd==='undo')

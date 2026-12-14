@@ -47,7 +47,15 @@ function band(g: Mesh, rings: Sample[], m: Material, cuts = 28) {
     }
   }
 }
-export function bathCasting(g: Mesh) {
+export function sinkPlug41(g: Mesh) {
+  g.cyl(0, 0.00698, 0, 0.02206, 0.0098, rubber, 69, 0.0034)
+  g.ring(0, 0.0073, 0, 0.0217, 0.00111, coal, 71)
+  g.cyl(0, 0.0119, 0, 0.0078, 0.003, brass, 48, 0.0008)
+  g.push(0, 0.018, 0, 0, half)
+  g.ring(0, 0, 0, 0.0068, 0.00122, brass, 37)
+  g.pop()
+}
+export function bathCasting(g: Mesh, giant = false) {
   // First rise inside the basin, then turn outwards over the lip.
   const shell: Sample[] = []
   for (let i = 0; i <= 17; i++) {
@@ -124,25 +132,22 @@ export function bathCasting(g: Mesh) {
   g.cyl(0, 0.00126, 0, 0.02412, 0.0027, coal, 84, 0.0011)
   g.ring(0, 0.003, 0, 0.02298, 0.0014, brass, 83)
   for (let i = -2; i <= 2; i++) g.box(0, 0.0031, i * 0.0082, 0.042 - 0.00334 * i * i, 0.0012, 0.00356, gun, 0.00051)
-  g.cyl(0, 0.00698, 0, 0.02206, 0.0098, rubber, 69, 0.0034)
-  g.ring(0, 0.0073, 0, 0.0217, 0.00111, coal, 71)
-  g.cyl(0, 0.0119, 0, 0.0078, 0.003, brass, 48, 0.0008)
-  g.push(0, 0.018, 0, 0, half)
-  g.ring(0, 0, 0, 0.0068, 0.00122, brass, 37)
-  g.pop()
+  if (!giant) sinkPlug41(g)
   g.pop()
   // A line of steel beads, looped round the plug and caught on the rim.
-  let path: Path = []
-  for (let i = 0; i <= 190; i++) {
-    const t = i / 190,
-      k = sin(PI * t)
-    let x = 0.37 + 0.182 * t + 0.019 * k,
-      z = -0.134 - 0.059 * t + 0.019 * k,
-      y = 0.136 + 0.544 * t * t
-    path.push([x, y, z])
-    if (i % 2 === 0) g.ball(x, y, z, 0.00258, 0.00258, 0.00258, chrome, 15, 9)
+  if (!giant) {
+    let path: Path = []
+    for (let i = 0; i <= 190; i++) {
+      const t = i / 190,
+        k = sin(PI * t)
+      let x = 0.37 + 0.182 * t + 0.019 * k,
+        z = -0.134 - 0.059 * t + 0.019 * k,
+        y = 0.136 + 0.544 * t * t
+      path.push([x, y, z])
+      if (i % 2 === 0) g.ball(x, y, z, 0.00258, 0.00258, 0.00258, chrome, 15, 9)
+    }
+    g.tube(path, 0.00064, gun, 8)
   }
-  g.tube(path, 0.00064, gun, 8)
   g.push(0.553, 0.566, 0.012, 0, 0, half)
   g.cyl(0, -0.0141, 0, 0.0437, 0.0086, chrome, 88, 0.00159)
   g.cyl(0, -0.0094, 0, 0.035, 0.0028, coal, 63, 0.00119)
@@ -153,14 +158,15 @@ export function bathCasting(g: Mesh) {
   g.cyl(0, -0.0091, 0, 0.0171, 0.0077, brass, 45, 0.00133)
   g.pop()
   // Raised stars under the feet of a slippery child.
-  for (let i = -6; i <= 6; i++)
-    for (let j = -3; j <= 3; j++) {
-      let x = i * 0.0544 + (j % 2) * 0.027,
-        z = j * 0.057
-      g.ring(x, 0.11426, z, 0.014, 0.00067, glaze, 26, 6)
-      for (let k = 0; k < 4; k++)
-        g.cyl(x + 0.006 * sin(half * k), 0.11434, z + 0.006 * cos(half * k), 0.00221, 0.00068, glaze, 9, 0.00026)
-    }
+  if (!giant)
+    for (let i = -6; i <= 6; i++)
+      for (let j = -3; j <= 3; j++) {
+        let x = i * 0.0544 + (j % 2) * 0.027,
+          z = j * 0.057
+        g.ring(x, 0.11426, z, 0.014, 0.00067, glaze, 26, 6)
+        for (let k = 0; k < 4; k++)
+          g.cyl(x + 0.006 * sin(half * k), 0.11434, z + 0.006 * cos(half * k), 0.00221, 0.00068, glaze, 9, 0.00026)
+      }
   let rng = rand(1913)
   for (let i = 0; i < 141; i++) {
     const x = (rng() - 0.5) * 0.874,
@@ -479,11 +485,11 @@ function room41(g: Stage) {
   }
   g.pop()
 }
-export function soakSet(g: Stage) {
+export function soakSet(g: Stage, giant = false) {
   room41(g)
   window41(g)
   g.push(0, 0, pool41.z)
-  bathCasting(g)
+  bathCasting(g, giant)
   g.pop()
   spigot(g)
   bottles(g)

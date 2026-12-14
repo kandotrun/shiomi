@@ -101,7 +101,7 @@ for (let up of [true, false])
         ]) {
           const [x, z] = slats41[n]
           assert.equal(edgeState(g, id, state, up), on)
-          assert.equal(!!walkAt(g, x, z), on)
+          assert.equal((walkAt(g, x, z)?.y ?? -20) > -1, on)
         }
       }
 let count = 0

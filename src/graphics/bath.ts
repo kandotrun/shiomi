@@ -51,6 +51,13 @@ vec3 lift(vec2 p){
  m+=vec3(d/r*a*(131.*cos(q)-9.1*sin(q)),a*sin(q));
  vec2 ph=p*vec2(27.3,36.4)+vec2(clock*1.67,-clock*2.375);
  m+=.00038*vec3(vec2(27.3,36.4)*cos(ph),sin(ph.x)+sin(ph.y));
+ // Two short capillary trains move over the lip after the bulk wave.
+ // Heights and gradients stay in the same units as the spreading ring.
+ vec2 c1=vec2(195.4,-261.7),c2=vec2(341.2,190.3);
+ float a1=dot(p,c1)+clock*4.226+.64*sin(ph.x);
+ float a2=dot(p,c2)+clock*5.313+.49*cos(ph.y);
+ m+=.000047*vec3((c1+vec2(17.472*cos(ph.x),0.))*cos(a1),sin(a1));
+ m+=.000033*vec3((c2-vec2(0.,17.836*sin(ph.y)))*cos(a2),sin(a2));
  return m;
 }
 float foam(vec2 p,float rate,float strength,float px){
@@ -79,6 +86,8 @@ void main(){
  }
  vec3 v=normalize(farHit-cam);
  float d=-cam.y/v.y;
+ // Do not let a grazing ray wrap onto the back of the surface.
+ if(abs(v.y)<.000001||d<=0.)discard;
  vec3 p=cam+d*v;
  vec3 w=lift(p.xz);
  d+=w.z/v.y;
@@ -101,7 +110,11 @@ void main(){
  vec2 source=t;
  float direct=max(0.,length(farHit-cam)-d),path=direct;
  for(int i=1;i<=19;i++){
-  float a=float(i)*.0171+float(i*i)*.00166;
+  // A long first step used to jump from one side of an immersed
+  // boot to the other. Spend seven of the samples in the first 5 cm
+  // at normal scale, retaining the full diagonal for the far rim.
+  float n=float(i);
+  float a=n*(.000617+n*(.000174+n*.000124));
   vec3 at=p+b*a;
   vec4 x=vp*vec4(basin.xyz+at*basin.w,1.);
   vec3 uv=.5+.5*x.xyz/x.w;
@@ -110,7 +123,7 @@ void main(){
   if(z<uv.z){
    stop=a;
    vec3 check=(scene(uv.xy,z)-basin.xyz)/basin.w;
-   if(top==(check.y<.0)&&length(check-at)<.125){
+   if(top==(check.y<.0)&&length(check-at)<.011+2.65*(a-start)){
     source=uv.xy;
     found=1.;
    }
@@ -119,20 +132,25 @@ void main(){
   start=a;
  }
  if(found>.5){
-  for(int j=0;j<4;j++){
+  for(int j=0;j<6;j++){
    float a=(start+stop)*.5;
    vec4 u=vp*vec4(basin.xyz+(p+b*a)*basin.w,1.);
    vec3 uv=.5+.5*u.xyz/u.w;
    if(texture(zMap,uv.xy).r<uv.z){stop=a;source=uv.xy;}else start=a;
   }
   vec2 pad=min(source,1.-source);
-  float gate=smoothstep(.0,.019,min(pad.x,pad.y));
+  float gate=smoothstep(.0,.069,min(pad.x,pad.y));
+  vec3 landing=(scene(source,texture(zMap,source).r)-basin.xyz)/basin.w;
+  // At a foreground silhouette the depth may belong to the wall
+  // behind the prop. Discard that crossing rather than stretch it.
+  gate*=1.-smoothstep(.006+.033*stop,.021+.12*stop,length(landing-(p+b*stop)));
   path=mix(direct,stop,gate);source=mix(t,source,gate);
  }
  vec2 refr=clamp(source,vec2(.001),vec2(.999));
  vec3 through=texture(room,refr).rgb;
  float travel=top?min(1.12,path):min(.877,d);
- vec3 trans=exp(-vec3(1.866,.804,.761)*travel);
+ float deep=1.+1.55*smoothstep(3.,28.,basin.w)*(1.-smoothstep(.0,.235,abs(cam.y)));
+ vec3 trans=exp(-vec3(2.359,.918,.848)*travel*deep);
  vec2 glass=(p+b*travel).xz;
  glass+=.018*sin(glass.yx*24.+clock*1.174);
  float pool=.37+.29*sin(56.*glass.x+clock)+.24*cos(73.*glass.y-1.831*clock);
@@ -145,7 +163,9 @@ void main(){
  float bulb=pow(max(.0,dot(normalize(vec3(.44,1.294,.221)-p),r)),284.);
  float window=pow(max(.0,dot(normalize(vec3(-.24,.764,-.661)-p),r)),67.);
  reflected+=vec3(3.82,2.075,1.054)*bulb+vec3(.312,.593,.89)*window;
- vec3 light=mix(through,reflected,top?.04+.957*fresnel:fresnel);
+ float skim=1.-smoothstep(.0002,.0024,max(.0,direct*abs(v.y)));
+ vec3 light=mix(through,reflected,top?.045+.943*fresnel:fresnel);
+ light+=skim*vec3(.082,.105,.097)*(.37+.63*noise(174.*q+clock*.27));
  float width=.0032+.046*pow(noise(q*17.+.047*clock),2.);
  float packing=1.-smoothstep(.002,width,lip);
  packing+=watch.z*.48*(1.-smoothstep(.026,.062,length(q-watch.xy)));

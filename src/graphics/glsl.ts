@@ -1424,6 +1424,67 @@ void main(){
   float back=pow(sat(dot(r,normalize(vec3(-.167,.791,.61)))),17.);
   light=light*.514+vec3(.084,.133,.178)*(.531+rim*2.17)+vec3(.521,.813,1.)*key*1.927+vec3(1.,.728,.356)*back*.683;
  }
+ if(mode==58){
+  // Quartz, mica, iron sand. Integrate the smallest flecks at a distance.
+  vec2 p=P.xz+P.y*vec2(.378,.946);
+  float rate=max(length(dFdx(p)),length(dFdy(p)));
+  float grain=mix(noise(p*68.),noise(p*245.),.64*(1.-smoothstep(.002,.007,rate)));
+  float shell=smoothstep(.712,.823,grain);
+  light=light*.598+vec3(.334,.198,.094)*(.361+grain*.862);
+  light+=shell*vec3(.477,.372,.259)*(1.-smoothstep(.004,.015,rate));
+ }
+ if(mode==57&&dollHouse==1&&P.y< -16.401){
+  // Two sets of wet feet. Each heel, instep and toe has an analytic
+  // boundary, so the tread fades to its mean under foreshortening.
+  float pixel=clamp(max(length(dFdx(P.xz)),length(dFdy(P.xz))),.00042,.5);
+  float edge=1.-smoothstep(-16.47,-16.4,P.y);
+  vec2 cell=P.xz-vec2(0.,12.263);
+  float j=floor(cell.y/1.596+.5);
+  vec2 repeatP=cell-vec2(.756*mod(j,2.),0.);
+  vec2 island=repeatP-round(repeatP/vec2(1.5232,1.596))*vec2(1.5232,1.596);
+  float ring=(1.-smoothstep(.0,.032+pixel,abs(length(island)-.392)));
+  float ao=1.-.111*ring*(1.-smoothstep(.01,.13,pixel))*float(abs(j)<=3.&&abs(cell.x)<10.);
+  light*=mix(1.,ao,edge);
+  float stripes=.0;
+  float t=2.7-P.x;
+  for(int f=0;f<2;f++){
+   float stepLen=f==0?.837:.593;
+   float id=round(t/stepLen);
+   float x=t-stepLen*id;
+   float wriggle=sin(id*.72+float(f)*.496);
+   float even=mod(id,2.)*2.-1.;
+   float r=2.7-stepLen*id;
+   float y=P.z-(14.036+.175*(2.-r)+.315*sin(.357*r)-float(f)*.862+even*.133+.074*wriggle);
+   x-=wriggle*.047;
+   float angle=even*.154-.192+.086*cos(id*1.913);
+   vec2 q=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*vec2(x,y);
+   q.y*=even;
+   if(f==1)q*=1.51;
+   float aa=max(.002,pixel*1.13);
+   float heel=length((q+vec2(.139,.018))*vec2(.791,1.));
+   float fore=length((q-vec2(.071,.0))*vec2(.684,1.));
+   float wet=1.-smoothstep(-aa,aa,min(heel-.082,fore-.113));
+   if(f==1){
+    wet=max(wet,1.-smoothstep(-aa,aa,length((q+vec2(.047,.037))*vec2(.741,1.))-.064));
+    for(int i=0;i<5;i++){
+     float u=float(i);
+     wet=max(wet,1.-smoothstep(-aa*.696,aa*.696,length(q-vec2(.235-.0046*u*u,.071-u*.0395))-(.032-.004*u)));
+    }
+   }else{
+    float a=1.-smoothstep(.002,.013,pixel);
+    float ridge=sin((q.x-.59*abs(q.y))*151.);
+    wet*=1.-a*.806*smoothstep(-.053,.48,ridge);
+   }
+   float show=smoothstep(-.6,.72,t)*(1.-smoothstep(11.68,12.59,t));
+   stripes=max(stripes,wet*show);
+  }
+  float salt=noise(P.xz*57.)*.177+noise(P.xz*21.)*.195;
+  float printWet=edge*stripes*(1.-.26*smoothstep(.001,.06,pixel));
+  light*=1.-printWet*(.958-salt);
+  light+=printWet*vec3(.174,.226,.193)*pow(1.-sat(dot(n,v)),4.);
+  vec2 floorShade=P.xz-vec2(2.982,12.771);
+  light*=1.-.512*edge*exp(-dot(floorShade,floorShade)*.89);
+ }
  if(mode==57&&dollHouse==0){
   // Contact of two soles and the screw, down to the width of its head.
   // Only the lip and lining of the bath have this clearcoat.

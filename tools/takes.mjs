@@ -544,3 +544,34 @@ const upHere41=[
  ['aim',1.697,-9.591,1.074,23.574],['wait',1.649]
 ]
 export const halfOver41={job:'turnSeat41',room:'basin',check:1,mode:2,single:false,prep:(s,{connect})=>{if(!s.link)connect(s,'ward')},cap:82,seq:upHere41}
+
+const eyePath41=[
+ ['wait',1.044],['aim',.922,-9.137,1.148,22.684],['go','x',-7.991,-1,{slow:true}],['wait',.793],
+ ['aim',1.172,-8.716,1.153,23.571],['wait',1.36],['use','lever41'],['wait',6.883],
+ ...[2,2,1,2,2,2,1,2].flatMap((i,j)=>[['press','[data-command="key"][data-index="'+i+'"]'],['wait',[1.754,1.461,2.703,1.261,1.127,1.83,1.968,2.237][j]]]),
+ ['press','[data-command="submit"]'],['wait',23.485],['check','empty41'],['wait',1.715]
+]
+export const pearl41={job:'empty41',room:'basin',mode:0,check:2,cap:77,seq:eyePath41}
+
+const rimRoute41=[
+ ['wait',.975],['aim',1.014,-9.354,1.103,22.12],['go','x',-8.965,-1,{slow:true}],['wait',.943],
+ ['aim',1.605,-7.162,-2.991,19.263],['wait',1.143],['go','z',19.893,-1],['wait',.707],
+ ['aim',.741,-5.146,-4.419,17.293],['go','x',-5.357,1,{slow:true}],['wait',.531],
+ ['aim',.931,-4.054,-5.982,14.279],['go','z',14.569,-1,{slow:true}],['wait',.591],
+ ['aim',1.207,-5.146,-7.417,8.383],['wait',.735],['go','z',13.807,-1],['jump'],['wait',.728],
+ ['aim',.989,-7.329,-8.918,6.326],['go','x',-7.094,-1,{slow:true}],['wait',.554],
+ ['aim',.972,-10.072,-10.371,6.035],['go','x',-9.722,-1,{slow:true}],['wait',.535],
+ ['aim',.899,-12.33,-11.872,7.452],['go','x',-12.03,-1,{slow:true}],['wait',.502],
+ ['aim',1.413,-14.237,-13.249,12.717],['wait',.701],['go','z',7.841,1],['jump'],['wait',.568],
+ ['aim',.841,-13.074,-14.83,16.093],['go','z',15.784,1,{slow:true}],['wait',.689],
+ ['aim',1.196,-10.351,-16.193,15.999],['go','x',-11.525,1,{slow:true}],['wait',10.296],['stand',.348],['check','onDrain41'],
+ ['aim',1.561,-10.333,-16.174,16.2],['wait',.905]
+]
+export const nineSteps41={job:'onDrain41',room:'basin',mode:0,check:2,cap:69,seq:rimRoute41}
+const diverChoice41=i=>({job:'hundred41',room:'basin',mode:1,check:12,cap:49,
+ prep:s=>{s.player={x:3.421,y:-14.932,z:10.596,yaw:3.077,pitch:-.531,child:false}},
+ seq:[
+ ['wait',.88],['aim',1.006,3.266,-16.184,11.887],['wait',.77],['use','rightBoot41'],['wait',4.566],
+ ['press','[data-do="answer"][data-index="'+i+'"]'],['wait',23.11]
+]})
+export const bootOut41=diverChoice41(1),bootIn41=diverChoice41(0)

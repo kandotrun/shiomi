@@ -44,6 +44,7 @@ import {twoFish} from './lock.ts'
 import {fareCounter} from './fare.ts'
 import {listeningDeck} from './console03.ts'
 import {parentRack} from './trunk.ts'
+import {catch41} from './childLock.ts'
 import {basin} from './basin.ts'
 import {bathroom} from './ofuro.ts'
 import {shore00} from './beach.ts'
@@ -53,6 +54,7 @@ export const sets={
  shore:{build:shore00,outdoor:true,precise:true,density:17,width:3584,sky:[-.275,.96,-.397,2],water:-.397,route:{kill:-.741},headroom:10.71,amb:[.031,.042,.061],fog:[.029,.062,.101,.019],spill:[.111,.168,.209]},
  waiting:{build:terminal40,precise:true,outdoor:true,density:18,width:3840,sky:[.953,.966,-.97,1],water:-.968,rain:[.116,54.72,-.968,1.414],wind:[2.448,-1.378],route:{kill:-1.379},headroom:13.66,amb:[.069,.078,.088],fog:[.036,.062,.088,.021],spill:[.223,.182,.18]},
  archive:{build:hall03,precise:true,density:14,width:3840,sea:true,water:-3.748,route:{kill:-4.139},headroom:21.293,amb:[.024,.028,.027],fog:[.033,.042,.041,.022],spill:[.491,.37,.262]},
+ padlock41:{build:catch41,macro:true,reflections:false,density:624,width:3072,amb:[.067,.061,.05],fog:[.072,.035,.023,.003]},
  catch00:{build:twoFish,macro:true,reflections:false,density:83,width:1536,amb:[.076,.061,.052],fog:[.071,.043,.029,.003]},
  fare40:{build:fareCounter,macro:true,reflections:false,density:1411,width:4096,amb:[.074,.064,.062],fog:[.072,.035,.023,.003]},
  listen03:{build:listeningDeck,macro:true,reflections:false,density:536,width:3584,amb:[.082,.076,.067],fog:[.076,.051,.024,.012]},

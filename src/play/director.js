@@ -228,6 +228,7 @@ export function pump(s,events=()=>{}){
     s.risk=e.id?{id:e.id,...e.data}:null
     events(e);break
    case 'event':
+    if(e.id==='drain41'){s.safe??={};s.safe.basin=2}
     if(e.id==='past'){s.contacts=[];s.known=[];s.history=[];s.visited=[];s.redial=null;s.calls=s.cuts=0;s.log=[];s.ambient={}}
     if(e.id==='rolling')s.ambient.cart={t:0,side:e.data}
     if(e.id==='emulsion')s.ambient.wash={tray:e.data,t:0}
@@ -249,7 +250,7 @@ export function pump(s,events=()=>{}){
     if(e.id==='sail')s.ambient.boat=0
     if(e.id==='pageDesks')s.ambient.paging=0
     if(e.id==='bellOpen40')s.ambient.bellOpen40=s.time
-    if(e.id==='openPost00'||e.id==='takeKey00'||e.id==='wash00'||e.id==='stitch00'||e.id==='loose00'||e.id==='sliding00'||e.id==='steamHands00')s.ambient[e.id]=s.time
+    if(e.id==='waterBack41'||e.id==='screwIn41'||e.id==='unhook41'||e.id==='drain41'||e.id==='openPost00'||e.id==='takeKey00'||e.id==='wash00'||e.id==='stitch00'||e.id==='loose00'||e.id==='sliding00'||e.id==='steamHands00')s.ambient[e.id]=s.time
     if(e.id==='missing00')s.ambient.stitch00=null
     if(e.id==='third40')s.ambient.third40=s.time
     if(e.id==='tally40')s.ambient.tally40=s.time

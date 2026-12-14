@@ -282,6 +282,33 @@ export class Sound {
    let p=r(714,948)
    tone(p,.043*a,.178,t,p*2.6,1.48);hit(.081*a,.169,3489,t+.014,.82)
   }
+  if(typeof id==='string'&&id.startsWith('returnDial')){
+   // Governor on an old pulse dial. The zero stop pulses ten times.
+   const n=Number(id.slice(10))||10
+   const end=.036+.092*n
+   tone(93+n*7,.084,.213,.006,76+n*4,1.416,'sine')
+   tone(1393-n*9,.027,.436,.006,1362-n*9,.871)
+   hit(.036,end+.172,836,.011,.19,3.6,.07)
+   for(let i=0;i<n;i++){
+    const t=.072+.091*i+.003*Math.cos(3*i)
+    hit(.119,.033,3357,t,.63,2.11)
+    tone(1084,.023,.026,t,934,.311)
+    hit(.073,.019,1268,t+.023,.247)
+   }
+   click(end+.029,.577)
+   tone(463,.048,.201,end+.015,271,1.392)
+   return
+  }
+  if(id==='behindMe'){
+   // A small wet sole takes a half-step more than we did, behind the ear.
+   const t=r(.416,.493)
+   hit(.214,.163,196,t,.932,.414,.006)
+   hit(.103,.071,2814,t+.018,.72,.867)
+   tone(73,.054,.267,t+.006,57,.614)
+   hit(.092,.192,532,t+.042,1.09,1.117,.026)
+   drop(t+.084,.541)
+   return
+  }
   if(id==='sheaves'){
    const f=284+386*gain
    tone(67+.252*f,.035,.241,.0,59+.262*f,.23,'triangle',.021)
@@ -593,6 +620,24 @@ export class Sound {
    case 'drip':drop();if(r()<.4)drop(.19,.4);break
    case 'sea':case 'wind':case 'quiet':
     hit(.287,1.73,id==='sea'?289:517,.04,.615,.49,.511);break
+   case 'emptyPipe':{
+    // A small air pocket clears, the pipe starts to whistle, then drops a
+    // fourth as the two apertures clear. Keep the child's voice in front.
+    hit(.24,.448,174,.002,.81,.65,.018)
+    tone(114,.103,.91,.03,38,.76)
+    hit(.146,6.31,443,.11,.923,.785,.34)
+    hit(.085,5.12,213,3.871,.781,.412,.227)
+    for(let k=0;k<31;k++){
+     let q=k/30,dt=.18+7.702*q+.688*q*q+r(-.043,.056)
+     const f=r(74,129)*(1+q*.394)
+     tone(f,.041,.113,dt,f*1.823,.513,'sine',.013)
+     tone(f*1.379,.019,.221,dt+.022,f*2.117,.582)
+     hit(.047,.18,r(461,1129),dt,.837,.62,.021)
+    }
+    hit(.11,.402,193,8.896,.94,.78,.019)
+    tone(137,.056,.68,9.28,54,.978)
+    break
+   }
    case 'water':case 'splash':
     for(let j=0;j<10;j++)drop(.058*j,r(.12,.47))
     hit(id==='splash'?.55:.264,.841,343,.016,1.17,.63,.08)

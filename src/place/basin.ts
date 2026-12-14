@@ -39,6 +39,9 @@ import {
   phase41,
   type Slat
 } from '../play/lid.ts'
+import { twoShoes } from './heavyShoes.ts'
+import { numberDial } from './numberDial.ts'
+import { casting41 } from './childLock.ts'
 import { soakSet } from './ofuro.ts'
 import { bolt41, tinFigure } from './diverToy.ts'
 import { threshold, bolt } from './fittings.js'
@@ -314,13 +317,9 @@ function control(g: Stage) {
   g.light(0, 1.694, 0.432, 0xffbd75, 0.314, 0.173)
   g.light(-0.61, 1.183, 1.039, 0xf39a5c, 0.26, 0.224)
   g.cyl(0, 1.108, -0.083, 0.324, 0.364, bark, 70, 0.031)
-  g.push(0, 1.139, 0.113, 0, half)
-  g.cyl(0, 0, 0, 0.263, 0.141, brass, 67, 0.014)
-  g.cyl(0, 0.068, 0, 0.228, 0.076, ink, 68, 0.012)
-  g.ring(0, 0.11, 0, 0.219, 0.0148, chrome, 66)
-  for (let s of [-1, 1]) g.ring(0.098 * s, 0.126, 0, 0.078, 0.014, turquoise, 41)
-  g.ring(0, 0.155, 0, 0.077, 0.015, ivoryCap, 46)
-  g.cyl(0, 0.159, 0, 0.041, 0.036, foil, 37, 0.0031)
+  g.push(0, 1.139, 0.193)
+  casting41(g)
+  g.actor('stud41', 'ringStud41', 0, 0.063, 0)
   g.pop()
   g.block(0, 0, 1.411, 0.666, 1.984)
   g.item('lever41', 0, 1.193, 0.298, 0.298, 2.316)
@@ -338,6 +337,9 @@ function control(g: Stage) {
   }
   g.tube(curve, 0.0342, brass, 15)
   g.pin('chain41', -11.29, -0.473, 18.662)
+  g.pin('drainEye41', -8.409, -2.864, 15.312)
+  g.pin('openWater41', -8.91, -10.441, 14.329)
+  g.pin('firstStep41', -7.162, -3.273, 19.263)
   g.pin('plug41', -10.351, bottom41 + 0.171, 15.999)
 }
 function corners(g: Stage) {
@@ -390,7 +392,7 @@ function ambientLight(g: Stage) {
 export function basin(g: Stage) {
   if (!g.layoutOnly) {
     g.push(...globe41, PI, 0, 0, enamelScale)
-    soakSet(g)
+    soakSet(g, true)
     g.pop()
     ambientLight(g)
   }
@@ -398,15 +400,18 @@ export function basin(g: Stage) {
   steps(g)
   control(g)
   corners(g)
+  numberDial(g)
+  twoShoes(g)
   g.actor('idol41', 'brassBoy', ...inside41(toyRest41), PI + 0.178, -0.019, -0.017, enamelScale)
 }
 
 // Keep the detached drop, the cap forming above it and its crown distinct.
 type Bead41 = (id: string, m: ReturnType<typeof pose>) => void
-export function drips41(obj: Bead41, t: number, open: number, empty = -1) {
+export function drips41(obj: Bead41, t: number, open: number, empty = -1, back = -1) {
   const [x, y, z] = outlet41,
-    wet = empty < 10.411
-  const surface = wet ? depth41(open, empty) : bottom41
+    level = depth41(open, empty, back),
+    wet = empty < 10.411 || level > bottom41 - 0.023
+  const surface = wet ? level : bottom41
   const { age, clock, height, period, collision } = drip41(t, surface)
   const swelling = 0.034 + 0.146 * smooth(0.414, period, clock)
   obj('airPearl41', pose([x, y - swelling * 0.54, z], 0, 0, 0, [swelling * 0.893, swelling, swelling * 0.893]))

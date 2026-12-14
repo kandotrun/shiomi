@@ -1,6 +1,7 @@
 // Distances are in metres, velocities m/s. The camera rides the head, never the collider.
 // Simulation substeps keep thin rails solid at low display rates. Feet and grip ledges
 // are tested against the same boxes and floor planes the level artists use.
+import {dropLimit41,mark41,dial41} from './lid.ts'
 import {onConveyor,drive,surface} from './returnBelt.ts'
 import {phaseSet,bindPhases} from './phase.js'
 import {PI,TAU,cos,sin,hypot,smooth,mix,min,max,clamp,abs,dist,angleDiff,lookAt,ceil} from '../core/math.ts'
@@ -41,6 +42,12 @@ function blocks(g,x,z,y,h,open,except=null,lip=stepHeight){
 export function respawnPoint(s,route,k,n){
  let a=route.checks[n]
  if(!a)return null
+ if(route.id==='basin'&&s.flags?.dry41){
+  // The wheel is on the far end of this rim. Resume facing nine at the
+  // lip, not facing the controls, which are now permanently disarmed.
+  if(n===2)a={...a,p:mark41.lip,target:dial41[0]}
+  if(n===12&&!s.flags.onDrain41)a={...a,target:dial41[9]}
+ }
  let p=[a.p[0]*k,a.p[1]+H,a.p[2]*k]
  let [yaw,pitch]=lookAt(p,[a.target[0]*k,a.target[1],a.target[2]*k])
  return {x:p[0],y:p[1],z:p[2],yaw,pitch,child:false}
@@ -130,6 +137,7 @@ function mantle(p,m,dt,effects){
 function step(s,dt,a,open,factor,assist,effects,belt){
  let p=s.player,k=p.z<0&&s.link?-1:1,g=layout(k<0?s.link:s.room)
  let m=p.legs||=nextLeg(s,g,k,p)
+ if(g.id==='basin'&&(m.grounded||m.above41==null))m.above41=m.base
  if(m.released&&(m.released.t+=dt)>2.7)m.released=null
  if(m.ride){
   const cart=m.ride.cart,from=cart?.u, length=m.ride.line.length
@@ -247,8 +255,10 @@ function step(s,dt,a,open,factor,assist,effects,belt){
   m.base=next.y;m.vy=0;m.grounded=true;m.airtime=0
   m.last=next.tag
  }else{m.grounded=false;m.airtime+=dt}
- if(g.route&&m.base<(g.route.kill??-1.63)){
-  s.loss={room:g.id,k,t:0}
+ const missing41=g.id==='basin'&&s.flags.dry41
+ const kill=missing41?dropLimit41(m.above41??0):g.route?.kill??-1.63
+ if(g.route&&m.base<kill){
+  s.loss={room:g.id,k,t:0,...(missing41?{missedRung:true}:{})}
   effects.push({type:'fall'})
  }
  // Target view follows actual height, but filters stair steps and the weight of a landing.
