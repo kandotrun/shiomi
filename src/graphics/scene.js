@@ -110,8 +110,8 @@ export function animate(g,i,opt){
    obj('lock58',pose([1.225*open,0,.018]))
   }
   for(const n of [-1,1]){
-   obj('fathersShoes',pose([-.521+.073*n,.078,.365],.084*n,0,0,1.107),{occluder:[0,.021,.077,.056]})
-   obj('fathersShoes',pose([.561+.071*n,.078,.483],PI+.142*n,.005,0,1.114),{occluder:[0,.021,.077,.056]})
+   obj('fathersShoes',pose([-.902+.074*n,.078,.365],.084*n,0,0,1.107),{occluder:[0,.021,.077,.056]})
+   obj('fathersShoes',pose([.923+.077*n,.078,.483],PI+.142*n,.005,0,1.114),{occluder:[0,.021,.077,.056]})
   }
   // Keep sleeves on the elbow arc. The small wrist anticipates the older one.
   if(opt.wave58!=null)for(const small of [true,false]){

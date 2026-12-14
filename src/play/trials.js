@@ -14,13 +14,21 @@ import {lookAt,PI,angleDiff,sin,cos,mix,smooth,clamp,max,min} from '../core/math
 import {side,farSide,playerAt} from './space.js'
 import {showLine} from '../interface/hud.js'
 import {timing} from '../audio/timing.js'
+import {porchCues,homecoming59,arrival59,caption59} from './porch59.ts'
 export function trialName(id){return id==='count'?'三つで切る':'受話器を置く'}
 export function startTrial(g,e){
  const s=g.s,p=s.player
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='still51'||q.kind==='stalled51'){
+ if(q.kind==='homecoming59'){
+  q.sc59=homecoming59(s.flags,!!g.options.assist)
+  delete s.ambient.cut59
+  g.audio.preload(porchCues)
+  g.hookText='戸を閉める'
+  g.trialInfo=caption59(q.sc59,0)
+  g.audio.play('chain',.38,.516)
+ }else if(q.kind==='still51'||q.kind==='stalled51'){
   const stopped=q.kind==='stalled51'
   q.gate=s.ambient.gate51??=rotor51()
   q.gate.open=stopped
@@ -167,6 +175,14 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'homecoming59':{
+   const u=q.sc59
+   for(const [id,at] of u.lines)if(beat(q,id,at))live(g,q,pulses[id])
+   for(const [i,v] of u.fx59.entries())if(beat(q,i,v.at))g.audio.play(v.name,v.pan,v.gain)
+   g.trialInfo=caption59(u,q.t)
+   if(q.t>=u.stop)return endTrial(g,true)
+   break
+  }
   case 'still51': case 'stalled51':{
    const stopped=q.kind==='stalled51'
    panTo(g,q,[axis51,floor51+1.355,wall51],.572)
@@ -500,7 +516,11 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='pair54'){
+ if(q.kind==='homecoming59'){
+  const who=arrival59(q.sc59,q.t)
+  g.s.ambient.cut59={who,when:q.t,at:g.s.time,score:q.sc59}
+  result={outcome:who,ids:[who],cut:true}
+ }else if(q.kind==='pair54'){
   if(!timeout)return
   g.lens.fov=64
   g.s.ambient.held54=g.s.time

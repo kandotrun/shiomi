@@ -69,6 +69,7 @@ const outcomeKeys={
  still51:[['keyFrame51'],['keyFrame51'],['keyFrame51']],
  marionette47:[['called47'],['noClap47'],['lastClap47']],
  pace572:[['paperPace572'],['twoFloors572'],['quiet572']],
+ homecoming59:[['dad59'],['both59'],['locked59']],
  gangway572:[['fatherHere572'],['guestHere572'],['leftOutside572']],
  listen14:[['waited14'],['fourOfUs14'],['waited14']],
  turn14:[['facedHome14'],['seen14'],['rider14']],
@@ -139,7 +140,7 @@ export function runStory({mode=0,max=5200,optional=false,until,take=()=>{},resav
   let reply={},d=measure()
   if(e.op==='puzzle'){reply=punchThrough(e.id,mode);puzzles++;d.puzzles++}
   if(e.op==='trial'){
-   reply={ids:outcomeKeys[e.id]?.[mode%3]||[],cut:e.id==='still51'||e.id==='feet'||e.id==='gangway572',outcome:'m'+mode}
+   reply={ids:outcomeKeys[e.id]?.[mode%3]||[],cut:e.id==='still51'||e.id==='feet'||e.id==='gangway572'||e.id==='homecoming59',outcome:'m'+mode}
   }
   if(e.op==='option')reply.index=mode%e.choices.length
   if(e.op==='dial')d.radio++

@@ -1,3 +1,4 @@
+import {walkway} from './walkway.ts'
 import {table58} from './table58.ts'
 import {lastline} from './lastline57.ts'
 import {onair56} from './onair56.ts'
@@ -62,6 +63,7 @@ import {shore00} from './beach.ts'
 export const sets={
  basin:{build:basin,density:39,width:4096,precise:true,reflections:true,water:-2.864,route:{kill:-3.099},headroom:48,amb:[.026,.037,.044],fog:[.025,.044,.052,.019]},
  bathroom:{build:bathroom,macro:true,density:175,width:3584,reflections:true,water:.601,amb:[.035,.055,.061],fog:[.041,.072,.082,.078]},
+ walkway:{build:walkway,outdoor:true,precise:true,density:53,width:4096,sky:[-.451,.983,-4.626,3],water:-4.626,headroom:32,amb:[.057,.081,.104],fog:[.153,.166,.183,.0256],spill:[.226,.108,.039]},
  table58:{build:table58,precise:true,density:159,width:4096,amb:[.024,.023,.021],fog:[.071,.06,.052,.018]},
  lastline:{build:lastline,outdoor:true,precise:true,density:23,width:4096,sky:[.244,.91,-4.82,3],water:-4.82,route:{kill:-4.63},headroom:32,amb:[.111,.127,.177],fog:[.365,.315,.263,.0106],spill:[.443,.339,.28]},
  aloft:{build:aloft,outdoor:true,precise:true,density:26,width:4096,sky:[.244,.91,-10,3],water:-10,route:{kill:-9.67},headroom:29,amb:[.112,.114,.163],fog:[.361,.317,.306,.0124],spill:[.421,.31,.264]},

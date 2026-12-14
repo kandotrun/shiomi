@@ -18,7 +18,7 @@ export const memories = new Set(
     .trim()
     .split(/\s+/)
 )
-const publicAddress = new Set(['lowHello46', 'really46', 'heardTown49'])
+const publicAddress = new Set(['lowHello46', 'really46', 'heardTown49', 'foundYou59'])
 export function roleOf(cue) {
   if (cue.voice === 'f') return 'father'
   if (memories.has(cue.key) || /^(幼い|六歳の)澪$/.test(cue.who)) return 'memory'

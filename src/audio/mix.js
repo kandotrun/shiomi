@@ -1098,6 +1098,31 @@ export class Sound {
     hit(.137,.264,764,.613,.739,1.531)
     break
    }
+   case 'truckBoot59': case 'looseBoot59':{
+    const c=id==='truckBoot59',p=c?1:.934
+    hit(.041,.247,1617,.399,.454,1.314,.053)
+    tone(149*p,.05,.321,.496,101,.36,'triangle',.061)
+    hit(.339,.334,198,.758,.282,1.19,.006)
+    tone(87*p,.136,.513,.758,39,.341)
+    hit(.102,.164,1648,.79,.287,1.45,.007)
+    tone(548*p,.028,.197,.789,235,.18,'triangle')
+    if(!c){hit(.134,.347,1301,.767,.419,1.177);drop(.87,.89)}
+    else tone(348,.041,.44,.775,118,.311,'triangle')
+    break
+   }
+   case 'jingle59':{
+    // Three keys on a split ring. Beaten teeth against the bow, then
+    // the much quieter bounce as the keys settle against the glove.
+    for(const [t,p,a] of [[0,1519,.77],[.049,2141,1],[.077,1489,.58],[.167,1636,.71],[.272,2141,.34],[.387,1519,.216]]){
+     hit(.119*a,.061,3161,t,.163,1.763,.001)
+     tone(p,.036*a,.322,t+.001,p*.998,.21,'sine',.0011)
+     tone(1.703*p,.041*a,.239,t,p*1.697,.197,'sine',.001)
+     tone(2.169*p,.013*a,.146,t,p*2.176,.196,'sine',.002)
+     tone(.41*p,.023*a,.123,t,p*.415,.191,'triangle',.001)
+    }
+    hit(.055,.58,673,0,.97,.913,.092)
+    break
+   }
    case 'chain':
     for(let i=0;i<7;i++){
      const t=.037*i+.013*i*i,f=r(624,814)

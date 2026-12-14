@@ -204,6 +204,7 @@ function pinwheel(g: Mesh) {
 }
 export function table58(g: Stage) {
   kitchen(g)
+  g.phase('dad59 !hungCoat59', '', [-0.477, 0.079, 0.711], 0, (a) => a.block(0, 0, 0.916, 0.768, 2.21))
   // The 1999 copy owns its dresser, props and light bake. The first kitchen
   // and two earlier telephone scenes still share their original mesh.
   g.actors = g.actors.filter((q) => q.id !== 'step')
@@ -234,6 +235,8 @@ export function table58(g: Stage) {
   g.pin('bell58', 1.974, 0.326, 2.54)
   g.item('bunny58', 1.867, 0.367, 2.439, 0.246, 2.72)
   g.item('blue58', -1.395, 0.991, 3.855, 0.158, 2.204)
+  g.item('visitor59', -0.354, 1.532, 0.98, 0.374, 2.068)
+  g.pin('touch59', -0.315, 1.758, 0.949)
   g.item('front58', 0.052, 1.163, 0.187, 0.841, 2.14)
   g.pin('tea58', -1.395, 0.943, 3.855)
   g.push(2.692, 1.055, 1.663, -half)

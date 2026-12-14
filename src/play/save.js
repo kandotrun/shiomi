@@ -29,7 +29,7 @@ export function remember(s,id){
 }
 export function exportData(){
  let snapshot={type:'shiomi-tide',v:SCHEMA}
- for(let k of ['auto','manual1','manual2','manual3','endings','films',...chaptersMade().map(v=>'chapter'+v)])if(read(k))snapshot[k]=read(k)
+ for(let k of ['auto','manual1','manual2','manual3','threshold59','endings','films',...chaptersMade().map(v=>'chapter'+v)])if(read(k))snapshot[k]=read(k)
  let a=document.createElement('a')
  let url=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}))
  a.download='shiomi-saves.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)

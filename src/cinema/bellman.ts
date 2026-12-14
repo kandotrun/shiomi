@@ -10,6 +10,7 @@ export interface Diver {
   cycle?: number
   walk?: number
   sink?: number
+  unlatch59?: number
   lean?: number
   twist?: number
   slump?: number
@@ -22,6 +23,7 @@ export interface Diver {
   foot?: Pair<V3>
   toes?: Pair<number>
   hands?: Pair<V3>
+  key59?: { side: 1 | -1; wave: number; reach: number }
   // The straps need the overhead hook position. A loose receiver
   // can swing even when no harness is attached to the diver.
   bail?: V3
@@ -537,6 +539,35 @@ export const diverMeshes: Record<string, (g: Mesh) => void> = {
 }
 
 import { quat, length } from '../core/math.ts'
+// A little house cut from a red Bakelite ticket, two brass rings and
+// the door key. All three axes remain visible in the macro insert.
+diverMeshes.roomKey59 = (g) => {
+  g.push(0, 0, 0, 0, half)
+  g.ring(0, 0, 0, 0.054, 0.004, brass, 46, 11)
+  g.ring(0, 0.003, 0, 0.054, 0.0027, chrome, 46, 11)
+  g.pop()
+  g.push(0, -0.069, 0, half, half)
+  g.ring(0, 0, 0, 0.018, 0.002, brass, 24, 8)
+  g.pop()
+  g.push(-0.004, -0.087, 0, 0, 0, -0.189)
+  const tag = M(1, [0.973, 0.081, 0.031], 0.241, 0.276, 0.114, 0.021)
+  g.box(0, -0.024, 0, 0.051, 0.061, 0.012, tag, 0.006)
+  for (const i of [-1, 1]) {
+    g.rod([0, 0.003, 0], [i * 0.034, -0.022, 0], 0.0061, tag, 18)
+    g.box(i * 0.013, -0.028, 0.006, 0.008, 0.009, 0.001, ivory)
+  }
+  g.box(0, -0.045, 0.005, 0.009, 0.016, 0.004, brass, 0.001)
+  g.pop()
+  g.push(0.006, -0.089, -0.003, 0, 0, 0.337)
+  g.push(0, 0, 0, 0, half)
+  g.ring(0, 0, 0, 0.015, 0.004, brass, 30, 7)
+  g.pop()
+  g.box(0, -0.051, 0, 0.019, 0.077, 0.006, brass, 0.002)
+  g.box(0.003, -0.047, 0.003, 0.003, 0.073, 0.002, copper)
+  g.box(0, -0.024, 0, 0.029, 0.009, 0.009, brass, 0.001)
+  for (const i of [0, 1, 3, 6]) g.box(-0.01, -0.043 - i * 0.007, 0, 0.012, 0.0051, 0.006, brass, 0.001)
+  g.pop()
+}
 diverMeshes.hoistTape = (g) => {
   g.cyl(0, -0.5, 0, 0.0228, 1.021, rubber, 16)
   g.cyl(0, -0.036, 0, 0.027, 0.071, bronze, 18, 0.004)
@@ -613,7 +644,11 @@ export function bellman(record: Put, o: Diver, t = 0) {
       // Feet and the bulk of the dress cast soft contact shadows, including
       // in the second room. The camera may be on either side of the join.
       ...(id === 'sole' || id === 'load'
-        ? { occluder: id === 'sole' ? [0, -0.004, 0.029, 0.142] : [0, 0.112, 0, 0.424], crossThreshold: true }
+        ? {
+            occluder:
+              id === 'sole' ? (o.key59 ? [0, -0.044, 0.063, 0.165] : [0, -0.004, 0.029, 0.142]) : [0, 0.112, 0, 0.424],
+            crossThreshold: true
+          }
         : {})
     })
   if (o.unseal != null) {
@@ -687,9 +722,10 @@ export function bellman(record: Put, o: Diver, t = 0) {
     let shoulder = pt(chest, 0.262 * f, 0.388, -0.004)
     let swing = -cos(a + 0.208) * 0.166 * walk
     let reach = clamp(o.reach?.[f] || 0)
+    const unlatch = f === -1 && o.unlatch59
     let wrist = blend(
       pt(chest, f * (0.341 + 0.018 * walk * sin(a)), -0.196 + abs(swing) * 0.387, 0.076 + swing),
-      o.hands?.[f] || [f * 0.163, 1.506, 0.532],
+      unlatch ? pt(mask, -0.226, 0.046, 0.323 + 0.014 * sin(23 * t)) : o.hands?.[f] || [f * 0.163, 1.506, 0.532],
       reach
     )
     let limit = sub(wrist, shoulder)
@@ -705,10 +741,20 @@ export function bellman(record: Put, o: Diver, t = 0) {
     show('fore', part(mat(), elbow, sub(wrist, elbow)))
     let roll = mix(-f * 1.343, f * 0.03, reach)
     // rotate -Z down then forward as the palm turns toward the glass.
-    show(
-      reach > 0.572 ? 'reach' : 'cup',
-      pose(wrist, PI + f * (0.059 - 0.276 * reach), mix(-1.337 + swing, 0.474, reach), roll, [f * 1.31, 1.31, 1.31])
+    const carrying = o.key59?.side === f
+    const ry = PI + f * (0.059 - 0.276 * reach)
+    const hand = pose(
+      wrist,
+      unlatch ? mix(ry, 4.811, reach) : ry,
+      mix(-1.337 + swing, carrying ? 0.139 : unlatch ? 0.694 : 0.474, reach),
+      unlatch ? mix(roll, 0.881, reach) : roll,
+      [f * 1.31, 1.31, 1.31]
     )
+    show(reach > 0.572 && !carrying && !unlatch ? 'reach' : 'cup', hand)
+    if (o.key59 && carrying) {
+      const where = pt(hand, 0.008, -0.026, -0.123)
+      show('roomKey59', pose(where, f * (0.12 + o.key59.wave * 1.871), o.key59.wave * 0.844, 0.038 + o.key59.wave))
+    }
   }
   const a = pt(mask, -0.021, 0.154, -0.283),
     b = pt(mask, -0.054, 0.058, -0.499),

@@ -69,6 +69,7 @@ export function slotsPage(save,inside){
  })
  let ch=slots.chaptersMade()
  let area=`<div class="slots">${cells.join('')}</div>`
+ if(!save&&slots.slot('threshold59'))area+=`<div class="menuList">${btn('slotLoad','玄関の戸を開ける前から<span>第六章</span>','','data-key="threshold59"')}</div>`
  if(!save&&ch.length)area+=`<div class="tag" style="margin:1.39em 0 .8em">章の冒頭から</div><div class="menuList">${ch.map(i=>btn('slotLoad','第'+numbers[i-1]+'章　'+titles[i-1]+'<span>再開</span>','',`data-key="chapter${i}"`)).join('')}</div>`
  return pane(save?'記録を残す':'記録を開く',area,`<div class="spread">${!save?btn('export','記録を書き出す','ghost'):'<small>手動で記録した箇所は自動保存で上書きされません。</small>'}${btn('back','戻る')}</div>`)
 }
@@ -84,5 +85,5 @@ export function downloadPage(){
 
 export function lastPage(){
  const note=slots.fault?'この端末には自動保存できません。手動の記録から書き出してください。':'ここまでの記録を自動保存しました。次の区間を公開したら、ページを開き直して「つづきから」を選んでください。'
- return pane('放送は、まだ続いている。',`<p class="desc">先行公開版で遊べるのは、ここまでです。\n\n${note}</p>`,`<div class="spread">${btn('back','もう少し調べる','ghost')}${btn('goTitle','タイトルに戻る','solid')}</div>`,'menuWindow')
+ return pane('放送は、まだ続いている。',`<p class="desc">先行公開版で遊べるのは、ここまでです。\n\n${note}</p>`,`<div class="spread">${btn('back','もう少し調べる','ghost')}${slots.slot('threshold59')?btn('slotLoad','戸を開ける前に戻る','','data-key="threshold59"'):''}${btn('goTitle','タイトルに戻る','solid')}</div>`,'menuWindow')
 }

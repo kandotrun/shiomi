@@ -141,7 +141,10 @@ export class Hud{
    call.classList.toggle('veiled',!trial&&!s.guidance&&this.quiet>5&&(!line||s.chapter>1))
   }
   $('trialInfo').hidden=!trial||!g.trialInfo
-  if(trial)insert($('trialInfo'),g.trialInfo||'')
+  if(trial){
+   $('trialInfo').classList.toggle('threshold',g.trial?.kind==='homecoming59')
+   insert($('trialInfo'),g.trialInfo||'')
+  }
   this.marks(cam,target,free&&o.showKeys)
   this.guide(s.guidance&&free?j:null,cam)
  }

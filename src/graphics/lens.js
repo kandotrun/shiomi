@@ -1,6 +1,8 @@
 import {home58} from '../cinema/home58.ts'
 import {look56} from '../cinema/live56.ts'
 import {contact54,picture54,early54,seconds54} from '../play/leader54.ts'
+import {doorScene59,walkout59} from '../cinema/porch59.ts'
+import {homecoming59} from '../play/porch59.ts'
 import {shadow52,pupil52,hide52,window53} from '../play/shadow52.ts'
 import {dresser51} from '../play/project51.ts'
 import {sleeveMotion} from '../play/assembly50.ts'
@@ -214,6 +216,34 @@ export class Lens{
    if(cut){
     const [yaw,pitch]=lookAt(cut.p,cut.q)
     cam=camera(cut.p,yaw,pitch,radians(cut.l+tall*14),this.aspect,.013,69,cut.roll)
+    delete desk.body
+   }
+  }
+  const tableTalk=s.active==='visitor59'||s.active==='place59'
+  if(r==='table58'&&s.active==='street59'){
+   const eye=walkout59(g.current,g.duration,g.until,o.noMotion)
+   if(eye){
+    const [yaw,pitch]=lookAt(eye.p,eye.q)
+    cam=camera(eye.p,yaw,pitch,radians(eye.l+tall*14),this.aspect,.016,73,eye.roll)
+    delete desk.body
+   }
+  }
+  if(r==='table58'&&a.cut59&&flags.dad59&&s.active!=='finalWire58'&&!flags.hungCoat59&&!tableTalk){
+   const {divers,lighting}=doorScene59(a.cut59.score,a.cut59.when,s.time,o.noMotion,a.cut59)
+   desk.divers=divers
+   desk.lighting=lighting
+  }
+  if(r==='table58'&&(s.active==='finalWire58'||tableTalk)&&!flags.hungCoat59){
+   const k59=g.trial?.kind==='homecoming59'?g.trial:null,past=k59?null:a.cut59
+   if(k59||s.link==='walkway'||g.current?.to==='walkway'||past){
+    const {eye,divers,bright,lighting}=doorScene59(k59?.sc59||past?.score||homecoming59(flags),k59?.t??past?.when??0,s.time,o.noMotion,past,g.current,g.duration,g.until,a.imitate59)
+    desk.divers=divers
+    desk.light.table58=bright
+    desk.light.walkway=bright
+    desk.lighting=lighting
+    hook.table58=!!s.link&&!past
+    const [ya,pi]=lookAt(eye.p,eye.q)
+    cam=camera(eye.p,ya,pi,radians(eye.l+tall*14),this.aspect,.013,196,eye.roll)
     delete desk.body
    }
   }

@@ -143,6 +143,7 @@ class Game extends Panels{
   else if(e.op==='next'){this.saveChapter=e.number;this.pendingSave=true}
   else if(e.op==='event'){
    if(e.id==='black')this.black=true
+   if(e.id==='daybreak59'){this.black=false;this.alpha=.018}
    if(e.id==='past'){this.black=false;this.alpha=.018}
    if(e.id==='track')this.audio.playMusic(e.data)
    if(e.id==='sail')this.wave(.071,.219,1.29)
@@ -360,7 +361,7 @@ class Game extends Panels{
   if(e){
    if(e.op==='say'||e.op==='slate'||e.op==='note'||e.op==='take'){
     if(this.duration>.127||e.op!=='say')this.advance()
-   }else if(e.op==='trial')this.stopTrial()
+   }else if(e.op==='trial'&&this.trial?.kind!=='homecoming59')this.stopTrial()
    else if(e.op==='focus'&&this.duration>.26)this.advance()
    return true
   }
@@ -373,6 +374,10 @@ class Game extends Panels{
   return this.interact(hit.room,hit.id)
  }
  interact(r,id){
+  // On the sill the decision has not been made. This is a distinct
+  // bookmark; normal saves after the cut must keep their consequence.
+  if(r==='table58'&&id==='front58'&&this.s.flags.kitchenCall58&&!this.s.flags.finalWire58&&!this.s.active)
+   slots.save(this.s,'threshold59')
   if(!respond(this.s,r,id))return false
   this.updateQueue();return true
  }

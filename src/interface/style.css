@@ -247,6 +247,7 @@ button.bookItem:hover,.bookItem summary:hover{background:#ffffff0c;color:var(--a
 #marks i.hot{background:#ffe79b;width:.51em;height:.51em;box-shadow:0 0 2px 1px #2218057a,0 0 .8em #fcbe69,0 0 1.52em .3em #efc77c68}
 #marks i.hot:after{position:absolute;inset:-.21em;content:"";border:1px solid #ffeea577;animation:slow 3s infinite}
 .trialBanner{position:absolute;top:calc(var(--top) + 1.8em);left:50%;transform:translateX(-50%);max-width:min(90vw,34em);width:max-content;text-align:center;background:linear-gradient(90deg,transparent,#020905cc 11% 89%,transparent);padding:.6em 1.76em;letter-spacing:.11em;text-shadow:0 2px 4px #000;line-height:1.728;font-family:var(--min);white-space:pre-line}
+.trialBanner.threshold{left:3.85vw;transform:none;max-width:min(26vw,18em);text-align:left;padding:.48em .85em .48em .88em;background:linear-gradient(90deg,#0d0b08c7 60%,#0d0b0871);border-left:1px solid #f4ca8c;line-height:1.72;letter-spacing:.064em;text-wrap:pretty}
 .trialBanner b{color:var(--amber);font-size:1.381em;font-weight:400}
 #loading,#overlay{z-index:7}
 #loading{z-index:12}

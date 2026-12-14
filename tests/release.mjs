@@ -584,10 +584,95 @@ try {
             }
             assert(state.flags.backDown58 && state.items.some((i) => i.id === 'blueCup58'))
             log('two heights, three places and both sides of the kitchen phone verified')
+            if (process.env.WALK_SILL) {
+              const cast = process.env.WALK_SILL
+              if (!state.flags.finalWire58) {
+                if (state.player.x > 0.81) {
+                  await face(-1.661, 1.124, 0.987)
+                  await pass('x', 0.376, -1)
+                }
+                await face(0.059, 1.153, 0.033)
+                await activate('内鍵')
+                await p.waitForFunction(() => !!localStorage.getItem('shiomi:deep:v4:threshold59'))
+                await p.locator('#trialInfo').filter({ hasText: '鍵を持つ手' }).waitFor({ timeout: 42100 })
+                await p.waitForTimeout(625)
+                await p.keyboard.press('KeyE')
+                assert((await p.locator('#trialInfo').innerText()).includes('鍵'))
+                if (cast !== 'closed') {
+                  await p.locator('#trialInfo').filter({ hasText: '左手' }).waitFor({ timeout: 32000 })
+                  await p.waitForTimeout(1116)
+                  await snap('key')
+                  await p.locator('#trialInfo').filter({ hasText: '一人、入った' }).waitFor({ timeout: 28000 })
+                  await p.waitForTimeout(328)
+                  await snap('sill')
+                  if (cast === 'both') {
+                    await p.locator('#trialInfo').filter({ hasText: '二人。' }).waitFor({ timeout: 23000 })
+                    await p.waitForTimeout(1711)
+                    await snap('double')
+                  }
+                }
+                if (cast !== 'both') await p.keyboard.press('KeyQ')
+                if (cast !== 'closed' && cast !== 'both') {
+                  await p.waitForTimeout(17080)
+                  await snap('home')
+                  await p.waitForTimeout(30156)
+                  await snap('mouth')
+                }
+                await finish('finalWire58', 159900)
+                const outcome = cast === 'both' ? 'both59' : cast === 'closed' ? 'locked59' : 'dad59'
+                assert(state.flags[outcome] && !state.link, 'wrong outcome at the door')
+                assert.equal(state.outcomes.homecoming59, outcome)
+                await snap('shut')
+                log('threshold, keyboard, exact outcome', outcome)
+              }
+              if (state.flags.dad59 && !state.flags.place59) {
+                if (!state.flags.visitor59) {
+                  await face(-0.327, 1.756, 0.935)
+                  await activate('拭いて')
+                  await finish('visitor59')
+                }
+                await face(0.99, 0.857, 2.267)
+                await activate('お箸')
+                const keep = cast === 'stay'
+                const choice = p.getByText(keep ? 'お父さんを待つ' : '「行ってきます」', { exact: true })
+                await choice.waitFor({ timeout: 78000 })
+                await snap('decision')
+                await choice.click()
+                await finish('place59', 67200)
+                assert.equal(!!state.flags.stayHome59, keep)
+              }
+              if ((state.flags.toTown59 || state.flags.locked59) && !state.flags.street59) {
+                if (state.player.x < 1.612) {
+                  await face(2.216, 1.034, 1.14)
+                  await pass('x', 1.716)
+                }
+                if (state.player.z < 3.147) {
+                  await face(1.944, 1.015, 4.029)
+                  await pass('z', 3.121)
+                }
+                await face(2.662, 1.127, 3.829)
+                await activate('朝の')
+                await p.waitForTimeout(3673)
+                await snap('again')
+                await finish('street59')
+              }
+              log('porch decisions and arrival', cast)
+            }
           }
         }
         log('broadcast choice, console routing and last line verified')
         await p.waitForTimeout(1328)
+        if (process.env.REWIND_SILL) {
+          await p.locator('[data-key="threshold59"]').first().click({ timeout: 6500 })
+          await click('read')
+          await p.waitForFunction(() => document.querySelector('#prompt')?.textContent.includes('内鍵'), null, {
+            timeout: 12000
+          })
+          const before = JSON.parse((await auto()).payload)
+          assert(!before.flags.finalWire58 && before.flags.kitchenCall58 && !before.link)
+          await snap('before')
+          log('recovered from the uncut line')
+        }
         const free = p.getByText('もう少し調べる', { exact: true })
         if (await free.isVisible()) await free.click()
       } else if (process.env.WALK_TOWER) {
