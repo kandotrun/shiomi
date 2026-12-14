@@ -12,3 +12,16 @@ export function cableHint(z: number, flags: Reels, live: boolean) {
   if (Math.abs(z - spools[2][2]) < 1.35 && live) return '赤から跳ぶ。空中でＱを押して切る。'
   return ''
 }
+
+// Cross the booth toward the crack in the doorway, preserving clearance
+// beside the long side of the phone desk. The caller may be at either end.
+export function stepFromDesk(x: number, z: number, t: number) {
+  const k = Math.min(1, Math.max(0, t))
+  const fromEnd = x > 2.847
+  const toLane = fromEnd ? Math.min(1, k * 2.1) : k
+  const back = fromEnd ? Math.max(0, (k - 0.071) / 0.929) : k
+  return [
+    x * (1 - back * back * (3 - 2 * back)) + 0.034 * back * back * (3 - 2 * back),
+    z + (1.358 - z) * toLane * toLane * (3 - 2 * toLane)
+  ] as const
+}

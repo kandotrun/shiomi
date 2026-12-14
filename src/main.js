@@ -1,4 +1,4 @@
-import {handSwitch,relayDelay} from './play/splice46.ts'
+import {handSwitch,relayDelay,stepFromDesk} from './play/splice46.ts'
 import {tap572,onPaper572} from './play/visitor.ts'
 import {startOnPaper} from './play/gangway.ts'
 import {mark41,bottom41} from './play/lid.ts'
@@ -293,6 +293,13 @@ class Game extends Panels{
    return
   }
   if(this.options.noMotion)k=t>.4?1:0
+  if(e.where==='choir.crown46'&&this.s.room==='studio'&&this.s.link==='choir'){
+   const [x,z]=stepFromDesk(a[5],a[6],this.options.noMotion? k : t*1.107)
+   p.x=x;p.z=z
+   if(p.legs){p.legs.vx=0;p.legs.vz=0}
+   const [turn,rise]=lookAt(playerAt(this.s),posOf(this.s,e.where))
+   a[2]=angleDiff(turn,a[0]);a[3]=rise
+  }
   if(e.where==='studio.mat572'&&e.beat==='bare'){
    const sign=this.s.link==='studio'?-1:1
    p.x=mix(a[5],startOnPaper[0]*sign,k)

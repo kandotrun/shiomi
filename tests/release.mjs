@@ -65,6 +65,8 @@ const prefix = process.env.REPORT || 'staged'
 const dir = '.work/screens'
 fs.mkdirSync(dir, { recursive: true })
 let issues = []
+const injected = new Set()
+const simulation = process.env.COLD_EDGE
 const log = (...a) => console.log(...a)
 try {
   if (!file) {
@@ -85,12 +87,19 @@ try {
   })
   p.on('console', (m) => {
     if (m.type() === 'error' && process.env.WITHOUT_PACKS && packet(m.location().url)) return
+    if (
+      m.type() === 'error' &&
+      simulation &&
+      (injected.has(m.location().url) || [...injected].some((k) => m.text().includes(k)))
+    )
+      return
     if (m.type() === 'error') {
       issues.push(m.text().slice(0, 205))
       console.log('console', issues.at(-1))
     }
   })
   p.on('response', (r) => {
+    if (simulation && r.status() === 404 && injected.has(r.url())) return
     if (r.status() >= 400) {
       issues.push(r.status() + ' ' + r.url().slice(-85))
       console.log(issues.at(-1))
@@ -107,6 +116,15 @@ try {
   })
   if (process.env.WITHOUT_PACKS) {
     await p.route(/\/bin\/start\..*?\.part$/, (req) => req.abort('failed'))
+  }
+  if (simulation) {
+    const failOnce = async (route) => {
+      const url = route.request().url()
+      if (injected.has(url)) return route.continue()
+      injected.add(url)
+      return route.fulfill({ status: 404, body: 'cold', contentType: 'text/plain' })
+    }
+    await p.route(process.env.WITHOUT_PACKS ? /\/assets\/light\/home\.webp$/ : /\/bin\/start\..*?\.part$/, failOnce)
   }
   const click = async (id) => {
     log('press', id)
@@ -131,7 +149,11 @@ try {
   log('boot transfer', started.length, 'http,', groups, 'groups,', tiles, 'individual plates')
   if (file) assert.equal(started.length, 0)
   else {
-    assert.equal(groups, 4)
+    assert.equal(groups, process.env.WITHOUT_PACKS || simulation ? 8 : 4)
+    if (simulation) {
+      log('simulated 404s recovered', injected.size)
+      assert.equal(injected.size, process.env.WITHOUT_PACKS ? 1 : 4)
+    }
     if (process.env.WITHOUT_PACKS) assert(tiles > 140)
     else assert.equal(tiles, 0)
   }
@@ -245,7 +267,7 @@ try {
       assert.equal(await prefs(), 1)
       log('mouse verification ok', fallback ? 'unlocked' : 'captured')
     }
-    if (process.env.WALK_BOOTH) {
+    if (process.env.WALK_BOOTH || process.env.WALK_TOWER) {
       // This path uses the visible E prompt, keyboard controls and the
       // same persisted record that a player can import. No debug camera.
       const auto = async () => JSON.parse(await p.evaluate(() => localStorage.getItem('shiomi:deep:v4:auto')))
@@ -298,6 +320,49 @@ try {
         log('cleared', id, ...['x', 'y', 'z', 'yaw', 'pitch'].map((k) => state.player[k].toFixed(3)))
         fs.writeFileSync('.work/' + prefix + '-' + id + '.json', JSON.stringify(save))
         await p.waitForTimeout(521)
+      }
+      if (process.env.WALK_TOWER) {
+        const read = async () => {
+          await p.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+          state = JSON.parse((await auto()).payload)
+          return state.player
+        }
+        const position = async () => {
+          const a = await read()
+          log('standing', a.x.toFixed(3), a.z.toFixed(3), a.yaw.toFixed(3), a.pitch.toFixed(3), state.room, state.link)
+        }
+        assert(state.flags.pace572)
+        if (!state.flags.connect46) {
+          await aim(target(3.585, 0.94, 0.676))
+          await walk(946)
+          await position()
+          await aim(target(3.585, 0.94, 0.676))
+          await activate('親局')
+          await p.locator('[data-do="digit"][data-num="0"]').waitFor({ timeout: 46100 })
+          await snap('phone46')
+          for (const key of ['Digit0', 'Digit4', 'Digit6']) {
+            await p.keyboard.press(key)
+            await p.waitForTimeout(638)
+          }
+          await p.keyboard.press('Enter')
+          await finish('connect46')
+          assert.equal(state.link, 'choir')
+          await snap('door46')
+        }
+        if (!state.flags.gust46) {
+          if (state.player.x > 1.093) {
+            await aim(target(0, 1.697, 0))
+            await walk(727)
+            await position()
+          }
+          await aim(target(-0.05, 1.627, -3.939))
+          await walk(1204)
+          await finish('gust46')
+          await snap('dawn46')
+          assert.equal(state.room, 'choir')
+          assert.equal(state.link, null)
+        }
+        await position()
       }
       if (!state.flags.visitor572) {
         await aim([1.511, -0.709])

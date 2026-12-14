@@ -43,11 +43,28 @@ for (const get of [
     throw Error('offline')
   }
 ]) {
-  openPictures(groups, get, host)
+  openPictures(groups, get, host, async () => {})
   assert.equal(await piece('surfaces/0', host), undefined)
 }
 const [first] = groups
 openPictures([first], async (name) => new Response(data.get(name)))
+const warming = {}
+const retries = []
+openPictures(
+  [first],
+  async (name, { cache, integrity }) => {
+    retries.push([cache, integrity])
+    return cache === 'reload' ? new Response(data.get(name)) : new Response('late', { status: 404 })
+  },
+  warming,
+  async () => {}
+)
+const merged = await Promise.all(first.entries.map(([name]) => piece(name, warming)))
+assert(merged.every((v, i) => v.size === first.entries[i][1]))
+assert.deepEqual(retries, [
+  ['force-cache', first.integrity],
+  ['reload', first.integrity]
+])
 const tries = []
 const make = () => ({
   set src(url) {
@@ -60,6 +77,42 @@ delete globalThis.__shiomiSheets
 assert.equal(tries.length, 2)
 assert.equal(tries[1], 'a.webp')
 await assert.rejects(fetch(tries[0]))
+const attempts = [],
+  waits = []
+const link = () => ({
+  set src(url) {
+    attempts.push(url)
+    queueMicrotask(() => {
+      if (url.endsWith('2100')) this.onload()
+      else this.onerror()
+    })
+  }
+})
+const pause = async (ms) => {
+  waits.push(ms)
+}
+await originalPicture('late', () => './assets/late.webp', link, pause)
+assert.deepEqual(waits, [710, 2100])
+assert.deepEqual(attempts, ['./assets/late.webp', './assets/late.webp?retry=710', './assets/late.webp?retry=2100'])
+await assert.rejects(
+  originalPicture('embedded', () => 'data:invalid', link, pause),
+  /embedded/
+)
+assert.equal(attempts.length, 4)
+await assert.rejects(
+  originalPicture(
+    'missing',
+    () => './assets/never.webp',
+    () => ({
+      set src(url) {
+        queueMicrotask(() => this.onerror())
+      }
+    }),
+    pause
+  ),
+  /missing/
+)
+assert.deepEqual(waits.slice(2), [710, 2100, 4700])
 console.log(
   ids.size +
     ' original WebP textures in ' +

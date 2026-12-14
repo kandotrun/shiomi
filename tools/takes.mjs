@@ -737,7 +737,6 @@ export const join46={job:'connect46',room:'studio',mode:0,prep:s=>camera572(s,-.
  ['wait',.684],['aim',.431,3.584,.94,.676],['go','x',2.239,1,{slow:true}],['wait',.431],
  ['aim',.427,3.584,.94,.676],['wait',.236],['use','phone'],['wait',23.157],
  dialDigit46(0),['wait',1.373],dialDigit46(4),['wait',1.46],dialDigit46(6),['wait',1.272],['press','[data-do="transmit"]'],
- ['wait',12.812],['stand',.44],['check','connect46'],['aim',1.421,0,1.692,.041],
- ['go','x',.68,-1,{slow:true}],['aim',.631,-.521,1.482,-2.805],
- ['go','z',-1.173,-1,{slow:true}],['wait',28.817],['stand',1.48],['check','gust46'],['wait',1.371]
+ ['wait',12.812],['stand',.44],['check','connect46'],['aim',.733,-.048,1.782,-4.317],['wait',.657],
+ ['go','z',-1.179,-1,{slow:true}],['wait',28.817],['stand',1.48],['check','gust46'],['wait',1.371]
 ]}

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { spools, pylons, lineSea } from '../src/graphics/lineSea.ts'
 import { floorAt, restartAt, runMotion } from '../src/play/runner.js'
-import { layout } from '../src/play/space.js'
+import { layout, canStand } from '../src/play/space.js'
 import { bindPhases, phaseTravel } from '../src/play/phase.js'
-import { handSwitch, relayDelay, cableHint } from '../src/play/splice46.ts'
+import { stepFromDesk, handSwitch, relayDelay, cableHint } from '../src/play/splice46.ts'
 import { connect } from '../src/play/director.js'
 import { tester } from './move.mjs'
 
@@ -109,3 +109,20 @@ for (const fps of freq)
     n++
   }
 console.log('Tower 046', n, 'contact timing, fixed reels and recoveries')
+
+// Walking toward the new connection must clear the phone desk and the post.
+const booth = layout('studio')
+let checks = 0
+for (let ix = 12; ix <= 58; ix++)
+  for (let iz = 2; iz <= 31; iz++) {
+    let x = ix / 10,
+      z = iz / 10
+    if (Math.hypot(x - 3.585, z - 0.676) > 2.456 || !canStand(booth, x, z)) continue
+    for (let i = 0; i <= 30; i++) {
+      let [u, v] = stepFromDesk(x, z, i / 30)
+      assert.ok(canStand(booth, u, v), [x, z, i, u, v].join(' '))
+      checks++
+    }
+  }
+assert.ok(checks > 10000)
+console.log(checks, 'telephone sightline checks')
