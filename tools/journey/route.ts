@@ -5428,3 +5428,6 @@ export function programme(): Step[] {
     mark('outOfFrame')
   ]
 }
+
+export type { Step }
+export const hands = { pause, click, press, waitFor, face, aim, mark, go, take, flag, stroll, choose, read, item, walk }

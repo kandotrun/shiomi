@@ -6,7 +6,21 @@ export function clock() {
   Object.defineProperty(HTMLCanvasElement.prototype, 'requestPointerLock', { value: undefined })
 }
 
-export async function boot({ seq, dry, show, until, speed, seconds, resume, log, scale, sound, rate, preroll }) {
+export async function boot({
+  seq,
+  dry,
+  show,
+  until,
+  speed,
+  seconds,
+  resume,
+  log,
+  scale,
+  sound,
+  rate,
+  preroll,
+  stillFrames = []
+}) {
   await document.fonts.ready
   const g = window.game
   const world = document.getElementById('world')
@@ -80,10 +94,18 @@ export async function boot({ seq, dry, show, until, speed, seconds, resume, log,
     untilAudio = at
   }
   const r = g.lens.renderer
-  if (preroll && !dry) {
+  if (!dry && (preroll || stillFrames.length)) {
     const draw = r.draw.bind(r)
+    let next = 0
+    // A stills pass may simulate hundreds of ticks before yielding. Submit
+    // only the 12 warm-up frames and the requested image, so the GPU isn't
+    // buried under discarded draws. The movie still renders every frame.
     r.draw = (...args) => {
-      if (frame >= preroll - 12) draw(...args)
+      if (stillFrames.length) {
+        while (next < stillFrames.length && frame > stillFrames[next]) next++
+        if (next === stillFrames.length || frame < stillFrames[next] - 12) return
+      } else if (frame < preroll - 12) return
+      draw(...args)
     }
   }
   const audio = new Proxy(oc, {

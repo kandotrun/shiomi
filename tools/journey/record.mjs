@@ -1,5 +1,8 @@
 // Offline, fixed-tick gameplay capture. All scene transitions are reached by
 // operating the game. Never use a debug warp, force a solution, or skip a film.
+// A full rehearsal (prepare --dry) writes the game's own slots to its TAG.
+// Reuse that tag as ARCHIVE on both passes with ENDING=star, candles or filing
+// and new TAGs to record the other endings. Only these runs may open a save.
 import http from 'node:http'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
@@ -9,6 +12,7 @@ import { chromium } from 'playwright'
 import { boot, clock } from './replay.mjs'
 import { pictures } from './picture.mjs'
 import { programme } from './route.ts'
+import { after } from './after.ts'
 
 const dir = fileURLToPath(new URL('.', import.meta.url))
 const { env } = process
@@ -20,7 +24,11 @@ const tag = env.TAG || 'rehearse'
 if (!/^[a-z0-9_-]+$/i.test(tag)) throw Error('Invalid tag')
 const out = '.work/long/' + tag + '/'
 fs.mkdirSync(out, { recursive: true })
-const seq = programme()
+const sequel = env.ENDING
+const seq = sequel ? after(sequel) : programme()
+if (sequel && (!env.ARCHIVE || !/^[a-z0-9_-]+$/i.test(env.ARCHIVE)))
+  throw Error('Set ARCHIVE to the tag of a full rehearsal')
+if (!sequel && env.ARCHIVE) throw Error('The full playthrough must start from a new game')
 let dry = __DRY__
 const types = {
   html: 'text/html; charset=utf-8',
@@ -89,6 +97,19 @@ try {
   })
   const t0 = Date.now()
   await page.addInitScript(clock)
+  if (sequel) {
+    const slots = JSON.parse(fs.readFileSync('.work/long/' + env.ARCHIVE + '/slots.json', 'utf8'))
+    const keys = Object.keys(slots)
+    if (!keys.some((k) => k.endsWith(':threshold59')) || !keys.some((k) => k.endsWith(':endings')))
+      throw Error('Missing ending or door bookmark')
+    await page.addInitScript((s) => {
+      for (const [k, v] of Object.entries(s)) {
+        if (!/^shiomi:deep:v\d+:(?:auto|chapter[1-6]|threshold59|endings|films)$/.test(k) || typeof v !== 'string')
+          throw Error('Unexpected slot')
+        localStorage.setItem(k, v)
+      }
+    }, slots)
+  }
   await page.goto('http://127.0.0.1:' + server.address().port + '/')
   await page.waitForFunction(() => window.game?.lens.ready && document.querySelector('#loading').hidden)
   const resume = env.LOAD ? JSON.parse(fs.readFileSync(env.LOAD, 'utf8')) : null
@@ -102,13 +123,24 @@ try {
   const rate = Number(env.RATE || Math.min(44100, 60 * Math.floor(536000000 / 60 / (seconds + 1))))
   if (sound && (!Number.isInteger(rate) || rate < 24000 || rate > 48000 || rate * (seconds + 1) > 536000000))
     throw Error('Audio outside offline render capacity')
-  const video = !dry && !env.STILLS
+  const proof = env.STILLS?.split(',').map(Number) || []
+  if (
+    proof.length &&
+    (dry ||
+      proof.some(
+        (t, i) =>
+          !Number.isFinite(t) || t < 0 || (i && Math.round(t * speed) <= Math.max(1, Math.round(proof[i - 1] * speed)))
+      ))
+  )
+    throw Error('STILLS needs distinct, increasing frame times in a picture run')
+  const video = !dry && !proof.length
   await page.evaluate(boot, {
     seq,
     dry,
     sound,
     rate,
     preroll: first,
+    stillFrames: proof.map((t) => Math.max(1, Math.round(t * speed)) - 1),
     show: !!env.SHOW,
     until: env.UNTIL || '',
     speed,
@@ -129,7 +161,6 @@ try {
     })
     return Buffer.from(r.data, 'base64')
   }
-  const proof = env.STILLS?.split(',').map(Number) || []
   if (video) job = pictures(out, first, speed, W, H, env)
   let frames = 0,
     done = false,
@@ -148,8 +179,15 @@ try {
     frames += r.frames
     if (sound) await page.evaluate(() => window.stepMix())
     if (r.error) {
-      fs.writeFileSync(out + 'failure.jpg', await pixels())
       fs.writeFileSync(out + 'trace.json', JSON.stringify(r.trace))
+      // A lost graphics context may never answer captureScreenshot.
+      if (!dry && !abnormal.length) {
+        const image = await Promise.race([
+          pixels().catch(() => null),
+          new Promise((resolve) => setTimeout(() => resolve(null), 3500).unref())
+        ])
+        if (image) fs.writeFileSync(out + 'failure.jpg', image)
+      }
       throw Error(JSON.stringify(r.error))
     }
     if (r.mark) {
@@ -178,8 +216,22 @@ try {
     if (abnormal.length) throw Error(JSON.stringify(abnormal.slice(0, 6)))
   }
   const meta = await page.evaluate(() => window.verifyWalk())
+  if (sequel && done && !env.UNTIL && meta.ending !== sequel) throw Error('Reached a different ending')
+  if (sequel) meta.fromArchive = sequel
   Object.assign(meta, { frames, first, speed, sampleRate: sound ? rate : 0, w: W, h: H, abnormal })
   fs.writeFileSync(out + 'summary.json', JSON.stringify(meta, null, 1))
+  // Preserve only slots actually written by the game during this run. A
+  // different ending can be captured later through the normal load menu.
+  if (dry && done && meta.ending && !resume && !env.ARCHIVE) {
+    const slots = await page.evaluate(() =>
+      Object.fromEntries(
+        Object.entries(localStorage).filter(([k]) =>
+          /^shiomi:deep:v\d+:(?:auto|chapter[1-6]|threshold59|endings|films)$/.test(k)
+        )
+      )
+    )
+    fs.writeFileSync(out + 'slots.json', JSON.stringify(slots))
+  }
   console.log('summary', frames, 'frames', meta.state, meta.last, done ? 'complete' : 'stopped')
   if (!done && !env.STILLS && !env.SAMPLE) throw Error('Maximum duration reached')
   if (video) {
