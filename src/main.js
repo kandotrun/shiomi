@@ -1,5 +1,6 @@
 import {handSwitch,relayDelay,stepFromDesk} from './play/splice46.ts'
 import {tap572,onPaper572} from './play/visitor.ts'
+import {towardGate48} from './play/tread48.ts'
 import {advanceTo47} from './play/clap47.ts'
 import {startOnPaper} from './play/gangway.ts'
 import {mark41,bottom41} from './play/lid.ts'
@@ -294,6 +295,13 @@ class Game extends Panels{
    return
   }
   if(this.options.noMotion)k=t>.4?1:0
+  if(e.where==='choir.stile48'&&this.s.room==='choir'){
+   const [x,z]=towardGate48(a[5],a[6],this.options.noMotion?k:t)
+   p.x=x;p.z=z
+   if(p.legs){p.legs.vx=0;p.legs.vz=0}
+   const [turn,rise]=lookAt(playerAt(this.s),posOf(this.s,e.where))
+   a[2]=angleDiff(turn,a[0]);a[3]=rise
+  }
   if(e.where==='choir.window47'&&e.beat==='clackLow'&&this.s.room==='choir'){
    const [x,z]=advanceTo47(a[5],a[6],this.options.noMotion?k:t)
    p.x=x;p.z=z
@@ -437,6 +445,11 @@ class Game extends Panels{
   if(['jump','vault','climb','slide','fall','swing'].includes(e.type))s.athletics[e.type]=(s.athletics[e.type]||0)+1
   if(['jump','vault','climb','swing'].includes(e.type))this.input.buffer=0
   if(e.type==='slide')this.input.crouchPress=0
+  if(e.type==='pip48'){
+   a.play('pip48',0,.91)
+   if(s.flags.fatherHere572||s.flags.guestHere572)a.play(s.flags.guestHere572?'below14':'boot',-.46,.452)
+   return
+  }
   if(e.type==='swing'){a.play('vault');a.play('clackHigh',.036,.72);a.play('hinge',.118,.53);return}
   if(e.type==='sheaves'){a.play('sheaves',.021,e.speed/15);return}
   if(e.type==='brake'){a.play('brake');return}

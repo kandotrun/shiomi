@@ -764,3 +764,23 @@ export const cut47=atRed47(2.53,'called47',3.38)
 export const miss47=atRed47(10.286,'noClap47',2.817,0)
 export const soon47=atRed47(1.23,'firstClap47',3.113)
 export const late47=atRed47(6.48,'lastClap47',3.227,0)
+const key48=[
+ ['wait',.457],['stand',.973],['check','lit48'],
+ ['aim',.638,-2.016,2.106,44.661],['go','x',-.767,-1,{slow:true}],['wait',.389],
+ ['aim',.367,-2.002,1.992,44.658],['wait',.631],['use','top48'],['wait',23.443],
+ ['stand',.493],['check','gate48']
+]
+const above48=[
+ ['aim',.814,-8.433,3.162,46.329],['wait',.48],
+ ['go','x',-4.012,-1],['go','x',-11.279,-1,{jump:true,hold:true}],['wait',1.882],['stand',.376],['check','breath48'],
+ ['aim',.684,-17.622,3.11,46.331],['wait',.481],['q'],['wait',1.432],
+ ['aim',.596,-21.723,6.18,46.323],['wait',.181],['go','x',-18.758,-1],['wait',.771],
+ ['page','option'],['wait',2.561]
+]
+export const press48={job:'lit48',check:4,room:'choir',single:false,cap:125,seq:[
+ ...key48,...above48,['press','[data-do="answer"][data-index="1"]'],['wait',20.271],['stand',.391],['check','afterHer48'],['check','lastBell48'],['wait',1.271]
+]}
+export const testPip48={job:'breath48',check:4,room:'choir',cap:79,seq:[
+ ['aim',.671,-1.166,2.143,46.323],['go','x',-.731,-1,{slow:true}],['wait',.19],['aim',.641,-.912,1.816,46.327],['go','z',46.187,1,{slow:true}],['wait',.326],...above48,
+ ['press','[data-do="answer"][data-index="0"]'],['wait',19.47],['stand',1.459],['check','lastBell48']
+]}

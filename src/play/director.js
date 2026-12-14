@@ -239,6 +239,7 @@ export function pump(s,events=()=>{}){
     if(e.id==='startRail14')s.ambient.rail14=park14()
     if(e.id==='time14')s.flags[s.ambient.rail14?.hit?'late14':'ahead14']=true
     if(e.id==='weigh14')s.ambient.weigh14=s.time
+    if(e.id==='gate48')s.ambient.stile48=s.time
     if(e.id==='westGate14'){s.ambient.valve14=s.time}
     if(e.id==='return14'){s.safe??={};s.safe.shaft=0}
     if(e.id==='drain41'){s.safe??={};s.safe.basin=2}

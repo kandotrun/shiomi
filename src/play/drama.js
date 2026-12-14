@@ -1,3 +1,4 @@
+import {stair48,line48} from './tread48.ts'
 import {afterStrike47,scoreTime47,stop47} from './clap47.ts'
 import {gangway,onTheMat,inTheDoor,gateLight} from './gangway.ts'
 import {roll14,freight14,park14} from './gantry14.ts'
@@ -342,6 +343,18 @@ export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
  if(s.room==='choir'||s.link==='choir'){
   const q=g.trial?.kind==='marionette47'?g.trial:null
+  if(a.stile48!=null)desk.stile48=s.time-a.stile48
+  if(s.room==='choir'&&a.pip48){
+   const {n,at}=a.pip48
+   const here=stair48[n-1],when=s.time-at
+   desk.pip48={n,when}
+   if(here&&when>=0&&when<1.674){
+    const amp=(1-smooth(.153,1.672,when))*smooth(.007,.034,when)
+    const x=here.x-.758
+    desk.lighting=[[[x,here.h+.311,line48-.833],[2.122,1.139,.317],1.47,amp*.949],
+      [[x,here.h+.311,line48+.833],[2.122,1.139,.317],1.47,amp*.949]]
+   }
+  }
   const done=a.clock47
   const old=f.atWindow47||f.noClap47||f.firstClap47||f.called47||f.lastClap47
   const u=desk.clock47=q?{at:scoreTime47(q),after:afterStrike47(q),result:q.outcome,red:q.red}

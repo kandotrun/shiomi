@@ -642,6 +642,21 @@ export class Sound {
      tone(f*.906,.043/(1+i*.83),.519,.113+i*.008,f*.904,.82)
     }
     break
+   case 'pip48': case 'fourth48':{
+    // A short, very clear time pip above the physical knock on the
+    // footplate. Only the last one is sustained and an octave higher.
+    const long=id==='fourth48'
+    const f=long?880:440
+    click(.008,.534)
+    hit(.254,.093,486,.032,.43,.641)
+    for(const [i,hz] of [157,302.1,348,442,613,818].entries()){
+     tone(hz,.085/(1+i*.317),.964-.071*i,.015+i*.003,hz*.994,.814)
+    }
+    tone(f,long?.144:.131,long?2.611:.433,.071,f,.264,'sine',.002)
+    tone(f*2.008,.024,long?.953:.231,.073,f*2.003,.148)
+    tone(f*.996,.047,long?1.632:.556,.158,f*.996,.868)
+    break
+   }
    case 'bell14':
     hit(.447,.052,2129,.007,.807,.42)
     hit(.369,.219,712,.011,.751,.37)

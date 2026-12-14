@@ -511,6 +511,74 @@ try {
             await snap('clock47')
           }
         }
+        if (process.env.TIME_TEST) {
+          // Start from either response at the clock. We need actual
+          // pointer lock in both halves, including after the choice.
+          assert(state.flags.atWindow47)
+          if (!state.flags.lit48) await finish('lit48')
+          if (!state.flags.callUp48) {
+            await position()
+            await aim(target(-1.992, 2.008, 44.658))
+            await walk(813)
+            await position()
+            await aim(target(-1.992, 2.008, 44.658))
+            await activate('黄色い電話')
+            await finish('callUp48')
+            await snap('gate')
+            assert(Math.abs(state.player.z - 46.323) < 0.02)
+          }
+          if (!state.flags.breath48) {
+            await position()
+            await aim(target(-7.749, 2.815, 46.323))
+            assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+            try {
+              await p.keyboard.down('KeyW')
+              await p.waitForTimeout(1308)
+              await p.keyboard.down('Space')
+              await p.waitForFunction(
+                () => {
+                  window.dispatchEvent(new Event('pagehide'))
+                  const q = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                  return q.loss || q.ambient?.pip48?.n === 3
+                },
+                undefined,
+                { timeout: 8710 }
+              )
+            } finally {
+              await p.keyboard.up('Space')
+              await p.keyboard.up('KeyW')
+            }
+            await position()
+            assert(!state.loss)
+            assert.equal(state.ambient.pip48.n, 3)
+            log('last pip', state.athletics.climb)
+            await finish('breath48')
+            await snap('empty')
+          }
+          if (!state.flags.lastBell48) {
+            assert.equal(state.safe.choir, 5)
+            if (!state.link) await p.keyboard.press('KeyQ')
+            await p.waitForTimeout(1581)
+            await position()
+            assert.equal(state.link, 'studio')
+            await aim(target(-21.73, 6.087, 46.323))
+            await snap('fourth')
+            await walk(2987)
+            await position()
+            assert(!state.loss)
+            const idx = process.env.TIME_TEST === 'wait' ? 1 : 0
+            const opt = p.locator('[data-do="answer"][data-index="' + idx + '"]')
+            await opt.waitFor({ timeout: 18600 })
+            assert(!(await p.evaluate(() => document.pointerLockElement)))
+            await snap('answer')
+            await opt.click()
+            await finish('lastBell48')
+            await snap('sky')
+            assert.equal(state.safe.choir, 6)
+            assert(state.flags[idx ? 'afterHer48' : 'firstToSay48'])
+            log('time test', idx, state.safe.choir, state.athletics.fall || 0)
+          }
+        }
       }
       if (!state.flags.visitor572) {
         await aim([1.511, -0.709])

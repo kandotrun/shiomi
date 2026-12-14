@@ -214,7 +214,11 @@ export function offshore46(g: Stage) {
   g.push(0.86, y, 46.169)
   if (!g.layoutOnly) gantry(g)
   for (let s of [-1, 1]) {
-    rails(g, s * 3.55, 0, 0.068, 7.063, half, 1.026, 'rail', milk)
+    if (s === 1) rails(g, s * 3.55, 0, 0.068, 7.063, half, 1.026, 'rail', milk)
+    else {
+      rails(g, -3.55, 0, -2.149, 2.612, half, 1.026, 'rail', milk)
+      rails(g, -3.55, 0, 2.365, 2.456, half, 1.026, 'rail', milk)
+    }
     rails(g, s * 2.738, 0, -3.469, 1.621, 0, 1.015, 'rail', milk)
     for (const d of [-1, 1]) {
       g.block(s * 2.79, d * 2.8, 0.538, 0.538, 6)

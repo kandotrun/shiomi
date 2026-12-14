@@ -1,6 +1,7 @@
 // Distances are in metres, velocities m/s. The camera rides the head, never the collider.
 // Simulation substeps keep thin rails solid at low display rates. Feet and grip ledges
 // are tested against the same boxes and floor planes the level artists use.
+import {handOver48,bellAt48} from './tread48.ts'
 import {cableHint} from './splice46.ts'
 import {openingSteps,leaveStep} from './footfalls.ts'
 import {dropLimit41,mark41,dial41} from './lid.ts'
@@ -201,7 +202,8 @@ function step(s,dt,a,open,factor,assist,effects,belt){
  m.lean=mix(m.lean,clamp(-lateral*.0061,-.035,.035)+(m.slide>0?-.064:0),decay(9,dt))
  let air=!m.grounded&&!m.coyote
  if(m.cool<=.002&&(!duck||air)&&az>=-.01&&!m.slide){
-  if((a.jump&&m.coyote>0||air&&m.airtime>.073&&(a.hold||assist&&az>0||a.jump))&&g.route){
+  const climbAgain=g.id==='choir'&&s.flags.gate48&&m.grounded&&a.hold&&handOver48(x,z,m.base,az,fwdX*k)
+  if((climbAgain||a.jump&&m.coyote>0||air&&m.airtime>.073&&(a.hold||assist&&az>0||a.jump))&&g.route){
    if(air&&g.lines.length&&tryLine(g.lines,p,m,k,assist)){
     effects.push({type:'swing'})
     a.jump=false
@@ -209,6 +211,7 @@ function step(s,dt,a,open,factor,assist,effects,belt){
     return
    }
    let grip=gripPlan(g,p,m,k,fwdX,fwdZ,open,air,assist)
+   if(climbAgain&&grip?.kind!=='climb'&&!a.jump)grip=null
    if(grip){
     let limits=true
     for(let b of g.colliders)if(b.type!=='vault'&&b.type!=='climb'&&!(b.type==='stair'&&b.h<=grip.ty+skin)&&b.h>m.base+.27&&b.y<m.base+H+.29&&hit(b,k*mix(p.x,grip.tx,.5),k*mix(p.z,grip.tz,.5),.15))limits=false
@@ -307,6 +310,14 @@ export function runMotion(s,dt,input,opening,factor=1,assist=false){
  }
  const distance=hypot(p.x-x,p.z-z),m=p.legs
  let r=side(s),id=layout(r),f=floorAt(id,r===s.link?-p.x:p.x,r===s.link?-p.z:p.z,m?.base+.121)
+ if(id.id==='choir'&&m?.grounded&&s.flags.gate48&&!s.flags.lastBell48){
+  let i=bellAt48(r===s.link?-p.x:p.x,r===s.link?-p.z:p.z,m.base)
+  if(i&&(m.pedal48||0)!==i){
+   effects.push({type:'pip48',n:i})
+   s.ambient.pip48={n:i,at:s.time}
+  }
+  m.pedal48=i
+ }
  const walked=m?.carried?hypot(p.x-x,p.z-z+m.carried):distance
  if(g.id==='shaft'&&s.chapter===1&&!s.flags.runIn&&!s.loss){
   const ground=m?.grounded&&!m.slide?f:null

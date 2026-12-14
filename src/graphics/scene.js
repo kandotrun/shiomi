@@ -1,4 +1,6 @@
 import {mechanismParts47,carousel47} from '../place/clockCase47.ts'
+import {line48,stair48} from '../play/tread48.ts'
+import {timeParts} from '../place/timeBell.ts'
 import {choirParts} from '../place/seaReel.ts'
 import {lowerParts} from '../place/underpass.ts'
 import {farParts14,receiver14} from '../place/handset.ts'
@@ -73,7 +75,7 @@ import {trunkParts,trunkMotion} from '../place/trunk.ts'
 import {westRoomParts} from '../place/quay.ts'
 import {toyParts} from '../place/diverToy.ts'
 import {foamParts,drips41} from '../place/basin.ts'
-export const parts={...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...timeParts,...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -91,6 +93,16 @@ export function animate(g,i,opt){
  for(let l of g.phases){
   if(!l.mesh)continue
   let n=phaseTravel(l.test,opt.flags,open)
+  if(l.mesh==='stile48'){
+    const h=opt.stile48??(opt.flags?.gate48?3:0)
+    const r=smooth(.071,1.261,h)
+    obj(l.mesh,offset(l.matrix,[0,0,0],0,0,r*(half+.024*sin(19*h)*Math.exp(-max(0,h-1.114)*4))))
+    continue
+  }
+  if(l.mesh==='bridge48'){
+    obj(l.mesh,n===1?l.matrix:offset(l.matrix,[0,0,0],0,0,-half*(1-n)))
+    continue
+  }
   if(l.mesh==='leftLeaf00'){
     obj(l.mesh,offset(l.matrix,genkanSlide(opt.sliding00??(opt.flags?.openHouse00?4:-1))))
     continue
@@ -133,6 +145,24 @@ export function animate(g,i,opt){
    continue
   }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
+ }
+ if(g.id==='choir'&&opt.pip48&&(opt.flags?.fatherHere572||opt.flags?.guestHere572)){
+  // The player leaves the father's boots *behind* on the wet keys.
+  // After passing the second suit there are also two small right feet
+  // in front, just ahead of the player's own step.
+  const {n,when}=opt.pip48,child=opt.flags.guestHere572
+  for(let i=0;i<n&&i<3;i++){
+   const a=stair48[i]
+   const count=child?4:2
+   for(let k=0;k<count;k++){
+    const q=i<n-1?1:smooth(.103+k*.156,.217+k*.156,when)
+    if(q<.001)continue
+    const tiny=k>=2,dx=tiny?.14-.426*k:.794-k*.631
+    const size=tiny?.659:1.122
+    obj('foot'+(tiny?1:k+2),pose([a.x+dx,a.h+.014,line48+(tiny?.486:-.538)+.123*(k%2?1:-1)],
+      half+(k%2?.132:-.091),0,0,[q*size,1,size]),{noShadow:true,noMirror:true})
+   }
+  }
  }
  if(g.id==='shaft'){
   const h=opt.east14??(opt.flags?.stopAbove14?8:-1)
