@@ -27,6 +27,7 @@ export const places={
  waiting:['西待合室','0040','西桟橋　構内の白電話','phone'],
  basin:['長湯','41','高瀬家　湯船','phone'],
  walkway:['東棟','043','職員住宅　二階','entry58'],
+ shop61:['磯辺商店','061','岬通り二丁目　朝','phone'],
  table58:['高瀬家','058','平成十一年　朝','kphone'],
  lastline:['高瀬方','040','八月三十日　最後の通話','ringback57'],
  onair:['有線放送室','056','汐見町役場　西分室','officeLine56'],

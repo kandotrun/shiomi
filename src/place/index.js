@@ -1,3 +1,5 @@
+import {counter61,cove61,slip61} from './mikan61.ts'
+import {shop61} from './shop61.ts'
 import {negatives60} from './negatives60.ts'
 import {walkway} from './walkway.ts'
 import {table58} from './table58.ts'
@@ -62,6 +64,10 @@ import {basin} from './basin.ts'
 import {bathroom} from './ofuro.ts'
 import {shore00} from './beach.ts'
 export const sets={
+ slip61:{build:slip61,mini:true,precise:true,reflections:false,density:328,width:3584,amb:[.071,.074,.11],fog:[.142,.118,.097,.021]},
+ cove61:{build:cove61,outdoor:true,mini:true,precise:true,density:39,width:3072,sky:[.244,.91,-1.289,3],water:-1.289,headroom:47,amb:[.146,.174,.223],fog:[.417,.368,.321,.013],spill:[.443,.339,.28]},
+ counter61:{build:counter61,macro:true,mini:true,precise:true,reflections:false,density:691,width:3584,amb:[.065,.057,.048],fog:[.146,.117,.082,.066]},
+ shop61:{build:shop61,outdoor:true,precise:true,density:29,width:4096,sky:[.244,.917,-4.423,3],water:-4.423,route:{kill:-2.13},headroom:13.3,amb:[.146,.155,.187],fog:[.471,.351,.264,.0141],spill:[.366,.281,.166]},
  negatives60:{build:negatives60,macro:true,mini:true,precise:true,reflections:false,density:643,width:3584,amb:[.045,.04,.042],fog:[.083,.077,.086,.016]},
  basin:{build:basin,density:39,width:4096,precise:true,reflections:true,water:-2.864,route:{kill:-3.099},headroom:48,amb:[.026,.037,.044],fog:[.025,.044,.052,.019]},
  bathroom:{build:bathroom,macro:true,density:175,width:3584,reflections:true,water:.601,amb:[.035,.055,.061],fog:[.041,.072,.082,.078]},

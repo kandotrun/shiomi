@@ -1,3 +1,5 @@
+import {shopEye61} from '../cinema/shop61.ts'
+import {lifting61} from '../play/rollers61.ts'
 import {home58} from '../cinema/home58.ts'
 import {look56} from '../cinema/live56.ts'
 import {contact54,picture54,early54,seconds54} from '../play/leader54.ts'
@@ -217,6 +219,29 @@ export class Lens{
     const [yaw,pitch]=lookAt(cut.p,cut.q)
     cam=camera(cut.p,yaw,pitch,radians(cut.l+tall*14),this.aspect,.013,69,cut.roll)
     delete desk.body
+   }
+  }
+  if(r==='shop61'){
+   const lift=g.trial?.lift61
+   if(lift){
+    const k=lifting61(lift,o.noMotion)
+    const [yaw,pitch]=lookAt(k.eye,k.point)
+    cam=camera(k.eye,yaw,pitch,radians(k.fov+tall*11),this.aspect,.014,124,k.roll)
+    desk.lift=lift.height
+    desk.interlock=[k.reach,k.release]
+    delete desk.body
+   }else{
+    const shot=shopEye61(s.active,g.current,g.duration,g.until,o.noMotion,flags.raised61)
+    if(shot){
+     const [yaw,pitch]=lookAt(shot.p,shot.q)
+     cam=camera(shot.p,yaw,pitch,radians(shot.l+tall*14),this.aspect,.012,136,shot.roll)
+     desk.cine={focus:shot.focus,iris:shot.iris,curve:.005,edge:Math.max(2.25,Math.hypot(1,this.aspect)+.18),tide:0,chroma:.951,stain:.217,sun:-.099,halo:.556,mist:.017}
+     if(shot.extra){
+      desk.extra=shot.extra
+      desk.lid61=shot.lid61
+     }
+     delete desk.body
+    }
    }
   }
   const tableTalk=s.active==='visitor59'||s.active==='place59'

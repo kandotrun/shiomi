@@ -9,6 +9,14 @@ export type Outcome = {
 }
 export const endings: Outcome[] = [
   { id: 'candles', title: 'ただいま', print: 'album31', caption: '指が、写るで。', detail: '高瀬家のアルバム' },
+  {
+    id: 'star',
+    title: '星の配達',
+    print: 'album32',
+    caption: 'そこ、押さえとってね。',
+    detail: '八月三十一日　高瀬家の玄関'
+  },
+  { id: 'portion', title: '一人分', print: 'album35', caption: '今日は、一本ずつ。', detail: '八月三十一日　西の波止場' },
   { id: 'filing', title: '迎え係', print: 'denial60', caption: '本人が応答。', detail: '九月一日　防災課' }
 ]
 export const outcome = (id: string) => endings.find((v) => v.id === id)

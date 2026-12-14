@@ -75,6 +75,13 @@ const artwork = JSON.parse(read('art/sources.json', 'utf8'))
 const credits = [
   '水底の声　THE LINE BELOW',
   '',
+  '音声合成　ElevenLabs　Eleven v4',
+  '高瀬 澪　もりおき',
+  '高瀬 修一　Ishibashi',
+  '六歳の澪　Yui',
+  '',
+  '家族写真など一部の素材に生成AIを使いました。',
+  '',
   '使用した質感素材',
   ...artwork.map((v) => v.name + '　' + v.license + '　' + v.source),
   '',

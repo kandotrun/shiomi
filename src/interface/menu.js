@@ -57,7 +57,7 @@ export function helpPage(){
 }
 export function introduction(cont){
  if(cont)return choice('はじめから','自動セーブを上書きして、最初から始めますか。',btn('back','やめる')+btn('begin','開始する'))
- return '<section class="warningSlate full"><div>音のする方に、耳を澄ませてください。</div><p>先行公開版では、第六章「朝ごはん」まで遊べます。<br>暗い場所で追われたり、突然大きな音が鳴ったりします。<br>マウスを動かすと視点が変わります。<br>Esc で一時停止し、設定からマウス感度を調整できます。</p><nav class="reelList">'+btn('begin','始める','reel chosen')+btn('back','戻る','reel')+'</nav></section>'
+ return '<section class="warningSlate full"><div>音のする方に、耳を澄ませてください。</div><p>全六章。進み具合は、このブラウザに自動で記録されます。<br>暗い場所で追われたり、突然大きな音が鳴ったりします。<br>マウスを動かすと視点が変わります。<br>Esc で一時停止し、設定からマウス感度を調整できます。</p><nav class="reelList">'+btn('begin','始める','reel chosen')+btn('back','戻る','reel')+'</nav></section>'
 }
 export function slotsPage(save,inside){
  let list=save?['manual1','manual2','manual3']:['auto','manual1','manual2','manual3']
@@ -84,6 +84,6 @@ export function downloadPage(){
 }
 
 export function lastPage(){
- const note=slots.fault?'この端末には自動保存できません。手動の記録から書き出してください。':'ここまでの記録を自動保存しました。次の区間を公開したら、ページを開き直して「つづきから」を選んでください。'
- return pane('放送は、まだ続いている。',`<p class="desc">先行公開版で遊べるのは、ここまでです。\n\n${note}</p>`,`<div class="spread">${btn('back','もう少し調べる','ghost')}${slots.slot('threshold59')?btn('slotLoad','戸を開ける前に戻る','','data-key="threshold59"'):''}${btn('goTitle','タイトルに戻る','solid')}</div>`,'menuWindow')
+ const note=slots.fault?'この端末には自動保存できません。手動の記録から書き出してください。':'ここまでの記録を自動保存しました。タイトルに戻ると、手動の記録や各章の初めからやり直せます。'
+ return pane('記録を確認してください',`<p class="desc">次の場面が見つかりませんでした。\n\n${note}</p>`,`<div class="spread">${btn('back','もう少し調べる','ghost')}${slots.slot('threshold59')?btn('slotLoad','戸を開ける前に戻る','','data-key="threshold59"'):''}${btn('goTitle','タイトルに戻る','solid')}</div>`,'menuWindow')
 }

@@ -1,3 +1,4 @@
+import { sunlight61 } from './refill61.ts'
 import { switchRoom56 } from './frost56.ts'
 import { townLight } from './townLight.ts'
 import { beacon } from './beacon.ts'
@@ -310,6 +311,7 @@ uniform sampler2D filmGate;
 uniform vec4 slide51,adult52,friend52,hall53,parent54,pupil54;
 const vec2 rollSize52=vec2(4096.,2048.);
 uniform vec4 lampStart[8],lampEnd[8],lampBleed[8];
+uniform mat4 vp;
 uniform vec3 eye,fxTime,spill,flashColor,cameraDir;
 uniform vec2 size;
 uniform int lights,kind,sea,dynamic,reflecting,useShadow,low,fromBelow,dollHouse;
@@ -322,6 +324,7 @@ ${surfaceOptics}
 ${beacon}
 ${townLight}
 ${switchRoom56}
+${sunlight61}
 // Intersect the ray with the finite shaft before integrating dust. A
 // fixed step based on the far radius leaves rows of beads at the lens.
 void cutAir(inout vec2 span, float distance0, float velocity) {
@@ -783,6 +786,25 @@ void main(){
   light+=vec3(.391,.561,.717)*pupil*.279;
   light*=.942+.109*noise(P.xy*326.19);
   outColor=vec4(light*fadeLight,1.);return;
+ }
+ if(mode>=77&&mode<=79){
+  if(mode!=77&&dot(raw,v)<=0.)discard;
+  vec4 glass=soda61(mode,n,v,P,U,time,footprint,length(dnX)+length(dnY),c);
+  if(kind==61&&reflecting==0){
+   vec3 ray=refract(-v,n,mode==79?.7519:.658);
+   float slab=mode==79?.00104:.00561;
+   vec4 p=vp*vec4(P,1.);
+   vec4 through=p+vp*vec4(ray*(slab/max(.39,-dot(ray,n))),0.);
+   vec2 dir=(through.xy/through.w-p.xy/p.w)*.5;
+   vec2 at=gl_FragCoord.xy/vec2(textureSize(wetMirror,0));
+   float f=1.-smoothstep(.006,.017,footprint);
+   vec2 warped=at+clamp(dir,vec2(-.037),vec2(.037))*f;
+   vec3 bg=texture(wetMirror,warped).rgb;
+   vec3 brine=vec3(.91,.964,.932)*bg;
+   vec3 lit=mix(brine,glass.rgb*fadeLight,glass.a);
+   outColor=vec4(lit,mode==79?.693:.972);return;
+  }
+  outColor=vec4(glass.rgb*fadeLight,glass.a);return;
  }
  if(mode==29){
   // Pressed soda glass in a wooden shop. The long highlights are individual

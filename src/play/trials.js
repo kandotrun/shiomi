@@ -14,6 +14,7 @@ import {lookAt,PI,angleDiff,sin,cos,mix,smooth,clamp,max,min} from '../core/math
 import {side,farSide,playerAt} from './space.js'
 import {showLine} from '../interface/hud.js'
 import {timing} from '../audio/timing.js'
+import {newLift61,caption61,wind61,help61} from './rollers61.ts'
 import {porchCues,homecoming59,arrival59,caption59} from './porch59.ts'
 export function trialName(id){return id==='count'?'三つで切る':'受話器を置く'}
 export function startTrial(g,e){
@@ -21,7 +22,11 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='homecoming59'){
+ if(q.kind==='rollers61'){
+  q.lift61=newLift61(!!g.options.assist,timing.snag61,timing.nod61)
+  g.audio.preload(['snag61','nod61'])
+  g.hookText=''
+ }else if(q.kind==='homecoming59'){
   q.sc59=homecoming59(s.flags,!!g.options.assist)
   delete s.ambient.cut59
   g.audio.preload(porchCues)
@@ -175,6 +180,18 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'rollers61':{
+   const u=q.lift61,held=!!g.input.keys.KeyW
+   for(const id of wind61(u,dt,held)){
+    if(id==='snag61'||id==='nod61'){
+     if(id==='snag61')g.audio.play('jam61',-.299,.8)
+     live(g,q,pulses[id])
+    }else g.audio.play('roll61'+id,.145*Math.sin(29*u.height),.815)
+   }
+   g.trialInfo=caption61(u,held)
+   if(u.phase==='open'&&u.age>.672)return endTrial(g,true)
+   break
+  }
   case 'homecoming59':{
    const u=q.sc59
    for(const [id,at] of u.lines)if(beat(q,id,at))live(g,q,pulses[id])
@@ -516,7 +533,14 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='homecoming59'){
+ if(q.kind==='rollers61'){
+  const u=q.lift61
+  if(u.phase!=='open'){
+   help61(u)
+   return
+  }
+  result={outcome:'opened61',ids:['raised61']}
+ }else if(q.kind==='homecoming59'){
   const who=arrival59(q.sc59,q.t)
   g.s.ambient.cut59={who,when:q.t,at:g.s.time,score:q.sc59}
   result={outcome:who,ids:[who],cut:true}

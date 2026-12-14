@@ -2,11 +2,15 @@
 
 水深46メートルの放送局で、十二年前に行方不明になった父から電話がかかってくる。受話器を上げると、扉の向こうに昔の台所が現れる。向こうから足音が近づく。父が渡りきるまで、待てるだろうか。
 
-[長編の先行公開版を遊ぶ](https://shiomi.2-38.com/)　[短編を遊ぶ](https://shiomi.2-38.com/short/)
+[本編を遊ぶ](https://shiomi.2-38.com/)　[短編を遊ぶ](https://shiomi.2-38.com/short/)
 
-## 先行公開版
+## 本編
 
-キーボードとマウスで遊ぶPCブラウザ向けの一人称パルクールホラーです。現在は第6章の途中まで遊べます。セーブデータは遊んでいる端末のブラウザに残ります。次の区間を公開したら、ページを開き直して「つづきから」を選んでください。
+PCのブラウザで、キーボードとマウスを使って遊ぶ一人称パルクールホラーです。全6章で、結末は4通り。手紙を読んだり寄り道をしたりしながら進むと、1周の目安は約3時間です。
+
+進み具合はブラウザに自動で保存されます。先行公開版を遊んだ人は、同じブラウザで「つづきから」を選んでください。
+
+ほかの結末を見たいときは、「ロード」で「玄関の戸を開ける前から」を選べます。この記録は第6章の終盤に残ります。
 
 タイトルの「その他」から、ダウンロード版も入手できます。ZIPファイルを解凍し、フォルダにある `index.html` を開くと、オフラインで遊べます。オンライン版とダウンロード版のセーブデータは別々です。
 
@@ -33,6 +37,8 @@ npm run dev
 | 跳ぶ、縁をつかむ | Space、空中でSpaceを長押し |
 | かがむ、滑り込む | CかCtrl。走りながら押すと滑り込む |
 | 調べる | E、左クリック |
+| 手帳を開く | N、Tab |
+| 一時停止、設定 | Esc |
 | 電話を切る、直前の相手にかけ直す | Q、右クリック |
 
 ## 配信用ファイルを作る
@@ -41,7 +47,7 @@ npm run dev
 
 短編は別作品です。短編も同じサイトで配信するときは、環境変数 `SHIOMI_SHORT` に短編のビルド先を指定します。`npm run build -- --required-short` を実行すると、必要なファイルが欠けていればビルドを中止します。
 
-## 開発
+## ゲームの仕組みとテスト
 
 `npm test` で、足場を渡れるか、調べる場所に手が届くか、会話の分岐やセーブの復元が正しく動くかを確認できます。音を追う敵の挙動と追跡区間の制限時間も検証します。
 
@@ -51,3 +57,26 @@ npm run dev
 - [物語](src/story)に台詞と進行条件、[映像](src/cinema)にカメラの動きとカットの切り替えがあります。
 
 [素材の出典](art/sources.json)にambientCGのCC0素材を、[フォントの利用条件](assets/fonts/NOTICE.txt)に同梱フォントの情報を記載しています。ヒラギノは端末にインストールされている場合に使います。
+
+## 本編を通して動作を確かめる
+
+[通しプレイ用のツール](tools/journey)で、タイトル画面から結末の一つまで、マウスやキーの操作を再現できます。どの道を通り、どの返事を選ぶかは [route.ts](tools/journey/route.ts) に書いてあります。まず描画と音を省いて、最後まで進むか確認してください。
+
+```sh
+npx playwright install chromium
+node tools/journey/prepare.mjs --dry
+TAG=reading FPS=60 LIMIT=12178 node .work/walk-check/run.mjs
+```
+
+映像も残す場合は、FFmpeg（libx264とAACを含むもの）とffprobeを用意してください。次の例はMacのChromeで全編をフルHD、毎秒60フレームで収録します。数時間かかるので、ディスクには作業用も含めて50GB以上の空きをとってください。
+
+```sh
+TAG=sound MIX=1 FPS=60 LIMIT=12178 node .work/walk-check/run.mjs
+node tools/journey/prepare.mjs
+export GAME_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+TAG=scene FPS=60 LIMIT=12178 REEL=120 QUICK=1 PICTURE=1 W=1920 JPEG=97 CRF=16 node .work/walk/run.mjs
+SOUND=sound REELS=scene TAG=full node tools/journey/assemble.mjs
+```
+
+映像を2分ずつに区切って記録し、最後に音声と合わせます。映像と音声の場面が同じフレームで切り替わるかを照合してから、章の頭に目印を付けた `releases/shiomi-full.mp4` を出力します。撮り直すときは、収録ごとに別の名前を `TAG` に付け、結合時の `SOUND` と `REELS` にも新しい名前を指定してください。
+

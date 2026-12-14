@@ -657,10 +657,117 @@ try {
                 await finish('street59')
               }
               log('porch decisions and arrival', cast)
-              if (process.env.WALK_FINAL && (state.flags.both59 || state.flags.stayHome59)) {
+              const shop = process.env.WALK_SHOP && (state.flags.toTown59 || state.flags.locked59)
+              if (process.env.WALK_FINAL && (shop || state.flags.both59 || state.flags.stayHome59)) {
                 const stay = state.flags.stayHome59,
-                  id = stay ? 'candles' : 'filing'
-                if (stay) {
+                  id = shop ? (state.flags.toTown59 ? 'portion' : 'star') : stay ? 'candles' : 'filing'
+                if (shop) {
+                  const walkTo = async (z, ready = false) => {
+                    await p.waitForFunction(
+                      ([z, ready]) => {
+                        window.dispatchEvent(new Event('pagehide'))
+                        const s = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                        const a = s.player
+                        if (s.loss) throw Error('missed return jump at ' + a.z)
+                        return a.z < z && (!ready || (a.legs?.grounded && !a.legs.grip))
+                      },
+                      [z, ready],
+                      { polling: 'raf', timeout: 10012 }
+                    )
+                  }
+                  if (!state.flags.morning61) await finish('morning61', 42000)
+                  assert.equal(state.room, 'shop61')
+                  if (!state.flags.liftTogether61) {
+                    if (state.player.z > 20) {
+                      await face(5.156, 1.064, 12.188)
+                      await snap('roof')
+                      await p.keyboard.down('ShiftLeft')
+                      await p.keyboard.down('KeyW')
+                      try {
+                        await walkTo(22.398)
+                        await p.keyboard.down('Space')
+                        await walkTo(18.893, true)
+                        await p.keyboard.up('Space')
+                      } finally {
+                        for (const k of ['KeyW', 'ShiftLeft', 'Space']) await p.keyboard.up(k)
+                      }
+                      await p.waitForTimeout(447)
+                      await look()
+                    }
+                    if (state.player.z > 16.89) {
+                      await face(5.097, 1.197, 10.313)
+                      await p.keyboard.down('ShiftLeft')
+                      await p.keyboard.down('KeyW')
+                      try {
+                        await p.keyboard.down('Space')
+                        await walkTo(16.665, true)
+                      } finally {
+                        for (const k of ['KeyW', 'ShiftLeft', 'Space']) await p.keyboard.up(k)
+                      }
+                      await p.waitForTimeout(421)
+                      await look()
+                    }
+                    if (state.player.z > 14) {
+                      await face(5.091, 1.263, 10.19)
+                      await p.keyboard.down('ShiftLeft')
+                      await p.keyboard.down('KeyW')
+                      try {
+                        await walkTo(15.112)
+                        await p.keyboard.down('Space')
+                        await walkTo(11.97, true)
+                      } finally {
+                        for (const k of ['Space', 'KeyW', 'ShiftLeft']) await p.keyboard.up(k)
+                      }
+                      await p.waitForTimeout(492)
+                      await look()
+                    }
+                    assert(state.player.z < 12.172 && state.player.z > 8.395 && !state.loss)
+                    await face(0.124, 0.71, 9.644)
+                    await pass('x', 1.293, -1)
+                    await face(0.609, 0.149, 8.149)
+                    await pass('z', 8.862, -1)
+                    await face(0.665, 0.15, 8.193)
+                    await activate('シャッター')
+                    const info = p.locator('#trialInfo')
+                    await info.filter({ hasText: '押し続け' }).waitFor({ timeout: 35600 })
+                    await p.keyboard.down('KeyW')
+                    await info.filter({ hasText: '離して' }).waitFor({ timeout: 9777 })
+                    await snap('runner')
+                    await p.keyboard.up('KeyW')
+                    await info.filter({ hasText: '押し続け' }).waitFor({ timeout: 10825 })
+                    if (id === 'star') await p.keyboard.press('KeyE')
+                    else {
+                      await p.keyboard.down('KeyW')
+                      await p.waitForTimeout(3411)
+                      await p.keyboard.up('KeyW')
+                    }
+                    await finish('liftTogether61', 39200)
+                    assert(state.flags.raised61)
+                    await snap('atShop')
+                  }
+                  if (!state.flags.ticket61) {
+                    if (state.player.z > 3.6) {
+                      await face(-0.822, 1.16, 2.526)
+                      await pass('z', 3.176, -1)
+                    }
+                    await face(-1.676, 0.907, 1.524)
+                    if (state.player.z > 2.376) await pass('z', 2.39, -1)
+                    await face(-1.616, 0.894, 1.505)
+                    await activate('半券')
+                    await p.waitForTimeout(6237)
+                    await snap('pay')
+                    await finish('ticket61', 134000)
+                    assert(state.flags.tapeDown61)
+                  }
+                  if (state.player.z < 5.244) {
+                    await face(-1.399, 0.972, 6.641)
+                    await pass('z', 5.408)
+                  }
+                  await face(-2.227, 0.653, 6.491)
+                  await activate('冷たい瓶')
+                  await p.waitForTimeout(5953)
+                  await snap('orange')
+                } else if (stay) {
                   if (!state.flags.soup60) {
                     await face(-2.521, 1.405, 1.564)
                     await pass('x', -0.982, -1)

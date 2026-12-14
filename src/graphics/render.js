@@ -95,7 +95,7 @@ function place(p,turn){return turn?[-p[0],p[1],-p[2]]:p}
 function flip(m,turn){return turn?mat4.multiply(mat(),rot,m):m}
 const identity=mat(),rot=pose(null,PI)
 // Include the distant sea in both directions of a telephone connection.
-const dawnSea=id=>id==='lastline'||id==='aloft'||id==='walkway'
+const dawnSea=id=>id==='cove61'||id==='lastline'||id==='aloft'||id==='walkway'
 const hasSea=id=>dawnSea(id)||id==='harbor'||id==='festival'||id==='pier'||id==='waiting'||id==='tower'||id==='shore'||id==='choir'
 export function seaClip(a,b){return a==='walkway'||b==='walkway'||a==='lastline'||b==='lastline'?258:a==='tower'||b==='tower'||a==='choir'||b==='choir'?194:67}
 export function camera(pos,ry,rx,fov,aspect,near=.036,far=67,roll=0){
@@ -539,12 +539,34 @@ export class Renderer{
   this.texture(5,this.shadow.z)
   const underside=!!opt.bath&&c[1]<rY-.012
   const mirrored=Q<2&&S.reflections&&(rY<c[1]-.02||underside)
+  let glassView=false
   for(let pass=wet?2:mirrored?1:0;pass>=0;pass--){
    const surface=pass===2?this.quay:pass?this.refl:this.main
    const vp=pass===2?mirror:pass?refl:view.vp
    const line=pass===2?wetLine:rY
    gl.clearColor(.015,.019,.022,1)
    let u=this.use(this.scene,surface)
+   // Glass in exterior close-ups blends over the sky as well as the
+   // geometry. No Z write is made by the translucent pass. A late sky
+   // would replace the entire exposed section of the neck of the bottle.
+   const earlySky=!!(horizon&&lists.length===1&&horizon.g.def.mini)
+   const drawHorizon=()=>{
+    gl.bindVertexArray(null)
+    let a=this.use(this.background,surface,false)
+    gl.uniformMatrix4fv(a.inv,false,mat4.invert(mat(),vp))
+    gl.uniform3fv(a.pos,pass?[c[0],2*line-c[1],c[2]]:c)
+    gl.uniform4fv(a.dome,opt.skies?.[horizon.g.id]||weather.sky)
+    gl.uniform3fv(a.optics,horizon.g.id==='tower'?shaftLight(t):[0,0,0])
+    gl.uniform1f(a.turn,horizon.i?-1:1)
+    gl.uniform1f(a.tick,t)
+    gl.uniform1f(a.flash,flash)
+    this.texture(6,weather.sky[3]>2.5?this.dawn:this.daylight);gl.uniform1i(a.atlas,6)
+    gl.drawArrays(gl.TRIANGLES,0,3)
+   }
+   if(earlySky){
+    drawHorizon()
+    gl.useProgram(this.scene.prog)
+   }
    gl.uniform1i(u.reflecting,pass?1:0)
    gl.uniform1i(u.fromBelow,underside?1:0)
    gl.uniform1i(u.wetPass,wet&&!pass?1:0)
@@ -652,6 +674,18 @@ export class Renderer{
      drawMesh(obj,m,u)
     }
     if(actors.some(v=>v[2].translucent)){
+     // Resolve just once, after opaque labels, liquid and horizon. The
+     // bathtub's transmission target is idle for all three shop sets.
+     if(!pass&&actors.some(v=>v[2].kind===61)){
+      const {w,h}=surface
+      const copy=this.transmission??=target(gl,w,h,this.hdr,true)
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,surface.f)
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,copy.f)
+      gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST)
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,surface.f)
+      this.texture(10,copy.tex)
+      glassView=true
+     }
      gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
      for(let [obj,m,o] of actors)if(o.translucent&&!(pass&&o.noMirror)){
       gl.uniform1i(u.kind,o.kind||0)
@@ -667,18 +701,8 @@ export class Renderer{
      glows.push(...p,...mul(a.c,opt.light?.[g.id]??1),a.r,a.style)
     }
    }
-   if(horizon){
-    gl.bindVertexArray(null)
-    let a=this.use(this.background,surface,false)
-    gl.uniformMatrix4fv(a.inv,false,mat4.invert(mat(),vp))
-    gl.uniform3fv(a.pos,pass?[c[0],2*line-c[1],c[2]]:c)
-    gl.uniform4fv(a.dome,opt.skies?.[horizon.g.id]||weather.sky)
-    gl.uniform3fv(a.optics,horizon.g.id==='tower'?shaftLight(t):[0,0,0])
-    gl.uniform1f(a.turn,horizon.i?-1:1)
-    gl.uniform1f(a.tick,t)
-    gl.uniform1f(a.flash,flash)
-    this.texture(6,weather.sky[3]>2.5?this.dawn:this.daylight);gl.uniform1i(a.atlas,6)
-    gl.drawArrays(gl.TRIANGLES,0,3)
+   if(horizon&&!earlySky){
+    drawHorizon()
     if(fair){
      const h=this.use(this.hanabi,surface,false)
      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false)
@@ -768,7 +792,7 @@ export class Renderer{
   gl.bindVertexArray(null)
   gl.disable(gl.DEPTH_TEST)
   if(opt.bath)this.refract(view,t,opt.bath,mirrored)
-  else if(this.transmission){this.transmission.dispose();this.transmission=null}
+  else if(this.transmission&&!glassView){this.transmission.dispose();this.transmission=null}
   let source=this.main
   if(useHistory){
    if(!this.history.length){

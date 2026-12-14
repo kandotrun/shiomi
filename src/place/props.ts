@@ -118,5 +118,14 @@ export const moving: number[] = [
   P.air56,
   P.growth58,
   P.name58,
-  P.stamp60
+  P.stamp60,
+  P.milkRoll61,
+  P.handhold61,
+  P.cutStar61,
+  P.fixedStar61,
+  P.rollers61,
+  P.today61,
+  P.label61,
+  P.soda61,
+  P.heel61
 ]

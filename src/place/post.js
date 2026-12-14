@@ -81,7 +81,7 @@ function hangingRack(g,x,y,z,a){
  }
  g.pop()
 }
-function shopDress(g){
+function shopDress(g,cold){
  const r=g.rng
  g.push(-2.454,0,.138)
  for(let k=0;k<2;k++)g.box(.7*k,.367,.013,.022,.711,.086,zinc)
@@ -117,10 +117,14 @@ function shopDress(g){
  g.push(-2.854,1.273,7.618,PI)
  poster(g,.037,.752,.012,.474,.62,P.ice,-.024)
  g.pop()
- g.push(-2.623,.879,6.471,half)
- photo(g,.128,0,-.076,P.mother,.171,.22)
- for(let j=0;j<3;j++)soda(g,.36+.094*j,0,-.081)
- g.pop()
+ // The three bottles are gone when the shop opens. The family photo
+ // has been put back on the counter, clear of the hinged lid.
+ if(!cold){
+  g.push(-2.638,.8176,6.541,half)
+  photo(g,.128,0,-.076,P.mother,.171,.22)
+  for(let j=0;j<3;j++)soda(g,.36+.094*j,0,-.081)
+  g.pop()
+ }
  g.push(-1.55,0,6.875,.196)
  g.box(0,.189,0,.469,.326,.432,walnut,.017)
  g.box(0,.361,0,.491,.048,.449,enamel,.009)
@@ -145,7 +149,7 @@ function shopDress(g){
  }
  g.pop()
 }
-function store(g){
+function store(g,cold=false){
  const width=7.6
  let L=width/2,D=7.934,H=3.325
  threshold(g,-L,L,H,false,earth,post)
@@ -222,9 +226,15 @@ function store(g){
  g.item('fair',.132,1.611,.067,.292,2.111)
  g.pop()
  g.push(-2.638,0,6.541,half)
- g.box(0,.372,0,1.247,.736,.959,cream,.032)
+ if(cold){
+  // Open well, with an insulated right half, only for the return visit.
+  g.box(0,.249,0,1.247,.49,.959,cream,.025)
+  g.box(-.309,.598,0,.626,.289,.959,cream,.021)
+  for(const k of [-1,1])g.box(.298,.601,.446*k,.641,.287,.067,cream,.012)
+  g.box(.583,.611,0,.08,.269,.854,cream,.016)
+ }else g.box(0,.372,0,1.247,.736,.959,cream,.032)
  g.block(0,0,1.286,1,.893)
- for(let j of [-1,1]){
+ for(let j of cold?[-1]:[-1,1]){
   g.box(.312*j,.771,0,.598,.093,.921,zinc,.033)
   g.box(.312*j,.821,.316,.293,.043,.051,ivory,.013)
  }
@@ -247,7 +257,7 @@ function store(g){
  strip(g,1.241,2.911,5.739,1.416,0,0x9de1f7,1.635)
  g.light(-2.439,1.383,1.544,0xffab58,.391,.157)
  g.light(.12,1.908,7.59,0xffb966,5.418,[.786,.361,.229])
- shopDress(g)
+ shopDress(g,cold)
  g.tag('isobe',0,3.93,7.611,D)
  g.pin('till',.21,0,2.847)
  g.safe(0,0,2.516,-1.673,.98,1.251,2.451)
@@ -380,7 +390,7 @@ function roof(g,x,y,z,w,d,sign=0,slope=false){
  }
  g.pop()
 }
-function walkRoof(g){
+function walkRoof(g,returning=false){
  const R=g.rng
  // Delivery platform.
  g.box(.745,-2.463,7.55,8.66,4.792,7.944,mortar)
@@ -389,7 +399,7 @@ function walkRoof(g){
  g.block(0,9.75,8.889,3.6,4.41,-4.41,'climb')
  g.floor(0,9.751,8.881,3.664,0,'wet')
  g.safe(-.32,0,9.699,4.923,1.455,10.026,1.838)
- g.lesson(0,9.889,5.69,3.16,'左の屋根へ　　<kbd>Space</kbd> つかまる')
+ if(!returning)g.lesson(0,9.889,5.69,3.16,'左の屋根へ　　<kbd>Space</kbd> つかまる')
  g.push(1.083,0,11.481,PI)
  rails(g,0,0,0,4.039,0,.969,'rail',sash)
  g.push(.142,.663,.082)
@@ -415,9 +425,10 @@ function walkRoof(g){
  roof(g,5.383,1.245,9.903,4.33,4.672,1,true)
  edge(g,3.23,1.245,10.067,2.846,half)
  edge(g,5.052,1.245,12.23,2.582,PI)
- g.safe(4.886,1.245,10.28,5.423,1.584,17.211,1.373)
- g.lesson(5.171,10.528,4.347,3.506,'助走をつけて、向こうのひさしへ')
- arrow(g,5.07,1.245,11.118,PI)
+ if(returning)g.safe(4.886,1.245,10.28,0,.538,8.406,1.373)
+ else g.safe(4.886,1.245,10.28,5.423,1.584,17.211,1.373)
+ if(!returning)g.lesson(5.171,10.528,4.347,3.506,'助走をつけて、向こうのひさしへ')
+ if(!returning)arrow(g,5.07,1.245,11.118,PI)
  ac(g,6.664,1.257,8.674,-1.349)
  g.block(6.685,8.719,.714,1.011,.758,1.216)
  g.push(3.82,1.251,8.008,0)
@@ -429,7 +440,8 @@ function walkRoof(g){
  g.block(7.446,10.11,.134,4.211,.512,1.21,'rail')
  g.light(6.895,3.091,12.826,0xf17841,1.17,.381)
  roof(g,5.448,1.041,17.03,4.9,5.243,1)
- g.safe(5.307,1.041,16.38,5.457,1.657,22.867,2.209)
+ if(returning)g.safe(5.307,1.041,16.38,5.06,2.464,9.955,1.398)
+ else g.safe(5.307,1.041,16.38,5.457,1.657,22.867,2.209)
  edge(g,5.208,1.041,14.427,3.281)
  rails(g,5.373,1.041,17.133,4.337,PI,.876,'vault',ash)
  ac(g,7.241,1.046,18.559,-1.421,1.231,true)
@@ -442,7 +454,8 @@ function walkRoof(g){
  g.item('poster',0,.68,.112,.281)
  g.pop()
  roof(g,5.419,.916,24.366,5.076,5.76,1,true)
- g.safe(5.351,.916,23.537,5.566,2.58,29.112,2.15)
+ if(returning)g.safe(5.351,.916,23.537,4.68,1.907,12.484,2.15)
+ else g.safe(5.351,.916,23.537,5.566,2.58,29.112,2.15)
  edge(g,5.411,.916,21.488,2.84)
  ac(g,3.433,.928,25.476,.802,.944)
  g.block(3.433,25.476,1.14,.748,.696,.916)
@@ -538,6 +551,14 @@ function walkRoof(g){
  for(let i of [-1,1])g.block(i*15.821,21,.331,43,23,-5)
 }
 function steelTone(){return sash}
+// On the way back the shop is where it has always been. Keep the vault,
+// the air conditioners and the gaps exact, down to the landing edge.
+export function morningStreet(g){
+ skyLights(g,.244,5.186,.243,.782,0xffbf7d)
+ store(g,true)
+ neighbourhood(g)
+ walkRoof(g,true)
+}
 export function coastShop(g){
  skyLights(g,.096,4.214,.222,.612)
  store(g)

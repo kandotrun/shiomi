@@ -916,6 +916,44 @@ export class Sound {
    case 'folio':case 'paper':
     for(let j=0;j<5;j++)hit(.077,.21,2044+j*542,.044*j,.082,.89,.045)
     hit(.124,.362,596);break
+   // An old steel shutter. Individual folds strike the casing at the
+   // physical pace of the lift; stopping the player's hand stops the sound.
+   case 'roll61grab':
+    for(const at of [0,.143]){
+     hit(.156,.192,552,at,.67,1.314)
+     hit(.064,.041,2642,at+.036)
+     tone(432,.073,.194,at,428,.621)
+    }
+    break
+   case 'roll61rattle':case 'roll61ratchet':{
+    const f=r(184,202),loose=id==='roll61ratchet'
+    hit(.127,.241,r(246,318),.003,.596,.682)
+    hit(.093,.167,r(556,636),.054,.819,1.392)
+    hit(.065,.058,3556,.027,.63)
+    tone(f,.04,.24,.019,f*.816,.59)
+    tone(f*3.181,.025,.279,.072,f*3.131,.524)
+    if(!loose)tone(1097,.007,.286,.041,1237,.162,'triangle')
+    break
+   }
+   case 'jam61':case 'roll61stop':
+    for(const at of [0,.076,.19]){
+     tone(137,.122,.482,at,129,.636)
+     hit(.227,.31,277,at,.532,.716)
+     hit(.117,.192,963,at+.02,.51,1.168)
+    }
+    tone(id==='jam61'?1604:712,.026,1.058,.021,id==='jam61'?1567:707,.346)
+    break
+   case 'roll61slack':
+    hit(.131,.356,337,.049,.584,.676)
+    tone(739,.027,.384,0,558,.27,'triangle')
+    hit(.239,.283,163,.422,.436,.81)
+    break
+   case 'roll61clack':
+    for(let j=0;j<5;j++){
+     hit(.118,.183,369,.132*j,.712,1.26)
+     hit(.092,.076,1663,.038+.133*j,.523,1.412)
+    }
+    break
    case 'flowBell':
     hit(.138,.192,1864,.003,.211,.29,.21)
     for(let [f,gain,d] of [[517,.187,1.253],[521,.107,.819],[1078,.143,.317],[1321,.076,.534],[1620,.048,.816],[2904,.061,.148]])tone(f,gain,d,.002,f*.9994,.756,'sine',.0036)

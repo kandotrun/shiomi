@@ -2924,5 +2924,167 @@ await make('index60',()=>{
  type('訂正願　取下げ',256,245,127,scarlet60,800,'Noto Serif CJK JP')
 })
 
+
+
+const milk61='#d4c691', ink61='#38443e', persimmon61='#943925'
+function petals61(x,y,r,top=false,fill=green60){
+ ctx.save();ctx.translate(x,y);ctx.scale(1/aspect,1);ctx.beginPath()
+ for(let i=0;i<10;i++){
+  const a=i*TAU/10,v=(i%2?.443:1)*r
+  ctx.lineTo(Math.sin(a)*v,-Math.cos(a)*v)
+ }
+ ctx.closePath()
+ ctx.fillStyle=fill;ctx.fill()
+ if(!top){
+  ctx.globalCompositeOperation='destination-out'
+  box(-r,-r*1.143,r*2,r*.568,'black')
+ }
+ ctx.restore()
+}
+function washed61(n=4974){
+ ctx.save()
+ ctx.globalCompositeOperation='destination-out'
+ for(let j=0;j<n;j++)oval((17079*j)%509,256+257*Math.sin(13.6712*j),.16+1.28*(j%6===0),.17+j%4*.165,'rgba(0,0,0,.26)',.022*Math.sin(j))
+ ctx.restore()
+}
+sheetRatios.milkRoll61=1.492
+await make('milkRoll61',()=>{
+ const ink='#772616'
+ dot(256,244,6,ink)
+ ctx.save();ctx.translate(256,161);ctx.scale(1/aspect,1)
+ ctx.beginPath();ctx.arc(0,0,124,0,Math.PI,true);ctx.closePath();ctx.fillStyle=persimmon61;ctx.fill()
+ ctx.restore()
+ for(let i=0;i<8;i++)line(121+4*i,169+6*i,391-1.7*i,169+6*i,5,persimmon61)
+ type('磯 辺 牛 乳',256,298,122,ink,800)
+ type('毎朝お届けします',256,426,48,ink,600,pen60)
+ washed61(17363)
+})
+sheetRatios.handhold61=3.58
+await make('handhold61',()=>{
+ bg('#cc9f57')
+ for(let i of [18,477])line(12,i,500,i,9,ink61)
+ type('もちあげる',261,239,230,ink61,600,brush60)
+ for(let i of [51,461]){line(i,411,i,109,19,ink61);for(let k of [-1,1])line(i,102,i+k*21,226,17,ink61)}
+ washed61()
+})
+sheetRatios.cutStar61=1
+await make('cutStar61',()=>{petals61(255,271,236);washed61(8641)})
+sheetRatios.fixedStar61=1
+await make('fixedStar61',()=>{
+ petals61(255,271,236)
+ line(213,167,263,46,13,black60)
+ line(263,46,296,181,12,black60)
+ washed61(7937)
+})
+await underTag('hours61',2.61,'電話の取次ぎ','八月三十一日まで','#265143')
+await underTag('bakery61',1.863,'食 パ ン','今朝、焼きました','#b5492e')
+await underTag('morning61',2.203,'営 業 中','磯辺商店　二一八','#bc4227')
+await underTag('rollers61',3.376,'汐見シャッター','修 理　　三 〇 六 番','#736249')
+sheetRatios.chit61=1.426
+await make('chit61',()=>{
+ bg('#e1d2b5')
+ type('磯辺商店　　配達控',256,48,40,ink61)
+ for(let i=0;i<6;i++)line(23,79+i*70,486,79+i*70,2,'#638371')
+ line(146,79,146,429,2,ink61)
+ for(let [i,q] of ['お届け先','お品物','数量','お代','配達係'].entries())type(q,86,113+i*70,27,ink61)
+ for(let [i,q] of ['高瀬　様','折り紙　黄色','七枚分','月給から','いそべ　すず'].entries())type(q,292,110+i*70,44,black60,500,pen60)
+ petals61(454,386,55)
+ type('いつもありがとうございます',256,467,25,persimmon61)
+})
+sheetRatios.today61=1
+await make('today61',()=>{
+ type('高瀬  様',241,82,102,black60,600,pen60)
+ line(21,152,466,152,3,ink61)
+ type('折り紙',121,226,63,ink61,600,pen60)
+ type('七枚',346,219,82,black60,600,pen60)
+ type('お届け済み',251,379,86,persimmon61,700,brush60)
+ washed61()
+})
+sheetRatios.docket61=.695
+await make('docket61',()=>{
+ bg('#d8ab6b')
+ type('月 給 袋',255,104,61,ink61,600)
+ line(36,151,476,151,3,ink61)
+ type('いそべ すず',227,224,39,black60,600,pen60)
+ line(72,274,436,274,1.72,ink61);type('様',437,240,25,ink61)
+ type('九月分',253,333,31,persimmon61,600,pen60)
+ type('磯 辺 商 店',244,443,28,ink61)
+})
+sheetRatios.label61=2.96
+await make('label61',()=>{
+ bg('#eddbb2');line(18,312,495,312,7,green60)
+ type('磯辺すず  様',211,157,178,black60,500,pen60)
+ type('きっぷ一枚　お預かり',341,408,73,green60,600)
+ petals61(437,151,88)
+})
+sheetRatios.sun61=.923
+await make('sun61',()=>{
+ bg('#ece8ca')
+ type('あしたの日直',255,52,48,ink61,600,brush60)
+ line(23,95,488,95,3,green60)
+ type('今井さん',241,175,65,black60,600,brush60)
+ type('みおちゃん',244,280,65,black60,600,brush60)
+ type('六時半に　店の前',234,411,43,persimmon61,600,brush60)
+ petals61(443,461,42)
+})
+
+sheetRatios.soda61=1.176
+await make('soda61',()=>{
+ bg('#e6dbaf')
+ line(0,7,512,7,13,'#813819');line(0,506,512,506,13,'#813819')
+ for(let i=0;i<3;i++){
+  dot(131+i*123,128,75,'#cf701b')
+  oval(119+i*123,56,31,11,green60,.39)
+  oval(156+i*123,57,24,9,green60,-.45)
+  dot(98+i*123,105,8,'#ebe099')
+ }
+ type('みかん水',256,283,124,'#984616',900)
+ type('汐見の夏',264,423,53,green60,500,pen60)
+})
+sheetRatios.heel61=1.923
+await make('heel61',()=>{
+ bg('#ece5c4')
+ line(0,62,505,62,11,ink61)
+ line(0,449,505,449,11,ink61)
+ type('汐見小学校　夕暮れ音楽会',237,138,61,ink61)
+ type('半券一枚で、みかん水一本',251,286,71,persimmon61,600,pen60)
+ type('磯辺商店　　昭和六十二年',322,405,41,ink61)
+})
+
+
+const shopPrint61=await loadImage('art/shopkeepers.png')
+for(let i=0;i<4;i++){
+ const left=6+(i%2)*768,top=6+Math.floor(i/2)*512,width=756,height=500
+ await make(['practice61','suzu61','sodaGirl61','ride61'][i],()=>ctx.drawImage(shopPrint61,left,top,width,height,0,0,512,512),512)
+ await sharp('art/shopkeepers.png').extract({width,height,left,top}).webp({quality:96}).toFile('assets/images/album'+(i+32)+'.webp')
+}
+
+
+
+sheetRatios.takase61=.447
+await make('takase61',()=>{
+ for(let [i,q] of ['高','瀬'].entries()){
+   type(q,262,138+i*231,201,'#debb84',700,pen60)
+   type(q,258,135+i*231,201,'#1d1712',700,pen60)
+ }
+ washed61(1707)
+},512)
+sheetRatios.foot61=1.054
+await make('foot61',()=>{
+ let rng=genFor61(4675)
+ function dab(x,y,rx,ry,opacity){
+   ctx.save();ctx.translate(x,y);ctx.scale(rx,ry)
+   const k=ctx.createRadialGradient(0,0,0,0,0,1)
+   k.addColorStop(0,'rgba(28,21,15,'+opacity+')')
+   k.addColorStop(.41,'rgba(31,24,19,'+opacity*.964+')')
+   k.addColorStop(.82,'rgba(39,32,25,'+opacity*.215+')')
+   k.addColorStop(1,'rgba(36,22,17,0)')
+   ctx.fillStyle=k;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
+ for(let k=0;k<7;k++)dab(251+k,298+k,247-k*6,200-k*5,.183)
+ function genFor61(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
+ for(let k=0;k<164;k++)dab(243+rng()*314-157,144+rng()*264,2+9*rng(),1+12*rng(),.124)
+})
+
 fs.writeFileSync('src/place/type.ts','// Generated by tools/prints.mjs\nexport const P='+JSON.stringify(manifest)+'\nexport const physical='+JSON.stringify(optics)+'\n')
 console.log(manifest)

@@ -107,7 +107,7 @@ export function afford(s,room,id){
  if(j)return {label:j.action,job:j,active:!j.optional}
  // The phone in the last kitchen is the receiver of the last open
  // line. It cannot be used to dial out to a retired extension.
- if(room==='table58'&&(id==='kphone'||id==='@hook'))return
+ if((room==='table58'||room==='shop61')&&(id===phoneId(room)||id==='@hook'))return
  if((id===phoneId(room)||id==='@hook')&&s.flags.adult){
   if(id==='@hook'){
    if(s.link)return {label:'回線を切る'}
