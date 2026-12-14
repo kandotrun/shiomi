@@ -357,3 +357,21 @@
 .work-latch .handAt{position:absolute;bottom:19%;left:50%;translate:-50% 0;color:#ffecd6;text-shadow:0 2px 4px #150902,0 0 8px black;white-space:nowrap;font:400 .836em/1.7 var(--goth)}
 .work-latch .holdMenu{bottom:6%}
 .work-latch .matchFish{cursor:pointer}
+
+/* Keep the two tape drives clear, even on a 4:3 screen. */
+.loupe.work-overdub .holdMenu {
+  bottom: 4.8%; gap: min(1.84vw,2.76vh); width:54vw; max-width:none;
+  font:500 clamp(11px,min(1.36vw,2.19vh),25px)/1.35 var(--goth);
+}
+.loupe.work-overdub .holdMenu .stencil {
+  justify-content:center; padding:.6em 0; gap:.45em; min-width:0; flex:1; white-space:nowrap;
+  font:inherit; letter-spacing:.02em;
+}
+.loupe.work-overdub .holdMenu b{
+  display:inline-block; font:500 .89em/1.24 var(--goth); min-width:1.37em; text-align:center;
+  border:1px solid #e5d1a788; border-radius:2px; color:#f5ddaf
+}
+.loupe.work-overdub .whisper{ white-space:pre-line }
+@media (max-width:900px){
+ .loupe.work-overdub .holdMenu {font-size:1.52vw;gap:1vw}
+}

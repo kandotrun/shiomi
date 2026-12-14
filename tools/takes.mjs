@@ -666,3 +666,46 @@ function faceDoor572(at,outcome){
 export const one572=faceDoor572(10.18,'fatherHere572')
 export const both572=faceDoor572(14.219,'guestHere572')
 export const zero572=faceDoor572(6.507,'leftOutside572')
+
+const camera572=(s,x=.046,z=2.877,yaw=2.326,pitch=-.282)=>{
+ s.player={x,y:1.574,z,yaw,pitch,child:false}
+}
+const reachChair572=[
+ ['wait',.91],['aim',.681,-1.974,.733,2.753],['go','x',-.869,-1,{slow:true}],['wait',.567],
+ ['aim',.474,-1.974,.733,2.753],['wait',.403],['use','chair'],['wait',18.431],['stand',.788],['check','visitor572']
+]
+const reachLip572=[
+ ['aim',.739,-.813,.805,3.751],['wait',.698],['use','lip'],['wait',28.419],['skip'],['stand',.8],['check','lip572']
+]
+const reachDub572=[
+ ['aim',.921,-2.063,.903,3.952],['wait',.503],['use','spare'],['wait',26.332],['stand',.718],['check','five572'],['wait',1.135]
+]
+export const visit572={job:'visitor572',room:'studio',mode:0,prep:s=>camera572(s),cap:97,seq:[...reachChair572,...reachLip572,['wait',1.339]]}
+export const lip572={job:'lip572',room:'studio',mode:0,prep:s=>camera572(s,-1.061,2.873,2.793,-.722),cap:42,seq:[...reachLip572,['wait',1.313]]}
+const tape572=mode=>({job:'five572',room:'studio',mode,prep:s=>camera572(s,-1.062,2.827,-2.84,-.623),cap:62,seq:reachDub572})
+export const tapeA572=tape572(0),tapeB572=tape572(1),tapeC572=tape572(2)
+
+const compare572=[
+ ['aim',1.163,-5.615,.993,2.42],['go','x',-4.059,-1],['wait',.55],['aim',.667,-5.615,.993,2.42],['wait',.813],
+ ['use','spools'],['wait',10.873],
+ ...[4,3,3,1,1,4,1,1,4,4].flatMap((i,j)=>[['press','[data-command="key"][data-index="'+i+'"]'],['wait',[2.915,1.268,2.246,.881,.928,2.611,1.112,1.134,3.097,2.917][j]]]),
+ ['press','[data-command="submit"]'],['wait',12.563],['stand',.63],['check','match572'],['wait',1.327]
+]
+export const fifth572={job:'match572',mode:0,room:'studio',prep:s=>camera572(s,-1.062,2.827,-4.801,-.127),seq:compare572,cap:71}
+
+
+const enterPace572=[
+ ['wait',.953],['aim',1.26,-1.157,1.274,2.031],['go','x',-1.211,1],
+ ['aim',.993,-1.028,1.146,3.888],['go','z',2.612,1,{slow:true}],['wait',.373],['aim',.633,-1.028,1.146,3.888],['wait',.722],['use','mic'],
+ ['trial','pace572',1.066]
+]
+function follow572(mode,play,outcome){
+ return {job:'pace572',mode,room:'studio',prep:s=>camera572(s,-4.606,2.208,-2.172,-.214),cap:82,seq:[
+  ...enterPace572,...play,['wait',21.362],['skip'],['stand',.857],['check','pace572'],['check',outcome],['wait',1.317]
+ ]}
+}
+export const keepUp572=follow572(0,[
+ ['go','z',1.896,-1,{slow:true}],['wait',.868],['go','z',.662,-1,{slow:true}],['wait',1.272],['q']
+],'paperPace572')
+export const lookDown572=follow572(1,[['wait',1.117],['q']],'quiet572')
+export const noPaper572=follow572(2,[['aim',.717,4.627,.891,2.503],['go','x',.367,1,{slow:true}],['wait',1.032],['q']],'twoFloors572')

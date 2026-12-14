@@ -1,3 +1,4 @@
+import {watchFeet572,blank572,readFeet572,stopRed572,meter572} from './visitor.ts'
 import {gangway,shutAt,watchGate,sawBoth} from './gangway.ts'
 import {listening14,play14,reply14} from './ear.ts'
 import {offered,atBack,listenBehind,behindOutcome} from './shoulder.ts'
@@ -16,7 +17,12 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='gangway572'){
+ if(q.kind==='pace572'){
+  Object.assign(q,blank572())
+  g.hookText='録音を止める'
+  g.trialInfo=meter572(q)
+  g.walked=0
+ }else if(q.kind==='gangway572'){
   Object.assign(q,gangway(g.options.assist))
   g.audio.preload(sawBoth)
   g.hookText='戸を閉める'
@@ -136,6 +142,21 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'pace572':{
+   if(q.begin!==null&&q.t-q.begin>=5&&q.replay===null)endTrial(g)
+   if(q.replay!==null){
+    const t=q.t-q.replay+1.108
+    panTo(g,{first:q.first,t},q.target572,.972)
+    if(!g.options.noMotion)g.lens.fov=mix(64,51,smooth(.471,1.64,t))
+   }
+   const complete=readFeet572(q,q.t,p=>{
+    g.audio.play(p.land?'wood':'bare',-p.pan,.493+p.weight*.622)
+    if(p.paper)g.audio.play('paper',-p.pan,.327)
+   })
+   g.trialInfo=meter572(q)
+   if(complete)endTrial(g,true)
+   break
+  }
   case 'gangway572':{
    const target=watchGate(q,q.t)
    panTo(g,q,s.link==='studio'?farSide(target):target,.921)
@@ -379,7 +400,23 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='gangway572'){
+ if(q.kind==='pace572'){
+  if(!timeout){
+   if(q.replay!==null){
+    if(q.t-q.replay>.264)endTrial(g,true)
+    return
+   }
+   if(stopRed572(q)){
+    g.audio.play('rewind',-.116,.688)
+    g.hookText='再生を終える'
+    const p=g.s.player
+    q.first=[p.yaw,p.pitch];q.target572=watchFeet572(q,p.x,p.z)
+    g.s.reply572={prints:q.prints,length:q.length,stamp:g.s.time+1.108}
+   }
+   return
+  }
+  result={outcome:q.line,ids:[q.line]}
+ }else if(q.kind==='gangway572'){
   const {early,late,one,two,stop,voice,beats572}=q
   const outcome=shutAt(q,q.t)
   g.s.ambient.cut572={gate:{early,late,one,two,stop,voice,beats572},at:g.s.time,cut:q.t,result:outcome}

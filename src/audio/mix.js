@@ -1,3 +1,4 @@
+import {track572} from '../play/footsteps.ts'
 import {drops,refunds} from '../play/change.ts'
 import {levels,referenceLevel} from '../play/subtract.ts'
 import {bumps,bellAt,stride,cutGap} from "../play/proof.ts"
@@ -287,6 +288,43 @@ export class Sound {
   const drop=(t=0,a=1)=>{
    let p=r(714,948)
    tone(p,.043*a,.178,t,p*2.6,1.48);hit(.081*a,.169,3489,t+.014,.82)
+  }
+  if(typeof id==='string'&&(id.startsWith('pair572-')||id==='corridor572'||id==='listenSkin572')){
+   const contact=(n,final,t0)=>{
+    // The film and the rehearsal must have the same weight and resonance.
+    // Do not re-roll timbre or jitter when comparing adjacent tracks.
+    hit(.031,.439,2247,t0,.17,1.21,.043)
+    const f=.879+.018*n
+    for(const [time,h,k] of track572(n,final)){
+     const t=t0+time
+     if(k==='scuff'){
+      hit(.281*h,.132,1188,t,.318,1.31,.021)
+      hit(.192*h,.089,383,t+.027,.362,.84,.022)
+      tone(651,.036*h,.101,t+.026,821,.347)
+     }else if(k==='skin'){
+      tone(159,.142*h,.175,t,67,.206)
+      hit(.276*h,.109,617,t,.333,.83)
+      hit(.199*h,.076,1753,t+.026,.24,1.11)
+      for(let i=0;i<3;i++)tone(1198+326*i,.034*h,.046,t+.034+.017*i,2377+134*i,.426)
+     }else{
+      const hard=k==='heel'
+      tone((hard?99:143)*f,.164*h,.234,t,51,.423)
+      hit(.389*h,.128,143*f,t,.308,.631)
+      hit((hard?.251:.217)*h,.112,(hard?1737:637)*f,t+.004,.563,1.31)
+      if(hard)tone(527*f,.056*h,.161,t+.008,362*f,.34)
+      hit(.121*h,.073,2311,t+.03)
+     }
+    }
+   }
+   if(id==='corridor572')for(let i=0;i<7;i++)contact(i,true,.071+i*.523)
+   else if(id==='listenSkin572')contact(4,true,.071)
+   else{
+    const [,n,k]=id.split('-').map(Number)
+    if(!Number.isInteger(n)||!Number.isInteger(k))return
+    click(0,.429)
+    contact(n,true,.061);contact(k,false,.744)
+   }
+   return
   }
   if(typeof id==='string'&&id.startsWith('returnDial')){
    // Governor on an old pulse dial. The zero stop pulses ten times.
@@ -872,6 +910,12 @@ export class Sound {
       tone(p*2.68,.017,.518,t);tone(p*.5,.034,.453,t)
      }
     }break
+   case 'rewind':
+    click();tone(173,.079,.571,.0,636,.352,'triangle')
+    hit(.141,.481,954,.032,.314,.723,.104)
+    for(let j=0;j<9;j++)hit(.102,.024,2512,.119+j*.035,.217)
+    click(.511)
+    break
    case 'tape':case 'power':click();hit(.101,1.121,2312,.06,.36,.57,.131);tone(66,.064,.62,0,103);break
    case 'breath':
     hit(.16,.976,727,0,.888,.58,.312);hit(.146,1.322,1676,.273,.7,.53,.418);break

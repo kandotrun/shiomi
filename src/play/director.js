@@ -233,6 +233,7 @@ export function pump(s,events=()=>{}){
      if(s.room!=='shaft'&&s.link!=='shaft')s.q.splice(1,0,door('shaft'))
      s.flags.atMat572=true
     }
+    if(e.id==='lip572'||e.id==='unroll572'||e.id==='lipClose'||e.id==='lipAway')s.ambient[e.id]=s.time
     if(e.id==='around572')s.flags.turned572=true
     if(e.id==='walkOut14')s.ambient.walkOut14=s.time
     if(e.id==='startRail14')s.ambient.rail14=park14()

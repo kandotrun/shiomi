@@ -622,6 +622,22 @@ export function setDressing(g,desk){
    desk.mark572=t
    desk.two572=q.two;desk.one572=q.one
   }
+  if(s.reply572?.prints?.length){
+   const prev=s.reply572, t=s.time-prev.stamp
+   if(t<30)desk.ghostSteps={prints:prev.prints,t}
+  }
+  if(g.trial?.kind==='pace572'){
+   const p=g.trial.replay===null,k=p?[.647,.141,.085]:[.674,1.147,1.312]
+   const pt=g.trial.prints[Math.max(0,(p?g.trial.prints.length:g.trial.read)-1)]
+   if(pt)desk.lighting=[[[pt.x+.134,.563+pt.h,pt.z+.13],k,.426,.873]]
+  }
+  if(s.active==='lip572'&&a.lipClose!=null){
+   desk.lipClose=s.time-a.lipClose
+   if(a.lipAway!=null)desk.lipAway=s.time-a.lipAway
+   desk.lighting=[[[-.848,1.092,3.586],[.969,.822,.593],.521,.711]]
+  }
+  if(a.lip572!=null)desk.lipTime=s.time-a.lip572
+  if(a.unroll572!=null)desk.unroll572=s.time-a.unroll572
   desk.pulled=a.pulled??0
  }
  if(s.room==='pier'||s.link==='pier'){

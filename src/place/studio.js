@@ -123,9 +123,9 @@ function microphoneBooth(g){
  desk(g,.0,.777,.0,2.491,.971,coffee)
  g.push(.0,.777,.0)
  mic(g,-.184,.0,.124,-.319,1.311)
- g.item('mic',-.202,.369,.244,.218,1.83)
+ g.item('mic',-.202,.369,.244,.218,2.074)
  mixer(g,.246,.056,.182,.013)
- g.push(.831,.0,.159,.039);phone(g,false,false,false,greenHammer);g.item('spare',.0,.126,.021,.163,1.711);g.pop()
+ g.push(.831,.0,.159,.039);phone(g,false,false,false,greenHammer);g.item('spare',.0,.126,.021,.183,2.183);g.pop()
  // Spare set has no live line. Its cable is tied to the answering desk.
  parallelPaper(g,-.624,0,.194,.343,.277,.124,P.splice,6)
  book(g,-.954,.006,-.129,.267,.027,.344,blue,.221)
@@ -248,6 +248,9 @@ function transmitter(g){
   g.block(k*6.693,5.888,.969,.177,2.557)
   g.box(k*4.811,.019,5.953,2.584,.051,.19,yellow)
  }
+ g.item('mat',.0,.051,.867,.398,2.612)
+ g.item('lip',-.813,.812,3.751,.148,2.04)
+ g.pin('case572',-.812,.816,3.761)
  g.pin('mat572',.0,.034,.954)
  g.pin('glass572',.0,1.611,.103)
  g.pin('guest572',1.119,1.649,1.321)

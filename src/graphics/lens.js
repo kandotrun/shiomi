@@ -1,3 +1,4 @@
+import {coralInsert} from '../place/morning.ts'
 import {Cadence} from './cadence.ts'
 import {inspect,propStage} from './closeup.js'
 import {Renderer,camera} from './render.js'
@@ -156,6 +157,13 @@ export class Lens{
    desk.body={m:q,run:this.run,stride:g.stride,flash:!!desk.lamp}
   }
   g.setDressing?.(desk)
+  if(desk.lipClose!=null){
+   const i=coralInsert(desk,x,y,z,p.yaw,p.pitch+nod,f+tall*21,o.noMotion)
+   if(i){
+    cam=camera(i.eye,i.yaw,i.pitch,radians(i.lens),this.aspect,.036,67)
+    if(i.hold>.14)delete desk.body
+   }
+  }
   return {cam,o:desk}
  }
  async examine(u){

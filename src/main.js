@@ -1,3 +1,4 @@
+import {tap572,onPaper572} from './play/visitor.ts'
 import {startOnPaper} from './play/gangway.ts'
 import {mark41,bottom41} from './play/lid.ts'
 import {cartPath} from './play/proof.ts'
@@ -370,7 +371,11 @@ class Game extends Panels{
    this.walked%=stride
    this.swing=this.swing?0:1
    let wet=m.ground==='wet'||(s.tide[room]||-.1)>.003
-   this.audio.play(wet?'wet':m.ground,this.swing?.173:-.173,axes.duck?.224:p.child?.422:.637)
+   const volume=axes.duck?.224:p.child?.422:.637
+   const paper=room==='studio'&&s.flags.farEnd14&&onPaper572(p.x,p.z)
+   this.audio.play(wet?'wet':m.ground,this.swing?.173:-.173,volume)
+   if(paper)this.audio.play('paper',0,volume*.78)
+   if(this.trial?.kind==='pace572')tap572(this.trial,p.x,p.z,volume,false,p.yaw,p.legs?.base??0)
    if(room==='basin'&&s.flags.dry41&&p.y<bottom41+2.1&&!s.flags.shoeHole41&&!axes.duck&&this.swing){
     this.audio.play('behindMe',.521*sin(3*this.stride),axes.run?.565:.427)
    }
@@ -414,6 +419,7 @@ class Game extends Panels{
   if(e.type==='brake'){a.play('brake');return}
   if(e.type==='letGo'){a.play('jump',0,.73);a.play('scrape',.07,.314);return}
   if(e.type==='land'){
+   if(this.trial?.kind==='pace572')tap572(this.trial,s.player.x,s.player.z,e.strength+.312,true,s.player.yaw,m.base??0)
    a.play(m.last||'boot',0,e.strength+.192)
    if(layout(side(s)).isSea||side(s)==='harbor'||side(s)==='pier')this.wave(s.player.x,s.player.z,e.strength)
    return

@@ -65,6 +65,7 @@ export function goThere(s,r,spot,reach){
  p.x=cp[0]*k;p.y=cp[1];p.z=cp[2]*k;delete p.legs;arrive(s,r)
 }
 const outcomeKeys={
+ pace572:[['paperPace572'],['twoFloors572'],['quiet572']],
  gangway572:[['fatherHere572'],['guestHere572'],['leftOutside572']],
  listen14:[['waited14'],['fourOfUs14'],['waited14']],
  turn14:[['facedHome14'],['seen14'],['rider14']],

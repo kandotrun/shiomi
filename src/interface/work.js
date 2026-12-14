@@ -38,6 +38,7 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'overdub':
   case 'eyelet':return ''
   case 'latch':{
    const current=v[0]?0:v[1]?2:1
@@ -196,9 +197,13 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['eyelet','latch','fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['overdub','eyelet','latch','fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='overdub'){
+  const marks=['← 枠','枠 →','← 帯','帯 →','聴く']
+  return d.options.map((opt,i)=>ctl('key',i,'<b>'+d.keys[i]+'</b>'+marks[i],'stencil','', 'aria-label="'+opt+'　'+d.keys[i]+'"')).join('')+ctl('undo',0,'戻す','stencil','','aria-label="ひとつ戻す"')
+ }
  if(d.type==='eyelet')return d.options.map((a,i)=>ctl('key',i,d.keys[i]+'　'+a,'stencil')).join('')+ctl('undo',0,'ひとつ戻す','stencil')
  if(d.type==='latch')return ctl('undo',0,'ひとつ戻す','stencil')+ctl('key',1,'Ｓ　手を離す','stencil')
  if(d.type==='fare')return ctl('undo',0,'ひとつ戻す','stencil')+'<span>１〜７　十円玉を移す</span>'
