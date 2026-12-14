@@ -1,8 +1,17 @@
 // Run without Chrome. The real playthrough is checked as part of assembly.
 import assert from 'node:assert/strict'
+import { captureDetail } from '../tools/journey/picture.mjs'
+import { splitLine, subtitles, transcribe } from '../tools/journey/captions.mjs'
+import { chapterTimes, cueSheet } from '../tools/journey/chapters.mjs'
 import { conform } from '../tools/journey/conform.mjs'
 import { after } from '../tools/journey/after.ts'
 import { programme } from '../tools/journey/route.ts'
+
+assert.deepEqual(captureDetail(undefined, 16 * 2 ** 30), { quality: 'normal', geometry: 'compact', hd: false })
+assert.equal(captureDetail('low', 64 * 2 ** 30).hd, false)
+assert.equal(captureDetail('high', 16 * 2 ** 30).geometry, 'fine')
+assert.equal(captureDetail('ultra', 64 * 2 ** 30).geometry, 'epic')
+assert.throws(() => captureDetail('hd', 8 * 2 ** 30), /MOVIE_QUALITY/)
 
 const main = programme()
 const markers = (steps) => steps.filter(([op]) => op === 'mark').map(([, id]) => id)
@@ -41,6 +50,57 @@ for (const speed of [24, 30, 60]) {
       [2, 1.5, 'shop61']
     ]
   }
+  const captions = [
+    { start: 0, end: 60, film: 'eye', at: 1.25, text: '水の底で、呼び出し音が鳴り始める。' },
+    { start: 60, end: 94, key: 'a', text: 'もしもし。', who: '父' },
+    { start: 94, end: 120, key: 'a', text: 'もしもし。', who: '受話器' }
+  ]
+  const transcript = transcribe({ ...score, captions })
+  assert.equal(transcript[0].spoken, false)
+  assert.equal(transcript[1].end, 1567)
+  assert.equal(transcript[2].start, transcript[1].end)
+  assert.match(subtitles(transcript, 'srt'), /00:00:01,000 --> 00:00:01,567\n【父】もしもし。/)
+  assert.match(subtitles(transcript, 'vtt'), /^WEBVTT[^]*00:00:01\.567 --> 00:00:02\.000\n【受話器】もしもし。/)
+  assert.throws(() => transcribe({ ...score, captions: captions.toReversed() }), /outside timeline/)
+  assert.throws(() => transcribe({ ...score, captions: [{ ...captions[0], text: 'missing' }] }), /Unmatched/)
+  assert.equal(splitLine('おかえり。'), 'おかえり。')
+  assert.equal(
+    splitLine('【澪】あの日の手帳が出てきた。受話器の下にはさんであった。'),
+    '【澪】あの日の手帳が出てきた。\n受話器の下にはさんであった。'
+  )
+  const excerpt = cueSheet(score, { first: speed, segment: true })
+  assert.deepEqual(chapterTimes(excerpt, speed, speed), ['00:00:00　水底の声'])
+  assert.throws(() => cueSheet(score, { first: speed }), /excerpts/)
+  assert.throws(() => cueSheet(score), /Missing chapter cue eye/)
+  const alternate = {
+    ...score,
+    fromArchive: 'filing',
+    ending: 'filing',
+    frames: 121 * speed,
+    passed: [
+      ['atTheLatch', 9],
+      ['whoCalls', 61],
+      ['footstool', 78.5]
+    ],
+    story: [
+      [90, 'film', 'filing', 'table58'],
+      [110, '', '', 'table58']
+    ]
+  }
+  const cues = cueSheet(alternate)
+  assert.deepEqual(
+    cues.map((c) => c.frame),
+    [0, 9, 61, 78.5, 90, 110].map((x) => x * speed)
+  )
+  assert.deepEqual(chapterTimes(cues, speed).slice(2), [
+    '00:01:01　黒電話',
+    '00:01:18　足台',
+    '00:01:30　終幕',
+    '00:01:50　エンドクレジット'
+  ])
+  assert.throws(() => cueSheet({ ...alternate, passed: alternate.passed.slice(0, 2) }), /cue footstool/)
+  assert.throws(() => cueSheet({ ...alternate, frames: 110 * speed }), /Out of order/)
+  assert.throws(() => cueSheet({ ...alternate, story: [[90, 'film', 'star']] }), /last shot/)
   const head = {
     ...score,
     frames: speed,

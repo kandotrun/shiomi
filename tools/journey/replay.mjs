@@ -8,6 +8,7 @@ export function clock() {
 
 export async function boot({
   seq,
+  detail,
   dry,
   show,
   until,
@@ -37,6 +38,7 @@ export async function boot({
     history = [],
     passed = [],
     story = [],
+    captions = [],
     shots = []
   let keys = new Set(),
     stamps = new WeakMap()
@@ -152,12 +154,12 @@ export async function boot({
     }
   }
   if (scale) window.__scale = scale
-  g.options.quality = 'ultra'
-  g.options.geometry = 'epic'
+  g.options.quality = detail.quality
+  g.options.geometry = detail.geometry
   g.options.volume = 0.88
   g.options.performance = false
   g.options.showKeys = true
-  await g.lens.renderer.highDetail()
+  if (detail.hd) await g.lens.renderer.highDetail()
   if (resume) {
     if (!dry) throw Error('no rehearsal state allowed')
     i = seq.findIndex((c) => c[0] === 'mark' && c[1] === resume.name) + 1
@@ -397,6 +399,25 @@ export async function boot({
       a.currentTime = (t - stamps.get(a)) * 1000
     }
   }
+  // Record actual subtitle visibility on the 60 Hz clock. The same spoken
+  // line can be credited to different speakers, even within a single scene.
+  let visible = null
+  function traceCaption() {
+    const movie = g.cinema
+    const line = g.current
+    if (movie.active && movie.ready && movie.lastWords) {
+      if (!visible || visible.film !== movie.film.id || visible.text !== movie.lastWords) {
+        visible = { start: tick, film: movie.film.id, at: movie.elapsed, text: movie.lastWords }
+        captions.push(visible)
+      }
+    } else if (line?.op === 'say' && line.text) {
+      if (!visible || line !== old) {
+        visible = { start: tick, text: line.text, who: line.who || '', key: line.key || '' }
+        captions.push(visible)
+      }
+    } else visible = null
+    if (visible) visible.end = tick + 1
+  }
   window.cue = async (count) => {
     let nFrames = 0
     try {
@@ -411,6 +432,7 @@ export async function boot({
           else if (g.s && !g.paused && !g.busy) g.play(1 / 60, 1 / 60)
           if (pending.size || g.busy || g.waitVoice) await settle()
           check(!g.stopped, 'Game stopped')
+          traceCaption()
           if (g.current !== old) {
             const q = g.current
             const word = [elapsed(), q?.op || '', q?.id || q?.key || q?.text || '', g.s?.room, g.s?.active]
@@ -459,6 +481,7 @@ export async function boot({
     last: passed.at(-1),
     passed,
     story,
+    captions,
     history,
     changes,
     seconds: elapsed(),

@@ -6,6 +6,14 @@ import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
 import { createHash } from 'node:crypto'
 
+// System RAM is only a rough hint, particularly on shared-memory GPUs.
+export function captureDetail(preference, bytes) {
+  const quality = preference ?? (bytes <= 16 * 2 ** 30 ? 'normal' : 'ultra')
+  if (!['low', 'normal', 'high', 'ultra'].includes(quality)) throw Error('Unknown MOVIE_QUALITY')
+  const hd = quality === 'ultra' || quality === 'high'
+  return { quality, geometry: quality === 'ultra' ? 'epic' : hd ? 'fine' : 'compact', hd }
+}
+
 export function pictures(out, first, speed, w, h, env) {
   const size = Number(env.REEL || 0)
   if (!Number.isSafeInteger(size) || size < 0 || size > 3600) throw Error('Invalid reel size')

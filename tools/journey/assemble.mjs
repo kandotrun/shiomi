@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
-import { titles } from '../../src/story/places.js'
+import { chapterTimes, cueSheet } from './chapters.mjs'
+import { subtitles, transcribe } from './captions.mjs'
 import { conform } from './conform.mjs'
 
 const { env } = process
@@ -90,78 +91,28 @@ for (const m of parts) {
 fs.writeFileSync(output + '/take.ffconcat', lines.join('\n') + '\n')
 const bonus = score.fromArchive
 const name = '水底の声　' + (segment ? 'プレイ映像' : bonus ? 'もう一つの結末' : '全編プレイ映像')
-const notes = [';FFMETADATA1', 'title=' + name, 'comment=本編の操作をキーボードとマウスの入力で再現。']
-const ch = [{ frame: first, title: segment ? '水底の声' : bonus ? '記録をひらく' : '第一章　' + titles[0] }]
+// A rehearsal made on the same game build can supply the transcript for
+// an existing recording. Never accept a different route, timing or ending.
+let transcript = null
 if (!segment) {
-  if (!bonus) {
-    const slate = ['postIn', 'lockerIn', 'thresholdIn', 'saltRim', 'inside02']
-    for (let j = 0; j < slate.length; j++) {
-      const row = score.story.find((x) => x[1] === 'slate' && x[4] === slate[j])
-      assert.ok(row, 'Missing chapter heading ' + slate[j])
-      ch.push({ frame: Math.round(row[0] * fps), title: '第' + '二三四五六'[j] + '章　' + titles[j + 1] })
-    }
-    const beats = [
-      ['classroom', '音楽室'],
-      ['boatramp', '渡船場'],
-      ['upAir', '通気口'],
-      ['twoKitchens', '二つの台所'],
-      ['entered78', '避難所'],
-      ['entered90', '白灯台'],
-      ['inFair', '夏祭り'],
-      ['inWest', 'あの日の帰り道'],
-      ['entered03', '水の向こう'],
-      ['onWharf40', '西の待合室'],
-      ['beach00', '潮だまりの家'],
-      ['secondShift', '第四排水区'],
-      ['hotLine46', '沖の放送柱'],
-      ['matinee', '上映会'],
-      ['lastRoofs', '朝の屋根'],
-      ['insideBooth', '放送室'],
-      ['dialTone57', '最後の通話'],
-      ['morning58', '朝ごはん'],
-      ['beforeKnock59', '玄関'],
-      ['morning61', '午前六時二十二分']
-    ]
-    for (const [key, title] of beats) {
-      const mark = score.passed.find((v) => v[0] === key)
-      const at = mark?.[1] ?? score.story.find((v) => v[1] === 'slate' && v[4] === key)?.[0]
-      assert.ok(at !== undefined, 'Missing cue ' + key)
-      ch.push({ frame: Math.round(at * fps), title })
-    }
-  } else {
-    assert.equal(score.ending, bonus)
-    const cues = {
-      atTheLatch: '玄関',
-      lightsOff: '食卓',
-      fridge: '小さな窓',
-      whoCalls: '黒電話',
-      footstool: '足台',
-      childGone: '朝の屋根',
-      grab61: '磯辺商店',
-      pay61: '半券の包み'
-    }
-    for (const [k, t] of Object.entries(cues)) {
-      const point = score.passed.find((v) => v[0] === k)
-      if (point) ch.push({ frame: Math.round(point[1] * fps), title: t })
-    }
+  let source = score
+  if (env.CAPTIONS) {
+    assert.ok(/^[a-zA-Z0-9_-]+$/.test(env.CAPTIONS))
+    source = read(folder(env.CAPTIONS) + '/summary.json')
+    assert.equal(source.frames, frames)
+    conform(source, score, 0, env.CAPTIONS)
+    assert.ok(source.captions?.length, 'No subtitles in supplied rehearsal')
   }
-  const finalFilm = score.story.findLast((x) => x[1] === 'film')
-  assert.ok(finalFilm && score.ending === finalFilm[2], 'The last shot must lead to the chosen ending')
-  const roll = score.story.at(-1)
-  assert.ok(!roll[1] && roll[0] > finalFilm[0])
-  ch.push(
-    { frame: Math.round(finalFilm[0] * fps), title: '終幕' },
-    { frame: Math.round(roll[0] * fps), title: 'エンドクレジット' }
-  )
+  if (source.captions?.length) transcript = transcribe(source)
 }
-ch.sort((a, b) => a.frame - b.frame)
-const times = []
+const notes = [';FFMETADATA1', 'title=' + name, 'comment=本編の操作をキーボードとマウスの入力で再現。']
+const ch = cueSheet(score, { first, end, segment })
+const times = chapterTimes(ch, fps, first)
 for (let i = 0; i < ch.length; i++) {
   const m = ch[i],
     b = ch[i + 1]?.frame ?? end
   assert.ok(m.frame < b)
   notes.push('[CHAPTER]', 'TIMEBASE=1/' + fps, 'START=' + (m.frame - first), 'END=' + (b - first), 'title=' + m.title)
-  times.push(new Date(((m.frame - first) * 1000) / fps).toISOString().slice(11, 19) + '　' + m.title)
 }
 fs.writeFileSync(output + '/index.ffmeta', notes.join('\n') + '\n')
 fs.writeFileSync(output + '/chapters.txt', times.join('\n') + '\n')
@@ -265,5 +216,11 @@ fs.writeFileSync(
   output + '/manifest.json',
   JSON.stringify({ info, parts, sha256, bytes: fs.statSync(tmp).size, first, end }, null, 2)
 )
+if (transcript) {
+  for (const format of ['srt', 'vtt']) {
+    fs.writeFileSync('releases/shiomi-' + tag + '.ja.' + format, subtitles(transcript, format))
+  }
+  fs.writeFileSync(output + '/dialogue.json', JSON.stringify(transcript))
+}
 fs.renameSync(tmp, 'releases/shiomi-' + tag + '.mp4')
 console.log('Picture', p.nb_frames, s.duration, sha256)

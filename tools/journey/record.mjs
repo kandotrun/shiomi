@@ -4,13 +4,15 @@
 // Reuse that tag as ARCHIVE on both passes with ENDING=star, candles or filing
 // and new TAGs to record the other endings. Only these runs may open a save.
 import http from 'node:http'
+import { totalmem } from 'node:os'
+import { SCHEMA } from '../../src/play/director.js'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { boot, clock } from './replay.mjs'
-import { pictures } from './picture.mjs'
+import { pictures, captureDetail } from './picture.mjs'
 import { programme } from './route.ts'
 import { after } from './after.ts'
 
@@ -29,7 +31,8 @@ const seq = sequel ? after(sequel) : programme()
 if (sequel && (!env.ARCHIVE || !/^[a-z0-9_-]+$/i.test(env.ARCHIVE)))
   throw Error('Set ARCHIVE to the tag of a full rehearsal')
 if (!sequel && env.ARCHIVE) throw Error('The full playthrough must start from a new game')
-let dry = __DRY__
+const dry = __DRY__
+const detail = captureDetail(env.MOVIE_QUALITY, totalmem())
 const types = {
   html: 'text/html; charset=utf-8',
   js: 'application/javascript',
@@ -97,6 +100,15 @@ try {
   })
   const t0 = Date.now()
   await page.addInitScript(clock)
+  if (!dry && !detail.hd) {
+    // Apply the lighter preset before initial texture allocation on the title screen.
+    await page.addInitScript(
+      ({ schema, quality, geometry }) => {
+        localStorage.setItem('shiomi:deep:v' + schema + ':options', JSON.stringify({ quality, geometry }))
+      },
+      { schema: SCHEMA, quality: detail.quality, geometry: detail.geometry }
+    )
+  }
   if (sequel) {
     const slots = JSON.parse(fs.readFileSync('.work/long/' + env.ARCHIVE + '/slots.json', 'utf8'))
     const keys = Object.keys(slots)
@@ -136,6 +148,7 @@ try {
   const video = !dry && !proof.length
   await page.evaluate(boot, {
     seq,
+    detail,
     dry,
     sound,
     rate,
@@ -149,7 +162,14 @@ try {
     log: !!env.LOG,
     scale: +env.SCALE || 0
   })
-  console.log('ready', dry ? 'control check' : W + 'x' + H, Math.round(Date.now() - t0), 'ms', seq.length, 'instructions')
+  console.log(
+    'ready',
+    dry ? 'control check' : W + 'x' + H + ' ' + detail.quality,
+    Math.round(Date.now() - t0),
+    'ms',
+    seq.length,
+    'instructions'
+  )
   const pixels = async (format = 'jpeg') => {
     const r = await c.send('Page.captureScreenshot', {
       format,
@@ -218,7 +238,16 @@ try {
   const meta = await page.evaluate(() => window.verifyWalk())
   if (sequel && done && !env.UNTIL && meta.ending !== sequel) throw Error('Reached a different ending')
   if (sequel) meta.fromArchive = sequel
-  Object.assign(meta, { frames, first, speed, sampleRate: sound ? rate : 0, w: W, h: H, abnormal })
+  Object.assign(meta, {
+    frames,
+    first,
+    speed,
+    detail: dry ? undefined : detail,
+    sampleRate: sound ? rate : 0,
+    w: W,
+    h: H,
+    abnormal
+  })
   fs.writeFileSync(out + 'summary.json', JSON.stringify(meta, null, 1))
   // Preserve only slots actually written by the game during this run. A
   // different ending can be captured later through the normal load menu.
