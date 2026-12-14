@@ -222,3 +222,6 @@ import {atTheShop} from './twins.js'
 atTheShop(reel,prop,pulse,blackout)
 import {onePromise} from './thread.js'
 onePromise(reel,prop,pulse,blackout)
+
+import {underwater} from './diving.ts'
+underwater(reel)

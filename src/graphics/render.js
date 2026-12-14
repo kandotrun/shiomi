@@ -1,3 +1,4 @@
+import {tubOptics} from './bath.ts'
 import {streetHeight} from './cove.ts'
 import {shaftLight} from './beacon.ts'
 import {cycle,shells,sparks,flareVS,flareFS} from './hanabi.ts'
@@ -283,11 +284,11 @@ export class Renderer{
   this.quality=quality
   this.canvas.width=w;this.canvas.height=h
   let gl=this.gl
-  for(let b of [this.main,this.refl,this.quay,this.b1,this.b2,this.ao,...this.history])b?.dispose()
+  for(let b of [this.main,this.refl,this.quay,this.transmission,this.b1,this.b2,this.ao,...this.history])b?.dispose()
   this.history=[];this.historyFrame=0
   let q=quality===0?.65:quality===1?.4375:.175
   this.main=target(gl,w,h,this.hdr,true)
-  this.quay=null
+  this.quay=null;this.transmission=null
   this.refl=target(gl,max(4,round(w*q)),max(4,round(h*q)),this.hdr,true)
   this.ao=target(gl,max(4,w>>1),max(4,h>>1),this.hdr)
   this.b1=target(gl,max(4,w>>2),max(4,h>>2),this.hdr)
@@ -392,6 +393,30 @@ export class Renderer{
   gl.viewport(0,0,rt?.w||this.main.w,rt?.h||this.main.h)
   if(clear)gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   return prog.u
+ }
+ // Resolve opaque colour and the matching z values exactly once. The copy
+ // is released on leaving the bath so it has no cost in the harbour.
+ refract(view,clock,opt,reflection){
+  const gl=this.gl,{f,w,h}=this.main
+  this.optics??=shaderProgram(gl,shader.fullVS,tubOptics)
+  const copy=this.transmission??=target(gl,w,h,this.hdr,true)
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,f)
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,copy.f)
+  gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST)
+  const u=this.use(this.optics,this.main,false)
+  gl.uniform1i(u.room,0);gl.uniform1i(u.zMap,1);gl.uniform1i(u.bright,2)
+  this.texture(0,copy.tex);this.texture(1,copy.z);this.texture(2,reflection?this.refl.tex:this.blank)
+  gl.uniform1i(u.reflecting,reflection?1:0)
+  gl.uniformMatrix4fv(u.vp,false,view.vp)
+  gl.uniformMatrix4fv(u.inv,false,mat4.invert(mat(),view.vp))
+  gl.uniform3fv(u.camera,view.pos)
+  gl.uniform4fv(u.basin,opt.centre)
+  gl.uniform4f(u.edge,...opt.bounds,2/(h*view.proj[5]))
+  gl.uniform4fv(u.dropA,opt.ringA??[0,0,0,0])
+  gl.uniform4fv(u.dropB,opt.ringB??[0,0,0,0])
+  gl.uniform3fv(u.watch,opt.bob??[0,0,0])
+  gl.uniform1f(u.clock,clock)
+  gl.drawArrays(gl.TRIANGLES,0,3)
  }
  optician(){
   if(this.movie)return this.movie
@@ -498,13 +523,16 @@ export class Renderer{
   // target() binds its depth texture on the active unit. Bind the shadow
   // after every lazy allocation, including the very first wet frame.
   this.texture(5,this.shadow.z)
-  for(let pass=wet?2:(Q<2&&S.reflections&&rY<c[1]-.02)?1:0;pass>=0;pass--){
+  const underside=!!opt.bath&&c[1]<rY-.012
+  const mirrored=Q<2&&S.reflections&&(rY<c[1]-.02||underside)
+  for(let pass=wet?2:mirrored?1:0;pass>=0;pass--){
    const surface=pass===2?this.quay:pass?this.refl:this.main
    const vp=pass===2?mirror:pass?refl:view.vp
    const line=pass===2?wetLine:rY
    gl.clearColor(.015,.019,.022,1)
    let u=this.use(this.scene,surface)
    gl.uniform1i(u.reflecting,pass?1:0)
+   gl.uniform1i(u.fromBelow,underside?1:0)
    gl.uniform1i(u.wetPass,wet&&!pass?1:0)
    if(mirror)gl.uniformMatrix4fv(u.wetVP,false,mirror)
    this.texture(10,!pass&&wet?this.quay.tex:this.blank)
@@ -518,7 +546,7 @@ export class Renderer{
    gl.uniform3fv(u.cameraDir,camDir);gl.uniform3fv(u.flashColor,beamColor)
    gl.uniform1i(u.useShadow,shadow&&!pass?1:0)
    if(shadow)gl.uniformMatrix4fv(u.shadowVP,false,lightCam.vp)
-   gl.uniform1f(u.cutPlane,pass===2?line+.019:line-(opt.mirrorLip??.036))
+   gl.uniform1f(u.cutPlane,pass===2?line+.019:line+(underside?1:-1)*(opt.mirrorLip??.036))
    gl.uniform1f(u.openDoor,sideB?(opt.open??1):0)
    gl.uniform1f(u.stir,opt.stir??0)
    gl.uniform4fv(u.waterA,opt.ripple||[100,100,0,0])
@@ -535,6 +563,7 @@ export class Renderer{
     if(peer&&waves){this.texture(8,waves.move);this.texture(9,waves.normal)}
     let other=lists[1-i]?.g
     gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'||g.id==='waiting'?2:g.id==='harbor'||g.id==='refuge'?1:g.id==='festival'||g.id==='shore'?.25:0)
+    gl.uniform1i(u.dollHouse,g.id==='basin'?1:0)
     gl.uniform1i(u.reef,g.id==='tower'?1:0)
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
@@ -699,6 +728,8 @@ export class Renderer{
   }
   gl.bindVertexArray(null)
   gl.disable(gl.DEPTH_TEST)
+  if(opt.bath)this.refract(view,t,opt.bath,mirrored)
+  else if(this.transmission){this.transmission.dispose();this.transmission=null}
   let source=this.main
   if(useHistory){
    if(!this.history.length){

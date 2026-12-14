@@ -1,3 +1,4 @@
+import {filmOfWater} from './lid.ts'
 import {mending} from './mending.ts'
 import {ebb,atTheRail,hullCut} from './secondLanding.ts'
 import {beltX,linkLength} from './returnBelt.ts'
@@ -304,6 +305,13 @@ export function tickWorld(g,dt,m,axes){
 }
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if(s.room==='basin'||s.link==='basin'){
+  const empty=f.drain41?s.time-(a.drain41??s.time-15):-1
+  const k=s.room==='basin'?1:-1
+  if(side(s)==='basin')Object.assign(desk,filmOfWater(desk.open,s.time,empty,k))
+  desk.water={...desk.water,basin:-100}
+  desk.drainTime41=empty
+ }
  if(s.room==='shore'||s.link==='shore'){
   if(a.stitch00!=null&&s.active==='key00')desk.divers=[mending(s.time-a.stitch00)]
   desk.box00=a.openPost00!=null?s.time-a.openPost00:f.openPost00?4:-1

@@ -190,6 +190,10 @@ walk('shore',`
 walk('shore',`
 :openHouse00 :peg00 a0.43,32.741 z+33.751 w.351 a0.42,36.913 z+36.081 w
 `,4,3)
+walk('basin',`
+:fromMother41 #ward a0,13.4 z+2.573 j c dz+7.544 z+8.198 j z+12.138 w.45
+:turnSeat41 # a-2.96,23.223 z+14.951 j z+20.073 j z+22.823 w
+`,2)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

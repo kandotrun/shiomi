@@ -230,7 +230,7 @@ uniform int lanterns;
 uniform vec4 lampStart[8],lampEnd[8],lampBleed[8];
 uniform vec3 eye,fxTime,spill,flashColor,cameraDir;
 uniform vec2 size;
-uniform int lights,kind,sea,dynamic,reflecting,useShadow,low;
+uniform int lights,kind,sea,dynamic,reflecting,useShadow,low,fromBelow,dollHouse;
 uniform vec4 printLight;
 uniform float tideY,cutPlane,openDoor,pulse,fadeLight,stir;
 out vec4 outColor;
@@ -474,7 +474,7 @@ vec3 portBreath(vec2 g,float time,float frost,float mist,vec3 lamp){
 }
 void main(){
  vec3 a=dFdx(P),b=dFdy(P);vec2 uvX=dFdx(U),uvY=dFdy(U);
- if(reflecting==1&&P.y<cutPlane)discard;
+ if(reflecting==1&&(fromBelow==1?P.y>cutPlane:P.y<cutPlane))discard;
  float time=fxTime.x;
  vec3 v=eye-P;float D=length(v);v/=max(.00001,D);
  vec3 raw=normalize(N);
@@ -1423,6 +1423,56 @@ void main(){
   float key=pow(sat(dot(r,normalize(vec3(.412,.156,-.681)))),12.);
   float back=pow(sat(dot(r,normalize(vec3(-.167,.791,.61)))),17.);
   light=light*.514+vec3(.084,.133,.178)*(.531+rim*2.17)+vec3(.521,.813,1.)*key*1.927+vec3(1.,.728,.356)*back*.683;
+ }
+ if(mode==57&&dollHouse==0){
+  // Contact of two soles and the screw, down to the width of its head.
+  // Only the lip and lining of the bath have this clearcoat.
+  vec2 a=P.xz-waterA.xz,b=P.xz-waterB.xz;
+  float c=cos(waterA.w),s=sin(waterA.w);
+  vec2 q=vec2(a.x*c-a.y*s,a.y*c+a.x*s);
+  float h=abs(waterA.y-P.y);
+  vec2 toe=(vec2(abs(q.x)-.014,q.y-.0063))/vec2(.012,.0194);
+  float sock=1.-smoothstep(.84,1.342+43.*h,length(toe));
+  float smudge=exp(-dot(q,q)*1198.-h*14.);
+  float contact=.677*sock*exp(-67.*h)+.511*smudge;
+  vec2 w=vec2(sin(waterB.w),cos(waterB.w));
+  float d=length(b-w*clamp(dot(w,b),-.002,.0175));
+  float boltH=abs(waterB.y-P.y);
+  contact+=exp(-d*d*28568.-82.*boltH)*1.22;
+  light*=1.-min(.884,contact);
+ }
+ if(mode==54||mode==55){
+  // Opposite faces in the bath. The exterior glass collects condensation.
+  // A belt of dark wooden houses breaks up the reflected ceiling light.
+  vec2 q=dollHouse==1?vec2(-P.x,P.y)/28.+vec2(.0,.7035):P.xy;
+  float grain=noise(144.*q+noise(28.*q))-.5;
+  float steam=fbm(q*vec2(6.15,3.46));
+  float edgeDry=1.-smoothstep(.0,.039,abs(q.y-1.948+.013*sin(q.x*7.)));
+  if(mode==54){
+   float row=1.489+.117*sin(q.x*5.361)+.079*cos(q.x*9.312);
+   float skyline=smoothstep(row-.067,row+.161,q.y+.047*grain);
+   vec3 yard=mix(vec3(.034,.073,.098),vec3(.29,.643,.891),skyline);
+   float street=length(q-vec2(-.216,1.56));
+   yard+=vec3(.798,.395,.152)*exp(-street*11.);
+   float trunk=abs(q.x-.44+.119*(q.y-1.6)+.046*steam);
+   yard*=.551+.473*smoothstep(.019,.093,trunk);
+   light=.062*light+yard*(.454+.538*steam+.142*grain-.053*edgeDry);
+  }else{
+   float at=fxTime.x-4.0381;
+   float leave=smoothstep(59.62,64.091,at);
+   float pass=smoothstep(62.48,70.17,at);
+   vec2 rel=q-vec2(-.637+.527*leave+1.024*pass,1.51+.032*sin(at*9.42));
+   float head=length(rel*vec2(1.06,.846))-.119;
+   float body=length((rel+vec2(.011,.396))*vec2(1.,.442))-.212;
+   float leg=length((rel+vec2(.051,.773))*vec2(1.,.445))-.217;
+   float mom=(1.-smoothstep(-.058,.116,min(min(head,leg),body)))*leave;
+   light=vec3(.849,.443,.197)*(.46+.389*steam+.152*grain)*(1.-.783*mom)+.046*light;
+  }
+ }
+ if(mode==56){
+  vec3 r=reflect(-v,n);
+  float hilite=pow(max(.0,r.y),8.);
+  light=vec3(.291,.344,.293)+.187*light+vec3(2.,1.786,1.554)*hilite+.127*vec3(.174,.56,.74)*smoothstep(.0,.6,r.z);
  }
  if(mode==43){
   vec2 q=U-vec2(1.75,0.);

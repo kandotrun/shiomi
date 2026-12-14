@@ -527,3 +527,20 @@ const twoFish00=[
  ['aim',1.227,.502,1.46,33.45],['go','z',33.44,1,{slow:true}],['wait',1.291],['check','landing00'],['aim',1.37,-1.07,1.132,34.463],['wait',1.317]
 ]
 export const footprints00={job:'insideHand00',room:'shore',check:3,mode:0,cap:89,seq:twoFish00}
+
+const afterHours41=[
+ ['wait',2.807],['aim',1.272,-2.552,.124,1.728],['wait',2.117],['aim',1.711,2.079,1.196,1.29],['go','x',.36,1,{slow:true}],['wait',.641],
+ ['aim',.635,1.929,1.157,1.269],['wait',1.133],['use','phone'],['wait',15.49],['stand',.319],['check','noDial41'],
+ ['aim',1.721,.12,.697,11.244],['wait',1.096],['aim',.975,-.04,.984,11.94],['wait',1.3],
+ ['go','z',2.511,1],['jump'],['go','z',7.498,1,{duck:true,slide:true}],['go','z',8.106,1],['jump'],
+ ['wait',6.219],['check','centre41'],['aim',.871,1.394,.748,13.947],['wait',1.393]
+]
+export const onCall41={job:'noDial41',room:'basin',mode:0,check:0,cap:68,seq:afterHours41}
+const upHere41=[
+ ['wait',1.739],['aim',1.189,1.392,.739,13.877],['wait',1.169],['use','seat41'],
+ ['wait',24.718],['skip'],['stand',.399],['check','turnSeat41'],
+ ['aim',1.635,-1.608,-1.684,19.054],['wait',1.317],['q'],['stand',.517],['wait',2.137],
+ ['aim',1.358,-2.96,-.235,23.223],['go','z',14.903,1],['jump'],['go','z',20.027,1],['jump'],['wait',9.97],['check','far41'],
+ ['aim',1.697,-9.591,1.074,23.574],['wait',1.649]
+]
+export const halfOver41={job:'turnSeat41',room:'basin',check:1,mode:2,single:false,prep:(s,{connect})=>{if(!s.link)connect(s,'ward')},cap:82,seq:upHere41}
