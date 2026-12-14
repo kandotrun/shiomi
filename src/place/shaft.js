@@ -1,3 +1,4 @@
+import {underpass} from './underpass.ts'
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
@@ -79,7 +80,7 @@ export function shaft(g){
  g.box(0,1.977,D,15.789,12.25,.197,concrete)
  g.block(0,D,15.861,.33,14,-4)
  g.plane(0,H,D*.5,15.825,D,hull,X,Z)
- g.plane(0,-2.26,D*.5,15.717,D,pool,X,back)
+ g.grid(111,276,15.717,D,M(0,0x3b6a78,2.42,.241,.51,0,65),(u,v)=>[(u-.5)*15.717,-1.218,D*(1-v),0,1,0])
  for(let s of [-1,1]){
   g.block(s*7.692,D*.5,.211,D,14,-4)
   spillway(g,s)
@@ -248,7 +249,7 @@ export function shaft(g){
  }
  deck(g,0,0,3.018,6.746,6.05,{support:2.81,edgePaint:1,m:tide})
  rails(g,3.251,0,3.168,5.444,half)
- rails(g,-3.25,0,3.158,5.515,half)
+ // The west end of this rail is a lifting gate.
  rails(g,-1.832,0,5.976,2.801)
  for(let k of [-1,1]){
   g.push(k*2.607,0,.251)
@@ -258,7 +259,6 @@ export function shaft(g){
   g.pop()
  }
  g.push(-2.248,0,2.126,.568);toll(g,0,0,0);g.pop()
- g.pin('gateEye14',-3.253,.945,5.167)
  g.pin('toward',0,1.179,-.32)
  strip(g,0,2.757,.337,1.824,0,0xbdebca,2.197)
  routeSign(g,0,3.513,.102,P.shaft,2.629)
@@ -278,6 +278,7 @@ export function shaft(g){
   .safe(5.451,1.566,10.808,.766,1.632,10.511,1.482)
   .safe(.912,.996,10.582,.242,.891,3.137,1.481)
   .safe(.003,0,3.374,-2.084,1.043,2.136,2.473)
+ underpass(g)
  g.lesson(0,38.252,5,3.91,'<kbd>W A S D</kbd>移動　　<kbd>Shift</kbd>走る　　クリックで視点操作')
   .lesson(0,36.319,5,1.718,'前に進みながら <kbd>Space</kbd> 乗り越える')
   .lesson(0,33.398,5,3.56,'<kbd>Shift</kbd> で助走　　縁で <kbd>Space</kbd> 跳ぶ')
@@ -286,5 +287,5 @@ export function shaft(g){
   .lesson(-1.327,21.345,3.874,1.844,'<kbd>Shift</kbd> ＋ <kbd>Space</kbd> 飛び移る')
   .lesson(.093,16.779,4.81,3.523,'右の灯りへ跳ぶ')
   .lesson(5.261,11.033,3.589,3.243,'左の足場へ')
-  .lesson(-.039,3.317,6.66,5.777,'<kbd>E</kbd> 電話に出る')
+  .lesson(-.039,3.317,6.66,5.777,'<kbd>E</kbd> 電話に出る','!westGate14',0)
 }

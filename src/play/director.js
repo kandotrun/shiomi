@@ -228,6 +228,8 @@ export function pump(s,events=()=>{}){
     s.risk=e.id?{id:e.id,...e.data}:null
     events(e);break
    case 'event':
+    if(e.id==='weigh14')s.ambient.weigh14=s.time
+    if(e.id==='westGate14'){s.ambient.valve14=s.time}
     if(e.id==='return14'){s.safe??={};s.safe.shaft=0}
     if(e.id==='drain41'){s.safe??={};s.safe.basin=2}
     if(e.id==='past'){s.contacts=[];s.known=[];s.history=[];s.visited=[];s.redial=null;s.calls=s.cuts=0;s.log=[];s.ambient={}}

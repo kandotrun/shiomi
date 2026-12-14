@@ -257,7 +257,7 @@ function step(s,dt,a,open,factor,assist,effects,belt){
   m.last=next.tag
  }else{m.grounded=false;m.airtime+=dt}
  const missing41=g.id==='basin'&&s.flags.dry41
- const kill=missing41?dropLimit41(m.above41??0):g.route?.kill??-1.63
+ const kill=g.id==='shaft'&&!s.flags.westGate14?-.264:missing41?dropLimit41(m.above41??0):g.route?.kill??-1.63
  if(g.route&&m.base<kill){
   s.loss={room:g.id,k,t:0,...(missing41?{missedRung:true}:{})}
   effects.push({type:'fall'})

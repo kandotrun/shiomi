@@ -318,6 +318,14 @@ export function setDressing(g,desk){
   desk.divers=[suit]
   desk.lighting=[[[suit.p[0]+.361,suit.p[1]+1.827,suit.p[2]-.773],[1.79,.634,.248],1.57,1.29]]
  }
+ if(s.room==='shaft'||s.link==='shaft'){
+  const d=a.valve14==null?(f.westGate14?10:0):s.time-a.valve14
+  desk.liftTime14=d-1.719
+  if(a.weigh14!=null)desk.pressKg14=s.time-a.weigh14
+  const water=mix(-.137,-2.253,smooth(.427,5.771,d))
+  desk.water={...desk.water,shaft:water}
+  if(side(s)==='shaft')desk.surface=water
+ }
  if(s.room==='shaft'&&f.secondShift14&&!f.atHook14&&s.steps14){
   desk.extra=[...(desk.extra||[]),...onSteel(s.steps14,a.tread14??0,s.player)]
  }

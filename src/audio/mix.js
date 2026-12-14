@@ -760,6 +760,19 @@ export class Sound {
     hit(.37,.719,352,.011,.73,.66,.093)
     for(let j=0;j<6;j++)tone(227+(j%3)*9,.045,.29,j*.08,252+j*16,.65,'triangle',.038)
     click(.573);break
+   case 'haul14':{
+    // A pawl runs over the drum, not a single generic impact.
+    tone(81,.068,.571,.01,138,.76,'triangle',.098)
+    for(let j=0;j<11;j++){
+     const t=.061+.394*Math.sqrt(j*.1)+.11*j*.1
+     hit(.094,.063,1601+j*73,t,.28,1.634)
+     tone(413+j*13,.036,.171,t+.004,419+j*11,.443,'sine')
+    }
+    hit(.226,.437,261,.593,.716,.651)
+    tone(166,.123,.361,.591,64,.621)
+    hit(.137,.264,764,.613,.739,1.531)
+    break
+   }
    case 'chain':
     for(let i=0;i<7;i++){
      const t=.037*i+.013*i*i,f=r(624,814)

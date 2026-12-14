@@ -587,3 +587,14 @@ const back14=(mode,beats,flag)=>({mode,job:'atHook14',room:'shaft',check:6,cap:6
 export const turn14=back14(1,[['aim',1.331,.67,1.22,5.811],['aim',1.577,-.278,1.581,4.307],['wait',5.1]],'seen14')
 export const bend14=back14(2,[['wait',2.94],['quiet',5.711],['wait',1.135]],'rider14')
 export const obey14=back14(0,[['wait',1.993],['q'],['wait',.716]],'facedHome14')
+const hang14=(mode)=>({job:'weight14',room:'shaft',mode,check:7,cap:76,
+ prep(s){delete s.ambient.valve14;s.redial='home';s.contacts.push('home')},
+ seq:[
+  ['wait',.631],['aim',.882,0,.573,5.031],['go','z',4.71,1,{slow:true}],['wait',.308],
+  ['aim',.741,-4.632,.565,5.014],['go','x',-3.582,-1,{slow:true}],['wait',.294],
+  ['aim',.713,-4.23,.214,9.718],['wait',.37],['go','z',5.531,1],['jump'],['wait',.372],
+  ['aim',1.047,-5.401,.761,9.424],['wait',1.117],['use','scale14'],['stand',13.128],['check','weight14'],
+  ['aim',1.13,-3.348,.053,14.331],['wait',1.266],['q'],['stand',2.316],['wait',.556],
+  ['aim',.618,-3.435,-.644,14.362],['go','z',10.944,1],['jump'],['go','z',15.241,1],['jump'],['wait',8.22],['stand',.871],['check','dripping14']
+ ]})
+export const light14=hang14(0),heavy14=hang14(2)

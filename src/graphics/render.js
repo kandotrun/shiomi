@@ -580,7 +580,7 @@ export class Renderer{
     gl.uniform1i(u.sea,g.isSea?1:0)
     gl.uniform3fv(u.spill,other?.def.spill||(other?.isSea?[.173,.256,.33]:[1.527,.662,.214]))
     gl.uniform1f(u.tideY,opt.water?.[g.id]??g.water)
-    gl.uniform1f(u.waveLift,g.id==='waiting'?(opt.water?.waiting??g.water)-g.water:0)
+    gl.uniform1f(u.waveLift,g.id==='shaft'?(opt.water?.shaft??g.water)+1.218:g.id==='waiting'?(opt.water?.waiting??g.water)-g.water:0)
     gl.uniform1f(u.fadeLight,(opt.light?.[g.id]??1)*(g.def.sky?1+flash*.796:1))
     gl.uniform2fv(u.atlas,g.size)
     gl.uniform1i(u.lights,l.length)

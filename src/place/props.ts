@@ -103,5 +103,6 @@ export const moving: number[] = [
   P.tin41,
   P.mat41,
   P.salt14,
-  P.toe14
+  P.toe14,
+  P.single14
 ]

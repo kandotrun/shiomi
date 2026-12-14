@@ -214,6 +214,7 @@ class Game extends Panels{
      let d=s.player.z<0?-1:1;s.player.z=.47*d
     }
     this.audio.play(op?'connected':'hook');this.audio.play(op?'hinge':'slam',0,.762)
+    if(s.room==='shaft'&&s.flags.weight14&&!s.flags.dripping14)this.audio.play(op===!!s.flags.rider14?'haul14':'clackLow',.113,.835)
     this.wave(0,.1,1.393)
     break
    }

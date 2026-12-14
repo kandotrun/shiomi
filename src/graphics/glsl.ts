@@ -93,6 +93,19 @@ void main(){
   normal=normalize(normal-vec3(slope*normal.z,.0,.0));
   p=model*vec4(flex,1.);
  }
+ if(params.w>64.94&&params.w<65.06){
+  // The two perforated sluices reflect a travelling pulse with fixed
+  // horizontal nodes at the walls. Both the normal and height use the
+  // same phase. The finite stroke only peaks while the valve is open.
+  float t=fxTime.x,front=.92-clamp(abs(waveLift)*.84,0.,.92);
+  vec2 l=position.xz;
+  float a=2.399*l.x,b=1.617*l.y-3.866*t,c=.63*l.x+4.57*l.y+6.882*t;
+  float e=.026+.069*front, f=.008+.019*front;
+  float h=e*cos(a)*sin(b)+f*sin(c);
+  vec2 slope=e*vec2(-2.399*sin(a)*sin(b),1.617*cos(a)*cos(b))+f*cos(c)*vec2(.63,4.57);
+  normal=normalize(vec3(-slope.x,1.,-slope.y));
+  p.y+=waveLift+h;
+ }
  bool swell=params.w>11.98&&params.w<12.02;
  if(swell){
   p=model*vec4(position+seaOffset(position.xz),1.);
@@ -1077,7 +1090,9 @@ void main(){
  }
  // Resolve a slow drip into concentric capillary waves. The radius stays
  // inside a cell, and the fade reaches zero before its period wraps.
- bool basin=mode==6&&abs(tideY-P.y)<.046&&abs(raw.y)>.98;
+ bool pumping=mode==65;
+ if(pumping)mode=6;
+ bool basin=pumping||(mode==6&&abs(tideY-P.y)<.046&&abs(raw.y)>.98);
  float wetLip=0.;
  bool counter=mode==46;
  bool reservoir=mode==32;
@@ -1125,7 +1140,7 @@ void main(){
   puddle=mode==6?1.:sea==1?smoothstep(.24,.535,f):.254;
   if(mode==5)puddle=.595+.251*f;
   n=normalize(mix(n,vec3(wave.x*.066,1.,wave.y*.101),mode==5?.832:sea==1||mode==6?.9:.471));
-  if(reservoir||counter)n=normalize(n+raw-vec3(.0,1.,.0));
+  if(pumping||reservoir||counter)n=normalize(n+raw-vec3(.0,1.,.0));
   rough=mix(rough,.141,puddle);
   c*=1.-puddle*.43;
   if(storm){
@@ -1325,6 +1340,21 @@ void main(){
   vec3 highlight=vec3(.533,.719,.793)*pow(sat(dot(reflect(-v,n),normalize(vec3(.87,.27,.171)*vec3(handed,1.,handed)))),57.);
   light+=highlight*.128*up;
   light=mix(light,milk*(.696+.293*openness)+light*.17,white);
+ }
+ if(pumping){
+  // A thin intermittent collar of entrained air follows a receding waterline.
+  vec2 railUV=P.xz*handed;
+  vec2 r=vec2(abs(railUV.x)-5.376,mod(railUV.y-3.838+5.55,11.099)-5.55);
+  vec2 tangent=vec2(r.y,-r.x)/max(length(r),.19);
+  float swirl=1.-smoothstep(1.21,3.11,length(r));
+  vec2 uv=railUV*2.4+swirl*tangent*(.674+.36*cos(1.669*time))+.19*time;
+  float shoal=1.-smoothstep(.01,.55,abs(length(r)-1.086));
+  float wall=1.-smoothstep(.02,.49,abs(abs(railUV.x)-7.451));
+  float stroke=1.-smoothstep(.53,1.13,abs(tideY+1.218));
+  float white=smoothstep(.42,.736,fbm(uv*2.353)+.213*noise(uv*17.647+.18*time));
+  float froth=max(wall,shoal)*white*(.487+stroke*.493);
+  light=mix(light*vec3(.931,1.033,1.052)+vec3(.0006,.0037,.0042),
+     light*.286+vec3(.086,.162,.183)*fadeLight,sat(froth));
  }
  if(reservoir){
   vec2 m=P.xz*handed;

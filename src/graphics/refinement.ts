@@ -136,7 +136,7 @@ export function measure(g: Stage) {
       if (!chart.rim && nx * ny > 120 && size > 0.524) quality *= 0.33
       if (!chart.rim && nx > 4 && ny > 2 && h > 0.125) h /= min(5.46, ny * 0.78)
     }
-    const margin = effect === 12 ? 1.97 : 0.061
+    const margin = effect === 12 ? 1.97 : effect === 65 ? 1.43 : 0.061
     rows.push({
       chart,
       layer,

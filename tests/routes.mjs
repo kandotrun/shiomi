@@ -194,6 +194,12 @@ walk('basin',`
 :fromMother41 #ward a0,13.4 z+2.573 j c dz+7.544 z+8.198 j z+12.138 w.45
 :turnSeat41 # a-2.96,23.223 z+14.951 j z+20.073 j z+22.823 w
 `,2)
+walk('shaft',`
+:westGate14 a0,5.02 z+4.491 w a-4.272,5.023 x--3.377 w a-4.212,9.611 z+5.587 j z+8.839 w
+`,8,7)
+walk('shaft',`
+:westGate14 :weight14 a-3.449,14.366 z+10.984 j z+15.252 j z+18.676 w
+`,9,8)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){
