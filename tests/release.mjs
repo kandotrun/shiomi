@@ -73,7 +73,7 @@ try {
     m.on('request', (r) => req.push(r.url().slice(-49)))
     await m.goto(url)
     assert((await m.locator('body').innerText()).includes('この先は、パソコンで。'))
-    assert(!req.some((x) => x.includes('/bin/line.')))
+    assert(!req.some((x) => x.includes('/bin/line.') || x.includes('/bin/start.')))
     await m.close()
     log('PC gate', req.length)
   }
@@ -84,6 +84,7 @@ try {
     console.log('pageerror', issues.at(-1))
   })
   p.on('console', (m) => {
+    if (m.type() === 'error' && process.env.WITHOUT_PACKS && packet(m.location().url)) return
     if (m.type() === 'error') {
       issues.push(m.text().slice(0, 205))
       console.log('console', issues.at(-1))
@@ -98,7 +99,15 @@ try {
   let w = 0,
     seen = 0
   p.on('worker', () => w++)
-  p.on('request', () => seen++)
+  const started = []
+  const packet = (s) => s.includes('/bin/start.') && s.endsWith('.part')
+  p.on('request', (r) => {
+    seen++
+    if (r.url().startsWith('http')) started.push(r.url())
+  })
+  if (process.env.WITHOUT_PACKS) {
+    await p.route(/\/bin\/start\..*?\.part$/, (req) => req.abort('failed'))
+  }
   const click = async (id) => {
     log('press', id)
     await p
@@ -112,6 +121,15 @@ try {
   await p.waitForFunction(() => document.getElementById('loading').hidden)
   const version = await p.getAttribute('meta[name=shiomi-build]', 'content')
   log('booted', version, Date.now() - boot + 'ms', w, 'workers', seen, 'requests')
+  const groups = started.filter(packet).length
+  const tiles = started.filter((v) => /\/assets\/(prints|relief|surfaces)\/\d+\.webp/.test(v)).length
+  log('boot transfer', started.length, 'http,', groups, 'groups,', tiles, 'individual plates')
+  if (file) assert.equal(started.length, 0)
+  else {
+    assert.equal(groups, 4)
+    if (process.env.WITHOUT_PACKS) assert(tiles > 140)
+    else assert.equal(tiles, 0)
+  }
   assert(!(await p.evaluate(() => window.game)))
   await p.screenshot({ path: dir + '/' + prefix + '-title.jpg', quality: 93 })
   if (!file && process.env.SAVE_ZIP) {

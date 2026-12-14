@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { build } from 'esbuild'
+import { sheets } from './initial.mjs'
 import { zipSync } from 'fflate'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
@@ -98,10 +99,15 @@ const game = leaf('bin/line', 'js', await bundle('src/main.js', { __FORGE_FILE__
 const version = 'tide-' + digest(pages.get(game)).slice(0, 10)
 const boot = html.match(/<script>\n([^]*?)<\/script>/)?.[1]
 assert(boot?.includes("'.game.js'"), 'missing boot script')
+const initial = sheets(pages, emit)
+const early = Buffer.from(await bundle('src/core/sheetBoot.ts', { __START_PICTURES__: JSON.stringify(initial) })).toString()
 const start = leaf(
   'bin/connect',
   'js',
-  boot.replace("script.type='module';", '').replace("'.game.js'", JSON.stringify('./' + game))
+  boot
+    .replace("script.type='module';", '')
+    .replace("'.game.js'", JSON.stringify('./' + game))
+    .replace('let script=', () => early + '\nlet script=')
 )
 html = html
   .replace(/<script>\n[^]*?<\/script>/, '<script src="' + start + '"></script>')

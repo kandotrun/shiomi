@@ -37,13 +37,8 @@ function shaderProgram(gl,vsrc,fsrc){
 }
 const pattern=[[-.375,.125],[.125,-.375],[.375,.375],[-.125,-.125],[.125,.375],[-.375,-.375],[-.125,.125],[.375,-.125]]
 import {artwork} from '../core/edition.ts'
-function picture(path){
- return new Promise((res,rej)=>{
-  let i=new Image()
-  i.onload=()=>res(i);i.onerror=()=>rej(Error('画像を読み込めません　'+path))
-  i.src=artwork(path)
- })
-}
+import {originalPicture} from '../core/opening.ts'
+const picture=path=>originalPicture(path,()=>artwork(path))
 function target(gl,w,h,hdr,depth=false,isShadow=false){
  const f=gl.createFramebuffer()
  gl.bindFramebuffer(gl.FRAMEBUFFER,f)
