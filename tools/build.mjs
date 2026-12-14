@@ -122,7 +122,14 @@ html = html
     '</head>',
     '<meta name="shiomi-build" content="' + version + '">\n<link rel="stylesheet" href="' + style + '">\n</head>'
   )
-emit('index.html', html)
+// The guard also covers the first, hashed script. Pin it by CSP hash and
+// keep the offline HTML independent of connectivity and backoff timers.
+const guard = Buffer.from(await bundle('src/core/reconnect.ts')).toString('utf8')
+assert(!/<\/script/i.test(guard))
+emit(
+  'index.html',
+  html.replace('<meta charset="utf-8">', (match) => match + '<script>' + guard + '</script>')
+)
 emit('version.json', JSON.stringify({ version }))
 const shortDir = process.env.SHIOMI_SHORT || 'short'
 const legacy = ['index.html', 'depths.webp', 'patina.webp', 'prints.webp', 'submerged.webp', 'shiomi-offline.zip']
@@ -141,6 +148,7 @@ if (hasShort) {
   }
   assert(scriptHashes.length > 0)
 }
+scriptHashes.push("'sha256-" + createHash('sha256').update(guard).digest('base64') + "'")
 if (pack) {
   const audio = Buffer.from('globalThis.__shiomiAudio=' + JSON.stringify(voicePack) + ';\n')
   put(local, 'audio.js', audio)

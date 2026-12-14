@@ -67,6 +67,8 @@ fs.mkdirSync(dir, { recursive: true })
 let issues = []
 const injected = new Set()
 const simulation = process.env.COLD_EDGE
+const interrupted = simulation === 'deploy'
+const partsFailed = new Set()
 const log = (...a) => console.log(...a)
 try {
   if (!file) {
@@ -125,6 +127,15 @@ try {
       return route.fulfill({ status: 404, body: 'cold', contentType: 'text/plain' })
     }
     await p.route(process.env.WITHOUT_PACKS ? /\/assets\/light\/home\.webp$/ : /\/bin\/start\..*?\.part$/, failOnce)
+    if (interrupted) {
+      await p.route(/\/(?:bin\/(?:line|connect)\.[\da-f]+\.js|ui\/pc\/line\.[\da-f]+\.css)$/, failOnce)
+      await p.route(/\/save\/(?:catalog\.json|[0-9a-f]{64}\.part)$/, async (route) => {
+        const target = route.request().url()
+        if (target.endsWith('.part') && partsFailed.size >= 2) return route.continue()
+        if (target.endsWith('.part')) partsFailed.add(target)
+        return failOnce(route)
+      })
+    }
   }
   const click = async (id) => {
     log('press', id)
@@ -152,7 +163,15 @@ try {
     assert.equal(groups, process.env.WITHOUT_PACKS || simulation ? 8 : 4)
     if (simulation) {
       log('simulated 404s recovered', injected.size)
-      assert.equal(injected.size, process.env.WITHOUT_PACKS ? 1 : 4)
+      assert.equal(injected.size, (process.env.WITHOUT_PACKS ? 1 : 4) + (interrupted ? 3 : 0))
+      if (interrupted) {
+        assert.equal(started.filter((s) => s.includes('?retry=1')).length, 3)
+        assert(
+          await p.evaluate(() =>
+            Array.from(document.styleSheets).some((s) => s.href?.includes('line.') && s.cssRules.length > 100)
+          )
+        )
+      }
     }
     if (process.env.WITHOUT_PACKS) assert(tiles > 140)
     else assert.equal(tiles, 0)
@@ -169,6 +188,12 @@ try {
     await d.saveAs(out)
     const source = 'releases/' + d.suggestedFilename()
     assert.equal(sha(fs.readFileSync(out)), sha(fs.readFileSync(source)))
+    if (interrupted) {
+      assert.equal(partsFailed.size, 2)
+      assert.equal(started.filter((v) => v.endsWith('/save/catalog.json')).length, 2)
+      for (const key of partsFailed) assert.equal(started.filter((v) => v === key).length, 2)
+      log('catalog and two interrupted ZIP parts recovered')
+    }
     log('zip', d.suggestedFilename(), fs.statSync(out).size, 'digest verified')
     await click('back')
     await click('back')

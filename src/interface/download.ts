@@ -8,20 +8,62 @@ const display = (text: string) => {
 const mb = (n: number) => (n / 1e6).toFixed(1)
 const sha256 = async (b: ArrayBuffer) =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b)), (c) => c.toString(16).padStart(2, '0')).join('')
-async function part(p: Part, signal: AbortSignal) {
-  if (!/^save\/[0-9a-f]{64}\.part$/.test(p.path) || p.path !== 'save/' + p.sha + '.part') throw Error('catalog')
-  for (let i = 0; i < 3; i++) {
+// During a rollout a new catalog can arrive before the last ZIP part on
+// this edge. Keep prior chunks, wait for propagation and verify each retry.
+// Never assemble pieces from two different catalogs.
+const backoff = [0, 640, 2200, 5500, 10800, 18200] as const
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+async function transfer<T>(path: string, signal: AbortSignal, decode: (r: Response) => Promise<T>, wait = pause) {
+  let last: unknown
+  for (const [i, delay] of backoff.entries()) {
+    if (i && !signal.aborted) {
+      display('もう一度つないでいます。')
+      await wait(delay)
+    }
+    signal.throwIfAborted()
+    const request = new AbortController()
+    const interrupt = () => request.abort()
+    const timer = setTimeout(interrupt, 45000)
+    signal.addEventListener('abort', interrupt, { once: true })
     try {
-      const r = await fetch(p.path, { signal, cache: i ? 'reload' : 'default' })
-      if (!r.ok) throw Error('part')
+      const cache = path.endsWith('.json') ? 'no-store' : i ? 'reload' : 'default'
+      const res = await fetch(path, { signal: request.signal, cache })
+      if (!res.ok) {
+        void res.body?.cancel().catch(() => {})
+        throw Error('status ' + res.status)
+      }
+      return await decode(res)
+    } catch (e) {
+      last = e
+    } finally {
+      signal.removeEventListener('abort', interrupt)
+      clearTimeout(timer)
+    }
+  }
+  throw last
+}
+function checkPart(p: Part) {
+  if (
+    !Number.isSafeInteger(p.bytes) ||
+    p.bytes <= 0 ||
+    p.bytes > 25 * 1024 ** 2 ||
+    !/^[0-9a-f]{64}$/.test(p.sha) ||
+    p.path !== 'save/' + p.sha + '.part'
+  )
+    throw Error('catalog')
+}
+export function downloadPart(p: Part, signal: AbortSignal, wait = pause) {
+  checkPart(p)
+  return transfer(
+    p.path,
+    signal,
+    async (r) => {
       const b = await r.arrayBuffer()
       if (p.bytes !== b.byteLength || (await sha256(b)) !== p.sha) throw Error('mismatch')
       return new Blob([b])
-    } catch (e) {
-      if (i === 2 || signal.aborted) throw e
-    }
-  }
-  throw Error('unreachable')
+    },
+    wait
+  )
 }
 export async function download(button?: HTMLButtonElement) {
   if (saving) {
@@ -33,9 +75,9 @@ export async function download(button?: HTMLButtonElement) {
   if (button) button.disabled = true
   display('保存に必要な容量を確認しています。')
   try {
-    const r = await fetch('./save/catalog.json', { cache: 'no-store' })
-    if (!r.ok) throw Error('catalog')
-    const c: Catalog = await r.json()
+    const c = await transfer<Catalog>('./save/catalog.json', controller.signal, (r) => r.json())
+    if (!Array.isArray(c.parts) || c.parts.length > 2048 || typeof c.version !== 'string') throw Error('catalog')
+    c.parts.forEach(checkPart)
     const total = c.parts.reduce((n, p) => n + p.bytes, 0)
     if (!/^[a-zA-Z0-9._-]+$/.test(c.version) || c.parts.length < 1 || total <= 0 || total > 1024 ** 3) throw Error('size')
     let current = 0,
@@ -45,7 +87,7 @@ export async function download(button?: HTMLButtonElement) {
       while (current < c.parts.length) {
         const i = current++
         const p = c.parts[i]!
-        files[i] = await part(p, controller.signal)
+        files[i] = await downloadPart(p, controller.signal)
         taken += p.bytes
         display('保存版を読み込んでいます　' + mb(taken) + ' / ' + mb(total) + ' MB')
       }
