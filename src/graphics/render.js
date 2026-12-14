@@ -585,6 +585,7 @@ export class Renderer{
     gl.uniform4fv(u.slide51,slide||[0,0,0,0])
     gl.uniform4fv(u.adult52,opt.adult52||[20,1,1,0])
     gl.uniform4fv(u.friend52,opt.friend52||[0,0,0,0])
+    gl.uniform4fv(u.hall53,opt.hall53||[0,0,0,0])
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
@@ -648,6 +649,7 @@ export class Renderer{
     }
     if(limit)gl.disable(gl.SCISSOR_TEST)
     if(!pass)for(let a of g.glows){
+     if(a.until&&opt.flags?.[a.until])continue
      const p=place(a.p,i)
      if(i!==here.i&&!opt.noPortal&&!acrossSill(c,p))continue
      glows.push(...p,...mul(a.c,opt.light?.[g.id]??1),a.r,a.style)

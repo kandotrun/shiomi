@@ -34,6 +34,7 @@ import { wire } from './mast46.ts'
 import { signal } from './lamps.ts'
 import { marking, bulb, bolt, back } from './fittings.js'
 
+const windowPane = M(17, 0x465259, 0.213, 0.416, 0.036, 0, 74)
 const screen = M(17, [0.894, 0.891, 0.852], 0.349, 0.838, 0.013, 0, 72)
 const stage = M(14, [1.615, 1.267, 0.913], 0.582, 0.376, 0.047)
 const velour = M(17, 0x612117, 0.42, 0.929)
@@ -208,7 +209,7 @@ function blinds(g: Stage) {
       const a = x + s * (w / 4 - 0.018)
       g.box(a, 1.473, 0.013, w * 0.49, 2.919, 0.063, stage, 0.016)
       g.box(a, 0.644, 0.059, w * 0.466, 1.203, 0.031, mahogany, 0.006)
-      g.box(a, 2.092, 0.055, w * 0.422, 1.514, 0.051, coal, 0.014)
+      g.box(a, 2.092, 0.055, w * 0.422, 1.514, 0.051, x < 0 ? windowPane : coal, 0.014)
       for (let j = -1; j <= 1; j++) g.box(a + j * w * 0.142, 2.09, 0.095, 0.038, 1.568, 0.039, wood, 0.005)
       g.box(a, 1.866, 0.096, w * 0.459, 0.043, 0.041, wood, 0.005)
       g.box(a - s * w * 0.176, 0.994, 0.099, 0.036, 0.243, 0.054, brass, 0.008)
@@ -232,15 +233,18 @@ function trolley(g: Stage) {
     z = t.z,
     h = t.y - 0.246
   g.push(x, 0, z, -half)
-  g.block(0, 0, 1.084, 1.022, 1.822)
+  // The spindles do not span the entire trolley. Keep the table solid
+  // and the projecting gate reachable from either side of the aisle.
+  g.block(0, 0, 1.084, 1.022, h)
+  g.block(0, 0, 0.372, 0.789, 1.822 - h, h, 'soft')
   g.box(0, h - 0.018, 0, 1.071, 0.036, 0.87, walnut, 0.013)
   g.box(0, h - 0.059, 0, 1.06, 0.049, 0.85, navy, 0.009)
   g.box(0, 0.223, 0, 1.06, 0.062, 0.859, navy, 0.011)
   g.box(0, 0.608, 0, 1.051, 0.03, 0.851, stage, 0.005)
   g.push(0, h, 0)
-  projector(g, 0, 0, 0)
+  projector(g, 0, 0, 0, 0, 1, true)
   g.push(0, 0.246, 0.293, 0, half)
-  g.cyl(0, 0, 0, 0.044, 0.002, lamp(0xfff6d1, 9.421), 37)
+  g.phase('!dark52', 'arc53', [0, 0, 0], 0)
   g.pop()
   g.pin('sun52', 0, 0.246, 0.318)
   g.item('machine52', 0, 0.283, 0.158, 0.315, 2.194)
@@ -293,7 +297,7 @@ function trolley(g: Stage) {
     10
   )
   g.light(0, h + 0.246, 0.39, 0xffdb98, 0.391, 0.083)
-  g.glow(0, h + 0.246, 0.302, 0xffffc1, 0.244, 1.148)
+  g.glow(0, h + 0.246, 0.302, 0xffffc1, 0.244, 1.148, 0, 'dark52')
   g.pop()
   g.shaft([t.x, t.y, z], [t.wall + 0.016, t.cy, z], 0.039, 1.891, 0xffe9c4, 0.157, 0.711, 'dark52', true)
 }
@@ -372,10 +376,13 @@ function storage(g: Stage) {
   // cloakroom. The telephone lesson will start again as soon as the reel ends.
   const random = rand(5277)
   g.push(1.604, 0, 10.613, PI)
-  g.block(0, -0.064, 5.423, 1.177, 1.071)
+  g.block(0.779, -0.064, 3.865, 1.177, 1.071)
   for (let i = 0; i < 7; i++) {
     const x = (i - 3) * 0.779
-    pupilDesk(g, x, 0.001, -0.217 + random() * 0.061, 0.074 * (random() - 0.5), false)
+    const z = -0.217 + random() * 0.061,
+      yaw = 0.074 * (random() - 0.5)
+    if (i < 2) continue
+    pupilDesk(g, x, 0.001, z, yaw, false)
     if (i === 2 || i === 3) continue
     for (let j = 0; j <= i % 3; j++)
       book(g, x + 0.067 * j, 0.708 + 0.037 * j, -0.164, 0.225, 0.034, 0.321, j % 2 ? navy : walnut, 0.096 * (i - 2))
@@ -437,12 +444,65 @@ function storage(g: Stage) {
   g.safe(0, 0, 1.363, 0.499, 1.013, t.z, 1.176, '音楽室 入口')
 }
 
-export const lanternParts = { seat52: seat, slip52: envelope }
+// The two large silvers come through the gap first. The last copper is the
+// very same stamped mesh as the ten-yen piece under the white telephone.
+function price53(g: Mesh) {
+  const high = M(1, [2.612, 2.442, 2.271], 0.04, 0.326, 0.617)
+  const low = M(5, [1.259, 1.063, 0.918], 0.026, 0.319, 0.565)
+  for (const s of [-1, 1]) {
+    g.push(0.022 * s, 0.0, -0.013 * s, 0.52 * s).detail(128)
+    g.cyl(0, 0.000841, 0, 0.01135, 0.001692, low, 96, 0.000214)
+    g.ring(0, 0.001681, 0, 0.010842, 0.000217, high, 84, 9)
+    g.ring(0, 0.001687, 0, 0.010184, 0.000057, high, 72, 8)
+    for (const off of [-0.001, 0.00472]) {
+      g.push(off, 0.001773, 0.0, 0, 0, 0, [0.663, 1, 1])
+      g.ring(0, 0, 0, 0.003219, 0.000578, high, 36, 9)
+      g.pop()
+    }
+    g.rod([-0.006398, 0.001776, -0.003651], [-0.006398, 0.001776, 0.003541], 0.00051, high, 12)
+    g.rod([-0.008527, 0.001776, -0.002212], [-0.006398, 0.001776, -0.003651], 0.00057, high, 12)
+    for (let i = 0; i < 5; i++) g.box((i - 2) * 0.001316, 0.00173, 0.005917, 0.000822, 0.00031, 0.001322, high)
+    for (let i = 0; i < 96; i++) {
+      const a = (i * TAU) / 96
+      g.rod(
+        [0.011315 * cos(a), 0.000421, 0.011315 * sin(a)],
+        [0.011315 * cos(a), 0.00125, 0.011315 * sin(a)],
+        0.000065,
+        high,
+        5
+      )
+    }
+    g.pop()
+  }
+}
+function till53(g: Stage) {
+  const x = 3.351,
+    z = 11.036
+  g.pin('palm53', 3.846, 1.568, 11.403)
+  g.pin('till53', x, 0.033, z)
+  g.pin('penny53', x, 0.012, z - 0.083)
+  g.item('counter53', x, 0.112, z, 0.412, 2.862)
+  g.phase('sell53 !tookCoins53', 'price53', [x, 0.0087, z], PI)
+  g.phase('receipt53 !pocket53', 'yen404', [x, 0.0087, z - 0.083], PI + 0.293)
+  g.light(x, 0.13, 11.238, 0xffdfa7, 0.672, [0.32, 0.042, 0.145])
+  // Bottom track and the interruption in the grooves the width of a ticket.
+  for (const side of [-1, 1]) {
+    for (const k of [-1, 1]) g.box(x + side * 0.711, 0.008, 11.294 + k * 0.029, 1.169, 0.014, 0.019, brass, 0.004)
+    g.box(x + side * 0.711, 0.014, 11.355, 1.169, 0.023, 0.023, walnut, 0.005)
+  }
+  g.box(x, 0.009, 11.369, 0.236, 0.011, 0.016, lamp(0xffca81, 1.97))
+}
+
+function arc53(g: Mesh) {
+  g.cyl(0, 0, 0, 0.044, 0.002, lamp(0xfff6d1, 9.421), 37)
+}
+export const lanternParts = { arc53, price53, seat52: seat, slip52: envelope }
 export function lantern(g: Stage) {
   classroom(g, true)
   blinds(g)
   linenScreen(g)
   trolley(g)
   chalk(g)
+  till53(g)
   storage(g)
 }

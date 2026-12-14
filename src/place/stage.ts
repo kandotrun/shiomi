@@ -66,7 +66,7 @@ export type Block = {
 }
 export type Lamp = { p: V3; c: V3; r: V3; specular: number; sun: number }
 export type Beam = { a: V3; b: V3; w: number; h: number; c: V3; ripple: number; until: string; film?: boolean }
-export type Flare = { p: V3; c: V3; r: number; style: number }
+export type Flare = { p: V3; c: V3; r: number; style: number; until?: string }
 export type Usable = { id: string; p: V3; r: number; reach: number; flags: number; view?: { centre: V3; radius: V3 } }
 export type Safe = { p: V3; target: V3; r: number; name: string }
 export type Coaching = { p: V3; w: number; d: number; hint: string; test: string; floorY?: number }
@@ -181,8 +181,8 @@ export class Stage extends Mesh {
     this.hazeLights.push({ a: this.at(...a), b: this.at(...b), c: mul(linear(c), amount), w, h, ripple, until, film })
     return this
   }
-  glow(x: number, y: number, z: number, c: Color, r = 0.16, power = 0.5, style = 0) {
-    this.glows.push({ p: this.at(x, y, z), c: mul(linear(c), power), r, style })
+  glow(x: number, y: number, z: number, c: Color, r = 0.16, power = 0.5, style = 0, until?: string) {
+    this.glows.push({ p: this.at(x, y, z), c: mul(linear(c), power), r, style, until })
     return this
   }
   block(x: number, z: number, w: number, d: number, h = 3, y = 0, type: Barrier = 'solid') {

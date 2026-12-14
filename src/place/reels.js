@@ -174,7 +174,7 @@ export function spoolCan(g,x,y,z,k=1,r=.156,a=.415){
  for(let i of [-1,1])g.box(i*.156,.0,.0,.009,.028,.021,brass,.003)
  g.pop()
 }
-function projectorBody(g,lit=false){
+function projectorBody(g,working){
  g.box(.0,.046,.0,.343,.087,.473,faded,.016,2)
  g.box(.0,.186,.0,.249,.23,.374,ink,.017)
  g.box(.018,.264,-.045,.228,.246,.335,faded,.018,2)
@@ -195,7 +195,8 @@ function projectorBody(g,lit=false){
   g.beam([0,.33,.136*k],[0,.531,k*.209],.034,.038,base,.004)
   g.rod([-.089,.531,k*.209],[.112,.531,k*.209],.023,gun,10)
   g.push(.066,.531,.209*k,half,half)
-  drumReel(g,.172,k>0?.821:.45,flange,4)
+  if(working)g.phase('',k>0?'supply53':'takeup53',[0,0,0],0)
+  else drumReel(g,.172,k>0?.821:.45,flange,4)
   g.pop()
   g.rod([.064,.531,.323*k],[.065,.347,.107*k],.004,ox,6)
   g.rod([.064,.531,.109*k],[.065,.347,.041*k],.004,ox,6)
@@ -207,12 +208,14 @@ function projectorBody(g,lit=false){
  g.ball(.0,.123,.037,.009,.009,.006,dim)
  g.pop()
 }
-export function projector(g,x,y,z,a=.0,n=1){
+export function projector(g,x,y,z,a=.0,n=1,working=false){
  g.push(x,y,z,a,0,0,n)
- projectorBody(g)
+ projectorBody(g,working)
  g.pop()
 }
 export const editMeshes={
+ supply53:g=>drumReel(g,.172,.821,flange,4),
+ takeup53:g=>drumReel(g,.172,.45,flange,4),
  wound:g=>drumReel(g,.146,.821,flange,5),
  winding:g=>drumReel(g,.146,.581,flange,5),
  littleRod:g=>g.box(0,.0,.5,.0017,.012,1,ox),

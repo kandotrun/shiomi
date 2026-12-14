@@ -1,4 +1,4 @@
-import {shadow52,pupil52,hide52} from '../play/shadow52.ts'
+import {shadow52,pupil52,hide52,window53} from '../play/shadow52.ts'
 import {dresser51} from '../play/project51.ts'
 import {sleeveMotion} from '../play/assembly50.ts'
 import {coralInsert} from '../place/morning.ts'
@@ -155,6 +155,12 @@ export class Lens{
    desk.adult52=r==='lantern'?shadow52(p.x*d,y,p.z*d,p.yaw):hide52
    if(a.borrow52!=null&&!flags.dark52)desk.friend52=pupil52(s.time-a.borrow52,o.noMotion,a.down52==null?(flags.down52?2:-1):s.time-a.down52)
    desk.slide52=[+!o.noMotion,flags.twoSeats52?smooth(.3,1.167,s.time-(a.pair52??0)):0,flags.dark52 ? .031 : 1,o.noMotion?0:Math.floor(s.time*24)]
+   if(flags.hall53){
+    const age=s.time-(a.hall53??-3)
+    const away=a.receipt53!=null?smooth(.528,2.461,s.time-a.receipt53):0
+    desk.hall53=window53(age,1-away*.457,1-away,o.noMotion)
+    if(a.receipt53!=null)desk.receipt53=s.time-a.receipt53
+   }
    if(a.pair52!=null)desk.pair52=s.time-a.pair52
   }
   if(r==='choir'||s.link==='choir')desk.salute=sleeveMotion(s.time,a.press50,a.lift50,a.lower50,a.oneSleeve50,!!flags.timeboard50,!!flags.quiet50,!!flags.straight50)
@@ -173,6 +179,15 @@ export class Lens{
    desk.body={m:q,run:this.run,stride:g.stride,flash:!!desk.lamp}
   }
   g.setDressing?.(desk)
+  if(r==='lantern'&&g.current?.op==='focus'&&g.current.where==='lantern.penny53'){
+   // Stay on the floor for the last ten-yen piece. No movement of
+   // the player's body or the line of interaction is needed for this insert.
+   const a=desk.receipt53??3,k=o.noMotion?1:smooth(.21,1.31,a)
+   const eye=[3.372,.218-.083*k,10.788+.069*k]
+   const Y=lookAt(eye,[3.351,.011,10.952+.168*(1-k)])
+   cam=camera(eye,Y[0],Y[1],radians(28-7.37*k),this.aspect,.018,67,-.054+.06*k)
+   delete desk.body
+  }
   if(desk.lipClose!=null){
    const i=coralInsert(desk,x,y,z,p.yaw,p.pitch+nod,f+tall*21,o.noMotion)
    if(i){

@@ -227,3 +227,5 @@ import {underwater} from './diving.ts'
 underwater(reel)
 import {secondEar} from './upstream.ts'
 secondEar(reel)
+import {knockTwice} from './outside.ts'
+knockTwice(reel,reels.bird)

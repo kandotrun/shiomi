@@ -39,3 +39,15 @@ export function outsideBeam52(x: number, z: number) {
   const cut = 0.385 + (0.52 * a.width * (a.x - x)) / (a.x - a.wall)
   return Math.abs(z - a.z) > cut || x < a.wall + 0.42 || x > a.x - 0.228
 }
+
+// Knocks are events on the glass, never on the soundtrack of the puppet film.
+// At the instant of contact, the tips lose their penumbra before the palm.
+export function window53(clock: number, level = 1, stand = 1, still = false, taps: readonly number[] = [0.476, 0.821]) {
+  const t = still ? 0 : clock
+  let press = 0
+  for (let i = 0; i < taps.length; i++) {
+    const a = clock - taps[i]
+    press = Math.max(press, (i % 2 === 1 ? 0.591 : 1) * smooth(-0.062, -0.003, a) * (1 - smooth(0.018, 0.177, a)))
+  }
+  return [level, stand, press, still ? 0 : 0.009 * Math.sin(0.965 * t + 0.8) + 0.0037 * Math.cos(2.09 * t)]
+}

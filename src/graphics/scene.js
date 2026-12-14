@@ -106,6 +106,20 @@ export function animate(g,i,opt){
    obj(l.mesh,offset(l.matrix,[0,-.054*d,-.5*span51*d],0,0,0,[1,1,1-d*.998]))
    continue
   }
+  if(l.mesh==='supply53'||l.mesh==='takeup53'){
+   // 16 mm, 24 frames per second. Opposite sides of the gate carry
+   // the same length per second, despite the different spindle radii.
+   const length=opt.stock53??0
+   obj(l.mesh,offset(l.matrix,[0,0,0],length/(l.mesh==='supply53'?.1376:.07537)))
+   continue
+  }
+  if(l.mesh==='yen404'&&n&&opt.receipt53!=null){
+   const a=opt.receipt53
+   const k=1-smooth(.16,1.126,a)
+   const flick=(a>=.186&&a<2.3)?Math.exp(-3.19*(a-.186))*Math.sin((a-.186)*36):0
+   obj(l.mesh,offset(l.matrix,[.107*k,.0081*Math.abs(flick),-.311*k],k*2.824,0,.693*flick))
+   continue
+  }
   if(l.mesh==='seat52'&&n&&opt.pair52!=null){
    const second=l.matrix[14]>5.805
    const clock=opt.pair52-(second ? .591 : 0)

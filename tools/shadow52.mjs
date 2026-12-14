@@ -50,9 +50,52 @@ const mask = (d, h) =>
   Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="${h}" viewBox="0 0 512 ${h}"><rect width="512" height="${h}"/><path fill="white" d="${d}"/></svg>`
   )
+// The woman and her outstretched hand occupy separate colour planes.
+// Deposits from previous visits never move with the figure. Sizes are
+// calibrated to half a metre of patterned glass between two uprights.
+const visitor = `
+M-10 610 L-2 302 C20 274 39 257 67 251 L108 232 L110 208
+Q109 217 99 223 L97 209 Q87 216 80 213 L84 201 L74 203
+Q60 200 54 191 C68 188 59 176 69 159
+C48 157 36 146 29 137 Q49 146 56 143 C24 137 23 99 49 88
+Q28 90 24 108 Q22 82 54 79 Q58 58 81 51
+C105 19 164 16 186 37 C216 39 223 61 219 80 Q230 97 224 104
+Q223 93 218 91 Q219 110 211 113 Q215 131 218 128 L216 138
+L229 157 L227 162 L217 165 L216 177 L212 178 L215 183 L211 189
+Q213 206 201 209 L177 208 Q170 213 177 232 L203 253
+C211 263 244 261 254 280 L271 300 L278 357 L281 438
+L308 636 L274 678 L246 873 L41 874 L-2 693 Z
+M58 152 Q43 193 71 191 Q47 169 65 150 Z
+M93 44 Q70 35 53 52 Q69 40 93 52 Z`
+const rap = `
+M202 308 Q250 316 268 332 L329 271 Q335 251 341 242
+L343 234 Q360 215 352 201 L332 177 Q329 153 336 137
+L340 126 Q341 119 344 115 Q347 110 350 113 L353 119
+L357 147 L361 139 L358 114 L352 94 L350 75 Q354 66 359 74
+L365 91 L375 112 L379 134 L380 101 L376 86 L375 70
+C373 64 379 58 384 67 L390 84 L395 99 L397 134
+L406 104 L407 87 C407 76 415 73 417 83 L418 104 L411 140
+L407 167 L414 164 L424 151 Q434 144 435 153 L426 170
+L420 188 L411 198 L393 220 L388 234 L396 245 L390 266
+L378 275 L337 359 L312 398 Q294 427 265 398 L216 374 Z`
+const smear = `
+M121 154 C143 112 197 137 221 145 Q227 168 167 182 Q107 201 121 154
+M362 153 Q350 164 369 179 Q395 201 402 162 L390 144 Z
+M376 116l6 1 -3 -18 -6 1Z M400 107l5 1 1 -15 -4 1 Z`
+const layers = await Promise.all(
+  [visitor, rap, smear].map((path, i) =>
+    sharp(mask(path, 896)).removeAlpha().greyscale().blur([4.23, 1.48, 7.92][i]).raw().toBuffer()
+  )
+)
+const glass = Buffer.alloc(512 * 896 * 3)
+for (let j = 0; j < glass.length; j++) glass[j] = layers[j % 3][Math.floor(j / 3)]
+const panel = await sharp(glass, { raw: { width: 512, height: 896, channels: 3 } })
+  .png()
+  .toBuffer()
 const frame = await sharp('art/roll-two.png').resize(1536, 1152, { fit: 'fill' }).toBuffer()
 await sharp({ create: { width: 2048, height: 2048, channels: 3, background: '#000' } })
   .composite([
+    { input: panel, left: 1024, top: 1152 },
     { input: frame, left: 0, top: 0 },
     { input: mask(child, 896), left: 1536, top: 0 },
     { input: mask(hand, 896), left: 1536, top: 896 },

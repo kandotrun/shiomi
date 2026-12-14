@@ -306,7 +306,7 @@ uniform int wetPass;
 uniform vec4 lightPos[8],energy[8],air,hand,waterA,waterB;
 uniform int lanterns;
 uniform sampler2D filmGate;
-uniform vec4 slide51,adult52,friend52;
+uniform vec4 slide51,adult52,friend52,hall53;
 uniform vec4 lampStart[8],lampEnd[8],lampBleed[8];
 uniform vec3 eye,fxTime,spill,flashColor,cameraDir;
 uniform vec2 size;
@@ -1651,6 +1651,46 @@ void main(){
   float patina=noise(P.xz*vec2(2.263,1.437));
   light+=vec3(.279,.671,.802)*cool*(.351+.254*patina);
  }
+ if(mode==74){
+  // Cast and rolled pattern glass. The hand is close to the textured face,
+  // the head and shoulders are a few centimetres further back in the hall.
+  vec2 d=vec2(4.592-P.x,1.871-P.y);
+  vec2 st=d*vec2(96.,124.);
+  vec2 footprint=fwidth(st);
+  float reach=1.-smoothstep(.36,1.07,max(footprint.x,footprint.y));
+  vec2 pits=vec2(noise(st*.413),noise(st.yx*.463+25.57))-.5;
+  vec2 rings=sin(st*6.283185+3.91*pits);
+  vec2 glass=vec2(noise(st*.941),noise(st.yx*1.26))-.5;
+  float defect=noise(st*.0191);
+  float gleam=reach*(.32*glass.y+.107*rings.x*rings.y+.091*pits.x);
+  vec2 texel=512.*d+reach*(1.37*rings+3.32*glass)+pits*1.728;
+  float visit=hall53.y;
+  float press=hall53.z;
+  vec2 shift=vec2(.101*(1.-visit)+hall53.w,.054*(1.-visit)+.38*hall53.w);
+  vec2 torso=texel-512.*shift;
+  vec2 wrist=texel;
+  wrist-=512.*(vec2(.005,.932)*shift+vec2(.012,.018)*(1.-press));
+  float r=.004*sin(3.74*hall53.w)-.038*press+.095*(1.-visit);
+  wrist=vec2(258.,347.)+mat2(cos(r),sin(r),-sin(r),cos(r))*(wrist-vec2(258.,347.));
+  vec2 pane=vec2(1024.,1152.);
+  float lod=clamp(log2(max(.001,length(footprint)*3.38)),.0,4.7);
+  vec3 here=textureLod(filmGate,(pane+clamp(texel,9.,503.))/2048.,max(lod,1.)).rgb;
+  float head=textureLod(filmGate,(pane+clamp(torso,11.,501.))/2048.,max(lod,3.75-visit)).r;
+  float hand=textureLod(filmGate,(pane+clamp(wrist,12.,500.))/2048.,max(lod,4.67-1.78*visit-2.03*press)).g;
+  head*=smoothstep(1.,18.,torso.x)*(1.-smoothstep(480.,511.,torso.x));
+  hand*=smoothstep(150.,179.,wrist.x)*(1.-smoothstep(470.,501.,wrist.x));
+  float blocked=visit*max(head*.938,hand*(.828+.169*press));
+  here.b*=step(.0,d.x)*step(d.x,.992)*step(.0,d.y);
+  float dirt=sat(.82+.173*defect-.158*here.b);
+  vec3 warm=vec3(1.32,.663,.226);
+  vec3 twilight=vec3(.197,.374,.538);
+  float arc=sat(1.-length((P.xy-vec2(4.38,1.747))*vec2(.947,.731)));
+  vec3 amber=mix(twilight,warm,sat(arc*1.27+.104*defect));
+  vec3 outside=(.196+.755*arc)*amber*(dirt+gleam);
+  vec3 transmission=outside*(1.-blocked)+vec3(.014,.017,.025)*(1.03+gleam*2.11);
+  vec3 leak=.063*here.b*vec3(1.,.627,.24);
+  light=light*.246+mix(vec3(.0025,.004,.009)*(.93+gleam)+.021*here.b,transmission+leak,hall53.x);
+ }
  if(mode==72){
   vec2 plane=vec2(5.805-P.z,P.y);
   vec2 card=(plane-vec2(0.,1.873))*vec2(.264410,-.352547)+.5;
@@ -1666,6 +1706,11 @@ void main(){
   float occlusion=shade52(plane);
   float silver=(.965+.044*gate)*(.844+.218*noise52+.117*grain);
   vec3 image=print52*print52*vec3(1.22,1.051,.936)+vec3(.056,.051,.031);
+  if(slide51.x<0.){
+   float scratch=smoothstep(.000651,.0023,abs(card.x-.295-.00052*gate));
+   float edgeDust=.612-.521*pow(sat(2.*cover.y),9.);
+   image=vec3(.941,.894,.742)*(.614+.318*scratch)*edgeDust;
+  }
   vec3 glow=(1.26*image+.012)*silver*inside*oval;
   float warp=dot(n,normalize(vec3(.97,-.124,.014)));
   light=light*.08+vec3(.009,.007,.0041)+glow*sat(warp)*(1.-.982*occlusion)*slide51.z*step(0.,raw.x);

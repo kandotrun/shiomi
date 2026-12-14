@@ -754,5 +754,78 @@ def upstream():
  pic[n:n+part.shape[1]]+=.895*part.T
  save(str(out/'upstream.wav'),np.clip(pic.T,-.987,.987))
 
+def outside():
+ # The window taps, unlike the recorded steps, only occur in the room.
+ # Keep the second traversal sample-locked to the same optical track.
+ L=63.75
+ d=Dub('outside',L,208091)
+ fx=d.put
+ def gate(bus,start,source,length,level):
+  a,sr=sf.read(dest/('reel-bird-'+bus+'.mp3'))
+  if sr!=S:a=signal.resample_poly(a,S,sr,axis=0)
+  k,n=int(source*S),int(length*S)
+  m=np.mean(a[k:k+n],axis=1).copy()
+  j=int(.034*S);m[:j]*=np.linspace(0,1,j);m[-j:]*=np.linspace(1,0,j)
+  if bus!='play':m=high(low(m,5254),103)
+  fx(start,m,level,-.077,.22 if bus=='scene' else .0,bus)
+ for bus,v in [('play',.73),('scene',.834),('cast',.948)]:
+  gate(bus,5.331,17.992,16.063,v)
+  gate(bus,27.75,27.862,5.661,v*.924)
+ def running(t0,length,pan,volume):
+  t=times(length)
+  v=np.cumsum(24*(1+.0021*np.cos(t*11.33)+.0029*np.sin(t*2.5)-.42*np.exp(-t*14)))/S
+  core=norm(rattle(t,422,491))*(.1+.44*np.cos(p*v)**14)
+  core+=.28*np.sin(p*v*8)*(.63+.29*np.sin(p*v*2))
+  core+=.17*norm(rattle(t,1624,1486))*(.2+.52*np.sin(p*v)**8)
+  core+=np.sin(p*v*3.62)*.082
+  core[:999]*=np.linspace(0,1,999);core[-1599:]*=np.linspace(1,0,1599)
+  fx(t0,core,volume,pan,.138)
+ running(.514,20.902,.262,.081)
+ running(27.573,32.82,-.395,.084)
+ fx(.218,gear(.336),.272,.13,.175)
+ fx(.619,metal(241,.25,.305,.318),.216,.166,.543)
+ fx(4.032,breath(1.121,True),.096,-.051,.16)
+ fx(21.38,gear(.269),.174,.161,.227)
+ fx(21.573,air(.969,364,.36),.167,-.178,.071)
+ fx(24.951,metal(352,.34,.32),.257,.174,.371)
+ fx(25.048,grind(1.287,419),.536,.212,.178)
+ fx(26.137,gear(.331),.149,.089,.134)
+ fx(27.512,metal(525,.41,.329),.253,-.19,.512)
+ fx(33.647,air(.743,885,.236),.151,.187,.153)
+ fx(37.481,breath(1.448,True),.169,-.018,.212)
+ fx(38.729,grind(.813,176),.213,.683,.146)
+ fx(39.031,metal(123,.851,1.237,.551),.115,.53,.624)
+ fx(42.089,air(.974,716,.57),.138,.187,.157)
+ fx(46.142,breath(1.21,True,False),.124,-.113,.311)
+ fx(57.622,air(2.272,133),.166,-.18,.31)
+ fx(60.249,gear(.178),.284,-.412,.236)
+ fx(60.383,boom(.247,162),.229,-.377,.426)
+ fx(61.322,metal(473,.38,.422,.36),.146,-.351,.473)
+ fx(61.935,breath(1.373,True),.083,.116,.183)
+ for at,key,v,pn in [(22.63,'againThere53',1.113,-.249),(26.57,'backThere53',1.04,.255),(34.524,'notThere53',1.212,.352),(48.653,'nails53',1.101,.239),(54.408,'soft53',1.157,.172)]:
+  d.vocal(at,key,v,pn,.043,.13)
+ def two(at,pan,v):
+  t=times(.69)
+  for k in range(2):
+   a=norm(rattle(t,2061,1438))*envelope(t,66,522)*.67
+   for f,g,q in [(395,.826,16),(619,.39,12),(1154,.333,17),(3113,.28,23)]:
+    a+=g*np.sin(t*2*p*(f+2*k))*envelope(t,q,922)
+   fx(at+.345*k,norm(a),v*(.543 if k else 1),pan,.41)
+   fx(at+.345*k+.013,boom(.254,197),v*(.313 if k else .637),pan*.867,.35)
+ two(17.553,-.573,.289)
+ two(43.015,.084,.351)
+ two(51.469,.046,.458)
+ # Reharmonise the jingle but leave the seventh note for the live player.
+ d.score(.033,drone([36,48,55],5.582),.092,.031)
+ d.score(21.401,hush(6.379),.317,.043)
+ d.score(33.411,drone([34,46,51,55],10.73,True),.113,-.037)
+ d.score(35.719,swell(7.138,87),.21,-.128)
+ d.score(39.065,swell(3.932,73),.148,.038)
+ d.score(44.714,drone([33,48,52,60],16.644),.126,.031)
+ for n,t,g in [(72,44.942,.141),(69,46.155,.139),(67,47.652,.132),(64,50.898,.077),(67,53.579,.14),(69,57.469,.133)]:
+  d.score(t,piano(n,.25),g,-.14,.371)
+  d.score(t+.069,piano(n-12,.318),g*.74,.16,.481)
+ d.end(.985)
+
 if __name__=='__main__':
  for n in sys.argv[1:] or ['eye']:globals()[n]()

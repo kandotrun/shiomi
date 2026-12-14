@@ -668,6 +668,62 @@ try {
             assert(state.flags.down52)
             assert(state.items.some((x) => x.id === 'admit52'))
             assert(!state.link)
+            if (process.env.OUTSIDE_TEST) {
+              if (!state.flags.screen53) {
+                await position()
+                if (state.player.x < 1.619) {
+                  await aim(target(0.036, 1.128, 4.273))
+                  await step('z', 4.445, -1)
+                  await aim(target(3.323, 1.172, 4.712))
+                  await step('x', 3.012)
+                }
+                await aim(target(4.088, 1.389, 5.805))
+                await snap('ready')
+                await activate('フィルムを回す')
+                await p.waitForFunction(() => !document.getElementById('cinema').hidden, undefined, { timeout: 28000 })
+                await p.waitForFunction(
+                  () => document.getElementById('cinema').classList.contains('loading') === false,
+                  undefined,
+                  { timeout: 45000 }
+                )
+                if (process.env.PROJECT_ALL) {
+                  await p.waitForTimeout(4327)
+                  await snap('little')
+                  await p.waitForTimeout(40508)
+                  await snap('visitor')
+                } else {
+                  await p.waitForTimeout(1894)
+                  await p.keyboard.down('Space')
+                  await p.waitForTimeout(1597)
+                  await p.keyboard.up('Space')
+                }
+                await p.waitForFunction(() => document.getElementById('cinema').hidden, undefined, { timeout: 83000 })
+                await finish('screen53')
+                await snap('hall')
+              }
+              if (!state.flags.visitor53) {
+                await position()
+                await aim(target(3.249, 1.471, 11.31))
+                if (state.player.z < 9.478) await step('z', 9.768)
+                await aim(target(3.261, 1.432, 11.31))
+                await snap('palm')
+                await activate('戸の向こう')
+                await finish('visitor53')
+              }
+              if (!state.flags.hand53) {
+                await position()
+                await aim(target(3.351, 0.112, 11.036))
+                await snap('return')
+                await activate('お釣り')
+                await p.getByRole('button', { name: 'しまう', exact: true }).waitFor({ timeout: 30000 })
+                await snap('extra')
+                await p.keyboard.press('KeyE')
+                await finish('hand53')
+              }
+              assert(state.flags.receipt53 && state.flags.dark52 && state.flags.hall53)
+              assert(state.items.some((x) => x.id === 'extra53'))
+              log('glass and visitor verified')
+            }
             const free = p.getByText('もう少し調べる', { exact: true })
             if (await free.isVisible()) {
               assert(!(await p.evaluate(() => document.pointerLockElement)))

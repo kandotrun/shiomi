@@ -5,6 +5,11 @@ import {one as firstDay} from './one.js'
 import {pulses} from './pulses.js'
 const byThePot=firstDay.jobs.find(j=>j.id==='learnHook').program
 export const performances={
+ againThere53:V('againThere53','k','いまの、もういっぺん。','k','音に気づいて、驚いた。小さい声で急かす。','いまの、もういっぺん。','room'),
+ backThere53:V('backThere53','n','このへん？','n','映写機を巻き戻しながら。息を殺す。','このへん？','room'),
+ notThere53:V('notThere53','k','ううん。うしろ。','k','後ろを振り向いてほしい。ごく静かに。','ううん。うしろ。','room'),
+ nails53:V('nails53','k','爪で、こうやって。','k','お母さんの真似をして。内緒話。','つめで、こうやって。','room'),
+ soft53:V('soft53','k','二つめ、ちっちゃいじゃろ。','k','自分だけが知っている、大好きな音。笑って自慢する。','ふたつめ、ちっちゃいじゃろ。','room'),
  backStreet46:V('backStreet46','窓の向こう','おうちだよ。お母さんもいるよ。','k','町の子供たちと声を揃えて。大きな声で楽しそうに。','おうちだよ。おかあさんも、いるよ。','room'),
  hillside46:V('hillside46','窓の向こう','おうちだよ。お母さんもいるよ。','m','子供を抱いて一緒に声をそろえて、歌うように。','おうちだよ。おかあさんも、いるよ。','room'),
  terrace46:V('terrace46','窓の向こう','おうちだよ。お母さんもいるよ。','f','遠くへ呼びかける。子供と微笑みながら唱和。','おうちだよ。おかあさんも、いるよ。','room'),
