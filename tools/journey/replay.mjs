@@ -133,6 +133,7 @@ export async function boot({
     }
   }
   for (let [obj, name] of [
+    [g.audio, 'prepareFootfalls'],
     [g.audio, 'speak'],
     [g.audio, 'playMusic'],
     [g.audio, 'slice'],

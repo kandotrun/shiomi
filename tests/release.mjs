@@ -144,6 +144,20 @@ try {
       .first()
       .click({ timeout: 45000 })
   }
+  if (process.env.CHECK_TREADS) {
+    await p.addInitScript(() => {
+      window.contactLog = []
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const b = this.buffer
+        if (b && Math.abs(b.duration - 28) < 0.087 && b.numberOfChannels === 1 && args.length === 3) {
+          const t = this.context.currentTime
+          window.contactLog.push([t, args[1], args[2], this.playbackRate.value])
+        }
+        return start.apply(this, args)
+      }
+    })
+  }
   if (process.env.CHECK_LOOK === 'hover')
     await p.addInitScript(() => {
       HTMLCanvasElement.prototype.requestPointerLock = () =>
@@ -291,6 +305,24 @@ try {
       await p.keyboard.press('Digit0')
       assert.equal(await prefs(), 1)
       log('mouse verification ok', fallback ? 'unlocked' : 'captured')
+    }
+    if (process.env.CHECK_TREADS) {
+      // Walk from an actual save, then back up. Read WebAudio starts without
+      // replacing the decoded buffer, the player or the game's sound graph.
+      for (const key of ['KeyW', 'KeyS']) {
+        await p.keyboard.down(key)
+        await p.waitForTimeout(971)
+        await p.keyboard.up(key)
+      }
+      const contacts = await p.evaluate(() => window.contactLog)
+      assert.ok(contacts.length >= 2, 'Too few recorded footfalls ' + contacts.length)
+      const offsets = contacts.map(([, offset]) => offset)
+      assert.ok(new Set(offsets).size > 1, 'Repeated the same sample')
+      for (const [, offset, seconds, rate] of contacts) {
+        assert.ok(offset >= 0 && offset < 28 && Number.isInteger(offset * 2))
+        assert.ok(seconds > 0.44 && seconds < 0.5 && rate > 0.87 && rate < 1.13)
+      }
+      log('sampled steps', offsets.join(' '))
     }
     if (process.env.WALK_BOOTH || process.env.WALK_TOWER || process.env.WALK_STUDIO) {
       // This path uses the visible E prompt, keyboard controls and the

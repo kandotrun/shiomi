@@ -10,6 +10,7 @@ import {TAU,PI,sin,cos,rand,clamp,mix,dist,hypot,min,max,dot,sub,norm} from '../
 import {timing} from './timing.js'
 const r=rand(50177)
 import {AudioBank} from './bank.ts'
+import {cell,floors,pairs} from './treads.ts'
 export class Sound {
  constructor(){
   this.cache=new AudioBank()
@@ -47,6 +48,22 @@ export class Sound {
   this.paused=false
   this.ctx.resume().catch(()=>{})
   this.tension=0
+  this.prepareFootfalls()
+ }
+ async prepareFootfalls(){
+  const b=await this.getFile('treads')
+  // The old material synth is still available if the sheet fails to load.
+  if(b&&Math.abs(b.duration-floors.length*cell*pairs*2)<.087)this.sole=b
+ }
+ tread(hit,ground){
+  if(!hit||!this.ctx||this.paused)return
+  const {offset,rate,gain,pan,verb}=hit
+  if(!this.sole){this.play(ground,pan,gain*.84);return}
+  const cue=this.ctx.createBufferSource()
+  cue.buffer=this.sole
+  cue.playbackRate.value=rate
+  cue.connect(this.bus(gain,this.pos(pan,this.fx,verb)))
+  cue.start(this.ctx.currentTime,offset,cell-.047)
  }
  bus(v,out){
   let b=this.ctx.createGain()

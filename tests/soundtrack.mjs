@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { timing } from '../src/audio/timing.js'
+import { floors, pairs, cell } from '../src/audio/treads.ts'
 import { reels } from '../src/cinema/film.js'
 import { games } from '../src/story/cases.js'
 import { chapters } from '../src/story/index.js'
@@ -50,6 +51,14 @@ function track(name, duration) {
   const seconds = samples / freq
   if (duration) assert(Math.abs(duration - seconds) < 0.13, name + ' length ' + seconds + ' vs ' + duration)
   return seconds
+}
+track('treads', floors.length * pairs * 2 * cell)
+const footfalls = JSON.parse(readFileSync('art/foley.json', 'utf8'))
+assert.ok(footfalls.length)
+for (const clip of footfalls) {
+  assert.equal(clip.license, 'CC0 1.0')
+  assert.equal(new URL(clip.source).hostname, 'freesound.org')
+  assert.ok(clip.source.includes('/' + clip.artist + '/sounds/'))
 }
 const lines = vocal([chapters, performances, pulses, games]).map(([name]) => name)
 const roles = casting([chapters, performances, pulses, games])

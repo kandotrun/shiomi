@@ -1,4 +1,5 @@
 import {handSwitch,relayDelay,stepFromDesk} from './play/splice46.ts'
+import {Shoes,floorSound} from './audio/treads.ts'
 import {tap572,onPaper572} from './play/visitor.ts'
 import {align49} from './play/hoist49.ts'
 import {towardGate48} from './play/tread48.ts'
@@ -55,6 +56,7 @@ class Game extends Panels{
   this.rolling=0
   this.s=this.current=this.tool=this.trial=this.target=null
   this.busy=this.modal=this.ended=this.interrupted=this.pendingSave=this.ringing=false
+  this.shoes=new Shoes()
   this.lastFrame=this.duration=this.walked=this.bounce=this.fear=this.stride=this.swing=this.under=0
   this.lastRing=-10;this.lastKey='';this.pages=[]
   this.input.reset();this.input.release();this.input.run=false
@@ -441,15 +443,22 @@ class Game extends Panels{
   this.stride+=m.steps/stride
   this.walked+=m.steps
   if(m.distance>.001){s.walking+=dt;s.meters+=m.distance}
+  const pacing=this.trial?.kind==='pace572'
+  const wet=m.ground==='wet'||(s.tide[room]||-.1)>.003
+  if(!pacing){
+   const surface=floorSound(m.ground,p.child,wet,room==='harbor'||room==='pier')
+   const contact=this.shoes.walk(dt,m.steps,surface,p.child,axes.duck)
+   if(contact)this.audio.tread(contact,wet?'wet':m.ground)
+  }
   if(this.walked>stride){
    this.walked%=stride
    this.swing=this.swing?0:1
-   let wet=m.ground==='wet'||(s.tide[room]||-.1)>.003
    const volume=axes.duck?.224:p.child?.422:.637
    const paper=room==='studio'&&s.flags.farEnd14&&onPaper572(p.x,p.z)
-   this.audio.play(wet?'wet':m.ground,this.swing?.173:-.173,volume)
+   // The visitor must reproduce the exact tap interval heard in this puzzle.
+   if(pacing)this.audio.play(wet?'wet':m.ground,this.swing?.173:-.173,volume)
    if(paper)this.audio.play('paper',0,volume*.78)
-   if(this.trial?.kind==='pace572')tap572(this.trial,p.x,p.z,volume,false,p.yaw,p.legs?.base??0)
+   if(pacing)tap572(this.trial,p.x,p.z,volume,false,p.yaw,p.legs?.base??0)
    if(room==='basin'&&s.flags.dry41&&p.y<bottom41+2.1&&!s.flags.shoeHole41&&!axes.duck&&this.swing){
     this.audio.play('behindMe',.521*sin(3*this.stride),axes.run?.565:.427)
    }
@@ -499,8 +508,14 @@ class Game extends Panels{
   if(e.type==='brake'){a.play('brake');return}
   if(e.type==='letGo'){a.play('jump',0,.73);a.play('scrape',.07,.314);return}
   if(e.type==='land'){
-   if(this.trial?.kind==='pace572')tap572(this.trial,s.player.x,s.player.z,e.strength+.312,true,s.player.yaw,m.base??0)
-   a.play(m.last||'boot',0,e.strength+.192)
+   if(this.trial?.kind==='pace572'){
+    tap572(this.trial,s.player.x,s.player.z,e.strength+.312,true,s.player.yaw,m.base??0)
+    a.play(m.last||'boot',0,e.strength+.192)
+   }else{
+    const room=side(s),floor=m.last||'hard',wet=(s.tide[room]||0)>.003
+    const surface=floorSound(floor,s.player.child,wet,room==='harbor'||room==='pier')
+    a.tread(this.shoes.land(surface,e.strength),wet?'wet':floor)
+   }
    if(layout(side(s)).isSea||side(s)==='harbor'||side(s)==='pier')this.wave(s.player.x,s.player.z,e.strength)
    return
   }

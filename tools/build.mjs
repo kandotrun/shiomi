@@ -72,6 +72,7 @@ for (const rel of fs.readdirSync('assets', { recursive: true }).sort()) {
 for (const file of ['assets/fonts/NOTICE.txt', 'assets/images/cover.jpg', 'assets/sounds/lines/knock.mp3'])
   assert(pages.has(file), 'missing ' + file)
 const artwork = JSON.parse(read('art/sources.json', 'utf8'))
+const foley = JSON.parse(read('art/foley.json', 'utf8'))
 const credits = [
   '水底の声　THE LINE BELOW',
   '',
@@ -81,6 +82,9 @@ const credits = [
   '六歳の澪　Yui',
   '',
   '家族写真など一部の素材に生成AIを使いました。',
+  '',
+  '足音と水音（原音を編集して使用）',
+  ...foley.map((v) => v.artist + '　' + v.name + '　' + v.license + '　' + v.source),
   '',
   '使用した質感素材',
   ...artwork.map((v) => v.name + '　' + v.license + '　' + v.source),
