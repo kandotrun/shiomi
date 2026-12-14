@@ -129,7 +129,7 @@ export function shutter(g,x,y,z,w,h=2.758,gap=1.139,angle=0){
  g.pop()
 }
 // Phone in a red enamel weatherproof box. The handset has a physical shelf to land on.
-export function toll(g,x,y,z,angle=0,label=P.phone,id='phone'){
+export function toll(g,x,y,z,angle=0,label=P.phone,id='phone',openSides=false){
  g.push(x,y,z,angle)
  let m=M(2,[1.36,.303,.257],.683,.32,.31)
  g.box(0,.543,0,.604,1.086,.46,green,.024)
@@ -138,7 +138,15 @@ export function toll(g,x,y,z,angle=0,label=P.phone,id='phone'){
  g.box(0,.71,.267,.271,.019,.086,gun)
  g.box(0,1.303,-.218,.691,1.021,.104,m,.022)
  for(let k of [-1,1]){
-  g.box(.315*k,1.409,.037,.055,.932,.557,m,.011)
+  if(openSides){
+   // At a landing the player arrives across the face of the cabinet. Keep
+   // the rain hood, but cut back both cheeks below its folded steel stays.
+   g.box(.315*k,1.409,-.095,.055,.932,.293,m,.011)
+   g.box(.315*k,1.774,.182,.055,.151,.267,m,.011)
+   g.beam([.315*k,1.583,.039],[.315*k,1.755,.287],.041,.043,m,.007)
+   g.box(.315*k,1.321,.053,.062,.617,.026,m,.009)
+   for(let h of [1.084,1.456])bolt(g,.315*k,h,.066,.011,gun)
+  }else g.box(.315*k,1.409,.037,.055,.932,.557,m,.011)
   for(let d of [.21,.63])bolt(g,.224*k,d,.281,.016,gun)
  }
  g.box(0,.978,.019,.733,.091,.634,cream,.013)
@@ -147,7 +155,16 @@ export function toll(g,x,y,z,angle=0,label=P.phone,id='phone'){
  g.cyl(0,.105,0,.088,.197,lamp(0xff4014,3.486),20,.014);g.cyl(0,0,0,.102,.077,gun,20)
  g.glow(0,.166,.047,0xff3e13,.691,.771);g.light(.018,.201,.129,0xff5331,.671,.131)
  g.pop()
- g.print(0,1.679,-.159,.531,.221,label,X,Y,.67)
+ if(openSides){
+  // A separate enamel plate sits proud of the back. The diagonal stays
+  // must not cut through its lettering on the approaches from either side.
+  g.box(0,1.521,.091,.57,.245,.023,m,.009)
+  for(let k of [-1,1]){
+   g.box(.264*k,1.521,-.047,.028,.085,.27,gun,.006)
+   bolt(g,.264*k,1.521,.102,.011,zinc)
+  }
+  g.print(0,1.521,.105,.489,.207,label,X,Y,.33)
+ }else g.print(0,1.679,-.159,.531,.221,label,X,Y,.67)
  g.box(0,1.815,.213,.409,.04,.034,lamp(0xffe2ad,4))
  g.light(0,1.75,.2,0xffd49d,.228,[.123,.028,.025])
  g.push(0,1.028,.069,-.111)

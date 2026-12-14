@@ -277,7 +277,10 @@ function shelter(g: Stage) {
   signed(g, 0, 2.709, 3.678, 2.565, 0.536, P.boarding40, PI)
   signed(g, 0, 2.822, 0.161, 2.516, 0.46, P.cycle40)
   signed(g, -2.941, 1.583, 3.421, 0.275, 0.641, P.step40, PI, railsBlue)
-  toll(g, -2.431, 0, 0.697, 0.163, P.whiteWest, 'start40')
+  toll(g, -2.431, 0, 0.697, 0.777, P.waiting40, 'start40', true)
+  // The return shot looks at the receiver from across the pier. Keep its
+  // focal point independent of the interaction sphere facing arrivals.
+  g.pin('start40', -2.40893, 1.205, 0.8311973)
   g.pin('door00',0,1.405,0.027)
   g.pin('building40', centre, 1.543, port - 2.625)
   g.pin('point40', -1.768, 5.713, 29.972)

@@ -1326,7 +1326,7 @@ function office90(g: Stage) {
   g.push(-5.036, 0.0, 2.373, half)
   conduit(g, 3.91, 2.656, 3)
   g.pop()
-  toll(g, 2.658, 0, 0.469, 0, P.role90)
+  toll(g, 2.658, 0, 0.469, 0, P.role90, 'phone', true)
   g.block(2.658, 0.461, 0.721, 0.662, 2.209)
   plaque(g, 2.649, 2.451, 0.131, 0, P.role90, 1.092)
   for (let j of [0, 1]) {

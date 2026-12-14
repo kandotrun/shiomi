@@ -214,7 +214,7 @@ function services(g: Stage) {
   rails(g, x - 1.585, from, 51.671, 3.108, half, 1.136, 'rail', green)
   edge(g, x, from + 0.015, 50.211, 3.173, PI, yellow)
   arrow(g, x, from + 0.012, 50.81, 0, 0.664)
-  toll(g, x + 1.316, from, 51.922, -half, P.school51, 'service51')
+  toll(g, x + 1.316, from, 51.922, -half, P.school51, 'service51', true)
   g.pin('receiver51', x + 0.989, from + 1.296, 51.923)
   g.pin('cue51', x, y + 0.103, 47.815)
   g.item('pair51', x - 1.232, from + 0.671, 51.911, 0.469, 2.969)

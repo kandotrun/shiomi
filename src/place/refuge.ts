@@ -435,7 +435,7 @@ function firstPath(g: Stage) {
   g.box(0, 3.126, 3.531, 12.623, 0.206, 0.294, redGate, 0.022)
   g.box(0, 3.081, 3.536, 4.062, 0.115, 0.373, blackOak, 0.011)
   g.safe(0, 0, 2.387, 0, 2.341, 10.445, 1.848, '社務所の山門')
-  toll(g, 4.707, 0, 2.048, -half, P.entrance78)
+  toll(g, 4.707, 0, 2.048, -0.68, P.entrance78, 'phone', true)
   for (let k = 0; k < 8; k++) {
     const h = lip * ((k + 1) / 8),
       z = 6.271 + k * 0.329

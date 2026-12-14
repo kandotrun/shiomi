@@ -468,7 +468,7 @@ function tea(g){
  g.push(-2.434,0,.517,.227)
  plant(g,0,0,0,.289,31,3)
  g.pop()
- toll(g,2.136,0,.609,-.298,P.phone)
+ toll(g,2.136,0,.609,.06,P.phone,'phone',true)
  g.push(5.932,0,2.986,-half)
  shipLocker(g,.0,.0,.0,0,7,2,'cap',greenPaint)
  g.item('word',1.151,1.516,.364,.303,1.887)
