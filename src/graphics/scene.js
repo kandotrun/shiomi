@@ -1,5 +1,7 @@
 import {mechanismParts47,carousel47} from '../place/clockCase47.ts'
 import {frame49,sashSize49,rabbit49,rocking49} from '../place/kitchen49.ts'
+import {span51} from '../play/project51.ts'
+import {screenParts} from '../place/screening51.ts'
 import {bridgeGate50} from '../place/roll50.ts'
 import {rig49} from '../place/sheave49.ts'
 import {cable49,sheave49,centre49,wheelRadius49} from '../play/hoist49.ts'
@@ -79,7 +81,7 @@ import {trunkParts,trunkMotion} from '../place/trunk.ts'
 import {westRoomParts} from '../place/quay.ts'
 import {toyParts} from '../place/diverToy.ts'
 import {foamParts,drips41} from '../place/basin.ts'
-export const parts={bridgeGate50,...rig49,...timeParts,...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...screenParts,bridgeGate50,...rig49,...timeParts,...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -97,6 +99,17 @@ export function animate(g,i,opt){
  for(let l of g.phases){
   if(!l.mesh)continue
   let n=phaseTravel(l.test,opt.flags,open)
+  if(l.mesh==='sill51'&&n){
+   const h=opt.runout51??2
+   const d=1-smooth(.069,1.694,h)
+   obj(l.mesh,offset(l.matrix,[0,-.054*d,-.5*span51*d],0,0,0,[1,1,1-d*.998]))
+   continue
+  }
+  if(l.mesh==='chairs51'&&n&&opt.carry51!=null){
+   const move=smooth(0,.617,opt.carry51)
+   if(move<1)obj(l.mesh,offset(l.matrix,[0,move*.841,move*.316],0,.48*move))
+   continue
+  }
   if(l.mesh==='mouth49'){
     const h=opt.raising49??(opt.flags?.hoisting49?3:0)
     obj(l.mesh,offset(l.matrix,[0,-1.826*smooth(.108,1.279,h),0]))

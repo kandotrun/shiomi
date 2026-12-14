@@ -1,3 +1,4 @@
+import {door51} from './frame51.js'
 import {assembly50} from './assembly50.js'
 import {window49} from './window49.js'
 import {signalTest} from './timeSignal.js'
@@ -844,4 +845,4 @@ function underscoring(s,room){
  }
  return ''
 }
-export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft','choir'],intro:[],jobs:[...exchange,...archive,...waiting,...house,...shift14,...lastCall,...seaCall,...interval47,...signalTest,...window49,...assembly50],music:underscoring}
+export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft','choir'],intro:[],jobs:[...exchange,...archive,...waiting,...house,...shift14,...lastCall,...seaCall,...interval47,...signalTest,...window49,...assembly50,...door51],music:underscoring}

@@ -113,7 +113,7 @@ export class Renderer{
   this.rooms=new Map();this.objects=new Map();this.quality=quality
   this.seaField=null;this.farSea=null;this.seaProgram=null;this.salt=null
   this.scene=shaderProgram(gl,shader.objectVS,shader.objectFS)
-  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment','wavesMap','wavesDir','wetMirror','heights','candidates'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
+  ;['sheets','details','prints','lightMap','mirror','shadowMap','envAtlas','lightMoment','wavesMap','wavesDir','wetMirror','heights','candidates','filmGate'].forEach((x,i)=>gl.uniform1i(this.scene.u[x],i))
   this.temporal=shaderProgram(gl,shader.fullVS,shader.temporalFS)
   gl.uniform1i(this.temporal.u.currentColor,0)
   gl.uniform1i(this.temporal.u.depthImage,1)
@@ -303,9 +303,9 @@ export class Renderer{
   let promise=this._load(id,stream).catch(e=>{if(this.rooms.get(id)===promise)this.rooms.delete(id);throw e})
   this.rooms.set(id,promise);return promise
  }
- async sky(dawn=false){
-  const id=dawn?'cloudMap':'dome',slot=dawn?'dawn':'daylight'
-  if(!this[id])this[id]=picture(dawn?'images/weather49':'images/sky').then(img=>{
+ async sky(dawn=false,print=false){
+  const id=print?'safetyPrint':dawn?'cloudMap':'dome',slot=print?'safetyTexture':dawn?'dawn':'daylight'
+  if(!this[id])this[id]=picture(print?'images/safety51':dawn?'images/weather49':'images/sky').then(img=>{
    const gl=this.gl,t=gl.TEXTURE_2D
    const side=min(gl.getParameter(gl.MAX_TEXTURE_SIZE),this.quality>=2?4096:8192)
    if(max(img.width,img.height)>side){
@@ -346,7 +346,7 @@ export class Renderer{
    gl.flush()
   }
   const def=sets[id],level=this.geometry,field=volumes({def,id})
-  const [product,img,moments,capture]=await Promise.all([this.factory.build(id,level,()=>stage(id)),picture('light/'+id),field.length?picture('light/'+id+'-d'):null,field.length?picture('light/'+id+'-e'):null,def.sky?this.sky(def.sky[3]>2.5):null])
+  const [product,img,moments,capture]=await Promise.all([this.factory.build(id,level,()=>stage(id)),picture('light/'+id),field.length?picture('light/'+id+'-d'):null,field.length?picture('light/'+id+'-e'):null,def.sky?this.sky(def.sky[3]>2.5):null,id==='choir'?this.sky(false,true):null])
   let g=revive(def,product)
   const d=g
   if(img.width!==d.size[0]||img.height!==d.size[1])throw Error(id+' / light map mismatch '+img.width+'x'+img.height+' vs '+d.size)
@@ -525,6 +525,7 @@ export class Renderer{
   }
   if(!peer&&this.farSea){this.farSea.release();this.farSea=null}
   this.texture(11,this.heights,true)
+  this.texture(13,this.safetyTexture||this.blank)
   this.surfaces.forEach((a,i)=>this.texture(i,a,true))
   const wet=shore&&!tower&&(!waiting||rY<.24||c[1]>=5.06)&&Q===0&&c[1]>.061&&here===shore
   const wetLine=still?(abs(c[2])>28?.094:0):waiting?(c[1]>=5.06?3.82:.19*clamp((abs(c[2])-21.)*.4)):gale?clamp((abs(c[2])-8.4)*.224)*((c[0]*(shore.i?-1:1)>1)?.644:.113):shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
@@ -577,6 +578,7 @@ export class Renderer{
     gl.uniform1i(u.reef,g.id==='tower'?1:0)
     gl.uniform1i(u.morning,g.id==='choir'?1:0)
     gl.uniform3fv(u.salute,opt.salute||[0,0,0])
+    gl.uniform4fv(u.slide51,opt.slide51||[0,0,0,0])
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)

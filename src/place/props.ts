@@ -113,5 +113,6 @@ export const moving: number[] = [
   P.aim47,
   P.steps48,
   P.gong48,
-  P.start49
+  P.start49,
+  P.classChair51
 ]

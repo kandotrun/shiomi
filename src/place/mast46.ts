@@ -180,7 +180,8 @@ function gantry(g: Stage) {
   // Crown arranged like radial petals, with two low, deliberately unattached
   // mouths facing the player long before the lifeline can be seen.
   for (const [i, a] of [0, 0.943, -0.943, 1.931, -1.931, PI].entries()) {
-    const y = i === 0 ? 11.343 : 15.203
+    // The east horns clear the projector and the access platform.
+    const y = i === 0 ? 11.343 : i === 4 || i === 5 || i === 2 ? 18.933 : 15.203
     g.push(0, y, 0, a)
     g.rod([-0.362, -1.36, -1.625], [0.353, -0.519, -2.662], 0.081, lifeboat, 13)
     g.rod([0.441, -1.36, -1.625], [-0.331, -0.446, -2.676], 0.081, lifeboat, 13)

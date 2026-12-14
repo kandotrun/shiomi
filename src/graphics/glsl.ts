@@ -384,7 +384,8 @@ vec3 seaGlass(vec2 p,vec3 V){
  float speck=fbm(q*116.);
  return lit*(.4+.72*edge+speck*.16)+.011*smoothstep(.72,.9,speck);
 }
-uniform sampler2D envAtlas,lightMoment,candidates;
+uniform sampler2D envAtlas,lightMoment,candidates,filmGate;
+uniform vec4 slide51;
 uniform int shortlist;
 uniform int envCount,spheres;
 uniform float handed;
@@ -1552,6 +1553,41 @@ void main(){
   float crown=exp(-abs(arch-.211)*12.);
   light+=vec3(.263,.364,.339)*(.137+1.541*sheen)*mix(.097,scale*crown,clear)*flank;
   light*=1.+((.18*scale-.083)+.264*arch)*clear;
+ }
+ if(mode==70){
+  // The film is held by perforations in the gate. Do the optical movement
+  // in projector space; the creases and the shadows stay on the cloth.
+  vec2 xy=P.xy-vec2(6.25,14.729);
+  float frame=slide51.w;
+  float weave=.013*(hash(vec2(frame,31.61))-.5);
+  vec2 windowP=(xy-vec2(slide51.x+weave,0.))*vec2(.09434,-.28302)+vec2(.49586,.9434);
+  windowP.y+=.0014*(hash(vec2(23.67,frame))-.5);
+  vec4 img=texture(filmGate,windowP);
+  float nose=hash(floor(windowP*vec2(3471.,1963.))+mod(frame,113.)*1.271);
+  float gate=1.-smoothstep(.485,.501,max(abs(windowP.y-.5),abs(windowP.x-.5)));
+  float xfade=1.-smoothstep(2.901,3.177,abs(xy.x));
+  vec2 centre=(xy-vec2(.0,1.461))*vec2(.201,.396);
+  float edge=1.-.38*dot(centre,centre);
+  float lamp=(.992+.015*hash(vec2(21.6,frame)))*gate*xfade*edge;
+  float spark=1.-smoothstep(.0003,.00124+pixelUV,abs(windowP.x-.72-.00051*sin(windowP.y*18.+frame*.11)));
+  vec3 silver=img.rgb*img.rgb*vec3(1.28,1.032,.774)+vec3(.039,.041,.042);
+  silver*=.848+.288*nose+.136*grain;
+  silver+=spark*.119;
+  float crease=clamp(dot(n,normalize(vec3(-.46,.19,1.))),.0,1.);
+  float surface=slide51.z;
+  vec3 screen=min(light,vec3(.36))*.119+.009*vec3(.749,.637,.426);
+  float pr=step(.001,surface)*step(.0,raw.z);
+  light=screen+pr*(1.34+.373*surface)*silver*lamp*crease;
+  // The passing index on the leader is the same mark the projectionist cut in the bridge.
+  float yi=3.274-xy.y;
+  float d=max(abs(xy.x-slide51.x)+yi*.49-.136,abs(yi-.189));
+  float tri=1.-smoothstep(.137,.149,d);
+  light+=pr*tri*mix(vec3(1.531,1.271,.831),vec3(1.123,2.63,1.373),slide51.y);
+ }
+ if(mode==71){
+  vec3 amber=vec3(.347,.114,.073);
+  vec3 ok=vec3(.257,2.274,.948);
+  light+=mix(amber,ok,slide51.y);
  }
  if(mode==64){
   // Integrate two harmonics of the wire profile over this pixel. The

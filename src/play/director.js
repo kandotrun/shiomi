@@ -243,6 +243,7 @@ export function pump(s,events=()=>{}){
     if(e.id==='time14')s.flags[s.ambient.rail14?.hit?'late14':'ahead14']=true
     if(e.id==='weigh14')s.ambient.weigh14=s.time
     if(e.id==='gate48')s.ambient.stile48=s.time
+    if(e.id==='motor51'||e.id==='carry51'||e.id==='runout51')s.ambient[e.id]=s.time
     if(e.id==='lift50'||e.id==='lower50'||e.id==='oneSleeve50')s.ambient[e.id]=s.time
     if(e.id==='hoisting49')s.ambient.raising49=s.time
     if(e.id==='rattle49'||e.id==='close49')s.ambient[e.id]=s.time

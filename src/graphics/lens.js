@@ -1,3 +1,4 @@
+import {dresser51} from '../play/project51.ts'
 import {sleeveMotion} from '../play/assembly50.ts'
 import {coralInsert} from '../place/morning.ts'
 import {Cadence} from './cadence.ts'
@@ -149,6 +150,11 @@ export class Lens{
    ripple:this.wave,ripple2:this.lastWave,feet:a.feet,alpha:g.alpha??1,fear:o.noMotion?fear*.15:fear,
    surface:wet[r],under:g.under||0}
   if(r==='choir'||s.link==='choir')desk.salute=sleeveMotion(s.time,a.press50,a.lift50,a.lower50,a.oneSleeve50,!!flags.timeboard50,!!flags.quiet50,!!flags.straight50)
+  if(desk.salute){
+   desk.slide51=dresser51(s.time,a.gate51,a.motor51!=null||!!flags.machine51,!!flags.exposed51,!!o.assist)
+   if(a.runout51!=null)desk.runout51=s.time-a.runout51
+   if(a.carry51!=null)desk.carry51=s.time-a.carry51
+  }
   if(a.boat!==undefined&&!s.items.some(i=>i.id==='ship')&&s.chapter===1){
    let d=smooth(.2,3.271,a.boat)
    desk.boat=[.373*d+.156*sin(PI*d),1.578*d+.109*(1-d)]

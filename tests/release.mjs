@@ -579,28 +579,28 @@ try {
             log('time test', idx, state.safe.choir, state.athletics.fall || 0)
           }
         }
-        if (process.env.ROLL_TEST) {
+        if (process.env.ROLL_TEST || process.env.PRINT_TEST) {
           // Use only real keys and button-free mouse movements. The load
           // point predates the bridge and has the dialogue option saved.
-          const waitOnDeck = async (axis, edge) => {
+          const waitOnDeck = async (axis, edge, direction = 1) => {
             await p.waitForFunction(
-              ([a, stop]) => {
+              ([a, stop, dir]) => {
                 window.dispatchEvent(new Event('pagehide'))
                 const s = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
                 const b = s.player
-                return s.loss || (b[a] >= stop && b.legs.grounded && !b.legs.grip)
+                return s.loss || ((b[a] - stop) * dir >= 0 && b.legs.grounded && !b.legs.grip)
               },
-              [axis, edge],
+              [axis, edge, direction],
               { polling: 'raf', timeout: 16500 }
             )
           }
-          const jump = async (axis, edge, land) => {
+          const jump = async (axis, edge, land, direction = 1) => {
             await p.keyboard.down('ShiftLeft')
             await p.keyboard.down('KeyW')
             try {
-              await waitOnDeck(axis, edge)
+              await waitOnDeck(axis, edge, direction)
               await p.keyboard.down('Space')
-              await waitOnDeck(axis, land)
+              await waitOnDeck(axis, land, direction)
             } finally {
               for (const key of ['Space', 'KeyW', 'ShiftLeft']) await p.keyboard.up(key)
             }
@@ -608,72 +608,166 @@ try {
             await position()
             assert(!state.loss)
           }
-          assert(state.flags.loft49)
-          assert(state.room === 'choir' && !state.link)
-          if (!state.flags.timeboard50) {
-            if (state.player.x < -11.254) {
-              await aim(target(-9.133, 15.564, 49.963))
-              await walk(474)
+          if (process.env.PRINT_TEST) {
+            assert(state.flags.straight50)
+            const closeNote = async () => {
+              await p.getByRole('button', { name: 'しまう', exact: true }).waitFor({ timeout: 37500 })
+              assert(!(await p.evaluate(() => document.pointerLockElement)))
+              await p.keyboard.press('KeyE')
+            }
+            const step = async (z) => {
+              await p.keyboard.down('KeyW')
+              try {
+                await waitOnDeck('z', z, -1)
+              } finally {
+                await p.keyboard.up('KeyW')
+              }
+              await p.waitForTimeout(395)
               await position()
+              assert(!state.loss)
             }
-            await aim(target(-9.109, 15.453, 49.389))
-            await snap('bell')
-            await activate('ひも')
-            await finish('timeboard50')
-          }
-          if (!state.flags.front50) {
             await position()
-            if (state.player.x < -8.2) {
-              await aim(target(-5.666, 14.641, 50.036))
-              await jump('x', -8.967, -6.714)
+            if (!state.flags.lead51) {
+              await aim(target(6.25, 15.757, 51.849))
+              await walk(1028)
+              await finish('lead51')
             }
-            await aim(target(-5.666, 14.755, 54.773))
-            await jump('z', 50.735, 53.592)
-            await finish('front50')
-            assert.equal(state.safe.choir, 9)
+            if (!state.flags.carry51) {
+              await position()
+              if (state.player.z > 53.08) {
+                await aim(target(6.25, 15.635, 51.922))
+                await step(52.713)
+              }
+              await aim(target(5.018, 15.263, 51.911))
+              await snap('pair')
+              await activate('椅子')
+              await closeNote()
+              await finish('carry51')
+            }
+            if (!state.flags.machine51) {
+              await position()
+              await aim(target(7.43, 15.797, 51.922))
+              await activate('映写係')
+              await finish('machine51')
+              await snap('beam')
+            }
+            if (!state.flags.freeze51) {
+              await position()
+              assert(state.link)
+              if (state.player.z > 50.21) {
+                await aim(target(6.25, 14.852, 47.342))
+                await jump('z', 50.776, 48.637, -1)
+              }
+              const cue = async (t) => p.locator('#trialInfo').filter({ hasText: t }).waitFor({ timeout: 21600 })
+              await cue('白い三角')
+              await p.waitForTimeout(618)
+              await p.keyboard.press('KeyQ')
+              await cue('戸がずれた')
+              await p.waitForTimeout(682)
+              await snap('offset')
+              await p.keyboard.press('KeyQ')
+              await cue('今、切る。')
+              await p.keyboard.press('KeyQ')
+              await finish('freeze51')
+              assert(!state.link)
+              assert.equal(state.ambient.gate51.misses, 1)
+              assert.equal(state.safe.choir, 12)
+              await snap('corridor')
+            }
+            if (!state.flags.latch51) {
+              await position()
+              await aim(target(6.25, 14.936, 41.406))
+              await step(41.962)
+              await aim(target(5.917, 15.88, 40.497))
+              await snap('knob')
+              await activate('取っ手')
+              await closeNote()
+              await finish('latch51')
+            }
+            assert.equal(state.safe.choir, 13)
+            assert(!state.link)
+            const free = p.getByText('もう少し調べる', { exact: true })
+            if (await free.isVisible()) {
+              assert(!(await p.evaluate(() => document.pointerLockElement)))
+              await free.click()
+              await p.waitForTimeout(623)
+            }
+            assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+            const start = await read()
+            await p.mouse.move(438, 341, { steps: 5 })
+            await p.waitForTimeout(381)
+            const after = await read()
+            assert(Math.abs(start.yaw - after.yaw) > 0.01 || Math.abs(start.pitch - after.pitch) > 0.01)
+            log('projector', state.safe.choir, state.athletics.fall || 0)
           }
-          if (!state.flags.duck50) {
+          if (process.env.ROLL_TEST) {
+            assert(state.flags.loft49)
+            assert(state.room === 'choir' && !state.link)
+            if (!state.flags.timeboard50) {
+              if (state.player.x < -11.254) {
+                await aim(target(-9.133, 15.564, 49.963))
+                await walk(474)
+                await position()
+              }
+              await aim(target(-9.109, 15.453, 49.389))
+              await snap('bell')
+              await activate('ひも')
+              await finish('timeboard50')
+            }
+            if (!state.flags.front50) {
+              await position()
+              if (state.player.x < -8.2) {
+                await aim(target(-5.666, 14.641, 50.036))
+                await jump('x', -8.967, -6.714)
+              }
+              await aim(target(-5.666, 14.755, 54.773))
+              await jump('z', 50.735, 53.592)
+              await finish('front50')
+              assert.equal(state.safe.choir, 9)
+            }
+            if (!state.flags.duck50) {
+              await position()
+              await aim(target(6.211, 15.68, 54.773))
+              await p.keyboard.down('KeyC')
+              await p.waitForTimeout(353)
+              await snap('bend')
+              await p.keyboard.down('KeyW')
+              try {
+                await waitOnDeck('x', 5.671)
+              } finally {
+                await p.keyboard.up('KeyW')
+                await p.keyboard.up('KeyC')
+              }
+              await finish('duck50')
+            }
             await position()
-            await aim(target(6.211, 15.68, 54.773))
-            await p.keyboard.down('KeyC')
-            await p.waitForTimeout(353)
-            await snap('bend')
-            await p.keyboard.down('KeyW')
-            try {
-              await waitOnDeck('x', 5.671)
-            } finally {
-              await p.keyboard.up('KeyW')
-              await p.keyboard.up('KeyC')
+            assert(!state.loss)
+            assert.equal(state.safe.choir, 10)
+            if (!state.flags.straight50) {
+              await aim(target(7.415, 16.046, 54.748))
+              await snap('reply')
+              await activate('直れ')
+              await p.waitForTimeout(16553)
+              await snap('question')
+              await p.getByRole('button', { name: 'しまう', exact: true }).waitFor({ timeout: 27300 })
+              await p.keyboard.press('KeyE')
+              await finish('straight50')
             }
-            await finish('duck50')
+            const free = p.getByText('もう少し調べる', { exact: true })
+            if (await free.isVisible()) {
+              assert(!(await p.evaluate(() => document.pointerLockElement)))
+              await free.click()
+              await p.waitForTimeout(637)
+            }
+            assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+            const start = await read()
+            await p.mouse.move(542, 312, { steps: 4 })
+            await p.waitForTimeout(493)
+            const after = await read()
+            assert(Math.abs(start.yaw - after.yaw) > 0.01 || Math.abs(start.pitch - after.pitch) > 0.01)
+            await snap('unbow')
+            log('class at sea', state.safe.choir, state.athletics.fall || 0)
           }
-          await position()
-          assert(!state.loss)
-          assert.equal(state.safe.choir, 10)
-          if (!state.flags.straight50) {
-            await aim(target(7.415, 16.046, 54.748))
-            await snap('reply')
-            await activate('直れ')
-            await p.waitForTimeout(16553)
-            await snap('question')
-            await p.getByRole('button', { name: 'しまう', exact: true }).waitFor({ timeout: 27300 })
-            await p.keyboard.press('KeyE')
-            await finish('straight50')
-          }
-          const free = p.getByText('もう少し調べる', { exact: true })
-          if (await free.isVisible()) {
-            assert(!(await p.evaluate(() => document.pointerLockElement)))
-            await free.click()
-            await p.waitForTimeout(637)
-          }
-          assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
-          const start = await read()
-          await p.mouse.move(542, 312, { steps: 4 })
-          await p.waitForTimeout(493)
-          const after = await read()
-          assert(Math.abs(start.yaw - after.yaw) > 0.01 || Math.abs(start.pitch - after.pitch) > 0.01)
-          await snap('unbow')
-          log('class at sea', state.safe.choir, state.athletics.fall || 0)
         }
         if (process.env.WINDOW_TEST) {
           assert(state.flags.lastBell48)

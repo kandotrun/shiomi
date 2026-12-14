@@ -813,3 +813,16 @@ export const class50={job:'timeboard50',check:8,room:'choir',cap:118,seq:[
  ['aim',.706,6.129,15.688,54.773],['quiet',.427],['go','x',5.583,1,{duck:true}],['wait',.735],['stand',.539],['check','duck50'],
  ['aim',.936,7.411,16.044,54.76],['wait',.791],['use','desk50'],['wait',23.55],['page','take'],['wait',6.792],['skip'],['stand',1.171],['check','straight50'],['wait',1.436]
 ]}
+
+const seats51=[
+ ['wait',.441],['aim',1.263,6.266,15.697,51.848],['go','z',53.361,-1,{slow:true}],['wait',0.645],['stand',.421],['check','lead51'],
+ ['aim',.993,5.088,15.365,51.888],['wait',.695],['use','pair51'],['wait',5.16],['skip'],['stand',.476],['check','carry51'],
+ ['aim',1.3,7.372,15.806,51.931],['wait',.84],['use','service51'],['wait',13.144],['stand',.456],['check','machine51'],
+ ['aim',1.222,6.25,14.896,47.399],['wait',.286],['go','z',50.617,-1],['jump']
+]
+export const print51={job:'lead51',room:'choir',check:10,cap:128,seq:[
+ ...seats51,
+ ['trial','still51',.861],['q'],['trial','stalled51',1.772],['q'],['trial','still51',1.449],['q'],['wait',7.424],['stand',.519],['check','freeze51'],
+ ['aim',.924,6.25,14.841,41.553],['go','z',42.267,-1,{slow:true}],['wait',.747],
+ ['aim',.873,5.919,15.87,40.497],['wait',.589],['use','knob51'],['wait',13.771],['page','take'],['wait',4.324],['skip'],['stand',.872],['check','latch51'],['wait',.988]
+]}

@@ -1,3 +1,4 @@
+import {axis51,floor51,wall51,rotor51,circle51,cut51,play51} from './project51.ts'
 import {windUp47,voiceAt47,firstRed47,lastRed47,speech47,return47,strike47,afterStrike47,scoreTime47,clockwork47,cabinetPoint} from './clap47.ts'
 import {watchFeet572,blank572,readFeet572,stopRed572,meter572} from './visitor.ts'
 import {gangway,shutAt,watchGate,sawBoth} from './gangway.ts'
@@ -7,7 +8,7 @@ import {runoff,landingCueIds,floodY,fareResult,aboveStairs} from './secondLandin
 import {feet} from './runner.js'
 import {recorder,onAir} from './record.ts'
 import {pulses} from '../story/pulses.js'
-import {say,cue,tell,note,take,mark,cut,door,show} from '../story/language.js'
+import {say,cue,tell,note,take,mark,cut,door,show,trial} from '../story/language.js'
 import {lookAt,PI,angleDiff,sin,cos,mix,smooth,clamp,max,min} from '../core/math.ts'
 import {side,farSide,playerAt} from './space.js'
 import {showLine} from '../interface/hud.js'
@@ -18,7 +19,15 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='marionette47'){
+ if(q.kind==='still51'||q.kind==='stalled51'){
+  const stopped=q.kind==='stalled51'
+  q.gate=s.ambient.gate51??=rotor51()
+  q.gate.open=stopped
+  g.hookText=stopped?'かけ直す':'回線を切る'
+  g.trialInfo=stopped?'戸がずれた。Ｑで映写を再開。':'白い三角が重なったら、Ｑで止める。'
+  q.cue=false
+  g.audio.play(stopped?'clackLow':'reelSpin51',.216,.664)
+ }else if(q.kind==='marionette47'){
   Object.assign(q,windUp47(!!g.options.assist))
   g.hookText='テープを切る'
   g.trialInfo='赤い灯りが点いたら、Ｑ。'
@@ -150,6 +159,22 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'still51': case 'stalled51':{
+   const stopped=q.kind==='stalled51'
+   panTo(g,q,[axis51,floor51+1.355,wall51],.572)
+   g.lens.fov=47-3.73*smooth(0,1.172,q.t)
+   if(stopped)return
+   play51(q.gate,dt)
+   const picture=circle51(q.gate,!!g.options.assist)
+   if(picture.lit&&!q.cue)g.audio.play('catch51',0,.811)
+   q.cue=picture.lit
+   if(q.beats.frame===undefined||q.t>q.beats.frame+.837){
+    q.beats.frame=q.t
+    g.audio.play('reelSpin51',.196,.578)
+   }
+   g.trialInfo=q.cue?'今、切る。':'白い三角が重なったら、Ｑで止める。'
+   return
+  }
   case 'marionette47':{
    const mark=scoreTime47(q),after=afterStrike47(q)
    const pose=clockwork47(mark,after,q.outcome)
@@ -450,7 +475,17 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='marionette47'){
+ if(q.kind==='still51'){
+  if(cut51(q.gate,!!g.options.assist,g.s.time)){
+   g.audio.play('clackHigh',0,.814)
+   result={outcome:'still',cut:true,ids:['keyFrame51']}
+  }else{
+   g.audio.play('hook',0,.613)
+   result={outcome:'gap',cut:true,after:[trial('stalled51')]}
+  }
+ }else if(q.kind==='stalled51'){
+  result={outcome:'retry',after:[door('school','direct'),trial('still51')]}
+ }else if(q.kind==='marionette47'){
   if(strike47(q,timeout)){
    g.audio.stopVoice()
    g.audio.play('hook',-.307,.781)
