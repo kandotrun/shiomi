@@ -124,11 +124,11 @@ function curtain(g,x,y,z,w,h,a,m=cloth,n=13){
 }
 const tables=[[1.357,2.286],[3.411,2.29],[-1.61,2.278],[-1.56,3.879],[1.367,3.878],[3.398,3.904],
  [3.408,7.398],[1.356,7.409],[-1.62,7.321],[-1.564,9.041],[1.387,9.061],[3.398,9.023]]
-function classroom(g){
+export function classroom(g,screening=false){
  const L=5.813,D=11.61,H=3.863
  threshold(g,-L,L,H,false,oldWall,timber)
  g.box(0,-.198,D*.5,2*L,.384,D,cement)
- g.plane(0,0,D*.5,L*2,D,floor,X,back)
+ g.plane(0,0,D*.5,L*2,D,screening ? M(15,[.56,.664,.751],2.339,.383,.081,0,73) : floor,X,back)
  for(let j=0;j<6;j++)g.box(0,.0009,.14+2.027*j,11.57,.001,.009,walnut)
  g.floor(0,D*.5,L*2,D,.001,'wood')
  g.box(0,H,D*.5,11.917,.238,D,oldWall)
@@ -171,7 +171,7 @@ function classroom(g){
    g.item('photo',.377,.034,.063,.143)
    g.pop()
    deskLamp(g,4.813,.761,.569,2.679)
-   g.light(4.331,1.367,1.001,0xffcc8f,.82,.191)
+   g.light(4.331,1.367,1.001,0xffcc8f,screening ? .296 : .82,.191)
   }else{
    for(let j=-1;j<=1;j++){
     let x=j*3.817
@@ -181,7 +181,7 @@ function classroom(g){
     g.rod([x-1.872,3.329,.231],[x+1.893,3.329,.231],.021,sash,9)
    }
    g.item('view',.0,1.584,.178,.617,2.31)
-   g.light(0,2.248,.619,0xb5d9ff,3.38,[1.623,.618,.354])
+   g.light(0,2.248,.619,0xb5d9ff,screening ? .112 : 3.38,[1.623,.618,.354])
    plant(g,.875,1.098,.243,.112,12)
   }
   for(let j=0;j<8;j++)g.box(.016+(j-3.5)*1.487,.593,.038,.024,.936,.031,fadedOak)
@@ -216,7 +216,7 @@ function classroom(g){
   }
   g.pop()
  }
- for(let [j,[x,z]] of tables.entries()){
+ if(!screening)for(let [j,[x,z]] of tables.entries()){
   let a=half+.016*sin(415*j)
   g.push(x,0,z,a)
   pupilDesk(g,0,0,0,0)
@@ -235,7 +235,7 @@ function classroom(g){
  }
  for(let x of [-2.627,1.748])for(let j=0;j<3;j++){
   let z=2.433+3.323*j
-  strip(g,x,3.5,z,1.718,half,j===0?0xdef4ff:0xfbeace,[2.731,.37,1.732][j])
+  strip(g,x,3.5,z,1.718,half,j===0?0xdef4ff:0xfbeace,screening?0:[2.731,.37,1.732][j])
   for(let k of [-1,1])g.rod([x,3.513,z+.664*k],[x,3.739,z+.664*k],.014,gun,7)
  }
  g.box(0,H-.172,D*.432,.137,.246,11.781,timber)
@@ -259,6 +259,11 @@ function classroom(g){
  g.push(0,2.266,.151)
  marking(g,1.023,.34,P.school,timber)
  g.pop()
+ if(screening){
+  speakers(g)
+  g.actor('hatch','shutter',0,0,.013)
+  return
+ }
  // Bags still waiting on chairs. Every bag has a small bell and a heel tag.
  for(let [j,[x,z]] of tables.entries()){
   g.push(x,0,z,half+.016*sin(415*j))
@@ -294,15 +299,7 @@ function classroom(g){
   }
   g.pop()
  }
- for(let k of [-1,1])for(let j of [-1,1]){
-  const q=k*5.516,z=j*5.342+5.801
-  g.push(q,3.08,z,-k*half,0,.011)
-  g.box(0,0,0,.561,.436,.341,walnut,.031)
-  g.box(0,0,.185,.489,.379,.033,bakelite,.007)
-  for(let i=0;i<12;i++)g.box(-.21+i*.038,0,.209,.012,.354,.031,coal,.004)
-  g.box(.117,-.154,.229,.131,.038,.009,brass)
-  g.pop()
- }
+ speakers(g)
  g.push(3.27,3.491,D-.186,PI);marking(g,.94,.368,P.storm,timber);g.pop()
  g.actor('hatch','shutter',0,0,.013)
  g.safe(.023,0,1.862,-4.713,1.036,2.31,1.393)
@@ -496,6 +493,17 @@ function gym(g){
  for(let k of [-1,1])rails(g,-4.094+1.452*k,1.218,15.299,5.678,half,1.184,'rail',enamelRail)
  g.lesson(-4.112,17.241,3.011,3.42,'<kbd>C</kbd> 滑り込む','pickedUp')
  g.safe(-3.786,0,10.241,-5.164,1.179,9.447,1.139)
+}
+function speakers(g){
+ for(let k of [-1,1])for(let j of [-1,1]){
+  const q=k*5.516,z=j*5.342+5.801
+  g.push(q,3.08,z,-k*half,0,.011)
+  g.box(0,0,0,.561,.436,.341,walnut,.031)
+  g.box(0,0,.185,.489,.379,.033,bakelite,.007)
+  for(let i=0;i<12;i++)g.box(-.21+i*.038,0,.209,.012,.354,.031,coal,.004)
+  g.box(.117,-.154,.229,.131,.038,.009,brass)
+  g.pop()
+ }
 }
 export function primary(g){
  skyLights(g,1.712,3.671,.293,.565,0xffcd91)

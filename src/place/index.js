@@ -12,6 +12,7 @@ import {closeSets} from './close.js'
 import {coastShop} from './post.js'
 import {pelagic} from './sea.js'
 import {instruments} from './instruments.js'
+import {lantern} from './lantern52.ts'
 import {primary} from './school.js'
 import {terminal} from './harbor.js'
 import {boardProps} from './boarding.js'
@@ -110,6 +111,7 @@ export const sets={
  ...boardProps,
  harbor:{build:terminal,outdoor:true,precise:true,density:29,width:2560,sky:[1.135,.871,-1.79,1],water:-1.76,rain:[8.101,31,-1.741,1.24],wind:[2.63,-1.51],route:{kill:-1.828},headroom:9.66,amb:[.072,.092,.114],fog:[.066,.119,.162,.032],spill:[.092,.126,.176]},
  
+ lantern:{build:lantern,density:56,width:3072,precise:true,amb:[.009,.014,.025],fog:[.029,.051,.067,.032]},
  school:{build:primary,outdoor:true,density:19,width:2048,sky:[1.684,.367,-6.51,1],water:-4.111,route:{kill:-3.767},headroom:8.56,amb:[.031,.038,.042],fog:[.106,.156,.171,.0281],spill:[.667,.677,.732]},
  ...instruments,
  ocean:{build:pelagic,ocean:true,sea:true,density:22,width:2048,reflections:false,amb:[.018,.029,.041],fog:[.014,.041,.058,.093]},

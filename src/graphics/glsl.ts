@@ -305,6 +305,8 @@ uniform sampler2D wetMirror;
 uniform int wetPass;
 uniform vec4 lightPos[8],energy[8],air,hand,waterA,waterB;
 uniform int lanterns;
+uniform sampler2D filmGate;
+uniform vec4 slide51,adult52,friend52;
 uniform vec4 lampStart[8],lampEnd[8],lampBleed[8];
 uniform vec3 eye,fxTime,spill,flashColor,cameraDir;
 uniform vec2 size;
@@ -317,47 +319,88 @@ ${oceanFetch}
 ${surfaceOptics}
 ${beacon}
 ${townLight}
-// Intersection of a finite camera ray with a cone of projected light.
-// Integrate around the closest approach. The visible object's depth is the
-// far clip, so a foreground rail can obscure part of the beam.
+// Intersect the ray with the finite shaft before integrating dust. A
+// fixed step based on the far radius leaves rows of beads at the lens.
+void cutAir(inout vec2 span, float distance0, float velocity) {
+ if(velocity>.000001)span.x=max(span.x,-distance0/velocity);
+ else if(velocity<-.000001)span.y=min(span.y,-distance0/velocity);
+ else if(distance0<0.)span.y=-1.;
+}
 vec3 glowPath(vec3 origin,vec3 direction,float D,vec4 A,vec4 B,vec4 F){
  vec3 Y=B.xyz-A.xyz,X=origin-A.xyz;
  float L=length(Y);
  vec3 k=Y/max(.001,L);
  float b=dot(k,direction),h0=dot(X,k);
- float axial=sign(b)*max(.001,abs(b));
- if(abs(b)<.001)axial=b<0.?-.001:.001;
- float near=-h0/axial,far=(L-h0)/axial;
- float lowD=max(0.,min(near,far)),highD=min(D,max(near,far));
- if(highD<=lowD)return vec3(0.);
+ vec2 span=vec2(0.,D);
+ cutAir(span,h0,b);
+ cutAir(span,L-h0,-b);
+ if(span.y<=span.x)return vec3(0.);
  vec3 r=X-k*h0;
  vec3 v=direction-k*b;
- float div=max(.001,dot(v,v));
- float centre=clamp(-dot(v,r)/div,lowD,highD);
- float broad=max(A.w,B.w);
- if(length(r+v*centre)>broad*1.31)return vec3(0.);
- float radius=broad*1.18*inversesqrt(div);
- float leftD=max(lowD,centre-radius),rightD=min(highD,centre+radius);
- float flicker=1.+F.w*(.064*sin(fxTime.x*151.)+.034*sin(fxTime.x*237.));
- float T=0.;
- float steps=7.;
- for(int j=0;j<7;j++){
-  float depth=mix(leftD,rightD,(float(j)+.5)/steps);
+ float cone=(B.w-A.w)/max(.001,L);
+ float r0=A.w+cone*h0,dr=cone*b;
+ bool film=F.w<0.;
+ vec3 side=vec3(0.),up=vec3(0.);
+ if(film){
+  // Rectangular film gate. Four planes in the projector's basis.
+  side=normalize(cross(vec3(0.,1.,0.),k));
+  up=cross(k,side);
+  float u=dot(X,side),du=dot(direction,side);
+  float w=dot(X,up),dw=dot(direction,up);
+  cutAir(span,r0+u,dr+du);
+  cutAir(span,r0-u,dr-du);
+  cutAir(span,r0*.75+w,dr*.75+dw);
+  cutAir(span,r0*.75-w,dr*.75-dw);
+ }else{
+  // |r+v*t|^2 <= 1.26 (r0 + dr*t)^2 on the positive-radius nappe.
+  float a=dot(v,v)-1.26*dr*dr;
+  float d=dot(v,r)-1.26*r0*dr;
+  float c=dot(r,r)-1.26*r0*r0;
+  if(abs(a)<.000001)cutAir(span,-c,-2.*d);
+  else {
+   float disc=d*d-a*c;
+   if(disc<0.&&a>0.)return vec3(0.);
+   if(disc>=0.){
+    float q=-d-(d<0.?-1.:1.)*sqrt(disc);
+    vec2 roots=vec2(q/a,abs(q)<.000001?-d/a:c/q);
+    if(a>0.||dr>0.)span.x=max(span.x,a>0.?min(roots.x,roots.y):max(roots.x,roots.y));
+    if(a>0.||dr<0.)span.y=min(span.y,a>0.?max(roots.x,roots.y):min(roots.x,roots.y));
+   }
+  }
+ }
+ if(span.y<=span.x)return vec3(0.);
+ float ripple=abs(F.w);
+ float flicker=1.+ripple*(.038*sin(fxTime.x*151.)+.019*sin(fxTime.x*237.));
+ vec3 T=vec3(0.);
+ const int samples=7;
+ for(int j=0;j<samples;j++){
+  float depth=mix(span.x,span.y,(float(j)+.5)/float(samples));
   float h=(h0+b*depth)/L;
   float scale=mix(A.w,B.w,h);
-  vec3 q=(r+v*depth)/max(.001,scale),a=q*q;
-  float d2=a.x+a.y+a.z;
-  if(d2>1.26)continue;
-  float dust=1.;
+  vec3 q=(r+v*depth)/max(.001,scale);
+  float density=1.;
   if(low<1){
    vec3 point=X+direction*depth;
-   dust=.871+.223*noise(point.xz*1.651+point.y*1.379+fxTime.x*.08);
+   density=.878+.223*noise(point.xz*1.651+point.y*1.379+fxTime.x*.08);
   }
-  float profile=1.-smoothstep(.337,1.237,d2);
-  float decay=1./(1.+mix(3.16,13.37,sat(F.w))*h*h);
-  T+=profile*decay*dust*smoothstep(.0,.021,h);
+  vec3 profile;
+  if(film){
+   vec2 card=vec2(dot(q,side),dot(q,up)*1.3333333);
+   vec2 uv=card*vec2(-.5,-.5)+.5;
+   vec3 projected=textureLod(filmGate,clamp(uv,.025,.975)*vec2(.75,.5625),5.41).rgb;
+   float blur=smoothstep(.84,1.,max(abs(card.x),abs(card.y)));
+   float blocked=0.;
+   if(h*adult52.z>=.98&&abs(adult52.x)<10.){
+    vec2 coord=vec2(-card.x*1.891,1.873+card.y*1.41825);
+    vec2 px=(coord-adult52.xy)*vec2(500.,-500.)/max(1.,adult52.z)+vec2(256.,20.);
+    if(px.x>10.&&px.x<502.&&px.y>12.&&px.y<880.)blocked=textureLod(filmGate,(px+vec2(.0,1152.))/2048.,3.62).r;
+   }
+   profile=(.16+.89*projected)*(1.-blur)*(1.-.843*blocked);
+  }else profile=vec3(1.-smoothstep(.337,1.237,dot(q,q)));
+  float decay=1./(1.+mix(3.16,13.37,sat(ripple))*h*h);
+  T+=profile*decay*density*smoothstep(.0,.021,h);
  }
- return F.rgb*(T*flicker*(rightD-leftD)/steps);
+ return F.rgb*(T*flicker*(span.y-span.x)/float(samples));
 }
 vec3 seaGlass(vec2 p,vec3 V){
  vec2 q=(p-.5)*2.;float t=fxTime.x;
@@ -384,8 +427,41 @@ vec3 seaGlass(vec2 p,vec3 V){
  float speck=fbm(q*116.);
  return lit*(.4+.72*edge+speck*.16)+.011*smoothstep(.72,.9,speck);
 }
-uniform sampler2D envAtlas,lightMoment,candidates,filmGate;
-uniform vec4 slide51;
+uniform sampler2D envAtlas,lightMoment,candidates;
+// Crop each silhouette before sampling: the transparent sides belong to
+// another exposure. Defocus grows with distance from the projection screen.
+float mask52(vec2 at, vec2 sheet, float lod) {
+ vec2 clip=abs(at-vec2(256.,448.))-vec2(256.,448.);
+ vec2 uv=clamp(at,vec2(12.),vec2(500.,884.));
+ return textureLod(filmGate,(sheet+uv)/2048.,lod).r*(1.-smoothstep(-8.,0.,max(clip.x,clip.y)));
+}
+float shade52(vec2 p){
+ float mag=max(1.,adult52.z);
+ vec2 mat=(p-vec2(adult52.x,adult52.y))*vec2(500.,-500.)/mag;
+ float actor=0.;
+ if(abs(mat.x)<256.){
+   float depth=clamp(log2(1.339+8.11*(1.-1./mag)),1.,3.136);
+   float direction=adult52.w;
+   float turn=smoothstep(.013,.99,abs(direction));
+   // Interpolate the soft photographic edge, keeping the middle opaque.
+   float a=mask52(mat+vec2(256.,20.),vec2(0.,1152.),depth);
+   float b=mask52(vec2(mat.x*(direction<0.?-1.:1.),mat.y)+vec2(256.,20.),vec2(512.,1152.),depth);
+   actor=smoothstep(.027,.842,mix(a,b,turn));
+ }
+ if(friend52.x>.0001) {
+   vec2 offset=p-vec2(-.173,1.49+friend52.z);
+   vec2 little=offset*vec2(314.,-314.)+vec2(256.,20.);
+   vec2 hinge=vec2(303.,178.);
+   float a=friend52.y;
+   vec2 wave=mat2(cos(a),-sin(a),sin(a),cos(a))*(little-hinge)+hinge;
+   float friendBody=mask52(little,vec2(1536.,.0),2.293);
+   float hand=mask52(wave,vec2(1536.,896.),2.374);
+   float pupil=friend52.x*max(hand,friendBody);
+   actor=max(actor,pupil);
+ }
+ return actor;
+}
+
 uniform int shortlist;
 uniform int envCount,spheres;
 uniform float handed;
@@ -1553,6 +1629,46 @@ void main(){
   float crown=exp(-abs(arch-.211)*12.);
   light+=vec3(.263,.364,.339)*(.137+1.541*sheen)*mix(.097,scale*crown,clear)*flank;
   light*=1.+((.18*scale-.083)+.264*arch)*clear;
+ }
+ if(mode==73){
+  // Contact under the two folding seats. The seats change between
+  // setups, while the larger static room uses its eight probe volumes.
+  vec2 pos=P.xz-vec2(1.073,5.805);
+  vec2 seat=vec2(pos.x,abs(pos.y)-.393);
+  if(slide51.y>.001&&dot(seat,seat)<1.84) {
+   float edge=length(vec2(seat.x+.292,abs(seat.y)-.217));
+   edge=min(edge,length(vec2(seat.x-.254,abs(seat.y)-.187)));
+   float foot=.61*exp(-edge*20.)+.261*exp(-edge*59.);
+   vec2 lengthwise=seat*vec2(1.869,2.967);
+   float contact=.473*exp(-dot(lengthwise,lengthwise)*1.63);
+   vec2 behind=(seat-vec2(.394,.006))*vec2(1.589,3.32);
+   float longer=.243*exp(-dot(behind,behind)*1.51);
+   light*=1.-slide51.y*min(.86,foot+contact+longer);
+  }
+  float cone=.177+(.341*(P.x+3.18));
+  float escape=1.-smoothstep(.002,.331,abs(P.z-5.805)-cone);
+  float cool=.091*exp(-abs(P.x+2.961)*1.18)*escape*slide51.z;
+  float patina=noise(P.xz*vec2(2.263,1.437));
+  light+=vec3(.279,.671,.802)*cool*(.351+.254*patina);
+ }
+ if(mode==72){
+  vec2 plane=vec2(5.805-P.z,P.y);
+  vec2 card=(plane-vec2(0.,1.873))*vec2(.264410,-.352547)+.5;
+  float ticking=slide51.w;
+  float gate=hash(vec2(1.,ticking));
+  card+=vec2(gate-.5,hash(vec2(ticking,8.01))-.5)*vec2(.00129,.00213)*slide51.x;
+  vec2 cover=abs(card-.5);
+  float inside=1.-smoothstep(.491,.501,max(cover.x,cover.y));
+  float oval=1.-.617*dot(cover,cover);
+  vec2 edge=clamp(card,.002,.998)*vec2(.75,.5625);
+  vec3 print52=texture(filmGate,edge).rgb;
+  float noise52=hash(floor(card*vec2(1015.,813.))+vec2(mod(ticking,191.),303.21));
+  float occlusion=shade52(plane);
+  float silver=(.965+.044*gate)*(.844+.218*noise52+.117*grain);
+  vec3 image=print52*print52*vec3(1.22,1.051,.936)+vec3(.056,.051,.031);
+  vec3 glow=(1.26*image+.012)*silver*inside*oval;
+  float warp=dot(n,normalize(vec3(.97,-.124,.014)));
+  light=light*.08+vec3(.009,.007,.0041)+glow*sat(warp)*(1.-.982*occlusion)*slide51.z*step(0.,raw.x);
  }
  if(mode==70){
   // The film is held by perforations in the gate. Do the optical movement

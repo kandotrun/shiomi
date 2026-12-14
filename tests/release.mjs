@@ -579,7 +579,7 @@ try {
             log('time test', idx, state.safe.choir, state.athletics.fall || 0)
           }
         }
-        if (process.env.ROLL_TEST || process.env.PRINT_TEST) {
+        if (process.env.ROLL_TEST || process.env.PRINT_TEST || process.env.MATINEE_TEST) {
           // Use only real keys and button-free mouse movements. The load
           // point predates the bridge and has the dialogue option saved.
           const waitOnDeck = async (axis, edge, direction = 1) => {
@@ -607,6 +607,75 @@ try {
             await p.waitForTimeout(539)
             await position()
             assert(!state.loss)
+          }
+          if (process.env.MATINEE_TEST) {
+            assert(state.flags.latch51)
+            const step = async (axis, stop, dir = 1, key = 'KeyW') => {
+              await p.keyboard.down(key)
+              try {
+                await waitOnDeck(axis, stop, dir)
+              } finally {
+                await p.keyboard.up(key)
+              }
+              await p.waitForTimeout(434)
+              await position()
+              assert(!state.loss)
+            }
+            await position()
+            if (!state.flags.through52) {
+              await aim(target(5.917, 15.88, 40.497))
+              await activate('戸を持ち上げる')
+              await finish('through52')
+            }
+            await position()
+            assert.equal(state.room, 'lantern')
+            if (!state.flags.pair52) {
+              await aim(target(0.258, 0.868, 5.808))
+              await step('z', 4.426)
+              await aim(target(1.073, 0.113, 5.775))
+              await activate('椅子を広げる')
+              await finish('pair52')
+              await snap('seats')
+            }
+            if (!state.flags.borrow52) {
+              await position()
+              await aim(target(-0.994, 0.494, 5.805))
+              await walk(1180)
+              await finish('borrow52')
+              await position()
+              await snap('myself')
+            }
+            if (!state.flags.small52) {
+              await aim(target(-3.16, 1.762, 5.832))
+              await step('z', 4.05, -1, 'KeyD')
+              await finish('small52')
+              await position()
+              await snap('child')
+            }
+            if (!state.flags.read52) {
+              await aim(target(0.22, 0.562, 6.367))
+              await step('z', 5.749)
+              await aim(target(0.911, 0.318, 6.198))
+              await snap('step')
+              await activate('黄色い紙')
+              await p.getByRole('button', { name: 'しまう', exact: true }).waitFor({ timeout: 25000 })
+              await p.waitForFunction(() => document.querySelector('.pass52 img')?.naturalWidth > 0)
+              await p.waitForTimeout(793)
+              await snap('pass')
+              await p.keyboard.press('KeyE')
+              await finish('read52')
+            }
+            assert(state.flags.down52)
+            assert(state.items.some((x) => x.id === 'admit52'))
+            assert(!state.link)
+            const free = p.getByText('もう少し調べる', { exact: true })
+            if (await free.isVisible()) {
+              assert(!(await p.evaluate(() => document.pointerLockElement)))
+              await free.click()
+              await p.waitForTimeout(723)
+            }
+            assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+            log('return ticket verified')
           }
           if (process.env.PRINT_TEST) {
             assert(state.flags.straight50)

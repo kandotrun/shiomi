@@ -826,3 +826,12 @@ export const print51={job:'lead51',room:'choir',check:10,cap:128,seq:[
  ['aim',.924,6.25,14.841,41.553],['go','z',42.267,-1,{slow:true}],['wait',.747],
  ['aim',.873,5.919,15.87,40.497],['wait',.589],['use','knob51'],['wait',13.771],['page','take'],['wait',4.324],['skip'],['stand',.872],['check','latch51'],['wait',.988]
 ]}
+
+export const matinee52={job:'through52',room:'choir',check:13,cap:119,seq:[
+ ['wait',.564],['aim',.684,5.917,15.88,40.497],['wait',.664],['use','knob51'],['wait',5.374],['stand',.677],['check','through52'],
+ ['aim',1.726,-3.16,1.852,5.805],['wait',1.517],['aim',2.172,4.267,1.299,5.883],['wait',.733],
+ ['aim',1.257,.258,.868,5.808],['go','z',4.556,1,{slow:true}],['aim',.874,1.073,.113,5.775],['wait',.657],['use','seating52'],['wait',8.161],['stand',.587],['check','pair52'],
+ ['aim',1.011,-.993,.494,5.805],['step',.921],['wait',6.731],['stand',.282],['check','borrow52'],
+ ['aim',.811,-3.16,1.762,5.858],['wait',1.154],['step',1.176,null,null,null,{right:1,forward:0}],['wait',5.782],['stand',.641],['check','small52'],
+ ['aim',1.662,.301,.473,6.36],['step',1.049],['aim',.971,.927,.566,6.197],['quiet',.646],['use','memo52'],['page','take'],['wait',5.632],['skip'],['wait',12.625],['stand',.457],['check','read52'],['wait',.676]
+]}

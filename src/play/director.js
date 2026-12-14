@@ -4,6 +4,7 @@ import {layout,side,player,playerAt,rotatePlayer,farSide,nearest,walkAt,canStand
 import {chapters} from '../story/index.js'
 import {titles,places,roomLine,roomName,phoneId} from '../story/places.js'
 import {has,mark,door,cut,tell,call,sound,entry,freeze} from '../story/language.js'
+import {outsideBeam52} from './shadow52.ts'
 import {PI,min,max,clamp,dist} from '../core/math.ts'
 import {distract} from './hunt.js'
 export const SCHEMA=4
@@ -83,6 +84,7 @@ export function automatic(s){
   if(!j.reach||!!j.lineStop!==stopped)continue
   let target=j.at.find(v=>v.startsWith(id+'.'))
   if(!target)continue
+  if(j.outsideBeam&&!outsideBeam52(p.x*k,p.z*k))continue
   if(j.zRange&&(p.z*k<j.zRange[0]||p.z*k>j.zRange[1]))continue
   let [x,y,z,r,dy]=j.reach
   const head=p.legs?p.legs.base+(p.child?1.023:1.574):p.y
@@ -243,7 +245,12 @@ export function pump(s,events=()=>{}){
     if(e.id==='time14')s.flags[s.ambient.rail14?.hit?'late14':'ahead14']=true
     if(e.id==='weigh14')s.ambient.weigh14=s.time
     if(e.id==='gate48')s.ambient.stile48=s.time
-    if(e.id==='motor51'||e.id==='carry51'||e.id==='runout51')s.ambient[e.id]=s.time
+    if(e.id==='pair52'&&s.room==='lantern'){
+     // Step just off the chalk marks before opening both chairs.
+     const p=s.player
+     if(Math.abs(p.x-1.073)<.586&&Math.abs(p.z-5.805)<.89)p.x=p.x<1.073?.485:1.661
+    }
+    if(e.id==='down52'||e.id==='borrow52'||e.id==='pair52'||e.id==='motor51'||e.id==='carry51'||e.id==='runout51')s.ambient[e.id]=s.time
     if(e.id==='lift50'||e.id==='lower50'||e.id==='oneSleeve50')s.ambient[e.id]=s.time
     if(e.id==='hoisting49')s.ambient.raising49=s.time
     if(e.id==='rattle49'||e.id==='close49')s.ambient[e.id]=s.time

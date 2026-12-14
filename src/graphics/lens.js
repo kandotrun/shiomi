@@ -1,3 +1,4 @@
+import {shadow52,pupil52,hide52} from '../play/shadow52.ts'
 import {dresser51} from '../play/project51.ts'
 import {sleeveMotion} from '../play/assembly50.ts'
 import {coralInsert} from '../place/morning.ts'
@@ -149,6 +150,13 @@ export class Lens{
   let desk={flags,time:t,fairTime:a.fairTime,open:this.open,placed:!!flags.placed,offhook:hook,simmer:!flags.noSteam,lamp:(s.lamp&&flags.adult)?1:0,exposure:.881*o.light,water:wet,light:lights,
    ripple:this.wave,ripple2:this.lastWave,feet:a.feet,alpha:g.alpha??1,fear:o.noMotion?fear*.15:fear,
    surface:wet[r],under:g.under||0}
+  if(s.room==='lantern'||s.link==='lantern'){
+   const d=s.link==='lantern'?-1:1
+   desk.adult52=r==='lantern'?shadow52(p.x*d,y,p.z*d,p.yaw):hide52
+   if(a.borrow52!=null&&!flags.dark52)desk.friend52=pupil52(s.time-a.borrow52,o.noMotion,a.down52==null?(flags.down52?2:-1):s.time-a.down52)
+   desk.slide52=[+!o.noMotion,flags.twoSeats52?smooth(.3,1.167,s.time-(a.pair52??0)):0,flags.dark52 ? .031 : 1,o.noMotion?0:Math.floor(s.time*24)]
+   if(a.pair52!=null)desk.pair52=s.time-a.pair52
+  }
   if(r==='choir'||s.link==='choir')desk.salute=sleeveMotion(s.time,a.press50,a.lift50,a.lower50,a.oneSleeve50,!!flags.timeboard50,!!flags.quiet50,!!flags.straight50)
   if(desk.salute){
    desk.slide51=dresser51(s.time,a.gate51,a.motor51!=null||!!flags.machine51,!!flags.exposed51,!!o.assist)

@@ -304,8 +304,10 @@ export class Renderer{
   this.rooms.set(id,promise);return promise
  }
  async sky(dawn=false,print=false){
-  const id=print?'safetyPrint':dawn?'cloudMap':'dome',slot=print?'safetyTexture':dawn?'dawn':'daylight'
-  if(!this[id])this[id]=picture(print?'images/safety51':dawn?'images/weather49':'images/sky').then(img=>{
+  const school=print==='lantern'
+  const id=school?'schoolPrint':print?'safetyPrint':dawn?'cloudMap':'dome'
+  const slot=school?'rollTexture':print?'safetyTexture':dawn?'dawn':'daylight'
+  if(!this[id])this[id]=picture(school?'images/roll52':print?'images/safety51':dawn?'images/weather49':'images/sky').then(img=>{
    const gl=this.gl,t=gl.TEXTURE_2D
    const side=min(gl.getParameter(gl.MAX_TEXTURE_SIZE),this.quality>=2?4096:8192)
    if(max(img.width,img.height)>side){
@@ -346,7 +348,7 @@ export class Renderer{
    gl.flush()
   }
   const def=sets[id],level=this.geometry,field=volumes({def,id})
-  const [product,img,moments,capture]=await Promise.all([this.factory.build(id,level,()=>stage(id)),picture('light/'+id),field.length?picture('light/'+id+'-d'):null,field.length?picture('light/'+id+'-e'):null,def.sky?this.sky(def.sky[3]>2.5):null,id==='choir'?this.sky(false,true):null])
+  const [product,img,moments,capture]=await Promise.all([this.factory.build(id,level,()=>stage(id)),picture('light/'+id),field.length?picture('light/'+id+'-d'):null,field.length?picture('light/'+id+'-e'):null,def.sky?this.sky(def.sky[3]>2.5):null,id==='choir'||id==='lantern'?this.sky(false,id):null])
   let g=revive(def,product)
   const d=g
   if(img.width!==d.size[0]||img.height!==d.size[1])throw Error(id+' / light map mismatch '+img.width+'x'+img.height+' vs '+d.size)
@@ -525,7 +527,6 @@ export class Renderer{
   }
   if(!peer&&this.farSea){this.farSea.release();this.farSea=null}
   this.texture(11,this.heights,true)
-  this.texture(13,this.safetyTexture||this.blank)
   this.surfaces.forEach((a,i)=>this.texture(i,a,true))
   const wet=shore&&!tower&&(!waiting||rY<.24||c[1]>=5.06)&&Q===0&&c[1]>.061&&here===shore
   const wetLine=still?(abs(c[2])>28?.094:0):waiting?(c[1]>=5.06?3.82:.19*clamp((abs(c[2])-21.)*.4)):gale?clamp((abs(c[2])-8.4)*.224)*((c[0]*(shore.i?-1:1)>1)?.644:.113):shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
@@ -578,7 +579,12 @@ export class Renderer{
     gl.uniform1i(u.reef,g.id==='tower'?1:0)
     gl.uniform1i(u.morning,g.id==='choir'?1:0)
     gl.uniform3fv(u.salute,opt.salute||[0,0,0])
-    gl.uniform4fv(u.slide51,opt.slide51||[0,0,0,0])
+    // Each connected room can thread its own print on the same texture unit.
+    const musicRoom=g.id==='lantern', slide=musicRoom?opt.slide52:opt.slide51
+    this.texture(13,(musicRoom?this.rollTexture:this.safetyTexture)||this.blank)
+    gl.uniform4fv(u.slide51,slide||[0,0,0,0])
+    gl.uniform4fv(u.adult52,opt.adult52||[20,1,1,0])
+    gl.uniform4fv(u.friend52,opt.friend52||[0,0,0,0])
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
@@ -586,7 +592,7 @@ export class Renderer{
     if(cones.length){
      gl.uniform4fv(u.lampStart,cones.flatMap(o=>[...place(o.a,i),o.w]))
      gl.uniform4fv(u.lampEnd,cones.flatMap(o=>[...place(o.b,i),o.h]))
-     gl.uniform4fv(u.lampBleed,cones.flatMap(o=>[...o.c,o.ripple]))
+     gl.uniform4fv(u.lampBleed,cones.flatMap(o=>[...o.c,o.film?-Math.max(.0001,o.ripple*(slide?.[0]??1)):o.ripple]))
     }
     gl.uniform1i(u.sea,g.isSea?1:0)
     gl.uniform3fv(u.spill,other?.def.spill||(other?.isSea?[.173,.256,.33]:[1.527,.662,.214]))

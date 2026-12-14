@@ -296,5 +296,11 @@ export function documentPage(e){
  return page(`<div class="scroll pageWrap">${doc(e)}</div><div class="paperFoot row">${btn('forward',e.revisit?'閉じる':'手帳に挟む '+icon('next'),'plain')}</div>`,'document')
 }
 export function takePage(e){
+ if(e.id==='admit52'&&e.illustration){
+  const label=e.text.split('\n').at(-1)
+  return page(`<section class="choice pickup pass52 scroll"><div class="tag">椅子の裏　　きっぷ</div>
+   <img draggable="false" src="${artwork('images/ticket52')}" alt="${esc(e.text)}">
+   <p class="desc">${esc(label)}</p>${btn('forward','しまう','plain')}</section>`)
+ }
  return page(`<section class="choice pickup scroll"><div class="tag">手元に残ったもの</div><h2>${esc(e.title)}</h2><p class="desc">${esc(e.text)}</p>${btn('forward','しまう','plain')}</section>`)
 }
