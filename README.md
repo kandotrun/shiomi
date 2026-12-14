@@ -86,4 +86,13 @@ SOUND=sound REELS=scene TAG=full node tools/journey/assemble.mjs
 
 発言者や台詞を検索したいときは、同じフォルダの `shiomi-full.ja.srt` または `shiomi-full.ja.vtt` をテキストエディタで開いてください。ゲーム中に表示した字幕を、時刻とともに記録しています。
 
-撮り直すときは収録ごとに別の名前を `TAG` に付け、結合時の `SOUND` と `REELS` にも新しい名前を指定してください。
+撮り直すたびに `TAG` に別の名前を付けてください。全編を撮り直したら、結合時の `SOUND` と `REELS` にも新しい名前を指定します。
+
+映像だけを部分的に撮り直すときは、元の映像と同じ長さの区切りを使います。次の例では冒頭の2分と、4分から6分までを差し替えます。範囲は最初のフレームを0と数え、終了位置のフレームは含めません。
+
+```sh
+TAG=retake FPS=60 LIMIT=360 REEL=120 QUICK=1 PICTURE=1 W=1920 JPEG=97 CRF=16 PICKUPS=0-7200,14400-21600 node .work/walk/run.mjs
+SOUND=sound REELS=scene PICKUPS=retake TAG=revised node tools/journey/assemble.mjs
+```
+
+撮り直さない場面でも、冒頭から同じ操作を再現します。操作や視点、場面が切り替わる時刻が元の記録とずれた場合は、結合を中止します。

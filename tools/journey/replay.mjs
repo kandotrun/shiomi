@@ -20,6 +20,7 @@ export async function boot({
   sound,
   rate,
   preroll,
+  pickups = [],
   stillFrames = []
 }) {
   await document.fonts.ready
@@ -96,7 +97,7 @@ export async function boot({
     untilAudio = at
   }
   const r = g.lens.renderer
-  if (!dry && (preroll || stillFrames.length)) {
+  if (!dry && (preroll || pickups.length || stillFrames.length)) {
     const draw = r.draw.bind(r)
     let next = 0
     // A stills pass may simulate hundreds of ticks before yielding. Submit
@@ -106,6 +107,11 @@ export async function boot({
       if (stillFrames.length) {
         while (next < stillFrames.length && frame > stillFrames[next]) next++
         if (next === stillFrames.length || frame < stillFrames[next] - 12) return
+      } else if (pickups.length) {
+        // Keep playing every input between takes. Warm the temporal history
+        // immediately before each retained window, without reading it back.
+        while (next < pickups.length && frame >= pickups[next].end) next++
+        if (next === pickups.length || frame < pickups[next].start - 24) return
       } else if (frame < preroll - 12) return
       draw(...args)
     }

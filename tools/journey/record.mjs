@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { boot, clock } from './replay.mjs'
 import { pictures, captureDetail } from './picture.mjs'
+import { parsePickups } from './pickups.mjs'
 import { programme } from './route.ts'
 import { after } from './after.ts'
 
@@ -146,6 +147,11 @@ try {
   )
     throw Error('STILLS needs distinct, increasing frame times in a picture run')
   const video = !dry && !proof.length
+  const span = Number(env.REEL) * speed
+  const pickups = parsePickups(env.PICKUPS, span, speed * seconds)
+  if (pickups.length && (!video || !env.PICTURE || first || env.UNTIL || env.LOAD))
+    throw Error('Pickups require a picture-only run from the title')
+  const limit = pickups.at(-1)?.end ?? speed * seconds
   await page.evaluate(boot, {
     seq,
     detail,
@@ -153,6 +159,7 @@ try {
     sound,
     rate,
     preroll: first,
+    pickups,
     stillFrames: proof.map((t) => Math.max(1, Math.round(t * speed)) - 1),
     show: !!env.SHOW,
     until: env.UNTIL || '',
@@ -181,20 +188,25 @@ try {
     })
     return Buffer.from(r.data, 'base64')
   }
-  if (video) job = pictures(out, first, speed, W, H, env)
+  let windowIndex = 0,
+    rendered = 0
+  if (video && !pickups.length) job = pictures(out, first, speed, W, H, env)
   let frames = 0,
     done = false,
     next = 0
   const start = Date.now()
-  while (!done && frames < speed * seconds) {
+  while (!done && frames < limit) {
+    const pickup = pickups[windowIndex]
+    if (pickup && frames === pickup.start) job = pictures(out, frames, speed, W, H, env)
+    const before = pickup?.start ?? first
     const stride = dry
       ? 1200
-      : frames < first
-        ? Math.min(600, first - frames)
+      : frames < before
+        ? Math.min(600, before - frames)
         : proof.length
           ? Math.max(1, Math.min(480, Math.round((proof[0] || 0) * speed) - frames))
           : 1
-    const count = Math.min(stride, speed * seconds - frames)
+    const count = Math.min(stride, limit - frames)
     const r = await page.evaluate((b) => window.cue(b), count)
     frames += r.frames
     if (sound) await page.evaluate(() => window.stepMix())
@@ -217,8 +229,14 @@ try {
     if (!dry && proof.length && frames >= Math.round(proof[0] * speed)) {
       fs.writeFileSync(out + 'f' + proof.shift() + '.jpg', await pixels())
       if (!proof.length) break
-    } else if (video && frames > first) {
+    } else if (video && frames > before) {
       await job.push(frames - 1, await pixels())
+      rendered++
+      if (pickup && frames === pickup.end) {
+        await job.close()
+        job = undefined
+        windowIndex++
+      }
     }
     if (frames >= next) {
       console.log(
@@ -238,6 +256,12 @@ try {
   const meta = await page.evaluate(() => window.verifyWalk())
   if (sequel && done && !env.UNTIL && meta.ending !== sequel) throw Error('Reached a different ending')
   if (sequel) meta.fromArchive = sequel
+  if (pickups.length) {
+    if (windowIndex !== pickups.length || rendered !== pickups.reduce((n, r) => n + r.end - r.start, 0))
+      throw Error('Incomplete pickups')
+    meta.pickups = env.PICKUPS
+    meta.span = span
+  }
   Object.assign(meta, {
     frames,
     first,
@@ -262,10 +286,10 @@ try {
     fs.writeFileSync(out + 'slots.json', JSON.stringify(slots))
   }
   console.log('summary', frames, 'frames', meta.state, meta.last, done ? 'complete' : 'stopped')
-  if (!done && !env.STILLS && !env.SAMPLE) throw Error('Maximum duration reached')
+  if (!done && !env.STILLS && !env.SAMPLE && !pickups.length) throw Error('Maximum duration reached')
   if (video) {
-    await job.close()
-    if (!sound) console.log('image sequence', frames - first, 'frames rendered')
+    await job?.close()
+    if (!sound) console.log('image sequence', rendered, 'frames rendered')
   }
   if (sound) {
     const samples = Math.round((frames / speed) * rate)

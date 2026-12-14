@@ -9,6 +9,7 @@ import path from 'node:path'
 import { chapterTimes, cueSheet } from './chapters.mjs'
 import { subtitles, transcribe } from './captions.mjs'
 import { conform } from './conform.mjs'
+import { indexPickups } from './pickups.mjs'
 
 const { env } = process
 const tag = env.TAG || 'walkthrough'
@@ -43,6 +44,33 @@ const safePath = (file) => {
   assert.ok(/^[a-zA-Z0-9_.\/-]+$/.test(name) && name.startsWith('../'))
   return name
 }
+// Never switch timing or use the soundtrack from a sparse picture run. A
+// pickup must cover the same complete reel as the one it replaces.
+let pickups = new Map()
+if (env.PICKUPS !== undefined) {
+  const id = env.PICKUPS
+  assert(/^[a-zA-Z0-9_-]+$/.test(id) && !reels.includes(id), 'Specify a separate pickup take')
+  const take = folder(id),
+    check = read(take + '/summary.json')
+  assert(check.first === 0 && check.pickups && !check.sampleRate, 'Missing pickup metadata')
+  conform(check, score, 0, id)
+  const sub = take + '/picture/'
+  const raw = fs.readdirSync(sub).sort()
+  assert(
+    raw.every((f) => /^\d+\.(?:mp4|json)$/.test(f)),
+    'Unfinished pickup recording'
+  )
+  const rows = raw
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => {
+      const row = read(sub + f)
+      const movie = f.replace('.json', '.mp4')
+      assert(raw.includes(movie), 'Missing pickup ' + movie)
+      return { ...row, file: sub + movie }
+    })
+  assert.equal(raw.length, 2 * rows.length, 'Orphan pickup')
+  pickups = indexPickups(check.pickups, check.span, check.frames, rows)
+}
 const parts = []
 for (const id of reels) {
   const take = folder(id)
@@ -53,6 +81,7 @@ for (const id of reels) {
     // happened on exactly the same tick as in the audio. Clocked input is 60 Hz.
     // A corrected opening can replace the complete first reels of a longer
     // take. Cuts may only coincide with real, independently encoded boundaries.
+    assert(!check.pickups, 'Use PICKUPS for sparse recordings')
     conform(check, score, prevEnd, id)
   }
   const sub = take + '/picture/'
@@ -61,9 +90,12 @@ for (const id of reels) {
     .filter((f) => /^\d+\.json$/.test(f))
     .sort()
   for (const name of files) {
-    const meta = read(sub + name)
-    if (meta.end <= Math.max(first, prevEnd) || meta.start >= end) continue
-    const file = sub + name.replace('.json', '.mp4')
+    const baseReel = read(sub + name)
+    if (baseReel.end <= Math.max(first, prevEnd) || baseReel.start >= end) continue
+    const meta = pickups.get(baseReel.start) ?? baseReel
+    assert.equal(meta.end, baseReel.end, 'Pickup changes reel length')
+    const file = meta === baseReel ? sub + name.replace('.json', '.mp4') : meta.file
+    pickups.delete(meta.start)
     assert.ok(
       meta.start < meta.end && meta.FPS === fps && meta.width === score.w && meta.height === score.h,
       'Wrong format ' + file
@@ -77,13 +109,17 @@ for (const id of reels) {
         Number(track.nb_frames) === meta.end - meta.start &&
         track.avg_frame_rate === fps + '/1'
     )
+    assert.ok(track.width === score.w && track.height === score.h, 'Unexpected encoded size')
     assert.ok(Math.abs(+track.duration - (meta.end - meta.start) / fps) < 0.0001)
     parts.push({ ...meta, file })
   }
   if (check) assert.equal(parts.at(-1).end, check.frames, 'Missing reels in ' + id)
 }
 assert.ok(parts[0]?.start <= first && parts.at(-1)?.end >= end, 'Incomplete picture coverage')
-if (!segment) assert.equal(parts.at(-1).end, end)
+if (!segment) {
+  assert.equal(parts.at(-1).end, end)
+  assert.equal(pickups.size, 0, 'Unused pickup reel')
+} else for (const m of pickups.values()) assert(m.end <= first || m.start >= end, 'Pickup boundary drift')
 const lines = ['ffconcat version 1.0']
 for (const m of parts) {
   lines.push('file ' + safePath(m.file), 'duration ' + ((m.end - m.start) / fps).toFixed(7))

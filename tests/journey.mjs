@@ -1,5 +1,6 @@
 // Run without Chrome. The real playthrough is checked as part of assembly.
 import assert from 'node:assert/strict'
+import { parsePickups, indexPickups } from '../tools/journey/pickups.mjs'
 import { captureDetail } from '../tools/journey/picture.mjs'
 import { splitLine, subtitles, transcribe } from '../tools/journey/captions.mjs'
 import { chapterTimes, cueSheet } from '../tools/journey/chapters.mjs'
@@ -13,6 +14,37 @@ assert.equal(captureDetail('high', 16 * 2 ** 30).geometry, 'fine')
 assert.equal(captureDetail('ultra', 64 * 2 ** 30).geometry, 'epic')
 assert.throws(() => captureDetail('hd', 8 * 2 ** 30), /MOVIE_QUALITY/)
 
+const windows = '0-60,120-240'
+assert.deepEqual(parsePickups(windows, 60, 270), [
+  { start: 0, end: 60 },
+  { start: 120, end: 240 }
+])
+assert.deepEqual(parsePickups(undefined, 0, 120), [])
+for (const invalid of [
+  '',
+  '0-0',
+  '-1-60',
+  '0-60,',
+  '0-60,60-120',
+  '60-120,0-60',
+  '0-180,120-240',
+  '0-180,240-300',
+  '1-60',
+  '0-121',
+  '0-60,x-120'
+]) {
+  assert.throws(() => parsePickups(invalid, 60, 270))
+}
+assert.throws(() => parsePickups(windows, 0, 270))
+const pieces = [0, 120, 180].map((start) => ({ start, end: start + 60 }))
+const selected = indexPickups(windows, 60, 240, pieces)
+assert.equal(selected.size, 3)
+assert.equal(selected.has(60), false)
+assert.equal(selected.get(120), pieces[1])
+assert.throws(() => indexPickups(windows, 60, 270, pieces), /Unfinished/)
+assert.throws(() => indexPickups(windows, 60, 240, pieces.slice(1)), /Missing/)
+assert.throws(() => indexPickups(windows, 60, 240, [...pieces, pieces[0]]), /Unexpected/)
+assert.throws(() => indexPickups(windows, 60, 240, [pieces[0], { start: 120, end: 165 }, pieces[2]]), /partial/)
 const main = programme()
 const markers = (steps) => steps.filter(([op]) => op === 'mark').map(([, id]) => id)
 assert.equal(new Set(markers(main)).size, markers(main).length)
