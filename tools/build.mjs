@@ -44,6 +44,7 @@ const bundle = async (file, extra = {}, format = 'iife') =>
   (await build({ ...common, format, entryPoints: [file], define: { __TEST__: 'false', __CAST__: 'true', ...extra } }))
     .outputFiles[0].contents
 const voicePack = {},
+  lighting = Object.create(null),
   images = {}
 const take = (key) => fs.readFileSync(key)
 for (const rel of fs.readdirSync('assets', { recursive: true }).sort()) {
@@ -62,10 +63,12 @@ for (const rel of fs.readdirSync('assets', { recursive: true }).sort()) {
     emit(name, bytes)
     if (pack) voicePack[rel.slice(7, -4)] = bytes.toString('base64')
   } else if (rel.endsWith('.webp')) {
-    emit(name, bytes)
+    const key = rel.slice(0, -5)
+    if (rel.startsWith('light/')) lighting[key] = key + '.' + digest(bytes).slice(0, 14)
+    emit('assets/' + (lighting[key] ?? key) + '.webp', bytes)
     if (pack) {
       const group = rel.split('/')[0]
-      ;(images[group] ??= {})[rel.slice(0, -5)] = bytes.toString('base64')
+      ;(images[group] ??= {})[key] = bytes.toString('base64')
     }
   } else both(name, bytes)
 }
@@ -106,11 +109,15 @@ const styles = (await build({ ...common, stdin: { contents: css.join('\n'), load
   .outputFiles[0].contents
 const style = leaf('ui/pc/line', 'css', styles)
 const forge = leaf('bin/room', 'js', await bundle('src/graphics/forge.ts', {}, 'esm'))
-const game = leaf('bin/line', 'js', await bundle('src/main.js', { __FORGE_FILE__: JSON.stringify('./' + forge) }))
+const game = leaf(
+  'bin/line',
+  'js',
+  await bundle('src/main.js', { __FORGE_FILE__: JSON.stringify('./' + forge), __LIGHT_KEYS__: JSON.stringify(lighting) })
+)
 const version = 'tide-' + digest(pages.get(game)).slice(0, 10)
 const boot = html.match(/<script>\n([^]*?)<\/script>/)?.[1]
 assert(boot?.includes("'.game.js'"), 'missing boot script')
-const initial = sheets(pages, emit)
+const initial = sheets(pages, emit, lighting)
 const early = Buffer.from(await bundle('src/core/sheetBoot.ts', { __START_PICTURES__: JSON.stringify(initial) })).toString()
 const start = leaf(
   'bin/connect',

@@ -126,7 +126,7 @@ try {
       injected.add(url)
       return route.fulfill({ status: 404, body: 'cold', contentType: 'text/plain' })
     }
-    await p.route(process.env.WITHOUT_PACKS ? /\/assets\/light\/home\.webp$/ : /\/bin\/start\..*?\.part$/, failOnce)
+    await p.route(process.env.WITHOUT_PACKS ? /\/assets\/light\/home\.[a-f0-9]{14}\.webp$/ : /\/bin\/start\..*?\.part$/, failOnce)
     if (interrupted) {
       await p.route(/\/(?:bin\/(?:line|connect)\.[\da-f]+\.js|ui\/pc\/line\.[\da-f]+\.css)$/, failOnce)
       await p.route(/\/save\/(?:catalog\.json|[0-9a-f]{64}\.part)$/, async (route) => {
@@ -187,8 +187,16 @@ try {
         )
       }
     }
-    if (process.env.WITHOUT_PACKS) assert(tiles > 140)
-    else assert.equal(tiles, 0)
+    if (process.env.WITHOUT_PACKS) {
+      assert(tiles > 140)
+      const lights = started.filter((v) => v.includes('/assets/light/'))
+      assert(lights.some((v) => /\/home\.[a-f0-9]{14}\.webp$/.test(v)))
+      assert(lights.every((v) => /\.[a-f0-9]{14}\.webp$/.test(new URL(v).pathname)))
+      if (simulation) {
+        const home = lights.find((v) => v.includes('/home.'))
+        assert(lights.includes(home + '?retry=710'))
+      }
+    } else assert.equal(tiles, 0)
   }
   assert(!(await p.evaluate(() => window.game)))
   await p.screenshot({ path: dir + '/' + prefix + '-title.jpg', quality: 93 })

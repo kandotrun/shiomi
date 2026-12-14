@@ -6,7 +6,7 @@ import { collect, sources } from '../src/graphics/pages.ts'
 import { stage } from '../src/place/index.js'
 import { volumes } from '../src/place/lightfield.ts'
 import assert from 'node:assert/strict'
-export function sheets(pages, emit) {
+export function sheets(pages, emit, lighting = {}) {
   const rows = new Set(moving)
   const layers = (id) => Array.from({ length: 24 }, (_, i) => id + '/' + i)
   const names = (id) => [...id].map((i) => 'prints/' + i)
@@ -26,7 +26,7 @@ export function sheets(pages, emit) {
     for (const id of keys) {
       if (seen.has(id)) continue
       seen.add(id)
-      const texture = pages.get('assets/' + id + '.webp')
+      const texture = pages.get('assets/' + (lighting[id] ?? id) + '.webp')
       assert(texture?.length > 16, id)
       entries.push([id, texture.length])
       content.push(texture)
