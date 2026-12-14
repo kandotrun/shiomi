@@ -9,13 +9,14 @@ import {spyglass} from '../play/spyglass.ts'
 import {bearings} from '../play/bearing.ts'
 import {firstOnLine} from '../play/registration.ts'
 import {children} from '../play/children.ts'
+import {echo46} from '../play/delay46.ts'
 import {footsteps572} from '../play/footsteps.ts'
 import {release41} from '../play/release.ts'
 import {opening00} from '../play/copyHand.ts'
 import {fare} from '../play/fare.ts'
 import {subtract} from '../play/subtract.ts'
 export const games={
- footsteps572,release41,opening00,fare,subtract,
+ echo46,footsteps572,release41,opening00,fare,subtract,
  children,
  firstOnLine,spyglass,bearings,passengers,carbon,
  starPrint,sourceCheck,

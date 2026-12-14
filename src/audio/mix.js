@@ -1,3 +1,5 @@
+import {acrossBay,townVoices} from './windows46.ts'
+import {phase46,testAt46} from '../play/delay46.ts'
 import {track572} from '../play/footsteps.ts'
 import {drops,refunds} from '../play/change.ts'
 import {levels,referenceLevel} from '../play/subtract.ts'
@@ -159,7 +161,9 @@ export class Sound {
   this.id++
   if(this.v){
    this.level(this.v.amp,0,.018)
-   try{this.v.node.stop(this.ctx.currentTime+.098)}catch{}
+   for(const source of [this.v.node,...(this.v.town||[])]){
+    try{source.stop(this.ctx.currentTime+.098)}catch{}
+   }
    this.v=null
   }
   if(this.music)this.level(this.music.volume,.65,.58)
@@ -183,7 +187,9 @@ export class Sound {
   this.stopVoice()
   if(!timing[key])return
   let id=this.id
-  let buffer=await this.getFile('lines/'+key)
+  const town=filter==='windows',solo=filter==='window',overWater=solo||town
+  const takes=await Promise.all([key,...(town?townVoices:[])].map(k=>this.getFile('lines/'+k)))
+  let buffer=takes[0]
   if(!buffer||id!==this.id)return
   let n=this.ctx.createBufferSource();n.buffer=buffer
   const pa=filter==='mast',phone=filter==='call'||filter==='deep'
@@ -193,7 +199,11 @@ export class Sound {
   let l=this.filter('lowpass',pa?4660:phone?3270:filter==='tape'?5830:9691,.79)
   let amp=this.bus(phone?.967:.847,this.pos(pan,this.voice,filter==='room'?.384:.107))
   n.connect(h);h.connect(l)
-  if(pa){
+  if(overWater){
+   h.frequency.value=148
+   l.frequency.value=solo?3829:4550
+   l.connect(this.bus(solo?.863:.642,amp))
+  }else if(pa){
    // The closest loudspeaker, followed by two poles along the same
    // street, and the long band-limited return from across the cove.
    const cone=this.filter('peaking',1448,1.37)
@@ -216,7 +226,9 @@ export class Sound {
   }
   if(filter==='tape')this.noise(.028,buffer.duration,0,3920,pan,.12,.46)
   if(this.music)this.level(this.music.volume,.19,.21)
-  this.v={node:n,amp};n.start(this.ctx.currentTime)
+  const at=this.ctx.currentTime
+  this.v={node:n,amp,town:overWater?acrossBay(this.ctx,amp,takes,solo,at):null}
+  n.start(at)
   n.onended=()=>{if(this.id===id&&this.music)this.level(this.music.volume,.64,.7)}
  }
  tone(f,A,D,t=0,end=f,pan=0,shape='sine',attack=.005,verb=.36){
@@ -304,6 +316,25 @@ export class Sound {
   const drop=(t=0,a=1)=>{
    let p=r(714,948)
    tone(p,.043*a,.178,t,p*2.6,1.48);hit(.081*a,.169,3489,t+.014,.82)
+  }
+  if(typeof id==='string'&&id.startsWith('test46-')){
+   const v=id.slice(7).split('-').map(Number)
+   const p=phase46(v)
+   if(p.some(k=>!Number.isFinite(k)||k>21||k< -15))return
+   click(0,.41)
+   for(let i=0;i<3;i++){
+    const time=testAt46(p[i]),f=624*(1+i*.0008)
+    const side=(i-1)*.71
+    this.tone(f,gain*.063,.467,time,f-.825,side,'sine',.002,.637)
+    this.tone(f*2.147,gain*.057,.168,time+.003,f*2.149,side,'sine',.001,.214)
+    this.tone(f*3.286,gain*.037,.088,time,f*3.299,side,'sine',.001,.119)
+    this.noise(gain*.101,.041,time,2317,side,.249,1.36,.002)
+   }
+   if(p.every(k=>k===0)){
+    hit(.046,.349,1318,1.131,.391,.87,.136)
+    hit(.028,.206,2181,1.311,.564,.774,.111)
+   }
+   return
   }
   if(typeof id==='string'&&(id.startsWith('pair572-')||id==='corridor572'||id==='listenSkin572')){
    const contact=(n,final,t0)=>{

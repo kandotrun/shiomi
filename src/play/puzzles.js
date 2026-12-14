@@ -1,3 +1,4 @@
+import {feed46} from './delay46.ts'
 import {selectStep572} from './footsteps.ts'
 import {runSlot41} from './release.ts'
 import {echoHand} from './copyHand.ts'
@@ -46,6 +47,7 @@ export function change(u,cmd,num=0,arg=0){
   for(let k in u)delete u[k]
   Object.assign(u,freshPuzzle(id),{n,helper:h});return
  }
+ if(d.type==='delay'&&['key','undo','turn'].includes(cmd))return feed46(u,cmd,num,arg)
  if(d.type==='overdub'&&(cmd==='key'||cmd==='undo'))return selectStep572(u,num,cmd==='undo')
  if(d.type==='eyelet'&&(cmd==='key'||cmd==='undo'))return runSlot41(u,num,cmd==='undo')
  if(d.type==='latch'&&(cmd==='key'||cmd==='undo'))return echoHand(u,num,cmd==='undo')

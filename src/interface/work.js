@@ -1,3 +1,4 @@
+import {hotspot46,names46} from '../play/delay46.ts'
 import {artwork} from '../core/edition.ts'
 import {esc,ib,icon,pane,shotButton as btn,doc,page,choice} from './common.js'
 import {coins,plaster,purseY,fareField,fareHeight,ticketX,pocketZ,dishZ} from '../play/fare.ts'
@@ -38,6 +39,13 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'delay':return names46.map((name,index)=>{
+   const [x,y]=hotspot46(index)
+   return [-1,1].map(d=>{
+    const side=d<0?'左':'右',label=name+'を'+side+'に回す　現在 '+v[index]*4+'ミリ秒'
+    return ctl('turn',index,'<i>'+side+'</i>','knob46 '+(d<0?'ccw46':'cw46'),d,'aria-label="'+label+'" style="left:'+x+'%;top:'+y+'%"')
+   }).join('')
+  }).join('')
   case 'overdub':
   case 'eyelet':return ''
   case 'latch':{
@@ -197,9 +205,13 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['overdub','eyelet','latch','fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['delay','overdub','eyelet','latch','fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='delay'){
+   const labels=['入','送','戻','←','→','鳴らす']
+   return d.options.map((name,i)=>ctl('key',i,'<b>'+d.keys[i]+'</b>'+labels[i],'stencil',0,'aria-label="'+name+'　'+d.keys[i]+'"'+(i<3?' aria-pressed="'+(u.values[3]===i)+'"':''))).join('')
+ }
  if(d.type==='overdub'){
   const marks=['← 枠','枠 →','← 帯','帯 →','聴く']
   return d.options.map((opt,i)=>ctl('key',i,'<b>'+d.keys[i]+'</b>'+marks[i],'stencil','', 'aria-label="'+opt+'　'+d.keys[i]+'"')).join('')+ctl('undo',0,'戻す','stencil','','aria-label="ひとつ戻す"')

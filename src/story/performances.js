@@ -5,6 +5,9 @@ import {one as firstDay} from './one.js'
 import {pulses} from './pulses.js'
 const byThePot=firstDay.jobs.find(j=>j.id==='learnHook').program
 export const performances={
+ backStreet46:V('backStreet46','窓の向こう','おうちだよ。お母さんもいるよ。','k','町の子供たちと声を揃えて。大きな声で楽しそうに。','おうちだよ。おかあさんも、いるよ。','room'),
+ hillside46:V('hillside46','窓の向こう','おうちだよ。お母さんもいるよ。','m','子供を抱いて一緒に声をそろえて、歌うように。','おうちだよ。おかあさんも、いるよ。','room'),
+ terrace46:V('terrace46','窓の向こう','おうちだよ。お母さんもいるよ。','f','遠くへ呼びかける。子供と微笑みながら唱和。','おうちだよ。おかあさんも、いるよ。','room'),
  coolOff:byThePot.find(v=>v.key==='coolOff'),
  rule:byThePot.find(v=>v.key==='rule'),
  one:pulses.one,two:pulses.two,three:pulses.three,

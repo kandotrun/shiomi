@@ -1,5 +1,6 @@
 // Close examination. The film plane for a dial number and the matching mouse
 // hotspot both use a square measuring min(100vh, 60vw), centred at (31%,49%).
+import {viewY,viewDepth,field46} from '../play/delay46.ts'
 import {headEye,headDepth,headSpan} from '../place/reader.ts'
 import {lockEye41,lockDistance41,lockField41} from '../place/childLock.ts'
 import {latchEye,latchZ,latchField} from '../place/lock.ts'
@@ -9,7 +10,7 @@ import {gradient} from '../play/exposure.ts'
 import {PI,TAU,mat,mat4,clamp,sin,cos,min,max,mix,smooth,abs} from '../core/math.ts'
 import {camera} from './render.js'
 export const macroType=u=>u?.numbers!=null?'dial':u?.def?.type
-export const propStage=u=>u?.id==='tape1'?'casclose':({overdub:'reader572',eyelet:'padlock41',latch:'catch00',fare:'fare40',nulling:'listen03',children:'trunk',spy:'tower',carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
+export const propStage=u=>u?.id==='tape1'?'casclose':({delay:'delayCabinet',overdub:'reader572',eyelet:'padlock41',latch:'catch00',fare:'fare40',nulling:'listen03',children:'trunk',spy:'tower',carbon:'questionDesk',wrist:'tagtray',bearing:'sighting',chart:'chart',phase:'paperTrace',stamp:'inkTest',pond:'fishPond',enlarge:'lightbox',balance:'scale',frost:'frostTin',knot:'insideCase',trumpet:'pipeTest',manifold:'threeDials',plates:'returnBoard',splice:'editor',ticket:'snipTray',horn:'whistleUnit',piano:'keyboard',patch:'patchclose',dial:'dialclose',meal:'clothclose',case:'tapeclose',tape:'playerclose'})[macroType(u)]
 export const travel=(digit)=>.859+((Number(digit)||10)-1)*TAU/13.2
 export function turnKnob(u,digit,t,reduced=false){
  let n=travel(digit)
@@ -106,6 +107,12 @@ export function inspect(lens,dt){
   cam=camera([0,.947,1],0,-PI*.5+.000001,2*Math.atan(sizeFor(asp,.821)*.5/.902),asp)
   m.values=v;m.real=V
   m.busy=V.slice(0,2).some((x,j)=>v[j]!==x)
+ }else if(w==='delay'){
+  cam=camera([0,viewY,1+viewDepth],0,0,2*Math.atan(sizeFor(asp,field46)*.5/viewDepth),asp)
+  if(u.pulsing!==u.at){u.pulsing=u.at;u.stamp=t}
+  m.real=V;m.values=v
+  m.age=u.at&&V[4]&&!g.options.noMotion?t-u.stamp:7
+  m.busy=m.age<1.998
  }else if(w==='overdub'){
   y=.446
   cam=camera([0,headEye,1+headDepth],0,0,2*Math.atan(sizeFor(asp,headSpan)*.5/headDepth),asp)

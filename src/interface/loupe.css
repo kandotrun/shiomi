@@ -375,3 +375,16 @@
 @media (max-width:900px){
  .loupe.work-overdub .holdMenu {font-size:1.52vw;gap:1vw}
 }
+
+.loupe.work-delay .holdMenu{gap:clamp(12px,1.57vw,52px);display:flex;align-items:baseline}
+.loupe.work-delay .stencil b{font:500 .881em var(--goth);margin-right:.54em;color:#e1bf83}
+.loupe.work-delay .stencil[aria-pressed=true]{border-color:#ffbb6e;color:#ffdf9a}
+.loupe.work-delay .whisper{white-space:pre-line;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.loupe .knob46{position:absolute;width:9.75%;height:19.5%;transform:translateY(-50%);border:0;background:none;color:transparent;border-radius:0 100% 100% 0 / 0 50% 50% 0}
+.loupe .knob46.ccw46{transform:translate(-100%,-50%);border-radius:100% 0 0 100% / 50% 0 0 50%}
+.loupe .knob46:hover,.loupe .knob46:focus-visible{box-shadow:inset 0 0 .93em #ffe7a567}
+.loupe .knob46 i{position:absolute;inset:auto auto 0 0;display:none;font-style:normal}
+.blind .knob46 i{display:block;color:#f3dfb9;position:static}
+@media(max-aspect-ratio:3/2){
+ .loupe.work-delay .holdMenu{font-size:1.514vw;gap:1vw}
+}

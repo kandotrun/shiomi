@@ -740,3 +740,13 @@ export const join46={job:'connect46',room:'studio',mode:0,prep:s=>camera572(s,-.
  ['wait',12.812],['stand',.44],['check','connect46'],['aim',.733,-.048,1.782,-4.317],['wait',.657],
  ['go','z',-1.179,-1,{slow:true}],['wait',28.817],['stand',1.48],['check','gust46'],['wait',1.371]
 ]}
+
+const testTune46=[
+ ['wait',.663],['aim',.863,.86,2.169,47.018],['go','z',45.717,1,{slow:true}],['wait',.46],['aim',.44,.86,2.169,47.018],['wait',.493],['use','tx46'],['wait',25.65],
+ ...[5,4,4,4,4,5,1,3,3,3,3,3,3,5,2,3,3,3,5].flatMap((i,j)=>[['press','[data-command="key"][data-index="'+i+'"]'],['wait',[2.267,.568,.417,.449,.893,2.27,.718,.552,.447,.38,.393,.44,.822,2.379,.712,.529,.443,.98,3.091][j]]]),
+ ['press','[data-command="submit"]']
+]
+export const align46={job:'tune46',check:4,room:'choir',cap:84,seq:[...testTune46,['wait',17.115]]}
+export const counterCall46={job:'tune46',check:4,room:'choir',cap:157,seq:[
+ ...testTune46,['wait',35.147],['press','[data-do="answer"][data-index="0"]'],['wait',39.194],['stand',1.361],['check','tune46'],['wait',.631]
+]}

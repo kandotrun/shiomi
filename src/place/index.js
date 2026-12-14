@@ -47,6 +47,7 @@ import {twoFish} from './lock.ts'
 import {fareCounter} from './fare.ts'
 import {listeningDeck} from './console03.ts'
 import {parentRack} from './trunk.ts'
+import {delayCabinet} from './delayStand.ts'
 import {reader572} from './reader.ts'
 import {catch41} from './childLock.ts'
 import {basin} from './basin.ts'
@@ -60,6 +61,7 @@ export const sets={
  waiting:{build:terminal40,precise:true,outdoor:true,density:18,width:3840,sky:[.953,.966,-.97,1],water:-.968,rain:[.116,54.72,-.968,1.414],wind:[2.448,-1.378],route:{kill:-1.379},headroom:13.66,amb:[.069,.078,.088],fog:[.036,.062,.088,.021],spill:[.223,.182,.18]},
  archive:{build:hall03,precise:true,density:14,width:3840,sea:true,water:-3.748,route:{kill:-4.139},headroom:21.293,amb:[.024,.028,.027],fog:[.033,.042,.041,.022],spill:[.491,.37,.262]},
  post14:{build:switch14,macro:true,reflections:false,density:1356,width:4096,amb:[.046,.056,.061],fog:[.021,.024,.026,.009]},
+ delayCabinet:{build:delayCabinet,macro:true,reflections:false,density:1450,width:4096,amb:[.036,.059,.046],fog:[.037,.032,.021,.002]},
  reader572:{build:reader572,macro:true,reflections:false,density:1200,width:3072,amb:[.047,.067,.053],fog:[.061,.041,.026,.002]},
  padlock41:{build:catch41,macro:true,reflections:false,density:624,width:3072,amb:[.067,.061,.05],fog:[.072,.035,.023,.003]},
  catch00:{build:twoFish,macro:true,reflections:false,density:83,width:1536,amb:[.076,.061,.052],fog:[.071,.043,.029,.003]},

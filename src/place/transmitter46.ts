@@ -3,6 +3,7 @@
 import { type Stage, zinc, brass, chrome, ink, rubber, ivory, bakelite, walnut } from './stage.ts'
 import { type Mesh, M, lamp, decal } from '../graphics/mesh.ts'
 import { type V3, half, PI, TAU, sin, cos } from '../core/math.ts'
+import { echo46, scale46 } from '../play/delay46.ts'
 import { P } from './type.ts'
 import { panel, dial, electricBox } from './fittings.js'
 import { mic } from './studio.js'
@@ -69,7 +70,7 @@ export function beamDelay(g: Mesh, face = true) {
     g.disc(0, 0.0084, 0, 0.099, decal(P.scale46, 0.46, 0.271), 64, 1, true)
     g.ring(0, 0.009, 0, 0.1, 0.0028, brass, 74, 9)
     if (face) {
-      g.push(0, 0.036, 0, [-0.673, 0.72, -0.353][i]).detail(10)
+      g.push(0, 0.036, 0, scale46(echo46.init[i])).detail(10)
       pot46(g)
       g.pop()
     }
@@ -79,7 +80,7 @@ export function beamDelay(g: Mesh, face = true) {
   g.cyl(0, 0, 0, 0.117, 0.022, iron, 54, 0.004)
   g.cyl(0, 0.017, 0, 0.11, 0.026, button, 61, 0.003)
   g.ring(0, 0.03, 0, 0.105, 0.0052, rim, 64, 10)
-  g.disc(0, 0.031, 0, 0.101, decal(P.scope46, 0.271, 0.744), 72, 1, true)
+  g.disc(0, 0.031, 0, 0.101, decal(face ? P.scope46 : P.find46, 0.271, 0.744), 72, 1, true)
   g.pop()
   g.print(-0.279, 0.122, 0.0107, 0.281, 0.074, P.return46, undefined, undefined, 0.199)
   g.print(0.278, 0.122, 0.0107, 0.228, 0.074, P.check46, undefined, undefined, 0.197)
@@ -183,6 +184,7 @@ export function relay46(g: Stage) {
   g.pin('relay46', 0, 1.439, 0.517)
   g.pin('tubes46', 0.894, 1.309, 0.561)
   g.pin('mouth46', -0.269, 1.257, 0.824)
+  g.pin('ring46', 0, 1.816, 0.478)
   g.pin('sign46', 0, 2.491, 0.173)
   if (!g.layoutOnly) {
     canopy(g)
