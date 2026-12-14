@@ -677,7 +677,22 @@ try {
           assert.equal(state.safe.choir, 8)
           assert.equal(state.link, null)
           assert(state.flags[i ? 'myTime49' : 'listenMom49'])
+          // A build that ends here presents a menu, which must release
+          // the mouse until the player deliberately resumes exploring.
+          const free = p.getByText('もう少し調べる', { exact: true })
+          if (await free.isVisible()) {
+            assert(!(await p.evaluate(() => document.pointerLockElement)))
+            await snap('endpoint')
+            await free.click()
+            await p.waitForTimeout(837)
+          }
           assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+          const before = await read()
+          await p.mouse.move(515, 291)
+          await p.mouse.move(474, 324, { steps: 4 })
+          await p.waitForTimeout(472)
+          const after = await read()
+          assert(Math.abs(after.yaw - before.yaw) > 0.006 || Math.abs(after.pitch - before.pitch) > 0.006)
           await snap('morning')
           log('outside window', i, state.safe.choir, state.athletics.fall || 0)
         }
