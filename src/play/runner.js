@@ -1,6 +1,7 @@
 // Distances are in metres, velocities m/s. The camera rides the head, never the collider.
 // Simulation substeps keep thin rails solid at low display rates. Feet and grip ledges
 // are tested against the same boxes and floor planes the level artists use.
+import {vertical49,pitch49,hoistId,unloaded49} from './hoist49.ts'
 import {handOver48,bellAt48} from './tread48.ts'
 import {cableHint} from './splice46.ts'
 import {openingSteps,leaveStep} from './footfalls.ts'
@@ -155,10 +156,15 @@ function step(s,dt,a,open,factor,assist,effects,belt){
  let p=s.player,k=p.z<0&&s.link?-1:1,g=layout(k<0?s.link:s.room)
  let m=p.legs||=nextLeg(s,g,k,p)
  if(g.id==='basin'&&(m.grounded||m.above41==null))m.above41=m.base
- if(m.released&&(m.released.t+=dt)>2.7)m.released=null
+ if(m.released&&(m.released.t+=dt)>(m.released.id===hoistId?unloaded49:2.7))m.released=null
  if(m.ride){
-  const cart=m.ride.cart,from=cart?.u, length=m.ride.line.length
+  const r=m.ride,cart=r.cart,from=cart?.u,length=r.line.length,prev=r.angle
+  if(r.visit49&&s.flags.shut49)r.answered49=true
   const done=advanceLine(p,m,dt)
+  if(r.line.lift){
+   if(Math.floor(prev/(2*pitch49))<Math.floor(r.angle/(2*pitch49)))effects.push({type:'sheaves',speed:r.angularSpeed*1.72})
+   if(prev<vertical49&&r.angle>=vertical49)effects.push({type:'brake'})
+  }
   if(cart){
    // Trigger joints by distance so a slow frame never detunes the sheaves.
    if(Math.floor(from/1.779)!==Math.floor(cart.u/1.779))effects.push({type:'sheaves',speed:cart.speed})
@@ -205,6 +211,7 @@ function step(s,dt,a,open,factor,assist,effects,belt){
   const climbAgain=g.id==='choir'&&s.flags.gate48&&m.grounded&&a.hold&&handOver48(x,z,m.base,az,fwdX*k)
   if((climbAgain||a.jump&&m.coyote>0||air&&m.airtime>.073&&(a.hold||assist&&az>0||a.jump))&&g.route){
    if(air&&g.lines.length&&tryLine(g.lines,p,m,k,assist)){
+    if(m.ride.line.lift&&s.flags.hoisting49&&!s.flags.shut49)m.ride.visit49=true
     effects.push({type:'swing'})
     a.jump=false
     advanceLine(p,m,dt)

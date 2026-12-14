@@ -344,6 +344,9 @@ export function setDressing(g,desk){
  if(s.room==='choir'||s.link==='choir'){
   const q=g.trial?.kind==='marionette47'?g.trial:null
   if(a.stile48!=null)desk.stile48=s.time-a.stile48
+  if(a.raising49!=null)desk.raising49=s.time-a.raising49
+  if(a.rattle49!=null)desk.rattle49=s.time-a.rattle49
+  if(a.close49!=null)desk.close49=s.time-a.close49
   if(s.room==='choir'&&a.pip48){
    const {n,at}=a.pip48
    const here=stair48[n-1],when=s.time-at

@@ -1,5 +1,6 @@
 import {handSwitch,relayDelay,stepFromDesk} from './play/splice46.ts'
 import {tap572,onPaper572} from './play/visitor.ts'
+import {align49} from './play/hoist49.ts'
 import {towardGate48} from './play/tread48.ts'
 import {advanceTo47} from './play/clap47.ts'
 import {startOnPaper} from './play/gangway.ts'
@@ -295,6 +296,13 @@ class Game extends Panels{
    return
   }
   if(this.options.noMotion)k=t>.4?1:0
+  if(e.where==='choir.handle49'&&e.beat==='chain'){
+   const [x,z]=align49(a[5],a[6],this.options.noMotion?k:t,this.s.link==='choir'?-1:1)
+   p.x=x;p.z=z
+   if(p.legs){p.legs.vx=0;p.legs.vz=0}
+   const [turn,rise]=lookAt(playerAt(this.s),posOf(this.s,e.where))
+   a[2]=angleDiff(turn,a[0]);a[3]=rise
+  }
   if(e.where==='choir.stile48'&&this.s.room==='choir'){
    const [x,z]=towardGate48(a[5],a[6],this.options.noMotion?k:t)
    p.x=x;p.z=z

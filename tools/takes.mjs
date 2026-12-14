@@ -784,3 +784,12 @@ export const testPip48={job:'breath48',check:4,room:'choir',cap:79,seq:[
  ['aim',.671,-1.166,2.143,46.323],['go','x',-.731,-1,{slow:true}],['wait',.19],['aim',.641,-.912,1.816,46.327],['go','z',46.187,1,{slow:true}],['wait',.326],...above48,
  ['press','[data-do="answer"][data-index="0"]'],['wait',19.47],['stand',1.459],['check','lastBell48']
 ]}
+export const panes49={job:'whistle49',check:6,room:'choir',single:false,cap:121,seq:[
+ ['wait',.482],['stand',.712],['check','whistle49'],
+ ['aim',.44,-20.276,6.044,50.608],['go','z',48.925,1,{slow:true}],['wait',.52],
+ ['aim',.426,-20.276,5.911,50.549],['wait',.64],['use','rise49'],['wait',9.872],['stand',.47],['check','hoisting49'],
+ ['aim',1.228,-11.882,10.572,50.036],['wait',.296],['aim',.894,-16.589,4.782,50.036],
+ ['aim',.472,-15.139,7.463,50.036],['go','x',-17.521,1],['go','x',-15.89,1,{jump:true,hold:true}],
+ ['wait',2.416],['page','option'],['wait',2.856],['press','[data-do="answer"][data-index="1"]'],
+ ['wait',26.029],['stand',.317],['check','shut49'],['wait',3.555],['stand',.401],['check','loft49'],['wait',1.72]
+]}

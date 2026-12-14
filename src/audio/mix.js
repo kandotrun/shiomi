@@ -1,3 +1,4 @@
+import {knocks49} from '../place/kitchen49.ts'
 import {acrossBay,townVoices} from './windows46.ts'
 import {phase46,testAt46} from '../play/delay46.ts'
 import {track572} from '../play/footsteps.ts'
@@ -613,6 +614,40 @@ export class Sound {
      hit(.114,.079,319,t+.017,.316,1.41)
     }
     tone(153,.082,.259,.771,91)
+    break
+   }
+   case 'dish49':{
+    for(const [j,t] of knocks49.entries()){
+     const a=j===1?.641:1
+     hit(.238*a,.083,2271,t,.359,2.49,.0012)
+     tone(821,.139*a,.132,t+.004,799,.55)
+     tone(916,.105*a,.114,t+.008,886,.374)
+     tone(126,.097*a,.081,t,106)
+     // The other rim strikes the wood twice on settling.
+     for(const [n,d] of [.057,.119,.179].entries()){
+      hit(a*.091/(n+.758),.051,1520,t+d,.513,.914,.0009)
+      tone(543,.055*a/(n+.76),.071,t+d,532)
+     }
+    }
+    break
+   }
+   case 'sash49':{
+    click(.144,.493)
+    for(let j=0;j<20;j++){
+     const t=.227+j*.0681
+     const a=sin(PI*(j+.013)/20)
+     hit(.123*a,.113,361+572*a+.246*j,t,.354,1.287,.016)
+     tone(174+16*a,.033*a,.179,t,189,.289)
+     hit(.096*a,.095,2147,t+.017,.543,.856,.019)
+    }
+    hit(.417,.201,314,1.49);tone(84,.192,.223,1.492,64)
+    click(1.548,.834)
+    break
+   }
+   case 'hiss49':{
+    hit(.38,.582,1193,0,.58,.813,.146)
+    tone(1426,.045,.537,.002,1494,.94,'sine',.093)
+    tone(1464,.026,.618,.027,1542,.855,'sine',.122)
     break
    }
    case 'tapGlass47':{

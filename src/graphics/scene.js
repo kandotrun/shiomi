@@ -1,4 +1,7 @@
 import {mechanismParts47,carousel47} from '../place/clockCase47.ts'
+import {frame49,sashSize49,rabbit49,rocking49} from '../place/kitchen49.ts'
+import {rig49} from '../place/sheave49.ts'
+import {cable49,sheave49,centre49,wheelRadius49} from '../play/hoist49.ts'
 import {line48,stair48} from '../play/tread48.ts'
 import {timeParts} from '../place/timeBell.ts'
 import {choirParts} from '../place/seaReel.ts'
@@ -75,7 +78,7 @@ import {trunkParts,trunkMotion} from '../place/trunk.ts'
 import {westRoomParts} from '../place/quay.ts'
 import {toyParts} from '../place/diverToy.ts'
 import {foamParts,drips41} from '../place/basin.ts'
-export const parts={...timeParts,...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...rig49,...timeParts,...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -93,6 +96,11 @@ export function animate(g,i,opt){
  for(let l of g.phases){
   if(!l.mesh)continue
   let n=phaseTravel(l.test,opt.flags,open)
+  if(l.mesh==='mouth49'){
+    const h=opt.raising49??(opt.flags?.hoisting49?3:0)
+    obj(l.mesh,offset(l.matrix,[0,-1.826*smooth(.108,1.279,h),0]))
+    continue
+  }
   if(l.mesh==='stile48'){
     const h=opt.stile48??(opt.flags?.gate48?3:0)
     const r=smooth(.071,1.261,h)
@@ -145,6 +153,19 @@ export function animate(g,i,opt){
    continue
   }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
+ }
+ if(g.id==='choir'){
+  const [wx,wy,wz]=frame49
+  const u=opt.close49??(opt.flags?.shut49?3:0)
+  const drawn=smooth(.202,1.589,u)+.012*sin(26*(u-1.589))*Math.exp(-9*max(0,u-1.589))*smooth(1.588,1.643,u)
+  obj('sash49',pose([wx+.039,wy+1.565,wz-.541+sashSize49*drawn],-half))
+  const tilt=rocking49(opt.rattle49||0)
+  const [rx,ry,rz]=rabbit49
+  obj('cup49',pose([rx,ry+.086*Math.abs(tilt),rz+tilt*.084],-half,PI,tilt))
+  const at=sheave49(opt.body?.m)
+  const [x,y,z]=centre49
+  obj('yoke49',pose(cable49(at)))
+  for(const s of [-1,1])obj('ring49',pose([x,y,z+s*1.252],0,0,-at/wheelRadius49))
  }
  if(g.id==='choir'&&opt.pip48&&(opt.flags?.fatherHere572||opt.flags?.guestHere572)){
   // The player leaves the father's boots *behind* on the wet keys.

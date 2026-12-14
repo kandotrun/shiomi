@@ -74,6 +74,17 @@ void main(){
  float tex=p5.x;
  vec4 params=p6;
  vec4 p=model*vec4(position,1);
+ if(params.w>65.97&&params.w<66.03){
+  // The cords are tied around the middle of each curtain, so only
+  // the loose hem catches the wind coming up through the works.
+  float v=1.-smoothstep(.82,1.512,position.y-9.086);
+  float phase=position.z*3.741-fxTime.x*2.416;
+  float puff=.35+.65*pow(max(.0,cos(phase*.234)),2.);
+  float flap=sin(phase+v*2.401)+.27*sin(phase*3.144-3.165*v);
+  float dx=.12*v*puff*(.733+flap);
+  p.xyz+=mat3(model)*vec3(-dx,dx*dx*.89,.047*v*puff*cos(phase));
+  normal=normalize(normal+vec3(.0,-.47*dx,.12*v*puff*cos(phase)));
+ }
  if(params.w>58.94&&params.w<61.06){
   // The wave starts behind the operculum and travels toward the caudal fin.
   // Correct the normal with the inverse transpose of the local shear.

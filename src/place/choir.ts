@@ -26,6 +26,7 @@ import { hill } from './bay.js'
 import { bolt, threshold, poster, pipe, electricBox, valve, marking, back } from './fittings.js'
 import { P } from './type.ts'
 import { marineLight, signal, floodTube } from './lamps.ts'
+import { liftStage49 } from './sheave49.ts'
 import { steps48 } from './timeBell.ts'
 import { cableRoute } from './seaReel.ts'
 import { cabinet47 } from './clockCase47.ts'
@@ -303,4 +304,5 @@ export function choir(g: Stage) {
   offshore46(g)
   cabinet47(g)
   steps48(g)
+  liftStage49(g)
 }

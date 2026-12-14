@@ -1,5 +1,6 @@
 // Checks the authored branching graph, save/restore, individual puzzle outcomes
 // and all links. Kinematic route tests and in-browser tests run separately.
+import {lockTime49,detent49,carrier49,cable49} from '../src/play/hoist49.ts'
 import {chapters} from '../src/story/index.js'
 import {freshPuzzle,change,testPuzzle} from '../src/play/puzzles.js'
 import {restore,serial,firstState,connect,currentJobs,objective,respond,arrive,pump,done,automatic,known} from '../src/play/director.js'
@@ -123,6 +124,11 @@ export function runStory({mode=0,max=5200,optional=false,until,take=()=>{},resav
    const [r,k]=v.split('.')
    take(s,job)
    goThere(s,r,k,job.reach)
+   if(job.lineStop) {
+     const p=s.player,sign=s.link===r?-1:1
+     p.legs={base:p.y-1.574,grounded:false,ride:{line:carrier49,side:sign,hold:cable49(detent49,sign),
+       visit49:true,angle:detent49,elapsed:lockTime49}}
+   }
    let ok=job.reach?automatic(s):respond(s,r,k)
    a(ok,'no interaction for '+job.id)
    a(s.active===job.id,'unexpected '+s.active+' instead of '+job.id)

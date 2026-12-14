@@ -9,7 +9,7 @@ import { P } from './type.ts'
 import { rails, deck, arrow, pedal } from './routes.js'
 import { phone } from './objects.js'
 import { marineLight, signal, floodTube } from './lamps.ts'
-import { insulator } from './mast46.ts'
+import { insulator, wire } from './mast46.ts'
 
 const blue = M(2, [0.365, 0.779, 0.816], 0.874, 0.308, 0.374),
   rust = M(4, [0.918, 0.714, 0.591], 0.714, 0.443, 0.279)
@@ -22,7 +22,7 @@ const black = M(8, [0.264, 0.226, 0.193], 0.367, 0.418, 0.197),
 const drop: V3 = [0, 0, -1]
 const H = 0.741
 
-function plate(g: Mesh, x: number, y: number, d: number, w: number, h: number, id: number) {
+export function plate(g: Mesh, x: number, y: number, d: number, w: number, h: number, id: number) {
   g.push(x, y, d)
   g.box(0, 0, 0, w + 0.032, h + 0.031, 0.026, gun, 0.009)
   g.print(0, 0, 0.0136, w, h, id, undefined, undefined, 0.296)
@@ -292,7 +292,7 @@ function headworks(g: Stage) {
   }
   rails(g, x, y, 44.983, 3.879, 0, 1.049, 'rail', cream)
   rails(g, x - 1.897, y, 47.972, 5.997, half, 1.049, 'rail', cream)
-  rails(g, h - 0.11, y, 49.28, 3.318, half, 1.049, 'rail', cream)
+  rails(g, h - 0.11, y, 48.273, 1.293, half, 1.049, 'rail', cream)
   g.push(x - 1.003, y, d, half)
   g.box(0, 1.48, 0, 1.755, 3.176, 0.27, blue, 0.071, 3)
   g.block(0, 0, 1.754, 0.273, 3.138)
@@ -319,9 +319,16 @@ function headworks(g: Stage) {
   for (const j of [-1, 1]) {
     g.push(x - 1.883, y, 47.374 + 2.129 * j)
     g.cyl(0, 1.936, 0, 0.081, 3.974, blue, 21)
-    insulator(g, 0)
+    g.push(0, 3.892, 0)
+    insulator(g, 3)
+    g.pop()
     g.pop()
   }
+  const tip: V3 = [x - 1.883, y + 4.212, 47.374 - 2.129]
+  const out: V3 = [tip[0], tip[1], 47.374 + 2.129]
+  wire(g, tip, out, 0.383, 0.017)
+  wire(g, out, [-15.139, 12.454, 51.553], 1.218, 0.024)
+  wire(g, tip, [-15.139, 12.474, 48.511], 1.291, 0.022)
   g.pin('drop48', -16.131, 4.717, d)
   g.pin('lift48', h, 4.862, d)
   g.safe(-20.195, y, d, -20.183, y + 0.65, 51.21, 1.966, '時報試験所')

@@ -579,6 +579,108 @@ try {
             log('time test', idx, state.safe.choir, state.athletics.fall || 0)
           }
         }
+        if (process.env.WINDOW_TEST) {
+          assert(state.flags.lastBell48)
+          if (!state.flags.whistle49) await finish('whistle49')
+          if (!state.flags.hoisting49) {
+            await position()
+            await aim(target(-20.276, 6.022, 50.58))
+            await p.keyboard.down('KeyW')
+            try {
+              await p.waitForFunction(
+                () => {
+                  window.dispatchEvent(new Event('pagehide'))
+                  const q = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                  return q.loss || q.player.z >= 48.832
+                },
+                undefined,
+                { timeout: 5404 }
+              )
+            } finally {
+              await p.keyboard.up('KeyW')
+            }
+            await p.waitForTimeout(673)
+            await position()
+            assert(!state.loss)
+            await aim(target(-20.276, 5.918, 50.582))
+            await snap('control49')
+            await activate('ボタン')
+            await finish('hoisting49')
+            await p.waitForFunction(
+              () => {
+                window.dispatchEvent(new Event('pagehide'))
+                const u = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                return u.flags.hoisting49 && !u.active && !u.q.length
+              },
+              undefined,
+              { timeout: 26000 }
+            )
+            await position()
+          }
+          const i = process.env.WINDOW_TEST === 'mio' ? 1 : 0
+          if (!state.flags.shut49) {
+            if (!state.player.legs?.ride) {
+              await position()
+              await aim(target(-15.139, 7.463, 50.036))
+              await snap('takeoff')
+              await p.keyboard.down('ShiftLeft')
+              await p.keyboard.down('KeyW')
+              try {
+                await p.waitForFunction(
+                  () => {
+                    window.dispatchEvent(new Event('pagehide'))
+                    const q = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                    return q.loss || q.player.x >= -17.761
+                  },
+                  undefined,
+                  { timeout: 4581 }
+                )
+                await p.keyboard.down('Space')
+                await p.waitForFunction(
+                  () => {
+                    window.dispatchEvent(new Event('pagehide'))
+                    const q = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                    return q.loss || q.player.legs?.ride
+                  },
+                  undefined,
+                  { timeout: 3653 }
+                )
+              } finally {
+                await p.keyboard.up('ShiftLeft')
+                await p.keyboard.up('KeyW')
+                await p.keyboard.up('Space')
+              }
+              await position()
+              assert(!state.loss && state.player.legs?.ride?.visit49)
+              await snap('bar49')
+              await p.waitForTimeout(8584)
+              await position()
+              assert.equal(state.active, 'shut49')
+              assert.equal(state.player.legs.ride.angle, 3.406)
+              await snap('rabbit')
+            }
+            const choice = p.locator('[data-do="answer"][data-index="' + i + '"]')
+            await choice.waitFor({ timeout: 68900 })
+            await position()
+            assert.equal(state.active, 'shut49')
+            assert.equal(state.player.legs.ride.angle, 3.406)
+            assert(!(await p.evaluate(() => document.pointerLockElement)))
+            await snap('time')
+            await choice.click()
+            await p.waitForTimeout(933)
+            assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+            await finish('shut49')
+          }
+          await finish('loft49')
+          await position()
+          assert(!state.loss)
+          assert.equal(state.safe.choir, 8)
+          assert.equal(state.link, null)
+          assert(state.flags[i ? 'myTime49' : 'listenMom49'])
+          assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+          await snap('morning')
+          log('outside window', i, state.safe.choir, state.athletics.fall || 0)
+        }
       }
       if (!state.flags.visitor572) {
         await aim([1.511, -0.709])

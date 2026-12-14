@@ -1,3 +1,4 @@
+import {lockTime49} from './hoist49.ts'
 import {park14} from './gantry14.ts'
 import {layout,side,player,playerAt,rotatePlayer,farSide,nearest,walkAt,canStand} from './space.js'
 import {chapters} from '../story/index.js'
@@ -74,10 +75,12 @@ export function jobAt(s,room,id){
  return all.find(j=>!j.optional&&j.at.includes(key))||all.find(j=>j.at.includes(key))
 }
 export function automatic(s){
- if(s.q.length||s.loss||s.player.legs?.grip||s.player.legs?.grounded===false)return false
+ if(s.q.length||s.loss||s.player.legs?.grip)return false
+ const ride=s.player.legs?.ride,stopped=!!(ride?.visit49&&!ride.answered49&&ride.elapsed===lockTime49)
+ if(s.player.legs?.grounded===false&&!stopped)return false
  let id=side(s),g=layout(id),k=s.link===id?-1:1,p=s.player
  for(let j of currentJobs(s,true)){
-  if(!j.reach)continue
+  if(!j.reach||!!j.lineStop!==stopped)continue
   let target=j.at.find(v=>v.startsWith(id+'.'))
   if(!target)continue
   if(j.zRange&&(p.z*k<j.zRange[0]||p.z*k>j.zRange[1]))continue
@@ -240,6 +243,8 @@ export function pump(s,events=()=>{}){
     if(e.id==='time14')s.flags[s.ambient.rail14?.hit?'late14':'ahead14']=true
     if(e.id==='weigh14')s.ambient.weigh14=s.time
     if(e.id==='gate48')s.ambient.stile48=s.time
+    if(e.id==='hoisting49')s.ambient.raising49=s.time
+    if(e.id==='rattle49'||e.id==='close49')s.ambient[e.id]=s.time
     if(e.id==='westGate14'){s.ambient.valve14=s.time}
     if(e.id==='return14'){s.safe??={};s.safe.shaft=0}
     if(e.id==='drain41'){s.safe??={};s.safe.basin=2}
