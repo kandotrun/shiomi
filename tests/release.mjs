@@ -267,7 +267,7 @@ try {
       assert.equal(await prefs(), 1)
       log('mouse verification ok', fallback ? 'unlocked' : 'captured')
     }
-    if (process.env.WALK_BOOTH || process.env.WALK_TOWER) {
+    if (process.env.WALK_BOOTH || process.env.WALK_TOWER || process.env.WALK_STUDIO) {
       // This path uses the visible E prompt, keyboard controls and the
       // same persisted record that a player can import. No debug camera.
       const auto = async () => JSON.parse(await p.evaluate(() => localStorage.getItem('shiomi:deep:v4:auto')))
@@ -309,11 +309,11 @@ try {
         assert(word.includes(label), word + ' missing ' + label)
         await p.keyboard.press('KeyE')
       }
-      const finish = async (id) => {
+      const finish = async (id, timeout = 43500) => {
         await p.waitForFunction(
           (k) => JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload).flags[k],
           id,
-          { timeout: 43500 }
+          { timeout }
         )
         const save = await auto()
         state = JSON.parse(save.payload)
@@ -321,7 +321,114 @@ try {
         fs.writeFileSync('.work/' + prefix + '-' + id + '.json', JSON.stringify(save))
         await p.waitForTimeout(521)
       }
-      if (process.env.WALK_TOWER) {
+      if (process.env.WALK_STUDIO) {
+        const look = async () => {
+          await p.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+          state = JSON.parse((await auto()).payload)
+          const { x, z } = state.player
+          log('position', state.room, x.toFixed(2), z.toFixed(2))
+        }
+        const face = async (x, y, z) => {
+          await look()
+          await aim(target(x, y, z))
+        }
+        const pass = async (axis, edge, sign = 1, key = 'KeyW') => {
+          await p.keyboard.down(key)
+          try {
+            await p.waitForFunction(
+              ([axis, edge, sign]) => {
+                window.dispatchEvent(new Event('pagehide'))
+                const s = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                return (s.player[axis] - edge) * sign >= 0
+              },
+              [axis, edge, sign],
+              { timeout: 9500, polling: 89 }
+            )
+          } finally {
+            await p.keyboard.up(key)
+          }
+          await p.waitForTimeout(454)
+          await look()
+        }
+        const dismiss = async () => {
+          await p.locator('[data-do="forward"]').first().waitFor({ timeout: 31000 })
+          await p.waitForTimeout(841)
+          await p.keyboard.press('KeyE')
+        }
+        assert(state.flags.booth55)
+        if (!state.flags.entered56) {
+          await face(0.019, -0.532, 46.114)
+          await activate('肩で押す')
+          await finish('entered56')
+        }
+        if (!state.flags.mail56) {
+          await face(-0.461, 1.474, 5.371)
+          await pass('z', 3.13)
+          await face(-3.446, 1.528, 3.377)
+          await pass('x', -2.122, -1)
+          await face(-3.446, 1.528, 3.377)
+          await snap('booth')
+          await activate('十二通')
+          await dismiss()
+          await finish('mail56')
+        }
+        if (!state.flags.check56) {
+          await face(-0.442, 1.266, 3.382)
+          await pass('x', -0.786)
+          await face(-0.585, 1.194, 5.478)
+          await pass('z', 4.124)
+          await face(-0.585, 1.148, 5.478)
+          await activate('当直の机')
+          await finish('check56')
+        }
+        if (!state.flags.faders56) {
+          await face(-0.584, 1.135, 5.487)
+          await activate('手動に')
+          await p.locator('[data-command="route"]').first().waitFor({ timeout: 14500 })
+          await snap('desk56')
+          for (const [idx, k] of [
+            [3, 1],
+            [2, 0],
+            [0, 2],
+            [1, 2]
+          ]) {
+            await p.locator('[data-command="route"][data-index="' + idx + '"][data-arg="' + k + '"]').click()
+            await p.waitForTimeout(632)
+          }
+          await p.locator('[data-command="submit"]').click()
+          await dismiss()
+          await finish('faders56')
+        }
+        if (!state.flags.sworn56) {
+          await face(-1.737, 1.143, 5.388)
+          await walk(486)
+          await face(-1.741, 0.949, 5.341)
+          await activate('放送の鍵')
+          const opt = p.getByText(process.env.SECOND_TURN ? '今井さん、私が押さえてます' : '私から言います', {
+            exact: true
+          })
+          await opt.waitFor({ timeout: 35200 })
+          await opt.click()
+          await p.waitForTimeout(8799)
+          await snap('sworn')
+          await finish('sworn56', 129000)
+        }
+        assert(state.flags.public56 && !state.flags.live56 && state.items.some((i) => i.id === 'mic56'))
+        if (!state.flags.answer56) {
+          await face(3.128, 1.122, 2.414)
+          if (state.player.z > 3.79) await pass('z', 3.761, -1)
+          await face(3.079, 1.11, 2.966)
+          if (state.player.x < 1.875) await pass('x', 1.875)
+          await face(3.076, 1.011, 2.977)
+          await activate('店からの電話')
+          await finish('answer56', 76200)
+        }
+        assert(state.flags.secondLine56)
+        log('broadcast choice, console routing and last line verified')
+        await p.waitForTimeout(1328)
+        const free = p.getByText('もう少し調べる', { exact: true })
+        if (await free.isVisible()) await free.click()
+      } else if (process.env.WALK_TOWER) {
         const read = async () => {
           await p.evaluate(() => window.dispatchEvent(new Event('pagehide')))
           state = JSON.parse((await auto()).payload)

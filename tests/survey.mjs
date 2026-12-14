@@ -50,7 +50,10 @@ if(process.argv[1].endsWith('/survey.mjs')){
   for(let [j,c] of g.checks.entries()){
    if(!canStand(g,c.p[0],c.p[2],.184,false,null,1.56,true,c.p[1]+.27)||abs((walkAt(g,c.p[0],c.p[2],c.p[1]+.27)?.y||0)-c.p[1])>.21)fail.push('unsafe checkpoint '+j+' at '+c.p)
   }
-  for(let q of [-.73,0,.73])if(!canStand(g,q,.064,.19,true))fail.push('no passage '+q)
+  // A direct cut through a closed door has a different landing from
+  // an open cable portal. Verify the full clearance around either one.
+  const [entryX,entryZ]=g.def.arrival??[0,.064]
+  for(let q of [-.73,0,.73])if(!canStand(g,entryX+q,entryZ,.19,!g.def.arrival))fail.push('no passage '+q)
   if(fail.length)process.exitCode=1
   console.log(id,points+' hotspot(s)',g.checks.length+' checkpoint(s)',fail,bad)
  }

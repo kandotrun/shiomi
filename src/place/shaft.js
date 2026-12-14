@@ -279,7 +279,7 @@ export function shaft(g){
   .safe(.912,.996,10.582,.242,.891,3.137,1.481)
   .safe(.003,0,3.374,-2.084,1.043,2.136,2.473)
  underpass(g)
- g.lesson(0,38.252,5,3.91,'<kbd>W A S D</kbd>移動　　<kbd>Shift</kbd>走る　　クリックで視点操作')
+ g.lesson(0,38.252,5,3.91,'<kbd>W A S D</kbd>移動　　<kbd>Shift</kbd>走る　　マウスで見回す')
   .lesson(0,36.319,5,1.718,'前に進みながら <kbd>Space</kbd> 乗り越える')
   .lesson(0,33.398,5,3.56,'<kbd>Shift</kbd> で助走　　縁で <kbd>Space</kbd> 跳ぶ')
   .lesson(-.57,27.904,5,5.664,'黄色い縁へ　　<kbd>Space</kbd> 長押しでよじ登る')

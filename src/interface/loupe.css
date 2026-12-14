@@ -388,3 +388,11 @@
 @media(max-aspect-ratio:3/2){
  .loupe.work-delay .holdMenu{font-size:1.514vw;gap:1vw}
 }
+
+.loupe .push56{position:absolute;transform:translate(-50%,-50%);width:15.95%;height:9.97%;background:transparent;border:1px solid transparent;transition:border-color .1s}
+.loupe .push56:hover,.loupe .push56:focus-visible{border-color:#ffe4a589;box-shadow:inset 0 0 1.4em #fee69747}
+.loupe .push56 i{display:none}
+.blind .push56 i{display:block;font-style:normal}
+.loupe.work-faders .holdMenu{display:flex;gap:clamp(9px,1.38vw,43px);align-items:baseline}
+.loupe.work-faders .whisper{font-size:.89em}
+@media(max-aspect-ratio:5/4){.loupe.work-faders .holdMenu{font-size:1.57vw}}

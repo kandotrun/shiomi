@@ -1,3 +1,4 @@
+import {channel56,xButton56,yButton56,slot56} from '../play/faders56.ts'
 import {hotspot46,names46} from '../play/delay46.ts'
 import {artwork} from '../core/edition.ts'
 import {esc,ib,icon,pane,shotButton as btn,doc,page,choice} from './common.js'
@@ -39,6 +40,10 @@ const buttonSet=(ops,cmd,names,v,select=false)=>ops.map((opt,i)=>ctl(cmd,i,opt,(
 export function toolView(u){
  const {def:d,values:v}=u
  switch(d.type){
+  case 'faders':return channel56.map((name,i)=>[2,1,0].map(to=>{
+   const label=name+'　'+slot56(to)
+   return ctl('route',i,'<i>'+label+'</i>','push56',to,'aria-label="'+label+'" aria-pressed="'+(v[i]===to)+'" style="left:'+xButton56(i)+'%;top:'+yButton56(to)+'%"')
+  }).join('')).join('')
   case 'delay':return names46.map((name,index)=>{
    const [x,y]=hotspot46(index)
    return [-1,1].map(d=>{
@@ -205,9 +210,10 @@ export function toolView(u){
   default:return ''
  }
 }
-const underGlass=d=>['delay','overdub','eyelet','latch','fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
+const underGlass=d=>['faders','delay','overdub','eyelet','latch','fare','nulling','children','spy','carbon','wrist','bearing','chart','stamp','phase','pond','enlarge','balance','frost','knot','trumpet','manifold','plates','splice','meal','case','tape','patch','piano','ticket','horn'].includes(d.type)
 const pieces=(u)=>{
  let d=u.def
+ if(d.type==='faders')return d.options.map((title,i)=>ctl('key',i,d.keys[i]+'　'+title,'stencil',0,'aria-label="'+title+'　現在 '+slot56(u.values[i])+'"')).join('')+ctl('undo',0,'戻す','stencil')
  if(d.type==='delay'){
    const labels=['入','送','戻','←','→','鳴らす']
    return d.options.map((name,i)=>ctl('key',i,'<b>'+d.keys[i]+'</b>'+labels[i],'stencil',0,'aria-label="'+name+'　'+d.keys[i]+'"'+(i<3?' aria-pressed="'+(u.values[3]===i)+'"':''))).join('')

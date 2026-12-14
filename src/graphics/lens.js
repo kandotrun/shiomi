@@ -1,3 +1,4 @@
+import {look56} from '../cinema/live56.ts'
 import {contact54,picture54,early54,seconds54} from '../play/leader54.ts'
 import {shadow52,pupil52,hide52,window53} from '../play/shadow52.ts'
 import {dresser51} from '../play/project51.ts'
@@ -198,6 +199,14 @@ export class Lens{
    const Y=lookAt(eye,[3.351,.011,10.952+.168*(1-k)])
    cam=camera(eye,Y[0],Y[1],radians(28-7.37*k),this.aspect,.018,67,-.054+.06*k)
    delete desk.body
+  }
+  if(r==='onair'){
+   const cut=look56(s.active,g.current,g.duration,g.until,o.noMotion)
+   if(cut){
+    const [yaw,pitch]=lookAt(cut.p,cut.q)
+    cam=camera(cut.p,yaw,pitch,radians(cut.l+tall*14),this.aspect,.013,69,cut.roll)
+    delete desk.body
+   }
   }
   if(desk.lipClose!=null){
    const i=coralInsert(desk,x,y,z,p.yaw,p.pitch+nod,f+tall*21,o.noMotion)

@@ -1,3 +1,4 @@
+import { switchRoom56 } from './frost56.ts'
 import { townLight } from './townLight.ts'
 import { beacon } from './beacon.ts'
 import { oceanFetch, surfaceOptics } from './sea.ts'
@@ -320,6 +321,7 @@ ${oceanFetch}
 ${surfaceOptics}
 ${beacon}
 ${townLight}
+${switchRoom56}
 // Intersect the ray with the finite shaft before integrating dust. A
 // fixed step based on the far radius leaves rows of beads at the lens.
 void cutAir(inout vec2 span, float distance0, float velocity) {
@@ -1667,6 +1669,21 @@ void main(){
   float cool=.091*exp(-abs(P.x+2.961)*1.18)*escape*slide51.z;
   float patina=noise(P.xz*vec2(2.263,1.437));
   light+=vec3(.279,.671,.802)*cool*(.351+.254*patina);
+ }
+ if(booth56.x>.5){
+  vec3 sign56=vec3(handed,1.,handed);
+  vec3 pos56=P*sign56;
+  if(mode==75)light=relief56(pos56,v*sign56,light,fxTime.x);
+  else if(mode==76)light=pearl56(pos56,v*sign56,light);
+  else {
+   float live=booth56.z;
+   float front=max(.0,dot(n*sign56,vec3(-.232,.381,.896)));
+   float warm=aperture56(pos56)*front;
+   float dusk=1.-.364*booth56.w;
+   light*=dusk;
+   light+=c*vec3(1.046,.527,.196)*warm*dusk;
+   light+=c*vec3(.923,.083,.019)*live*exp(-2.9*length(pos56-vec3(3.339,2.563,3.548)));
+  }
  }
  if(mode==74){
   // Cast and rolled pattern glass. The hand is close to the textured face,

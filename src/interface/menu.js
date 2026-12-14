@@ -57,7 +57,7 @@ export function helpPage(){
 }
 export function introduction(cont){
  if(cont)return choice('はじめから','自動セーブを上書きして、最初から始めますか。',btn('back','やめる')+btn('begin','開始する'))
- return '<section class="warningSlate full"><div>音のする方に、耳を澄ませてください。</div><p>長編の先行公開版です。第六章の途中まで遊べます。<br>本作には暗所での追跡や急な物音があります。<br>マウスを動かすと視点が変わります。<br>Esc で一時停止し、設定からマウス感度を調整できます。</p><nav class="reelList">'+btn('begin','始める','reel chosen')+btn('back','戻る','reel')+'</nav></section>'
+ return '<section class="warningSlate full"><div>音のする方に、耳を澄ませてください。</div><p>先行公開版では、第六章の放送室まで遊べます。<br>暗い場所で追われたり、突然大きな音が鳴ったりします。<br>マウスを動かすと視点が変わります。<br>Esc で一時停止し、設定からマウス感度を調整できます。</p><nav class="reelList">'+btn('begin','始める','reel chosen')+btn('back','戻る','reel')+'</nav></section>'
 }
 export function slotsPage(save,inside){
  let list=save?['manual1','manual2','manual3']:['auto','manual1','manual2','manual3']

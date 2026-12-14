@@ -577,6 +577,10 @@ export class Renderer{
     gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'||g.id==='waiting'?2:g.id==='harbor'||g.id==='refuge'||g.id==='choir'?1:g.id==='festival'||g.id==='shore'?.25:0)
     gl.uniform1i(u.dollHouse,g.id==='basin'?1:0)
     gl.uniform1i(u.reef,g.id==='aloft'||g.id==='tower'?1:0)
+    if(g.id==='onair'){
+     const angle=(Math.floor(t)+.11*Math.sin((t%1)*22)*Math.exp(-8*(t%1)))*Math.PI/30
+     gl.uniform4f(u.booth56,1,angle,opt.flags?.live56?1:0,opt.flags?.secondLine56?1:0)
+    }else gl.uniform4f(u.booth56,0,0,0,0)
     gl.uniform1i(u.morning,g.id==='aloft'||g.id==='choir'?1:0)
     gl.uniform3fv(u.salute,opt.salute||[0,0,0])
     // Each connected room can thread its own print on the same texture unit.
