@@ -1,3 +1,4 @@
+import {lever14,fromBelow14} from './ear.ts'
 import {atBack} from './shoulder.ts'
 import {onSteel,stepsBetween} from './footfalls.ts'
 import {filmOfWater} from './lid.ts'
@@ -24,6 +25,11 @@ import {hunting,huntingSet} from './hunt.js'
 export function tickWorld(g,dt,m,axes){
  const s=g.s,a=s.ambient,f=s.flags,r=side(s),p=s.player
  g.huntText=''
+ if(r==='shaft'&&s.chapter===1&&!f.runIn&&!g.current){
+  const n=fromBelow14(a,p)
+  if(n===3)g.audio.play('sealAir',.45,.513)
+  else if(n>=0)g.audio.play('below14',[-.181,.216,-.392][n],.498+.123*n)
+ }
  if(r==='shaft'&&f.secondShift14&&!f.atHook14&&!g.current&&s.steps14){
   const last=a.tread14??0,now=a.tread14=last+dt
   const step=stepsBetween(s.steps14,last,now,p)
@@ -321,6 +327,10 @@ export function setDressing(g,desk){
  if(s.room==='shaft'||s.link==='shaft'){
   const d=a.valve14==null?(f.westGate14?10:0):s.time-a.valve14
   desk.liftTime14=d-1.719
+  if(g.trial?.kind==='listen14'){
+   const v=desk.ear14=lever14(g.trial,g.trial.t)
+   if(v.pulse>.006)desk.lighting=[[[-1.017,.083,27.341],[2.017,.341,.043],v.pulse*.473,.329]]
+  }
   if(a.weigh14!=null)desk.pressKg14=s.time-a.weigh14
   const water=mix(-.137,-2.253,smooth(.427,5.771,d))
   desk.water={...desk.water,shaft:water}

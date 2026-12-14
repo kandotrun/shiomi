@@ -593,8 +593,34 @@ const hang14=(mode)=>({job:'weight14',room:'shaft',mode,check:7,cap:76,
   ['wait',.631],['aim',.882,0,.573,5.031],['go','z',4.71,1,{slow:true}],['wait',.308],
   ['aim',.741,-4.632,.565,5.014],['go','x',-3.582,-1,{slow:true}],['wait',.294],
   ['aim',.713,-4.23,.214,9.718],['wait',.37],['go','z',5.531,1],['jump'],['wait',.372],
-  ['aim',1.047,-5.401,.761,9.424],['wait',1.117],['use','scale14'],['stand',13.128],['check','weight14'],
+  ['aim',.778,-4.296,-.334,9.611],['go','z',9.986,-1,{slow:true}],['wait',.79],
+  ['aim',.774,-5.401,.761,9.424],['wait',1.117],['use','scale14'],['wait',1.378],['aim',1.168,-4.432,-.299,9.55],['wait',7.691],['aim',1.687,-5.397,1.481,9.423],['wait',.671],['aim',1.656,-4.921,.212,11.411],['stand',1.562],['check','weight14'],
   ['aim',1.13,-3.348,.053,14.331],['wait',1.266],['q'],['stand',2.316],['wait',.556],
-  ['aim',.618,-3.435,-.644,14.362],['go','z',10.944,1],['jump'],['go','z',15.241,1],['jump'],['wait',8.22],['stand',.871],['check','dripping14']
+  ['aim',.618,-3.435,-.644,14.362],['go','z',10.933,1],['jump'],['go','z',15.241,1],['jump'],['wait',2.676],['aim',1.471,-1.356,.11,22.186],['stand',2.871],['check','dripping14']
  ]})
 export const light14=hang14(0),heavy14=hang14(2)
+import {listening14,playback14,reply14} from '../src/play/ear.ts'
+function restTimes14(two=false){
+ const l=listening14(shaftTest().s.steps14,false)
+ const c=[]
+ for(let j=0;j<3;j++){
+  const t=playback14(l,l.began).start+[.371,.592,.309][j]
+  reply14(l,t)
+  c.push(['trial','listen14',t],['q'])
+ }
+ if(two)c.push(['trial','listen14',l.last+1.371],['q'])
+ return c
+}
+const earTake=(two=false)=>({job:'steelEar14',room:'shaft',mode:two?2:0,check:9,cap:95,
+ prep(s){delete s.ambient.valve14;s.steps14=shaftTest().s.steps14},
+ seq:[
+ ['wait',1.07],['aim',.849,-1.331,.179,20.912],
+ ['go','z',20.686,1,{slow:true}],['wait',.401],['aim',.561,-1.378,.09,26.517],
+ ['go','z',21.894,1],['go','z',23.74,1,{duck:true,slide:true}],
+ ['go','z',25.781,1],['wait',.696],['aim',1.108,-.572,.278,27.841],['wait',.776],
+ ['use','knock14'],['stand',1.417],['check','steelEar14'],
+ ['aim',.664,-.511,.37,27.659],['wait',.932],
+ ['use','knock14'],...restTimes14(two),['wait',10.417],['stand',6.118],
+ ['check',two?'fourOfUs14':'waited14'],['check','stopAbove14'],['wait',1.61]
+]})
+export const listen14=earTake(),interrupt14=earTake(true)

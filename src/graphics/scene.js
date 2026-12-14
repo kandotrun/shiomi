@@ -176,6 +176,18 @@ export function animate(g,i,opt){
     }
     continue
   }
+  if(mesh==='tongue14'||mesh==='strike14'||mesh==='plateBell14'){
+    const v=opt.ear14
+    if(mesh==='tongue14'){
+     const h=v?.pins?.[Number(id.at(-1))]??(opt.flags?.stopAbove14?1:0)
+     obj(mesh,offset(m,[0,h*.143,0]))
+    }else if(mesh==='strike14')obj(mesh,offset(m,[0,0,0],0,-.115-(v?.hammer??0),.035))
+    else if((v?.pulse??0)>.031){
+     const q=v.pulse
+     obj(mesh,offset(m,[0,0,.0026],0,0,0,Math.sqrt(q)))
+    }
+    continue
+  }
   if(id==='tally14'){
     const t=opt.pressKg14??(opt.flags?.weight14?5:-1)
     const when=opt.flags?.rider14?t:min(t,.973)

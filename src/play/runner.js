@@ -135,6 +135,15 @@ function mantle(p,m,dt,effects){
   effects.push({type:'land',strength:.621})
  }
 }
+// The player's feet enter a slide before their head clears a shutter.
+// Keep their momentum while the shoulders tuck under the lip. This avoids
+// teleporting the view downwards if slide was pressed against the gate.
+function tucking(g,x,z,base,eye){
+ for(const b of g.colliders){
+  if(b.type==='traverse'&&b.y>base+.493&&b.y<eye+.153&&hit(b,x,z,radius))return true
+ }
+ return false
+}
 function step(s,dt,a,open,factor,assist,effects,belt){
  let p=s.player,k=p.z<0&&s.link?-1:1,g=layout(k<0?s.link:s.room)
  let m=p.legs||=nextLeg(s,g,k,p)
@@ -238,6 +247,10 @@ function step(s,dt,a,open,factor,assist,effects,belt){
   dz-=carried
  }
  const z0=p.z
+ if(m.slide&&tucking(g,k*(p.x+dx),k*(p.z+dz),m.base,p.y)){
+  // The slide keeps moving on the next tick as soon as the eye fits.
+  dx=0;dz=0
+ }
  if(test(p.x+dx,p.z+dz)){p.x+=dx;p.z+=dz}
  else{
   if(test(p.x+dx,p.z))p.x+=dx;else m.vx=0

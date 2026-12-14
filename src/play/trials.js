@@ -1,3 +1,4 @@
+import {listening14,play14,reply14} from './ear.ts'
 import {offered,atBack,listenBehind,behindOutcome} from './shoulder.ts'
 import {runoff,landingCueIds,floodY,fareResult,aboveStairs} from './secondLanding.ts'
 import {feet} from './runner.js'
@@ -14,7 +15,10 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='turn14'){
+ if(q.kind==='listen14'){
+  Object.assign(q,listening14(s.steps14,!!g.options.assist))
+  g.hookText='たたく'
+ }else if(q.kind==='turn14'){
   Object.assign(q,offered(p,g.options.assist),{look:true})
   g.audio.preload(['chief14','littleFoot14','taller14','couldSee14'])
   g.hookText='切る'
@@ -126,6 +130,25 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'listen14':{
+   panTo(g,q,[-.463,.281,27.725],.734)
+   const {hit,open,done}=play14(q,q.t)
+   if(hit)g.audio.play(hit.right?'soleR':'soleL',hit.pan,.81)
+   if(q.knocks.length===3){
+    const end=q.t-q.knocks[2]
+    if(beat(q,'below',q.knocks[2]+.517))g.audio.play('behindMe',.617,.473)
+    if(g.options.noMotion===false)g.lens.fov=64-6*smooth(.123,1.654,end)
+    g.trialInfo=end<.34?'':'四つめは、うちがやる。'
+    g.hookText='もう一度たたく'
+    if(done)return endTrial(g,true)
+   }else{
+    if(open&&!q.shone)g.audio.play('ready14',-.404,.538)
+    q.shone=open
+    const assist=q.assisted||q.restarts>1
+    g.trialInfo=open?(assist?'足音がやんだ。　<kbd>Q</kbd>':'足音がやんだ。'):q.t-q.blocked<.586?'まだ、足がついている。':assist?'足音が途切れるまで待つ。':''
+   }
+   break
+  }
   case 'turn14':{
    const t=q.t
    const {seen,knee,stop}=listenBehind(q,t,dt,s.player,!!q.duck)
@@ -339,7 +362,21 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='turn14'){
+ if(q.kind==='listen14'){
+  if(!timeout){
+   const contact=reply14(q,q.t)
+   if(!contact)return
+   if(contact==='closed')g.audio.play('shut14',-.321,.627)
+   else {
+    g.audio.play(contact==='fourth'?'shut14':'bell14',.056*max(0,q.knocks.length-1),.836)
+    q.shone=false
+   }
+   return
+  }
+  if(q.knocks.length!==3)return
+  const outcome=q.double?'fourOfUs14':'waited14'
+  result={outcome,ids:[outcome]}
+ }else if(q.kind==='turn14'){
   result=behindOutcome(q)
   g.audio.play('hook',-.314,.837)
  }else if(q.kind==='carryVoice'){
