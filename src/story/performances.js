@@ -1,7 +1,18 @@
 import {say as V} from './language.js'
 // Kept separate so the voice recordings can be spotted to a precise picture frame.
 import {messages} from '../play/children.ts'
+import {one as firstDay} from './one.js'
+import {pulses} from './pulses.js'
+const byThePot=firstDay.jobs.find(j=>j.id==='learnHook').program
 export const performances={
+ coolOff:byThePot.find(v=>v.key==='coolOff'),
+ rule:byThePot.find(v=>v.key==='rule'),
+ one:pulses.one,two:pulses.two,three:pulses.three,
+ hundred14:V('hundred14','f','ひゃく。','f','残りの息で、娘の待っていた数字をひとつ。楽しげに。','ひゃく。','room'),
+ which14:V('which14','f','……ちゃんと切ったかな。','f','切れた電話を手にして、ぽつりと。娘と同じ独り言。','ちゃんと、きったかな。','room'),
+ there14:V('there14','f','なんじゃ、おまえ。まだおったんか。','f','すぐ横の窓に魚が一匹いて、思わず頬が緩む。','なんじゃ、おまえ。まだおったんか。','room'),
+ fish14:V('fish14','f','ほら、もう暗いけえ。おまえも帰り。','f','小さな魚を娘の友達のように見送る。','ほら、もうくらいけえ。おまえも、かえり。','room'),
+ extra14:V('extra14','f','……おやすみ。','f','受話器を下ろす直前。もう聞こえていないと知って、初めて力を抜く。ほほえむ。','','room'),
  bathA:V('bathA','k','しゃべっちゃだめよ。目ぇつむっとるんじゃけえ。','k','お風呂でかくれんぼ。母がうっかり教えてくれないよう、かわいく釘を刺す。','しゃべっちゃだめよ。めえ、つむっとるんじゃけえ。','room'),
  bathB:V('bathB','m','はいはい。','m','声だけで笑ってしまう。','','room'),
  bathC:V('bathC','k','……おったあ！','k','六歳。大好きな人を見つけた。水面から顔を上げて歓声。','おったあ。','room'),

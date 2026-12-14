@@ -65,5 +65,6 @@ for (const film of Object.values(reels)) {
   assert(Math.max(...stems) - Math.min(...stems) < 0.03, film.score + ' desynchronised')
 }
 for (const [k, d] of Object.entries(games)) if (d.type === 'splice') track('index-' + k, d.window * d.options.length)
+track('reel-upstream-hook',1.667)
 for (const file of readdirSync(root)) if (file.endsWith('.mp3') && !files.has(file.slice(0, -4))) track(file.slice(0, -4))
 console.log(files.size + ' MP3s, ' + cues.length + ' dialogue cues, ' + Object.keys(reels).length + ' synchronised films')

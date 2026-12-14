@@ -671,5 +671,88 @@ def diving():
  d.automate('play',[(0,1),(68.996,.913),(69.411,.146),(70.37,1),(74.913,.841),(76.213,0)])
  d.end(.942)
 
+
+def upstream():
+ # The relay impulse can happen at any time while the child counts.
+ # Render it independently so a paused game can seek into it exactly.
+ L=47.375
+ d=Dub('upstream',L,19870830)
+ fx=d.put
+ d.vocal(.604,'hundred14',.831,.046,.966,.439,.187)
+ for t,key in [(7.132,'coolOff'),(11.303,'rule'),(15.926,'one'),(17.517,'two'),(19.137,'three')]:
+  d.vocal(t,key,.968,-.152,.071,.149)
+ for t,key in [(22.511,'which14'),(26.13,'there14'),(30.18,'fish14'),(36.002,'extra14')]:
+  d.vocal(t,key,.979,-.164,.026,.182)
+ for side in [-1,1]:
+  fx(0,air(7.11,131),.074,side*.733,.302)
+  fx(5.447,air(34.49,376),.041,side*.822,.191)
+  fx(5.813,air(33.93,1636),.013,side*.789,.214)
+  fx(24.612,air(12.18,849),.028,side*.932,.441)
+  fx(41.781,air(5.569,326),.091,side*.871,.262)
+ fx(.151,low(swell(3.03,173),313),.118,.019,.21)
+ fx(1.044,low(beads(1.142,29,True),1460),.129,.176,.619)
+ for j,t in enumerate([2.76,4.153]):
+  fx(t,low(beads(1.046,74,True),2419),.342,j*.419-.172,.51)
+  fx(t+.271,beads(1.35,61,True),.153,.282-j*.351,.414)
+  fx(t+.087,low(boom(1.527,117),374),.178,j*.38-.17,.373)
+ fx(5.49,low(swell(2.53,191),442),.164,-.159,.531)
+ fx(6.658,gear(.241),.097,.041,.167)
+ fx(6.813,breath(.587,True,True),.136,-.011,.21)
+ fx(10.622,hush(.707),.082,.283,.13)
+ fx(14.414,breath(1.194,False,True),.123,-.107,.091)
+ # The discarded induction circuit hums softly on a single overtone.
+ v=times(7.613)
+ hum=smooth(.63*np.sin(2*p*120.061*v)+.206*np.cos(2*p*180.11*v)+.032*np.sin(2*p*540.314*v),11021)
+ fx(14.427,hum,.025,.16,.14)
+ fx(20.793,breath(1.378,False,False),.161,-.16,.131)
+ fx(21.87,grind(.332,875),.053,-.263,.154)
+ fx(22.151,hush(.662),.104,.174,.181)
+ fx(24.736,beads(.234,7),.083,.86,.421)
+ fx(25.19,ping(832,1.28),.047,.49,.51)
+ fx(25.793,breath(.642,False,True),.096,-.143,.287)
+ fx(32.443,low(beads(.616,19,True),1374),.087,-.52,.398)
+ fx(33.363,low(air(1.863,482),816),.127,.216,.361)
+ fx(35.474,hush(.762),.086,-.148,.142)
+ fx(37.263,grind(.358,1247),.071,-.216,.316)
+ fx(37.648,gear(.296),.179,-.29,.29)
+ def click(t,factor,pos):
+  fx(t,metal(298,.83,.171,.634),factor*.828,pos,.273)
+  fx(t+.022,boom(.464,128),factor*.871,pos,.166)
+  fx(t+.059,metal(1784,.48,.204,.631),factor*.358,pos,.32)
+  fx(t+.113,grind(.181,483),factor*.112,pos,.121)
+ click(38.296,.624,-.19)
+ # One extra hook answers, in the same room. Almost a full breath later.
+ click(40.907,.48,.63)
+ fx(41.192,slap(low(breath(1.54,True,True),2312),.179,.391,3),.377,-.15,.494)
+ fx(42.694,grind(.578,247),.222,.248,.24)
+ fx(43.187,boom(3.98,44),.416,-.152,.58)
+ d.ring(43.43,1.297,.37,.181)
+ d.ring(45.822,.982,.319,-.228)
+ for i,t in enumerate([44.36,45.187,45.84,46.401]):d.step(t,.74-i*.323,.191)
+ # The incomplete lullaby leaves the second hanging until after the click.
+ d.score(.031,drone([35,39,42],6.88,True),.059,.136,.36)
+ for i,(t,n) in enumerate([(2.974,63),(5.26,58),(23.813,63),(25.119,58),(29.68,70),(32.447,65),(34.62,62),(38.57,58)]):
+  d.score(t,piano(n,.151),.144 if i>1 else .091,.084*(i%4)-.127,.661)
+ d.score(24.919,drone([46,53,60],12.754),.051,.173,.42)
+ d.score(40.902,drone([33,34,37],6.383,True),.124,.063,.39)
+ d.automate('scene',[(0,0),(.171,1),(6.256,1),(6.881,.773),(7.311,1),(38.66,1),(39.141,.177),(40.753,.2),(40.901,1),(46.82,.95),(47.36,0)])
+ d.automate('play',[(0,.71),(6,.486),(6.821,0),(22.677,0),(24.287,.96),(38.917,1),(39.712,.05),(40.881,.09),(40.912,1),(46.69,.838),(47.375,0)])
+ d.end(.94)
+ q=Dub('relay',1.667,120491)
+ q.put(.011,metal(1317,.89,.288,.753),.363,.23,.194)
+ q.put(.027,grind(.077,662),.237,.167,.3)
+ q.put(.048,metal(397,.91,.514,.71),.264,.173,.568)
+ q.put(.081,metal(1423,.31,.141,.773),.134,.18,.14)
+ q.put(.082,low(boom(.636,153),316),.168,.284,.211)
+ q.put(.294,slap(low(metal(622,.217,.169),1693),.149,.227,3),.172,-.275,.328)
+ clickmix=signal.sosfilt(signal.butter(2,48,btype='highpass',fs=S,output='sos'),q.buses['scene'])
+ part=np.tanh(clickmix*.891)
+ save(str(dest/'reel-upstream-hook.mp3'),part,'144k')
+ # Only for the downloadable default print. The game uses the player's time.
+ pic,sr=sf.read(out/'upstream.wav')
+ n=round((15.387+4.804)*S)
+ pic[n:n+part.shape[1]]+=.895*part.T
+ save(str(out/'upstream.wav'),np.clip(pic.T,-.987,.987))
+
 if __name__=='__main__':
  for n in sys.argv[1:] or ['eye']:globals()[n]()

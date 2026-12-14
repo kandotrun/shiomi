@@ -572,6 +572,6 @@ const diverChoice41=i=>({job:'hundred41',room:'basin',mode:1,check:12,cap:49,
  prep:s=>{s.player={x:3.421,y:-14.932,z:10.596,yaw:3.077,pitch:-.531,child:false}},
  seq:[
  ['wait',.88],['aim',1.006,3.266,-16.184,11.887],['wait',.77],['use','rightBoot41'],['wait',4.566],
- ['press','[data-do="answer"][data-index="'+i+'"]'],['wait',23.11]
+ ['press','[data-do="answer"][data-index="'+i+'"]'],['wait',23.11],['wait',i?1.25:4.1]
 ]})
 export const bootOut41=diverChoice41(1),bootIn41=diverChoice41(0)

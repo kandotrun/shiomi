@@ -823,7 +823,10 @@ const house=[
   C('冷たい水が、膝の裏にふれる。'),
   V('herHands41','m','あの日、澪。お母さん、あんたの頭、押さえとらんよね。','m','子供をかばった時、自分の手を初めて疑った。','あのひ、みお。おかあさん、あんたのあたま、おさえとらんよね。'),
   S('basin.eyes41',1.184,'splash',68),
-  V('myHands41','n','うん。持ち上げてくれた。','n','よく覚えている。声を張って。','うん。もちあげてくれた。','room')
+  V('myHands41','n','うん。持ち上げてくれた。','n','よく覚えている。声を張って。','うん。もちあげてくれた。','room'),
+  H(),film('upstream'),X('return14'),M('shaft','start',[.072,1.259,31.479]),F('secondShift14'),
+  T('第四排水区','汐見海底放送局','午前五時五十七分　　閉局まで、あと三分。',3.727),
+  B('pressure'),B('ring')
  ])
 ]
 function underscoring(s,room){
@@ -834,4 +837,4 @@ function underscoring(s,room){
  }
  return ''
 }
-export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin'],intro:[],jobs:[...exchange,...archive,...waiting,...house],music:underscoring}
+export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft'],intro:[],jobs:[...exchange,...archive,...waiting,...house],music:underscoring}

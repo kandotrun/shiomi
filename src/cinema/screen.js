@@ -1,3 +1,4 @@
+import {filmMemory,handset14,insert14} from './history.ts'
 import {reels,movieWords,movieShot} from './film.js'
 import {lookAt,min,max,clamp,round,PI} from '../core/math.ts'
 import {camera} from '../graphics/render.js'
@@ -90,18 +91,21 @@ export class Cinema {
   this.zero=start-this.elapsed
   this.nodes=[]
   this.track.forEach((buffer,i)=>{
-   if(!buffer||this.elapsed>=buffer.duration)return
+   const insert=i===3
+   const {wait,skip}=insert14(insert?handset14(this.memories):0,this.elapsed)
+   if(!buffer||skip>=buffer.duration)return
    const node=ctx.createBufferSource()
    node.buffer=buffer
-   let gain=a.bus(0,[a.fx,a.score,a.voice][i])
-   a.level(gain,[.817,2.359,.954][i],.014)
-   node.connect(gain);node.start(start,this.elapsed)
+   let gain=a.bus(0,[a.fx,a.score,a.voice,a.fx][i])
+   a.level(gain,[.817,2.359,.954,.817][i],.014)
+   node.connect(gain);node.start(start+wait,skip)
    this.nodes.push([node,gain])
   })
  }
  async begin(id,replay=false){
   let g=this.g,f=this.film=reels[id]
   if(!f){popup('記録が見つかりません。');if(!replay)g.advance();return}
+  this.memories=filmMemory(g.s)
   this.ready=false;this.replay=replay;this.hold=null;this.paused=false
   this.zero=null;this.sync=false;this.elapsed=0;this.cut=-1;this.lastWords=null;this.hideAt=0;this.forceCaptions=false
   this.room={};this.nodes=[];this.track=[]
@@ -121,6 +125,7 @@ export class Cinema {
   let sound=async()=>{
    if(!a.ctx){this.forceCaptions=true;return}
    const ids=this.trackKeys=['scene','play','cast'].map(k=>'reel-'+f.score+'-'+k)
+   if(f.id==='upstream')ids.push('reel-upstream-hook')
    const files=await Promise.race([Promise.all(ids.map(k=>a.getFile(k))),new Promise(ok=>{bail=setTimeout(()=>ok([]),16000)})])
    if(seq!==this.seq)return
    this.track=files
@@ -175,7 +180,7 @@ export class Cinema {
   if(typeof __TEST__!=='undefined'&&__TEST__&&window.__freeze&&!force)return
   l.refresh=false
   l.size(4/3);let r=l.renderer
-  let q=movieShot(this.film.id,this.elapsed,g.options.noMotion?1:0,g.s?.flags||{})
+  let q=movieShot(this.film.id,this.elapsed,g.options.noMotion?1:0,this.memories)
   let A=[q.x,q.y,q.z]
   let [y,x]=lookAt(A,q.target)
   const v=camera(A,y,x,q.fov*PI/180,l.aspect,.036,q.a==='tower'||q.b==='tower'?194:67,q.roll)

@@ -74,6 +74,25 @@ void main(){
  float tex=p5.x;
  vec4 params=p6;
  vec4 p=model*vec4(position,1);
+ if(params.w>58.94&&params.w<61.06){
+  // The wave starts behind the operculum and travels toward the caudal fin.
+  // Correct the normal with the inverse transpose of the local shear.
+  float u=clamp((position.x+.058)/.236,0.,1.16);
+  float h=fxTime.x*8.426-u*5.476;
+  float spin=1.+.29*sin(2.31*fxTime.x);
+  float z=u*u*.0411*spin;
+  float slope=(.0822*u*spin*sin(h)-5.476*z*cos(h))/.236;
+  vec3 flex=position;
+  flex.z+=z*sin(h);
+  if(params.w>60.5){
+   // Paired pectorals continue sculling even at zero forward speed.
+   float spread=smoothstep(.031,.094,abs(position.z))*.021;
+   flex.z+=spread*sign(position.z)*sin(11.29*fxTime.x-u*3.9);
+   flex.y+=spread*.574*cos(11.29*fxTime.x-u*3.9);
+  }
+  normal=normalize(normal-vec3(slope*normal.z,.0,.0));
+  p=model*vec4(flex,1.);
+ }
  bool swell=params.w>11.98&&params.w<12.02;
  if(swell){
   p=model*vec4(position+seaOffset(position.xz),1.);
@@ -1423,6 +1442,66 @@ void main(){
   float key=pow(sat(dot(r,normalize(vec3(.412,.156,-.681)))),12.);
   float back=pow(sat(dot(r,normalize(vec3(-.167,.791,.61)))),17.);
   light=light*.514+vec3(.084,.133,.178)*(.531+rim*2.17)+vec3(.521,.813,1.)*key*1.927+vec3(1.,.728,.356)*back*.683;
+ }
+ if(mode==59) {
+  // Countershading, a broken lateral line and rows of overlapping scales.
+  // Dissolve the glints before a scale drops below the Nyquist limit.
+  vec2 stp=vec2(U.x,cos(6.2831853*U.y));
+  float h=smoothstep(-.82,.94,stp.y);
+  float flank=sin(3.1415926*stp.x);
+  vec3 dye=mix(vec3(.847,.734,.504),vec3(.248,.288,.201),h);
+  dye=mix(dye,vec3(.121,.162,.144),smoothstep(.417,1.,stp.y));
+  vec2 skin=vec2(U.x*67.,U.y*48.);
+  float clear=1.-smoothstep(.137,.443,max(length(dFdx(skin)),length(dFdy(skin))));
+  skin.x+=.094*sin(skin.y*.73);skin.y+=.28*sin(U.x*9.74);
+  skin.x+=.5*mod(floor(skin.y),2.);
+  vec2 cell=fract(skin)-.5;
+  float arch=cell.x-.593*cell.y*cell.y+.104;
+  float scale=hash(floor(skin));
+  float dark=smoothstep(.07,.477,sin(U.x*34.1+.43*sin(stp.y*4.42)+2.34*noise(stp*8.)));
+  dye*=.753+.401*noise(stp*32.18)-dark*.536*smoothstep(-.824,.043,stp.y);
+  float streak=abs(stp.y-.174-.077*sin(U.x*3.1415926*1.744));
+  dye+=vec3(.346,.243,.126)*(.42+.58*clear*scale)*(1.-smoothstep(.011,.028,streak))*flank;
+  light=light*dye*vec3(.782,1.183,1.481)+vec3(.046,.079,.099)*dye;
+  float sheen=pow(sat(dot(n,normalize(vec3(.01,.728,.361)+v))),11.);
+  float crown=exp(-abs(arch-.211)*12.);
+  light+=vec3(.263,.364,.339)*(.137+1.541*sheen)*mix(.097,scale*crown,clear)*flank;
+  light*=1.+((.18*scale-.083)+.264*arch)*clear;
+ }
+ if(mode==64){
+  // Integrate two harmonics of the wire profile over this pixel. The
+  // reflected line vanishes first, then the seam, then just the varnish.
+  float rate=length(vec2(dFdx(U.y),dFdy(U.y)));
+  float phase=U.y*6.2831853;
+  float first=1.-smoothstep(.128,.492,rate);
+  float second=1.-smoothstep(.072,.249,rate);
+  float wire=-.276*first*cos(phase)+.127*second*cos(2.*phase+.847);
+  vec3 spec=vec3(.116,.074,.047)*pow(sat(1.-abs(dot(n,v)-.839)),14.);
+  light=(light+vec3(.046,.011,.003)+spec)*(1.+wire+.093*first*(hash(vec2(8.,floor(U.y)))-.5));
+ }
+ if(mode==63){
+  // Backlit air under water. Most light goes straight through the centre.
+  // The bright ring sits just inside the angle of total internal reflection.
+  float f=sat(abs(dot(n,v)));
+  if(dot(raw,v)<0.) discard;
+  float rim=pow(max(0.,1.-f),1.382);
+  float gleam=exp(-145.*sq(f-.649));
+  float flare=pow(sat(dot(n,normalize(v+vec3(.117,.23,.941)))),88.);
+  float ray=pow(sat(dot(n,normalize(v+vec3(-.617,-.693,.192)))),69.);
+  vec3 lit=mix(vec3(.017,.092,.077),vec3(.731,.932,.936),sat(n.z*.74+n.x*.11+.28));
+  outColor=vec4(lit*(.257+.469*gleam+.711*rim)+vec3(1.96,2.41,2.72)*(flare+ray*.433),sat(.026+.534*gleam+rim*1.36+flare+ray));return;
+ }
+ if(mode==62){
+   float shine=pow(sat(.52+dot(n,normalize(vec3(-.27,.92,.044)+v))*.487),7.);
+   float freckles=.6*noise(U*vec2(13.,33.))+.4*noise(U*vec2(62.,97.));
+   float border=smoothstep(.741,.999,U.x);
+   vec3 opal=mix(vec3(.236,.321,.239),vec3(.028,.123,.118),smoothstep(.097,.821,U.y));
+   light=light*vec3(.534,.947,1.269)*(.741+freckles*.698)+opal*(.51+shine);
+   light*=.813+.34*freckles-.141*border;
+ }
+ if(mode==60||mode==61){
+  float mottled=noise(U*vec2(103.,83.));
+  light=light*vec3(.54,.78,.93)*(.687+.614*mottled)+vec3(.006,.022,.021);
  }
  if(mode==58){
   // Quartz, mica, iron sand. Integrate the smallest flecks at a distance.

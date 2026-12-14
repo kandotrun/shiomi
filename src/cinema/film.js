@@ -225,3 +225,5 @@ onePromise(reel,prop,pulse,blackout)
 
 import {underwater} from './diving.ts'
 underwater(reel)
+import {secondEar} from './upstream.ts'
+secondEar(reel)

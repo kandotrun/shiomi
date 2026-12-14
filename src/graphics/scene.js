@@ -1,3 +1,6 @@
+import {farParts14,receiver14} from '../place/handset.ts'
+import {kelpBass14} from '../place/perch.ts'
+import {post14Parts,contacts14} from '../place/relay14.ts'
 import {wear41,flap41,buoyancy41} from '../place/heavyShoes.ts'
 import {bathMechanism41,drainMotion41} from '../place/numberDial.ts'
 import {eyeletParts,hand41} from '../place/childLock.ts'
@@ -65,7 +68,7 @@ import {trunkParts,trunkMotion} from '../place/trunk.ts'
 import {westRoomParts} from '../place/quay.ts'
 import {toyParts} from '../place/diverToy.ts'
 import {foamParts,drips41} from '../place/basin.ts'
-export const parts={...wear41,...bathMechanism41,...eyeletParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -111,6 +114,7 @@ export function animate(g,i,opt){
   }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
  }
+ if(g.id==='post14'){contacts14(obj,opt.trip14??-1);return a}
  if(g.def.macro){hand41(g,obj,opt);openingMotion(g,obj,opt);exchangeMoney(g,obj,opt);mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}
  if(g.id==='basin'){
   drips41(obj,t,open,opt.drainTime41,opt.back41)
@@ -119,6 +123,10 @@ export function animate(g,i,opt){
  if(g.id==='archive')runMill(obj,opt.returnOffset||0)
  const bodyMotion=g.id==='basin'&&buoyancy41(opt.back41??-1,opt.flags?.floatUp41)
  for(let {id,mesh,matrix:m} of g.actors){
+  if(opt.grasp14!=null&&(id==='hook'||id==='cord')){
+   if(id==='hook')receiver14(obj,opt.grasp14)
+   continue
+  }
   if(bodyMotion&&(id==='idol41'||id==='hole41'||id==='openBoot41'||id==='trim41'))m=mat4.multiply(mat(),bodyMotion,m)
   if(g.id==='basin'&&flap41(id,m,obj,offset,opt.flap41??-1,opt.screw41??-1))continue
   if(id==='stud41'&&opt.flags?.drain41){

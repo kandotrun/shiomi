@@ -324,6 +324,9 @@ export function endTrial(g,timeout=false){
   result={outcome,ids:[outcome]}
   if(outcome!=='signed03')g.audio.play('hook',-.178,.93)
  }else if(q.kind==='count'){
+  // Keep the child's timing for the far end of the line, twelve years later.
+  g.s.ambient??={}
+  g.s.ambient.firstHook14=q.t
   let key=q.t<3.75?'early':q.t<5.532?'three':'late'
   result={outcome:key,ids:[key==='early'?'childFirst':key==='three'?'sameTime':'listened']}
  }else if(q.kind==='nightLine'){
