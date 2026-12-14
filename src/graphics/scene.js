@@ -1,5 +1,6 @@
 import {dialParts57,dialMotion57} from '../place/rotary57.ts'
 import {phaseParts57,wind57} from '../place/lastline57.ts'
+import {supperPieces} from '../place/table58.ts'
 import {boothParts56,boothMotion56} from '../place/onair56.ts'
 import {consoleParts56,panelMotion56} from '../place/faders56.ts'
 import {parts55} from '../place/aloft55.ts'
@@ -87,7 +88,7 @@ import {trunkParts,trunkMotion} from '../place/trunk.ts'
 import {westRoomParts} from '../place/quay.ts'
 import {toyParts} from '../place/diverToy.ts'
 import {foamParts,drips41} from '../place/basin.ts'
-export const parts={...dialParts57,...phaseParts57,...boothParts56,...consoleParts56,...parts55,...lanternParts,...screenParts,bridgeGate50,...rig49,...timeParts,...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...supperPieces,...dialParts57,...phaseParts57,...boothParts56,...consoleParts56,...parts55,...lanternParts,...screenParts,bridgeGate50,...rig49,...timeParts,...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -102,6 +103,41 @@ export function animate(g,i,opt){
  let a=[],t=opt.time||0,open=opt.open??0,up=opt.offhook?.[g.id]??(open>0),k=g.id==='home',w=opt.water?.[g.id]??g.water
  const obj=(mesh,matrix,ex)=>a.push({mesh,matrix,...(mesh==='handPane00'?{translucent:true}:undefined),...ex})
  for(let a of opt.extra||[])if(a.room===g.id)obj(a.mesh,pose(a.p,a.yaw,a.pitch,a.roll,a.size),a.flags)
+ if(g.id==='table58'){
+  const f=opt.flags||{}
+  if(!i&&open<.999){
+   obj('handle58',pose([-1.225*open,0,.018]))
+   obj('lock58',pose([1.225*open,0,.018]))
+  }
+  for(const n of [-1,1]){
+   obj('fathersShoes',pose([-.521+.073*n,.078,.365],.084*n,0,0,1.107),{occluder:[0,.021,.077,.056]})
+   obj('fathersShoes',pose([.561+.071*n,.078,.483],PI+.142*n,.005,0,1.114),{occluder:[0,.021,.077,.056]})
+  }
+  // Keep sleeves on the elbow arc. The small wrist anticipates the older one.
+  if(opt.wave58!=null)for(const small of [true,false]){
+   const d=opt.wave58,st=opt.still58
+   const fall=st?0:1-smooth(small?-.04:.47,small?.86:1.28,d)+smooth(small?7.23:6.77,small?8.4:7.85,d)
+   const wave=st?.384:sin((small?7.53:5.924)*d-.4)*(.59+.22*cos(2.75*d))
+   const p=small?[-.891,1.415-.444*fall,3.976]:[-1.193,1.552-.538*fall,3.897]
+   p[0]+=wave*(small?.036:.073)
+   p[1]+=wave*.008
+   const fore=pose(p,PI,0,.224*wave+(small?-.208:.28),small?.671:1)
+   obj(small?'littleSleeve58':'oilskin58',offset(fore,[0,0,0],0,half+.186+.013*wave))
+   const wrist=offset(fore,[0,0,0],-.271+.158*wave,0,.272*wave-.045*fall)
+   obj(small?'smallHand58':'reach',offset(wrist,[0,0,0],0,half+.277-.061*wave))
+  }
+  const swing=.032*sin(t*4.14)+.007*sin(t*16.21)
+  obj(f.also58?'pencil58':'growth58',pose(g.points.names58,PI*.5+.001,0,-.003),{noShadow:true})
+  obj('bells58',pose(g.points.chime58,t*.44,.055+.014*sin(t*5),swing))
+  obj('spin58',pose(g.points.mill58,-PI*.5,0,-.4-.522*t-1.349*sin(.4*t)))
+  obj('stool',pose(g.points.stand58,.05),{occluder:[0,.097,0,.163]})
+  if(!f.cup58)obj('blueBowl58',pose(g.points.tea58),{occluder:[0,.026,0,.068]})
+  if(f.served58||f.set58){
+   const m=pose([1.059,.823,2.294],.021)
+   obj('hotRice58',m,{occluder:[0,.027,.086,.039]})
+   obj('soup58',m,{occluder:[-.026,.028,-.066,.033]})
+  }
+ }
  for(let l of g.phases){
   if(!l.mesh)continue
   let n=phaseTravel(l.test,opt.flags,open)
@@ -523,7 +559,7 @@ export function animate(g,i,opt){
  puppetShow(g,obj,opt)
  carousel47(g,obj,opt)
  castDolls(g,obj,opt)
- if(!i&&!g.def.mini&&!g.def.arrival&&g.id!=='night'&&!g.actors.some(q=>q.id==='hatch')&&open<.999)obj(g.isSea?'bulkhead':'shutter',pose([0,2.48*open,.021]))
+ if(!i&&!g.def.mini&&!g.def.arrival&&g.id!=='table58'&&g.id!=='night'&&!g.actors.some(q=>q.id==='hatch')&&open<.999)obj(g.isSea?'bulkhead':'shutter',pose([0,2.48*open,.021]))
  if(opt.boat&&g.id==='night'){
   let [x,z]=opt.boat
   obj('boat',pose([x,max(.003,w)+sin(t*3)*.004,z],-.516+sin(t*.7)*.09,.054*sin(t*1.88),.043*sin(t*2.03)))

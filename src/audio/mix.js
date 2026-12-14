@@ -1,3 +1,4 @@
+import {street58} from './street58.ts'
 import {knocks49} from '../place/kitchen49.ts'
 import {acrossBay,townVoices} from './windows46.ts'
 import {phase46,testAt46} from '../play/delay46.ts'
@@ -1154,6 +1155,9 @@ export class Sound {
     }
     hit(.192,1.682,813,1.143,.325,.549,.406)
     hit(.151,1.891,2163,1.132,.321,1.37,.471)
+    break
+   case 'handlebar58':case 'yard58':
+    street58(this.ctx,id,this.bus(gain,this.pos(id==='yard58'?.41:-.26,this.fx,id==='yard58'?1.422:.738)))
     break
    case 'chime':case 'bird':case 'bike':case 'china':case 'pot':
     {

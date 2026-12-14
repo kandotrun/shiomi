@@ -1,3 +1,4 @@
+import {home58} from '../cinema/home58.ts'
 import {look56} from '../cinema/live56.ts'
 import {contact54,picture54,early54,seconds54} from '../play/leader54.ts'
 import {shadow52,pupil52,hide52,window53} from '../play/shadow52.ts'
@@ -200,8 +201,16 @@ export class Lens{
    cam=camera(eye,Y[0],Y[1],radians(28-7.37*k),this.aspect,.018,67,-.054+.06*k)
    delete desk.body
   }
-  if(r==='onair'){
-   const cut=look56(s.active,g.current,g.duration,g.until,o.noMotion)
+  if(r==='table58'&&s.active==='kitchenCall58'){
+   hook.table58=!flags.backDown58
+   const k=g.current?.key
+   if(k==='runUp58'||k==='twoBig58'){
+    desk.wave58=(k==='runUp58'?0:2.37)+g.duration
+    desk.still58=o.noMotion
+   }
+  }
+  if(r==='onair'||r==='table58'){
+   const cut=(r==='onair'?look56:home58)(s.active,g.current,g.duration,g.until,o.noMotion)
    if(cut){
     const [yaw,pitch]=lookAt(cut.p,cut.q)
     cam=camera(cut.p,yaw,pitch,radians(cut.l+tall*14),this.aspect,.013,69,cut.roll)

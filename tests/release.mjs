@@ -462,8 +462,10 @@ try {
             await activate('黙って')
             await finish('dialTone57', 76200)
           }
-          assert.equal(state.room, 'lastline')
-          await snap('redial')
+          if (!state.flags.morning58) {
+            assert.equal(state.room, 'lastline')
+            await snap('redial')
+          }
           if (!state.flags.four57) {
             if (!state.link) await call()
             await face(0.014, 0.565, 12.639)
@@ -517,6 +519,72 @@ try {
           assert.equal(state.athletics?.fall || 0, falls)
           assert.equal(state.safe?.lastline, 5)
           log('home call, chase, white circle, last kitchen verified')
+          if (process.env.WALK_END) {
+            if (!state.flags.morning58) {
+              await face(-0.43, -1.078, 67.263)
+              await activate('左手で')
+              await finish('morning58', 57500)
+            }
+            if (!state.flags.sameEyes58) {
+              await face(1.873, 0.354, 2.438)
+              await snap('bunny')
+              await activate('片足')
+              await finish('sameEyes58')
+            }
+            if (!state.flags.height58) {
+              // Step around the chair by the phone before turning down the aisle.
+              if (state.player.x < 1.72) {
+                await face(2.537, 1.024, 2.897)
+                await pass('x', 1.677)
+              }
+              await face(1.927, 1.271, 0.667)
+              await pass('z', 1.36, -1)
+              await face(-2.333, 1.384, state.player.z)
+              await pass('x', -1.366, -1)
+              await face(-2.925, 1.372, 2.321)
+              await activate('背中')
+              await dismiss()
+              await finish('height58', 58700)
+            }
+            if (!state.flags.cup58) {
+              await face(-1.469, 1.094, 3.889)
+              await pass('z', 2.827)
+              await face(-1.407, 0.985, 3.864)
+              await activate('青い縞')
+              await dismiss()
+              await finish('cup58')
+            }
+            if (!state.flags.served58) {
+              await face(-0.334, 0.966, 2.572)
+              await pass('x', -0.812)
+              await face(0.572, 0.849, 2.331)
+              await activate('並べる')
+              const opt = p.getByText(process.env.SECOND_TURN ? '右へ' : '左へ', { exact: true })
+              await opt.waitFor({ timeout: 21300 })
+              await opt.click()
+              await p.waitForTimeout(5573)
+              await snap('served')
+              await finish('served58', 52110)
+              assert.equal(!!state.flags.copied58, !!process.env.SECOND_TURN)
+            }
+            if (!state.flags.kitchenCall58) {
+              await face(state.player.x, 1.173, 0.083)
+              await pass('z', 1.277, -1)
+              await face(2.237, 1.156, state.player.z)
+              await pass('x', 1.79)
+              await face(2.537, 1.266, 2.434)
+              await activate('二人で')
+              const opt = p.getByText(process.env.SECOND_TURN ? '「迎えに行く」' : '「直さんで」', { exact: true })
+              await opt.waitFor({ timeout: 70200 })
+              await opt.click()
+              await p.waitForTimeout(process.env.SECOND_TURN ? 19400 : 21800)
+              await snap('wave')
+              await finish('kitchenCall58', 74100)
+              assert.equal(!!state.flags.walkHome58, !!process.env.SECOND_TURN)
+            }
+            assert(state.flags.backDown58 && state.items.some((i) => i.id === 'blueCup58'))
+            log('two heights, three places and both sides of the kitchen phone verified')
+          }
         }
         log('broadcast choice, console routing and last line verified')
         await p.waitForTimeout(1328)

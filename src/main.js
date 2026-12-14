@@ -518,7 +518,7 @@ class Game extends Panels{
  }
  ambience(dt){
   let s=this.s,a=this.audio,h=side(s),g=layout(h),f=s.flags,r=s.q.length===0,old=s.time-this.lastRing
-  let ring=((!f.runIn||f.secondShift14&&!f.atHook14)&&h==='shaft')||(!f.adult&&f.keepsake&&!f.learnHook&&!f.up)||(f.replay&&!f.firstCall)
+  let ring=(h==='table58'&&f.served58&&!f.kitchenCall58)||((!f.runIn||f.secondShift14&&!f.atHook14)&&h==='shaft')||(!f.adult&&f.keepsake&&!f.learnHook&&!f.up)||(f.replay&&!f.firstCall)
   if(ring&&r&&old>(h==='shaft'?4.87:6.1)){
    this.lastRing=s.time
    let pos=posOf(s,h+'.'+phoneId(h))

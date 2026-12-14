@@ -59,8 +59,20 @@ export function dining(g,x,z,a=-.061){
   g.push(.15,h+.001,j*.231,j===1?0:PI)
   bowl(g,-.117,0,0,.083,enamel,false)
   bowl(g,.069,0,-.031,.069,redware,true,false)
-  g.box(.125,.008,.096,.038,.015,.054,enamel,.005)
-  for(let l of [0,.014])g.rod([-.082,.005,.102+l,.0021],[.151,.02,.099+l,.0042],bark===wood?.002:.003,bark,6)
+  if(g.id==='table58'){
+   // The daughter learned from the left-handed father. Their broad
+   // lacquered grips rest to the left, opposite the new place at the end.
+   g.box(-.059,.008,.096,.038,.015,.054,enamel,.005)
+   for(const l of [0,.016]){
+    g.push(.153,.006,.089+l,0,0,half-.078)
+    g.lathe(0,0,0,[[.0014,0],[.0027,.055],[.0037,.158],[.004,.227],[.003,.231],[0,.231]],j===1?blue:redware,14)
+    for(let k=0;k<3;k++)g.cyl(0,.181+.005*k,0,.0041,.002,k===0?brass:ivory,14)
+    g.pop()
+   }
+  }else{
+   g.box(.125,.008,.096,.038,.015,.054,enamel,.005)
+   for(let l of [0,.014])g.rod([-.082,.005,.102+l,.0021],[.151,.02,.099+l,.0042],bark===wood?.002:.003,bark,6)
+  }
   g.pop()
  }
  mug(g,-.429,h+.002,.143,.035,sage)
@@ -216,6 +228,7 @@ export function bench(g,x,y,z,W=2.36,n=6){
  g.pop()
 }
 export function kitchen(g){
+ const returning=g.id==='table58'
  const L=-3.12,R=2.862,D=4.373,H=2.748,T=.079
  g.push(0,T,0)
  g.floor((L+R)/2,D/2,R-L,D,0,'vinyl').tag('meal',0,D/2,R-L,D)
@@ -229,11 +242,22 @@ export function kitchen(g){
  g.box(windowX,Y0/2,-.062,winW,Y0,.124,linen)
  g.box(windowX,(Y1+H)*.5,-.062,winW,H-Y1,.124,linen)
  g.block(0,0,7,.11)
- kitchenWindow(g,windowX,(Y0+Y1)/2,winW,Y1-Y0)
+ kitchenWindow(g,windowX,(Y0+Y1)/2,winW,Y1-Y0,!returning)
+ if(returning){
+  g.push().nocast()
+  g.print(1.269,1.602,-2.103,6.019,3.793,M(32+P.sunset,0x84bcff,1.03,.75,0,3.38,2))
+  g.pop()
+  g.light(1.45,1.813,.106,0x94c5ff,1.261,[.803,.533,.137],1.161)
+  g.light(2.113,1.621,.196,0xfee4ad,.406,.27,3.376)
+  g.light(2.85,.478,-1.048,0xffc998,1.824,.19,.844,1)
+  g.glow(2.03,1.535,.064,0xd9dbff,1.009,.649,1)
+  g.shaft([2.108,1.539,.206],[.731,.871,2.819],.447,.216,0xffe9bb,.148,.02)
+ }else{
  g.glow(1.013,1.794,.113,0xffa342,1.45,1.23,1)
  g.light(1.429,1.872,.351,0xffb778,1.179,[.87,.48,.104],1.74)
  g.light(1.833,1.801,.152,0xffae4c,.65,.07,2.65)
  g.light(.419,.484,-1,0xffbd68,7.831,.012,.911,1)
+ }
  g.plane(.531,.936,.011,3.357,.237,M(16,0xdbc598,1.34,.318))
  g.plane(-.441,1.339,.013,1.36,.73,M(16,0xf5dda4,1.34,.328))
  bench(g,.764,0,0,3.51,8)
@@ -274,7 +298,7 @@ export function kitchen(g){
  g.push(.907,0,.29);bench(g,0,0,-.219,1.173,3);plant(g,.283,.87,0);g.pop()
  dial(g,.846,1.941,.081,.186,bark)
  g.item('calendar',.848,1.939,.161,.21)
- poster(g,.532,1.473,.119,.215,.292,P.schedule,-.068)
+ poster(g,.532,1.473,.119,.215,returning?.327:.292,returning?P.today58:P.schedule,returning?-.014:-.068)
  g.item('boyCard',.53,1.472,.122,.211,2.193)
  g.pop()
  g.push(R,0,D*.5,-half);houseWall(g,D,H,0);g.pop()
@@ -304,9 +328,15 @@ export function kitchen(g){
  g.item('onstep',1.951,.186,2.427,.25)
  g.pin('ship',-.09,.099,1.13).pin('first',.681,0,.751)
  g.pin('seat',-.596,0,1.277)
+ if(returning){
+  g.light(.518,2.027,2.084,0xffb577,.377,.225,.672)
+  g.light(-.687,1.596,2.319,0x84b1cc,.303,.21,1.26)
+  g.light(2.202,1.661,2.615,0xffbb8b,.159,.114,.929)
+ }else{
  g.light(.424,2.022,2.063,0xffcd93,.346,.317,.53)
  g.light(-.417,1.471,2.996,0xffd9ad,.284,.122,1.61)
  g.light(2.276,1.637,2.738,0xffcf86,.29,.089,.718)
+ }
  g.rod([.684,H,2.216],[.684,2.132,2.216],.013,rubber)
  g.lathe(.684,2.139,2.216,[[.272,0],[.209,.074],[.044,.12]],sage,26)
  g.disc(.684,2.142,2.216,.253,lamp(0xffdb91,.811),25,-1)
