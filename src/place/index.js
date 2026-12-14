@@ -1,3 +1,4 @@
+import {lastline} from './lastline57.ts'
 import {onair56} from './onair56.ts'
 import {macro56} from './faders56.ts'
 import {aloft} from './aloft55.ts'
@@ -60,6 +61,7 @@ import {shore00} from './beach.ts'
 export const sets={
  basin:{build:basin,density:39,width:4096,precise:true,reflections:true,water:-2.864,route:{kill:-3.099},headroom:48,amb:[.026,.037,.044],fog:[.025,.044,.052,.019]},
  bathroom:{build:bathroom,macro:true,density:175,width:3584,reflections:true,water:.601,amb:[.035,.055,.061],fog:[.041,.072,.082,.078]},
+ lastline:{build:lastline,outdoor:true,precise:true,density:23,width:4096,sky:[.244,.91,-4.82,3],water:-4.82,route:{kill:-4.63},headroom:32,amb:[.111,.127,.177],fog:[.365,.315,.263,.0106],spill:[.443,.339,.28]},
  aloft:{build:aloft,outdoor:true,precise:true,density:26,width:4096,sky:[.244,.91,-10,3],water:-10,route:{kill:-9.67},headroom:29,amb:[.112,.114,.163],fog:[.361,.317,.306,.0124],spill:[.421,.31,.264]},
  choir:{build:choir,outdoor:true,precise:true,density:19,width:4096,sky:[.244,.85,choirWater,3],water:choirWater,route:{kill:-1.598},headroom:28,amb:[.058,.051,.069],fog:[.146,.151,.181,.012],spill:[.166,.204,.241]},
  shore:{build:shore00,outdoor:true,precise:true,density:17,width:3584,sky:[-.275,.96,-.397,2],water:-.397,route:{kill:-.741},headroom:10.71,amb:[.031,.042,.061],fog:[.029,.062,.101,.019],spill:[.111,.168,.209]},

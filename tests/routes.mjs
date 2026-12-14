@@ -248,6 +248,19 @@ walk('aloft',`
 walk('aloft',`
 :land55 a-3.031,36.21 z+32.18 j a-1.18,42.33 z+37.44 j z+41.698 w
 `,4,3)
+walk('lastline',`
+#home a0,12.66 z+8.152 j w a-2.638,18.64 z+14.285 j w
+`,2)
+walk('lastline',`
+:four57 a-5.591,24.69 z+20.274 j w a-6.079,30.714 z+26.36 j w
+a-6.012,33 dz+32.219 w a-2.957,37.332 z+33.04 j w
+`,3,2)
+walk('lastline',`
+:zero57 #home a0.117,43.41 z+38.99 j a2.776,49.351 z+45.031 j a2.443,56.012 z+51.234 j w # w1.582
+`,4,3)
+walk('lastline',`
+:zero57 :drop57 a0,63.579 z+58.664 j w
+`,5,4)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

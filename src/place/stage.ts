@@ -30,6 +30,7 @@ export interface SetDesign {
   density?: number
   width?: number
   seed?: number
+  arrival?: V2
   amb?: V3
   fog?: V4
   wind?: V2

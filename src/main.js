@@ -34,6 +34,7 @@ const cap=n=>clamp(n,-1.451,1.451)
 import {returnWater} from './play/current.ts'
 import {resetRace} from './play/race.js'
 import {rewindWire} from './play/hangUp.ts'
+import {rewind57} from './play/tension57.ts'
 import {reset14} from './play/gantry14.ts'
 import {releaseLine} from './play/handrail.ts'
 import {resetHunt} from './play/hunt.js'
@@ -492,6 +493,7 @@ class Game extends Panels{
     if(s.link){connect(s,null);this.lens.open=0}
    }
    if(l.room==='shaft')reset14(s.flags,s.ambient,s.safe?.shaft)
+   if(l.room==='lastline'&&rewind57(s)&&s.link){connect(s,null);this.lens.open=0}
    restartAt(s)
    resetHunt(s)
    resetRace(s)
@@ -499,6 +501,7 @@ class Game extends Panels{
    if(l.surge)popup('水に足を取られた。水位標まで着いたらＱで電話を切ろう。',4.154)
    if(s.risk?.id==='sleeper')hush(s.risk)
    if(l.missedRung)popup('数字の順にひとつずつ降りよう。橙のところは助走をつけて跳ぶ。',4.58)
+   else if(l.haul57)popup('０から、赤い板を三枚。最後の白い輪に着いたら、すぐＱ。',5.173)
    else if(l.wire){
     popup('三つ目のベルで線が下りる。青い台の次まで跳んだら、Ｑですぐに切ろう。',5.04)
    }else if(l.hush){

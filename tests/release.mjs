@@ -424,6 +424,100 @@ try {
           await finish('answer56', 76200)
         }
         assert(state.flags.secondLine56)
+        if (process.env.WALK_REDIAL) {
+          // Use the real mouse, Q and three accelerating jumps even on
+          // the last bridge. The pursuer must not be disabled by a test.
+          const deck = async (z) =>
+            p.waitForFunction(
+              (edge) => {
+                window.dispatchEvent(new Event('pagehide'))
+                const s = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                const b = s.player
+                return s.loss || (b.z >= edge && b.legs?.grounded && !b.legs.grip)
+              },
+              z,
+              { polling: 'raf', timeout: 7400 }
+            )
+          const leap = async (edge, land, quick = false) => {
+            await p.keyboard.down('ShiftLeft')
+            await p.keyboard.down('KeyW')
+            try {
+              await deck(edge)
+              await p.keyboard.down('Space')
+              await deck(land)
+            } finally {
+              for (const key of ['Space', 'KeyW', 'ShiftLeft']) await p.keyboard.up(key)
+            }
+            await p.waitForTimeout(quick ? 238 : 422)
+            await look()
+            assert(state.player.z >= land && !state.loss)
+          }
+          const call = async () => {
+            await p.keyboard.press('KeyQ')
+            await p.waitForTimeout(746)
+          }
+          const falls = state.athletics?.fall || 0
+          if (!state.flags.dialTone57) {
+            await face(3.066, 1.023, 2.988)
+            await activate('黙って')
+            await finish('dialTone57', 76200)
+          }
+          assert.equal(state.room, 'lastline')
+          await snap('redial')
+          if (!state.flags.four57) {
+            if (!state.link) await call()
+            await face(0.014, 0.565, 12.639)
+            await leap(7.984, 11.01)
+            await face(-2.637, 0.744, 18.668)
+            await leap(14.056, 16.709)
+            await finish('four57')
+          }
+          if (!state.flags.zero57) {
+            if (state.link) await call()
+            await face(-5.596, 0.491, 24.688)
+            await leap(20.138, 23.243)
+            await face(-6.073, 0.614, 30.768)
+            await leap(26.232, 28.297)
+            await face(-6.014, 0.316, 33.036)
+            await p.keyboard.down('KeyC')
+            try {
+              await pass('z', 31.873)
+            } finally {
+              await p.keyboard.up('KeyC')
+            }
+            await face(-2.961, 0.395, 37.33)
+            await leap(32.899, 35.476)
+            await finish('zero57')
+          }
+          if (!state.flags.drop57) {
+            assert(!state.link)
+            await snap('suit')
+            await face(0.116, 0.455, 43.299)
+            await call()
+            await leap(38.818, 41.612, true)
+            await face(2.674, 0.652, 49.272)
+            await leap(44.886, 47.597, true)
+            await face(2.446, 0.199, 56.012)
+            await leap(51.118, 53.389, true)
+            await call()
+            await finish('drop57')
+            assert(!state.link)
+            await snap('fall')
+          }
+          if (!state.flags.reach57) {
+            await face(0, -1.533, 63.612)
+            await leap(58.484, 61.58)
+            await face(-0.131, -1.168, 67.341)
+            await pass('z', 65.288)
+            await face(-0.426, -1.039, 67.258)
+            await snap('kitchen')
+            await activate('黒電話')
+            await finish('reach57', 56700)
+          }
+          assert.equal(state.athletics?.fall || 0, falls)
+          assert.equal(state.safe?.lastline, 5)
+          log('home call, chase, white circle, last kitchen verified')
+        }
         log('broadcast choice, console routing and last line verified')
         await p.waitForTimeout(1328)
         const free = p.getByText('もう少し調べる', { exact: true })

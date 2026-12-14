@@ -26,6 +26,7 @@ export const places={
  archive:['原盤保管庫','03','旧海底局　録音原盤','phone'],
  waiting:['西待合室','0040','西桟橋　構内の白電話','phone'],
  basin:['長湯','41','高瀬家　湯船','phone'],
+ lastline:['高瀬方','040','八月三十日　最後の通話','ringback57'],
  onair:['有線放送室','056','汐見町役場　西分室','officeLine56'],
  aloft:['朝の放送','0600','汐見町役場　屋上回線','phone'],
  lantern:['上映会','0315','汐見小学校　見学席','phone'],

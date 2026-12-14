@@ -26,9 +26,35 @@ import {crossing,crossingSet} from './race.js'
 import {side,farSide,playerAt,layout} from './space.js'
 import {PI,sin,cos,min,max,abs,mix,smooth,lookAt,dist,angleDiff,clamp,hypot} from '../core/math.ts'
 import {hunting,huntingSet} from './hunt.js'
+import {unhooked,follow57,pose57} from './tension57.ts'
 export function tickWorld(g,dt,m,axes){
  const s=g.s,a=s.ambient,f=s.flags,r=side(s),p=s.player
  g.huntText=''
+ if(r==='lastline'&&(s.active==='zero57'||f.zero57)&&!f.drop57){
+  const path=a.chase57??=unhooked()
+  const k=s.link===r?-1:1
+  const player=k===1?p:{...p,x:-p.x,z:-p.z}
+  const open=s.link?g.lens.open:0
+  const pulse=follow57(path,dt,player,!!f.zero57,open,g.options.assist)
+  const d=pose57(path,s.time,open),dx=k*d.p[0]-p.x,dz=k*d.p[2]-p.z
+  const pan=clamp((dx*cos(p.yaw)-dz*sin(p.yaw))/max(2,hypot(dx,dz)),-.941,.941)
+  if(pulse.stamp){
+   g.audio.play('boot',pan,.601+.541*pulse.danger)
+   g.wave(d.p[0]*k,d.p[2]*k,1.111)
+   if(pulse.stamp%3===1)g.audio.play('chain',pan,.693)
+  }
+  if(pulse.pipe)g.audio.play('pulse',pan,.449+.416*pulse.danger)
+  if(pulse.release)g.audio.play('sheaves',-.24,.716)
+  if(pulse.surge)g.audio.play('grateMask',.126,1.031)
+  if(pulse.water){g.wave(2.43*k,60.4*k,1.383);g.audio.play('splash',.245,.778)}
+  g.fear=max(g.fear,.622*pulse.danger)
+  if(pulse.lost){
+   s.loss={room:r,k,t:0,caught:true,haul57:true}
+   s.athletics||={};s.athletics.caught=(s.athletics.caught||0)+1
+   g.audio.play('slam',pan,1.125);g.input.reset()
+   return
+  }
+ }
  if(r==='shaft'&&a.rail14){
   const q=a.rail14
   if(q.onMark&&m.distance>.001)q.onMark=false
@@ -341,6 +367,9 @@ export function tickWorld(g,dt,m,axes){
 const gateAtRest=gangway()
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if(a.chase57&&!f.drop57&&(s.room==='lastline'||s.link==='lastline')){
+  desk.divers=[pose57(a.chase57,s.time,g.lens?.open||0)]
+ }
  if(s.room==='choir'||s.link==='choir'){
   const q=g.trial?.kind==='marionette47'?g.trial:null
   if(a.stile48!=null)desk.stile48=s.time-a.stile48
