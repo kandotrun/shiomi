@@ -186,13 +186,29 @@ export class Sound {
   let buffer=await this.getFile('lines/'+key)
   if(!buffer||id!==this.id)return
   let n=this.ctx.createBufferSource();n.buffer=buffer
-  const phone=filter==='call'||filter==='deep'
+  const pa=filter==='mast',phone=filter==='call'||filter==='deep'
   let pitch=filter==='deep'?.908:filter==='child'?1.049:1
   n.playbackRate.value=pitch
-  let h=this.filter('highpass',phone?267:filter==='tape'?153:83,.57)
-  let l=this.filter('lowpass',phone?3270:filter==='tape'?5830:9691,.79)
+  let h=this.filter('highpass',pa?301:phone?267:filter==='tape'?153:83,.57)
+  let l=this.filter('lowpass',pa?4660:phone?3270:filter==='tape'?5830:9691,.79)
   let amp=this.bus(phone?.967:.847,this.pos(pan,this.voice,filter==='room'?.384:.107))
-  n.connect(h);h.connect(l);l.connect(amp)
+  n.connect(h);h.connect(l)
+  if(pa){
+   // The closest loudspeaker, followed by two poles along the same
+   // street, and the long band-limited return from across the cove.
+   const cone=this.filter('peaking',1448,1.37)
+   cone.gain.value=2.77
+   l.connect(cone);cone.connect(this.bus(.92,amp))
+   for(const [metres,level,lr,cut] of [[17,.234,-.41,4217],[39,.179,.36,3286],[98,.121,-.61,2089],[127,.082,.19,1621]]){
+    const d=this.ctx.createDelay(.5)
+    d.delayTime.value=metres/343
+    const side=this.ctx.createStereoPanner()
+    side.pan.value=lr
+    const distant=this.filter('lowpass',cut,.563)
+    cone.connect(distant);distant.connect(d);d.connect(side);side.connect(this.bus(level,amp))
+   }
+   this.noise(.018,buffer.duration+.327,0,1561,pan,.091,.932)
+  }else l.connect(amp)
   if(phone){
    let delay=this.ctx.createDelay(.5);delay.delayTime.value=filter==='deep'?.217:.039
    l.connect(delay);delay.connect(this.bus(filter==='deep'?.416:.102,amp))
@@ -532,6 +548,16 @@ export class Sound {
     hit(.23,.113,1063);tone(539,.067,.23,0,271);hit(.279,.122,3617,.091)
     tone(id==='clackHigh'?871:481,.076,.326,.084,id==='clackHigh'?864:478,.51)
     break
+   case 'pull46':case 'free46':{
+    const rise=id==='pull46'
+    const start=rise?113:242,end=rise?237:116
+    hit(.233,.112,1910,0,.52,.427)
+    for(const k of [1,2.137,2.157,4.688])tone(k*start,.087/k,.384,.018,k*end,.378)
+    for(let i=0;i<5;i++)hit(.087,.084,1104+133*i,.043+i*.027,.53,.471)
+    tone(627,.057,.477,.157,592,.52)
+    hit(.272,.116,584,.169,.73,.861)
+    break
+   }
    case 'ready14':
     hit(.192,.099,4701,.006,.477,.26)
     tone(816,.055,.219,.016,668,.715)

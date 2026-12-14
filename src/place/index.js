@@ -1,3 +1,5 @@
+import {choir} from './choir.ts'
+import {choirWater} from '../graphics/lineSea.ts'
 import {eastHome,western} from './twilight.ts'
 import {fishPond,evening} from './festival.ts'
 import {lightbox,photoShop} from './photograph.ts'
@@ -53,6 +55,7 @@ import {shore00} from './beach.ts'
 export const sets={
  basin:{build:basin,density:39,width:4096,precise:true,reflections:true,water:-2.864,route:{kill:-3.099},headroom:48,amb:[.026,.037,.044],fog:[.025,.044,.052,.019]},
  bathroom:{build:bathroom,macro:true,density:175,width:3584,reflections:true,water:.601,amb:[.035,.055,.061],fog:[.041,.072,.082,.078]},
+ choir:{build:choir,outdoor:true,precise:true,density:19,width:4096,sky:[.244,.85,choirWater,3],water:choirWater,route:{kill:-1.598},headroom:28,amb:[.058,.051,.069],fog:[.146,.151,.181,.012],spill:[.166,.204,.241]},
  shore:{build:shore00,outdoor:true,precise:true,density:17,width:3584,sky:[-.275,.96,-.397,2],water:-.397,route:{kill:-.741},headroom:10.71,amb:[.031,.042,.061],fog:[.029,.062,.101,.019],spill:[.111,.168,.209]},
  waiting:{build:terminal40,precise:true,outdoor:true,density:18,width:3840,sky:[.953,.966,-.97,1],water:-.968,rain:[.116,54.72,-.968,1.414],wind:[2.448,-1.378],route:{kill:-1.379},headroom:13.66,amb:[.069,.078,.088],fog:[.036,.062,.088,.021],spill:[.223,.182,.18]},
  archive:{build:hall03,precise:true,density:14,width:3840,sea:true,water:-3.748,route:{kill:-4.139},headroom:21.293,amb:[.024,.028,.027],fog:[.033,.042,.041,.022],spill:[.491,.37,.262]},

@@ -26,6 +26,7 @@ export const places={
  archive:['原盤保管庫','03','旧海底局　録音原盤','phone'],
  waiting:['西待合室','0040','西桟橋　構内の白電話','phone'],
  basin:['長湯','41','高瀬家　湯船','phone'],
+ choir:['沖の放送柱','046','親局　海底線','phone'],
  shore:['潮だまりの家','00','どこの電話帳にもない部屋','phone']
 }
 export const longestLine=Math.max(...Object.values(places).map(([,digits])=>digits.length))

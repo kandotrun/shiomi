@@ -87,6 +87,36 @@ vec3 dusk(vec3 v){
   float spot=length(fract(v.xz*427.)-.5);
   color+=vec3(.442,.615,.688)*smoothstep(.9984,1.,stars)*(1.-smoothstep(.011,.31,spot))*smoothstep(.173,.615,y)*(1.-bank);
  }
+ if(dome.w>2.5){
+  // A gap in a receding front. Two advection speeds give the low scud
+  // parallax against the banks without moving any baked architecture.
+  vec3 sun=normalize(vec3(sin(dome.x),.119,cos(dome.x)));
+  float r=length(v-sun);
+  float peak=max(.0,y);
+  float strip=exp(-abs(y-.083)*5.94);
+  float horizon=exp(-peak*2.639);
+  vec2 wind=vec2(.0052,-.0017)*tick;
+  vec2 lo=v.xz/(.161+.62*abs(v.y)) + vec2(.148,.717)-wind;
+  vec2 hi=v.xz/(.36+.32*abs(v.y))+wind*.447;
+  float scud=noise(lo*vec2(2.041,4.632))*.454
+    +noise(lo*vec2(5.365,11.132)+4.12)*.294
+    +noise(lo*vec2(13.87,26.17)+.311)*.169
+    +noise(lo*vec2(26.3,64.33))*.083;
+  float veil=.573*noise(hi*vec2(4.7,9.17))+.391*noise(hi*vec2(10.3,22.12)+.719);
+  float glare=exp(-3.861*r), core=exp(-13.31*r);
+  float cover=smoothstep(.31,.714,.872*scud+.149*veil+.214*peak-.346*glare);
+  vec3 Rayleigh=mix(vec3(.013,.026,.062),vec3(.17,.338,.462),horizon);
+  vec3 strata=mix(vec3(.008,.021,.053),vec3(.213,.198,.211),horizon*horizon);
+  strata*=.482+.46*cloud+.57*pow(veil,2.);
+  vec3 beams=vec3(1.83,.746,.242)*glare+vec3(2.264,1.163,.611)*core;
+  vec3 rim=vec3(.772,.241,.123)*horizon*(.26+.665*veil)*(.129+glare);
+  vec3 sunrise=Rayleigh+vec3(.578,.244,.137)*strip*(.34+.57*veil);
+  float penumbra=1.-abs(cover*2.-1.);
+  color=mix(sunrise,strata,cover)+rim*(1.+.81*penumbra);
+  color+=beams*(1.-.874*cover)*(.68+.457*veil);
+  color+=vec3(9.14,5.112,1.871)*(1.-smoothstep(.022,.0247,r))*(1.-cover);
+  color*=.89+.231*cloud;
+ }
  color+=flash*vec3(.89,.94,1.265)*(.17+.865*cloud*cloud);
  return color;
 }

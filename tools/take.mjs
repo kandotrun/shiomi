@@ -166,6 +166,7 @@ try{
     return (P[h]-x)*y>=0
    }
    if(cmd==='jump'){
+    if(h&&n===Math.ceil(h*60))g.hook()
     control={z:1,hold:true,jump:n===0,run:true}
     return n>0&&P.legs.grounded&&!P.legs.grip
    }

@@ -16,6 +16,7 @@ export function adjust(value: number, code: string) {
 export class MouseLook {
   private enabled = false
   private requesting = false
+  private generation = 0
   private leaving = false
   private ownLock = false
   private readonly canvas: HTMLCanvasElement
@@ -58,10 +59,13 @@ export class MouseLook {
     )
       return
     this.requesting = true
-    // Safari may return void. Both success and failure also deliver DOM
-    // events, so the promise must not be used to infer ownership.
+    // Older implementations return void. A rejected Promise can also be the
+    // only failure signal. A late rejection must not cancel a newer attempt.
+    const ticket = ++this.generation
     try {
-      this.canvas.requestPointerLock()?.catch(() => {})
+      this.canvas.requestPointerLock()?.catch(() => {
+        if (ticket === this.generation) this.requesting = false
+      })
     } catch {
       this.requesting = false
     }

@@ -1,3 +1,4 @@
+import { lineSea } from './lineSea.ts'
 import { coveDistance } from './cove.ts'
 import { cutwater, quayDistance, quayUniforms } from './quay.ts'
 import { escarpment, gridFrame } from './reef.ts'
@@ -53,6 +54,7 @@ const columns = piers.map(([x, z, r]) => `vec3(${fixed(x)},${fixed(z)},${fixed(r
 const windColumns = windPosts.map(([x, z, r]) => 'vec3(' + fixed(x) + ',' + fixed(z) + ',' + fixed(r) + ')')
 const harbor = `
 uniform bool gale,reef;
+${lineSea}
 ${quayUniforms}
 ${escarpment}
 const int pierCount=${windPosts.length};
@@ -183,7 +185,8 @@ void main(){
  vec2 q=(uv-.5)*width+(reef?oceanFrame.xy:vec2(.0,27.));
  Swell s=surface(q,t);
  vec3 coast;
- if(floodedStreet){
+ if(choir)coast=edge46(q+s.move.xz);
+ else if(floodedStreet){
    const float shelter=.248;
    s.move*=shelter;s.velocity*=shelter;
    s.dx=mix(vec3(1,0,0),s.dx,shelter);s.dz=mix(vec3(0,0,1),s.dz,shelter);
@@ -263,7 +266,7 @@ ${harbor}
 float hash(float a){return fract(15.133*fract(a*.0667)*(a*.0471+7.613));}
 void main(){
  int id=gl_InstanceID%total;
- vec3 post=waiting?fenders[gl_InstanceID%wharfJets]:reef?skerries[gl_InstanceID%rocks]:gale?dolphins[gl_InstanceID%pierCount]:mooring[id];
+ vec3 post=choir?posts46[gl_InstanceID%count46]:waiting?fenders[gl_InstanceID%wharfJets]:reef?skerries[gl_InstanceID%rocks]:gale?dolphins[gl_InstanceID%pierCount]:mooring[id];
  float who=float(gl_InstanceID)+1.;
  float dice=hash(who*1.013);
  float span=.497+.261*hash(who+.126);
@@ -359,6 +362,7 @@ export class Breakwater {
   private clock = -Infinity
   private nightQuay = false
   private reef = false
+  private choir = false
   private waiting = false
   private floodedStreet = false
   private raised: readonly number[] = []
@@ -390,19 +394,22 @@ export class Breakwater {
     waiting = false,
     surge: number[] = [cutwater.water, 0, 0, 0],
     floodedStreet = false,
-    eaves: readonly [number, number, number, number] = [-2, -2, 1, -2]
+    eaves: readonly [number, number, number, number] = [-2, -2, 1, -2],
+    choir = false
   ): Field {
     const same =
       nightQuay === this.nightQuay &&
       gale === this.gale &&
       reef === this.reef &&
       waiting === this.waiting &&
+      choir === this.choir &&
       floodedStreet === this.floodedStreet &&
       this.level === surge[0]
     if (this.clock === t && same && (!floodedStreet || eaves.every((v, i) => v === this.raised[i]))) return this.front
     const gl = this.gl,
       { prog, u } = this.program
     const dt = same ? t - this.clock : -1
+    this.choir = choir
     this.waiting = waiting
     this.floodedStreet = floodedStreet
     this.raised = eaves
@@ -423,6 +430,7 @@ export class Breakwater {
     gl.uniform1i(u.nightQuay, nightQuay ? 1 : 0)
     gl.uniform1i(u.gale, gale ? 1 : 0)
     gl.uniform1i(u.reef, reef ? 1 : 0)
+    gl.uniform1i(u.choir, choir ? 1 : 0)
     gl.uniform1i(u.waiting, waiting ? 1 : 0)
     gl.uniform4fv(u.overwash, surge)
     gl.uniform1f(u.dt, dt > 0 && dt < 0.21 ? dt : -1)

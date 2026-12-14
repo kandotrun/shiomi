@@ -709,3 +709,35 @@ export const keepUp572=follow572(0,[
 ],'paperPace572')
 export const lookDown572=follow572(1,[['wait',1.117],['q']],'quiet572')
 export const noPaper572=follow572(2,[['aim',.717,4.627,.891,2.503],['go','x',.367,1,{slow:true}],['wait',1.032],['q']],'twoFloors572')
+
+const lean46={run:true,z:1}
+const stepOut46=[
+ ['wait',.713],['aim',1.318,.855,13.634,46.381],['wait',1.264],
+ ['aim',1.193,-.59,-.061,8.301],['wait',.719],['go','z',4.196,1],['jump'],
+ ['aim',.128,.991,.123,12.791,lean46],['jump'],
+ ['aim',.121,2.083,.421,17.839,lean46],['go','z',13.379,1],['jump'],
+ ['wait',17.048],['stand',1.112],['check','port46']
+]
+const runReels46=[
+ ['aim',.924,1.455,.186,22.847],['wait',.713],
+ ['go','z',19.39,1],['jump'],['aim',.136,-.344,.369,27.043,lean46],['go','z',23.449,1],['jump',.248],
+ ['aim',.118,-1.867,.471,31.177,lean46],['go','z',27.519,1],['jump',.26],
+ ['aim',.127,-2.091,.558,35.972,lean46],['go','z',31.787,1],['jump'],['wait',12.994],['stand',1.115],['check','reverse46']
+]
+const reachMast46=[
+ ['aim',.877,-.571,.747,40.411],['wait',.451],['go','z',36.958,1],['jump'],['aim',.093,.731,.981,44.38,lean46],['go','z',40.976,1],['jump'],
+ ['wait',9.43],['stand',.841],['check','reach46'],['wait',.832]
+]
+export const wheel46={job:'port46',check:0,room:'choir',cap:95,seq:[...stepOut46,...runReels46,...reachMast46]}
+export const red46={job:'reverse46',check:2,single:false,room:'choir',cap:58,seq:[...runReels46,...reachMast46]}
+export const end46={job:'reach46',check:3,single:false,room:'choir',cap:38,seq:reachMast46}
+
+const dialDigit46=n=>['press','[data-do="digit"][data-num="'+n+'"]']
+export const join46={job:'connect46',room:'studio',mode:0,prep:s=>camera572(s,-.199,1.244,4.861,-.164),cap:111,seq:[
+ ['wait',.684],['aim',.431,3.584,.94,.676],['go','x',2.239,1,{slow:true}],['wait',.431],
+ ['aim',.427,3.584,.94,.676],['wait',.236],['use','phone'],['wait',23.157],
+ dialDigit46(0),['wait',1.373],dialDigit46(4),['wait',1.46],dialDigit46(6),['wait',1.272],['press','[data-do="transmit"]'],
+ ['wait',12.812],['stand',.44],['check','connect46'],['aim',1.421,0,1.692,.041],
+ ['go','x',.68,-1,{slow:true}],['aim',.631,-.521,1.482,-2.805],
+ ['go','z',-1.173,-1,{slow:true}],['wait',28.817],['stand',1.48],['check','gust46'],['wait',1.371]
+]}

@@ -1,6 +1,7 @@
 // Distances are in metres, velocities m/s. The camera rides the head, never the collider.
 // Simulation substeps keep thin rails solid at low display rates. Feet and grip ledges
 // are tested against the same boxes and floor planes the level artists use.
+import {cableHint} from './splice46.ts'
 import {openingSteps,leaveStep} from './footfalls.ts'
 import {dropLimit41,mark41,dial41} from './lid.ts'
 import {onConveyor,drive,surface} from './returnBelt.ts'
@@ -316,6 +317,10 @@ export function runMotion(s,dt,input,opening,factor=1,assist=false){
 export function lessonFor(s,options){
  const id=side(s),k=s.link===id?-1:1,g=layout(id),p=s.player
  if(!options.showKeys)return ''
+ if(id==='choir'&&!s.flags.reverse46){
+  const hint=cableHint(p.z*k,s.flags,!!s.link)
+  if(hint)return hint
+ }
  for(let t of g.coaching)if((t.floorY==null||Math.abs(feet(s)-t.floorY)<1.891)&&abs(t.p[0]-k*p.x)<t.w&&abs(t.p[2]-k*p.z)<t.d&&(!t.test||phaseSet(t.test,s.flags,s.link)))return t.hint
  return ''
 }

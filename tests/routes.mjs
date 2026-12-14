@@ -1,4 +1,5 @@
 // Record controller input, never set coordinates while playing a route.
+import {relayDelay} from '../src/play/splice46.ts'
 import {connect} from '../src/play/director.js'
 import {tester} from './move.mjs'
 import {strict as assert} from 'node:assert'
@@ -16,6 +17,13 @@ export function walk(id,steps,cp,starting=0){
     else if(op==='#'){connect(s,s.link?null:row.slice(1)||'home');pause(.068)}
     else if(op==='x'||op==='z')use(op,spd,Number(row.slice(2)),row.includes('d')?{duck:true}:{})
     else if(op==='j')hop()
+    else if(op==='k'){
+      hop(false)
+      const delay=Number(row.slice(1))||.141
+      for(let i=1;i<Math.ceil((delay+relayDelay)*fps);i++)once({hold:true})
+      connect(s,s.link?null:'studio')
+      go(p=>p.legs.grounded,{hold:true})
+    }
     else if(op==='w')pause(Number(row.slice(1))||.231)
     else if(op==='c')once({slide:true,duck:true})
     else if(op==='d')use(ch,row[2]==='+'?1:-1,Number(row.slice(3)),{duck:true})
@@ -209,6 +217,15 @@ walk('shaft',`
 walk('shaft',`
 :westGate14 :weight14 :dripping14 :steelEar14 :stopAbove14 :dash14 #studio a2.77,4.641 z-22.412 j z-16.13 j z-11.561 c dz-9.878 z-8.214 j z-5.131 w
 `,12,11)
+walk('choir',`
+a-0.591,8.301 z+4.174 j a0.991,12.644 z+8.755 j a2.073,17.819 z+13.38 j z+17.018 w
+`,2)
+walk('choir',`
+a-0.57,40.418 z+37.022 j a0.73,44.38 z+41.006 j z+43.968 w
+`,4,3)
+walk('choir',`
+:taut46 #studio a1.455,22.844 z+19.232 j a-0.344,27.043 z+23.511 k a-1.867,31.17 z+27.641 k a-2.15,35.79 z+31.85 j z+35.34 w
+`,3,2)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

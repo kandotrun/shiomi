@@ -1,3 +1,4 @@
+import {handSwitch,relayDelay} from './play/splice46.ts'
 import {tap572,onPaper572} from './play/visitor.ts'
 import {startOnPaper} from './play/gangway.ts'
 import {mark41,bottom41} from './play/lid.ts'
@@ -216,12 +217,17 @@ class Game extends Panels{
    }
    case 'door':{
     const op=!!e.to
-    this.until=op?1.046:e.how==='direct'?.368:e.how==='switch'?.372:.731
+    const winding=handSwitch(side(s),s.player.z,s.flags,!s.active)
+    this.until=winding?relayDelay:op?1.046:e.how==='direct'?.368:e.how==='switch'?.372:.731
     this.lens.open=op?0:1
     if(!op&&abs(s.player.z)<.467){
      let d=s.player.z<0?-1:1;s.player.z=.47*d
     }
-    this.audio.play(op?'connected':'hook');this.audio.play(op?'hinge':'slam',0,.762)
+    this.audio.play(op?'connected':'hook')
+    if(winding){
+     this.audio.play(op?'pull46':'free46',op?.191:-.123,.715)
+     this.audio.play('splash',op?.171:-.094,.493)
+    }else this.audio.play(op?'hinge':'slam',0,.762)
     if(s.room==='shaft'&&s.flags.weight14&&!s.flags.dripping14)this.audio.play(op===!!s.flags.rider14?'haul14':'clackLow',.113,.835)
     this.wave(0,.1,1.393)
     break

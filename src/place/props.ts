@@ -107,5 +107,7 @@ export const moving: number[] = [
   P.single14,
   P.gateDown14,
   P.morning572,
-  P.lip572
+  P.lip572,
+  P.red46,
+  P.sea46
 ]

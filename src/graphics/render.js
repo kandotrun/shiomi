@@ -328,8 +328,8 @@ export class Renderer{
   // Submit the first wave field before the CPU starts on the pier geometry.
   // Do not put shader compilation or texture allocation on the first jump.
   if(id==='festival')this.hanabi??=shaderProgram(gl,flareVS,flareFS)
-  if((id==='harbor'||id==='festival'||id==='pier'||id==='waiting'||id==='tower'||id==='shore')&&!this.seaField){
-   this.prepareSea().advance(-1,id==='festival',id==='pier'||id==='waiting'||id==='tower',id==='tower',id==='waiting',undefined,id==='shore')
+  if((id==='harbor'||id==='festival'||id==='pier'||id==='waiting'||id==='tower'||id==='shore'||id==='choir')&&!this.seaField){
+   this.prepareSea().advance(-1,id==='festival',id==='pier'||id==='waiting'||id==='tower',id==='tower',id==='waiting',undefined,id==='shore',undefined,id==='choir')
    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
    gl.flush()
   }
@@ -491,16 +491,16 @@ export class Renderer{
   const flash=opt.flare||0
   // A call can connect two entirely different seas. Keep the physical
   // one under the player's feet continuous until they cross the sill.
-  const hasWaves=({g})=>g.id==='harbor'||g.id==='festival'||g.id==='pier'||g.id==='tower'||g.id==='waiting'||g.id==='shore'
+  const hasWaves=({g})=>g.id==='harbor'||g.id==='festival'||g.id==='pier'||g.id==='tower'||g.id==='waiting'||g.id==='shore'||g.id==='choir'
   const shore=hasWaves(here)?here:lists.find(hasWaves)
-  const still=shore?.g.id==='shore'
+  const choir=shore?.g.id==='choir',still=shore?.g.id==='shore'
   const floodWake=opt.wake40||[opt.water?.waiting??-.968,0,0,0]
   const fair=shore?.g.id==='festival',gale=shore?.g.id==='pier',tower=shore?.g.id==='tower',waiting=shore?.g.id==='waiting'
   // Separate the sea behind the aperture. A view of a quiet street from
   // the storm pier must not inherit either the storm or the pier's foam.
   const peer=shore&&lists.find(row=>row!==shore&&hasWaves(row))
   if(shore){
-   const readWaves=(sim,id)=>sim.advance(t,id==='festival',id==='pier'||id==='tower'||id==='waiting',id==='tower',id==='waiting',floodWake,id==='shore',id==='shore'?streetHeight(opt.flags||{},opt.open??0):undefined)
+   const readWaves=(sim,id)=>sim.advance(t,id==='festival',id==='pier'||id==='tower'||id==='waiting',id==='tower',id==='waiting',floodWake,id==='shore',id==='shore'?streetHeight(opt.flags||{},opt.open??0):undefined,id==='choir')
    shore.waves=readWaves(this.prepareSea(),shore.g.id)
    if(peer&&(abs(c[2])<.43||opt.noPortal||aperture(view.vp,this.main.w,this.main.h)!==null)){
     this.farSea??=new Breakwater(gl,this.seaProgram,this.hdr,min(2,Q+1))
@@ -560,7 +560,7 @@ export class Renderer{
     if(limit){gl.enable(gl.SCISSOR_TEST);gl.scissor(...limit.rect)}
     if(peer&&waves){this.texture(8,waves.move);this.texture(9,waves.normal)}
     let other=lists[1-i]?.g
-    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'||g.id==='waiting'?2:g.id==='harbor'||g.id==='refuge'?1:g.id==='festival'||g.id==='shore'?.25:0)
+    gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'||g.id==='waiting'?2:g.id==='harbor'||g.id==='refuge'||g.id==='choir'?1:g.id==='festival'||g.id==='shore'?.25:0)
     gl.uniform1i(u.dollHouse,g.id==='basin'?1:0)
     gl.uniform1i(u.reef,g.id==='tower'?1:0)
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
@@ -668,7 +668,7 @@ export class Renderer{
    gl.uniformMatrix4fv(u.vp,false,view.vp)
    gl.uniform3fv(u.eye,c)
    gl.uniform3f(u.right,cos(view.ry),0,-sin(view.ry))
-   gl.uniform1i(u.waiting,waiting?1:0);gl.uniform1i(u.reef,tower?1:0);gl.uniform1i(u.gale,gale||tower||waiting?1:0);gl.uniform1f(u.signZ,shore.i?-1:1);gl.uniform1f(u.seaLevel,opt.water?.[shore.g.id]??shore.g.water)
+   gl.uniform1i(u.choir,choir?1:0);gl.uniform1i(u.waiting,waiting?1:0);gl.uniform1i(u.reef,tower?1:0);gl.uniform1i(u.gale,gale||tower||waiting?1:0);gl.uniform1f(u.signZ,shore.i?-1:1);gl.uniform1f(u.seaLevel,opt.water?.[shore.g.id]??shore.g.water)
    gl.uniform4fv(u.overwash,floodWake)
    gl.uniform1f(u.clock,t)
    gl.drawArraysInstanced(gl.TRIANGLES,0,3,Q===0?4992:2400)

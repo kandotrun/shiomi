@@ -71,6 +71,33 @@ mouse.stop()
 change(null)
 assert.equal(pauses, 1)
 assert.equal(releases, 2)
+// A browser policy may reject without dispatching pointerlockerror. A new
+// real keystroke should retry. A previous attempt must not unlock this one.
+let decline,
+  attempts = 0
+canvas.requestPointerLock = () => {
+  attempts++
+  return new Promise((resolve, reject) => {
+    decline = reject
+  })
+}
+mouse.start()
+assert(mouse.accepts(canvas))
+decline(new Error('no activation'))
+await Promise.resolve()
+assert(mouse.accepts(canvas))
+mouse.start(true)
+const old = decline
+doc.dispatchEvent(new Event('pointerlockerror'))
+mouse.start(true)
+old(new Error('late failure'))
+await Promise.resolve()
+mouse.start(true)
+assert.equal(attempts, 3)
+change(canvas)
+assert(mouse.fixed)
+mouse.stop()
+change(null)
 canvas.requestPointerLock = undefined
 mouse.start()
 assert(mouse.accepts(canvas))
