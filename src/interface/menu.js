@@ -75,7 +75,7 @@ export function slotsPage(save,inside){
 export {notebook} from './diary.js'
 export function credits(){
  return pane('制作記録',`<div class="bookItem"><h3>水底の声　THE LINE BELOW</h3><p>原案・制作　汐見海底放送局\nこの作品はフィクションです。人物、団体、場所、事故はすべて架空です。</p></div>
- <div class="bookItem"><h3>声と音楽</h3><p>台詞は ElevenLabs の Eleven v4 で合成しました。修一と東の声には、提供者の了承を得た音声モデルを使いました。\n\n音楽　「夕飯の支度」「水深四十六メートル」「帰りの船」「呼出信号」「防波堤」\n音楽と物音は、この作品のために音を合成して制作しました。</p></div>
+ <div class="bookItem"><h3>声と音楽</h3><p>台詞は ElevenLabs の Eleven v4 で合成しました。\n\n高瀬修一　Ishibashi\n高瀬澪　もりおき\n六歳の澪　Yui\n\n東の声には、提供者の了承を得た音声モデルを使いました。\n\n音楽　「夕飯の支度」「水深四十六メートル」「帰りの船」「呼出信号」「防波堤」\n音楽と物音は、この作品のために音を合成して制作しました。</p></div>
  <div class="bookItem"><h3>映像</h3><p>空間、人物、家具、電話、小道具は本作専用の3Dモデルです。照明計算に Intel Embree、描画に WebGL 2 を使用。家族写真などの一部には生成AIを使用しました。\n\n素材　<a href="https://ambientcg.com/" rel="noreferrer" target="_blank">ambientCG</a>  CC0 1.0\n文字　ヒラギノ明朝・角ゴ（搭載端末のみ）／ Noto Serif CJK JP / Noto Sans CJK JP / Klee One / Yomogi　<a href="./assets/fonts/NOTICE.txt" target="_blank" rel="noopener">ライセンス</a>\n<a href="./credits.txt" target="_blank" rel="noopener">制作素材とライセンス一覧</a></p></div>`,btn('back','戻る','plain'),'menuWindow')
 }
 export function downloadPage(){

@@ -8,6 +8,7 @@ import { games } from '../src/story/cases.js'
 import { chapters } from '../src/story/index.js'
 import { performances } from '../src/story/performances.js'
 import { pulses } from '../src/story/pulses.js'
+import { casting } from '../tools/roles.mjs'
 import { vocal } from '../src/story/language.js'
 
 const root = 'assets/sounds/'
@@ -51,6 +52,18 @@ function track(name, duration) {
   return seconds
 }
 const lines = vocal([chapters, performances, pulses, games]).map(([name]) => name)
+const roles = casting([chapters, performances, pulses, games])
+// A recording may play first in a cutscene, then over a line and finally on a tape.
+// An identical clip must always keep its actor, even when the display name changes.
+for (const [role, ids] of Object.entries({
+  father: ['rule', 'deny', 'stepEars', 'wipe572'],
+  daughter: ['stillMine02', 'isItYou572', 'firstRun14', 'lowHello46'],
+  memory: ['homeAnswer', 'whyKnow', 'heardMe572', 'mio03', 'oneLieA']
+}))
+  for (const id of ids) assert.equal(roles[id], role, id)
+for (const id of ['oneMorePlace', 'stillSaying46', 'goodMio', 'noCharge48']) {
+  assert(lines.includes(id) && !roles[id], 'A different voice should be heard in ' + id)
+}
 const cues = Object.keys(timing)
 for (const name of lines) assert(timing[name], name + ' absent from timing')
 for (const name of cues) track('lines/' + name, timing[name])
@@ -61,10 +74,16 @@ assert.deepEqual(
   cues.map((k) => k + '.mp3').sort()
 )
 for (const film of Object.values(reels)) {
+  // Measure the actual recording, not the subtitle or the window reserved for the line.
+  const cuesInFilm = film.lines.filter(([, key]) => Object.hasOwn(timing, key))
+  for (const [i, [at, key]] of cuesInFilm.entries()) {
+    const next = cuesInFilm[i + 1]?.[0] ?? film.duration
+    assert(next - at - timing[key] >= 0.15, film.id + ' needs breathing room after ' + key)
+  }
   const stems = ['cast', 'play', 'scene'].map((ch) => track('reel-' + film.score + '-' + ch, film.duration))
   assert(Math.max(...stems) - Math.min(...stems) < 0.03, film.score + ' desynchronised')
 }
 for (const [k, d] of Object.entries(games)) if (d.type === 'splice') track('index-' + k, d.window * d.options.length)
-track('reel-upstream-hook',1.667)
+track('reel-upstream-hook', 1.667)
 for (const file of readdirSync(root)) if (file.endsWith('.mp3') && !files.has(file.slice(0, -4))) track(file.slice(0, -4))
 console.log(files.size + ' MP3s, ' + cues.length + ' dialogue cues, ' + Object.keys(reels).length + ' synchronised films')
