@@ -26,6 +26,7 @@ import { hill } from './bay.js'
 import { bolt, threshold, poster, pipe, electricBox, valve, marking, back } from './fittings.js'
 import { P } from './type.ts'
 import { marineLight, signal, floodTube } from './lamps.ts'
+import { waking50 } from './waking50.ts'
 import { liftStage49 } from './sheave49.ts'
 import { steps48 } from './timeBell.ts'
 import { cableRoute } from './seaReel.ts'
@@ -43,11 +44,18 @@ const darkMoss = M(4, [0.338, 0.397, 0.265], 0.351, 0.514, 0.125)
 const warm = M(2, [1.706, 1.457, 1.024], 1.214, 0.377, 0.128)
 function channel(g: Stage) {
   g.push().detail(1)
-  const warp = (x: number) => x * (0.61 + 0.39 * x * x)
-  g.grid(611, 575, 59.88, 57.831, trace(pool, 12), (u, v) => [
-    29.94 * warp(2 * u - 1),
+  // Keep the central sixty metres on the simulation grid. Ease out
+  // into the long swells offshore, right under the distant headlands.
+  const margin = 79
+  const axis = (index: number, n: number, radius: number) => {
+    const v = (2 * (index - margin)) / n - 1
+    const edge = max(0, abs(v) - 1) * ((n * 0.5) / margin)
+    return radius * v * (0.61 + 0.39 * v * v) + Math.sign(v) * 171 * edge ** 2.46
+  }
+  g.grid(611 + 2 * margin, 575 + 2 * margin, 59.88, 57.831, trace(pool, 12), (u, v, i, j) => [
+    axis(i, 611, 29.94),
     choirWater,
-    27 + 28.916 * warp(1 - 2 * v),
+    27 - axis(j, 575, 28.916),
     0,
     1,
     0
@@ -305,4 +313,5 @@ export function choir(g: Stage) {
   cabinet47(g)
   steps48(g)
   liftStage49(g)
+  if (!g.layoutOnly) waking50(g)
 }

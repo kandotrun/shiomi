@@ -1,4 +1,4 @@
-import {Renderer,camera} from '../src/graphics/render.js'
+import {Renderer,camera,seaClip} from '../src/graphics/render.js'
 import {lookAt,PI} from '../src/core/math.ts'
 import {pace} from './pace.js'
 window.pace=pace
@@ -17,7 +17,7 @@ async function boot(){
   render.resize(W,H)
   let pos=[o.x,o.y,o.z]
   let [ry,rx]=o.target?lookAt(pos,o.target):[o.ry,o.rx]
-  const view=camera(pos,ry,rx,o.fov*PI/180,W/H,.036,o.a==='tower'||o.b==='tower'?194:67,o.roll||0)
+  const view=camera(pos,ry,rx,o.fov*PI/180,W/H,.036,seaClip(o.a,o.b),o.roll||0)
   const before=performance.now()
   for(let j=0;j<(o.warm||1);j++)render.draw(view,a,b,o)
   const begin=performance.now()

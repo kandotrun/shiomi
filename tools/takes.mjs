@@ -793,3 +793,12 @@ export const panes49={job:'whistle49',check:6,room:'choir',single:false,cap:121,
  ['wait',2.416],['page','option'],['wait',2.856],['press','[data-do="answer"][data-index="1"]'],
  ['wait',26.029],['stand',.317],['check','shut49'],['wait',3.555],['stand',.401],['check','loft49'],['wait',1.72]
 ]}
+
+export const waking50={...wheel46,seq:[
+ ['wait',.63],['aim',1.693,.86,21.433,46.169],['wait',.767],
+ ['aim',2.762,-44.71,2.52,-.822],['wait',1.328],
+ ['aim',1.983,-22.466,1.629,-31.839],['wait',1.39],
+ ['aim',2.292,32.662,4.171,-15.142],['wait',.736],
+ ['aim',2.12,39.196,8.396,39.57],['wait',.339], ...stepOut46,
+ ['aim',1.66,21.615,7.267,77.391],['wait',1.127], ...runReels46, ...reachMast46
+]}

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { Stage } from '../src/place/stage.ts'
+import { M, trace } from '../src/graphics/mesh.ts'
 import { stage } from '../src/place/index.js'
 import { camera } from '../src/graphics/render.js'
 import { lookAt, PI } from '../src/core/math.ts'
@@ -29,6 +31,43 @@ for (let u = 1; u <= 128; u *= 2)
       }
     assert.equal(n, index.length)
   }
+// A non-divisible sea patch must cover each cell exactly once, with
+// matching corner indices on both sides of every cluster boundary.
+{
+  const nx = 211,
+    ny = 157,
+    scene = new Stage('test-water', { density: 1 })
+  scene.grid(nx, ny, 44, 38, trace(M(0, 0x405077), 12), (u, v) => [44 * u, 0, 38 * (1 - v), 0, 1, 0])
+  const rows = measureSorted(scene)
+  for (const [mode, step] of [
+    ['compact', 2],
+    ['fine', 1]
+  ]) {
+    const p = plan(scene, rows, mode)
+    const cells = new Set()
+    assert(p.tiles.length > 1)
+    for (const t of p.tiles) {
+      assert(t.water)
+      for (let i = t.start; i < t.start + t.count; i += 6) {
+        const [A, B, C, D, E, F] = p.coarse.subarray(i, i + 6)
+        const x = A % (nx + 1),
+          y = Math.floor(A / (nx + 1))
+        assert(x < nx && y < ny && x % step === 0 && y % step === 0 && !cells.has(A))
+        cells.add(A)
+        assert.equal(B - A, Math.min(step, nx - x))
+        assert.equal(F - A, (nx + 1) * Math.min(step, ny - y))
+        assert.equal(D, A)
+        assert.equal(E, C)
+        assert.equal(C - B, F - A)
+        for (const index of [A, B, C, F]) {
+          assert(Math.abs(t.x - (44 * (index % (nx + 1))) / nx) <= t.r)
+          assert(Math.abs(t.z - 38 * (1 - Math.floor(index / (nx + 1)) / ny)) <= t.t)
+        }
+      }
+    }
+    assert.equal(cells.size, Math.ceil(nx / step) * Math.ceil(ny / step))
+  }
+}
 const world = stage('harbor'),
   data = measureSorted(world)
 const targets = [1.7, 6, 20, 30, 100]

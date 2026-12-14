@@ -1,3 +1,4 @@
+import { townLight } from './townLight.ts'
 import { beacon } from './beacon.ts'
 import { oceanFetch, surfaceOptics } from './sea.ts'
 export const objectVS = `#version 300 es
@@ -281,6 +282,7 @@ ${noise}
 ${oceanFetch}
 ${surfaceOptics}
 ${beacon}
+${townLight}
 // Intersection of a finite camera ray with a cone of projected light.
 // Integrate around the closest approach. The visible object's depth is the
 // far clip, so a foreground rail can obscure part of the beam.
@@ -1162,6 +1164,12 @@ void main(){
    swellHeight=mix(swellHeight,vec4(.5,.5,.5,0.),deep);
    swellShape=mix(swellShape,vec4(.5,.5,0.,0.),deep);
    vec2 tilt=swellShape.xy*2.-1.;
+   if(morning && deep>.0){
+    // Wind and backwash beyond the simulated patch. The longest waves
+    // survive the transition to the offshore mesh without stretching UVs.
+    vec2 k=vec2(-.308,.571),j=vec2(.78,.144);
+    tilt+=deep*(.136*k*cos(dot(U,k)-2.52*time)+.094*j*cos(dot(U,j)-2.794*time));
+   }
    vec2 crest=shortWaves(U,time,footprint)+.19*rainRings(P.xz,time,footprint);
    float up=sqrt(max(.014,1.-dot(tilt,tilt)));
    vec2 steep=(tilt+crest)*handed;
@@ -1687,7 +1695,8 @@ void main(){
   // Project the sightline through a moving bank of cold sea fog, with
   // warm forward scatter at the western opening in the breakwater.
   vec3 ray=-v;
-  float sunlit=pow(sat(dot(ray,normalize(vec3(.885,.129,.624)*vec3(handed,1.,handed)))),4.);
+  vec3 az=morning?vec3(.24159,.119,.97040):vec3(.885,.129,.624);
+  float sunlit=pow(sat(dot(ray,normalize(az*vec3(handed,1.,handed)))),4.);
   float lowBank=exp(-.534*max(.0,P.y+.59));
   vec2 current=vec2(-.311,.136)*time;
   float wool=.5;
@@ -1722,6 +1731,13 @@ void main(){
  if(sea==1)haze+=spill*.092*portal;
  if(sea==0&&mode!=3)light*=vec3(1.0,.944,.865);
  light=mix(light,haze,fog)+scattering*fadeLight;
+ if(morning&&D>23.){
+  vec3 veiled=seaAir(-v*vec3(handed,1.,handed));
+  float height=smoothstep(-.61,11.,P.y);
+  float shoreFade=mix(.641,.332,height);
+  light=mix(light,veiled,shoreFade*smoothstep(17.,126.,D));
+  light=mix(light,veiled,smoothstep(117.,167.,D));
+ }
  if(optics.z>.5&&D>77.){
   light=mix(light,channelMist(-v*vec3(handed,1.,handed)),smoothstep(77.,153.,D));
  }

@@ -94,6 +94,8 @@ export function visibleBeams(view,items,turn,limit){
 function place(p,turn){return turn?[-p[0],p[1],-p[2]]:p}
 function flip(m,turn){return turn?mat4.multiply(mat(),rot,m):m}
 const identity=mat(),rot=pose(null,PI)
+// Include the distant sea in both directions of a telephone connection.
+export function seaClip(a,b){return a==='tower'||b==='tower'||a==='choir'||b==='choir'?194:67}
 export function camera(pos,ry,rx,fov,aspect,near=.036,far=67,roll=0){
  let view=mat4.lookAt(mat(),pos,add(pos,lookDir(ry,rx)),Y),proj=mat4.perspective(mat(),fov,aspect,near,far)
  if(roll)mat4.multiply(view,pose(null,0,0,-roll),view)
@@ -301,19 +303,29 @@ export class Renderer{
   let promise=this._load(id,stream).catch(e=>{if(this.rooms.get(id)===promise)this.rooms.delete(id);throw e})
   this.rooms.set(id,promise);return promise
  }
- async sky(){
-  if(!this.dome)this.dome=picture('images/sky').then(img=>{
-   let gl=this.gl,t=gl.TEXTURE_2D,tex=this.daylight=gl.createTexture()
+ async sky(dawn=false){
+  const id=dawn?'cloudMap':'dome',slot=dawn?'dawn':'daylight'
+  if(!this[id])this[id]=picture(dawn?'images/weather49':'images/sky').then(img=>{
+   const gl=this.gl,t=gl.TEXTURE_2D
+   const side=min(gl.getParameter(gl.MAX_TEXTURE_SIZE),this.quality>=2?4096:8192)
+   if(max(img.width,img.height)>side){
+    const canvas=document.createElement('canvas'),scale=side/max(img.width,img.height)
+    canvas.width=Math.max(1,Math.round(scale*img.width));canvas.height=Math.max(1,Math.round(scale*img.height))
+    const ctx=canvas.getContext('2d')
+    ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,canvas.width,canvas.height)
+    img=canvas
+   }
+   const tex=this[slot]=gl.createTexture()
    gl.bindTexture(t,tex)
    gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
    gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
-   gl.texParameteri(t,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+   gl.texParameteri(t,gl.TEXTURE_WRAP_S,dawn?gl.REPEAT:gl.CLAMP_TO_EDGE)
    gl.texParameteri(t,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
    gl.texImage2D(t,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
    gl.generateMipmap(t)
    gl.bindTexture(t,null)
-  }).catch(err=>{this.dome=null;throw err})
-  return this.dome
+  }).catch(err=>{this[id]=null;throw err})
+  return this[id]
  }
  prepareSea(){
   const gl=this.gl
@@ -334,7 +346,7 @@ export class Renderer{
    gl.flush()
   }
   const def=sets[id],level=this.geometry,field=volumes({def,id})
-  const [product,img,moments,capture]=await Promise.all([this.factory.build(id,level,()=>stage(id)),picture('light/'+id),field.length?picture('light/'+id+'-d'):null,field.length?picture('light/'+id+'-e'):null,def.sky?this.sky():null])
+  const [product,img,moments,capture]=await Promise.all([this.factory.build(id,level,()=>stage(id)),picture('light/'+id),field.length?picture('light/'+id+'-d'):null,field.length?picture('light/'+id+'-e'):null,def.sky?this.sky(def.sky[3]>2.5):null])
   let g=revive(def,product)
   const d=g
   if(img.width!==d.size[0]||img.height!==d.size[1])throw Error(id+' / light map mismatch '+img.width+'x'+img.height+' vs '+d.size)
@@ -468,13 +480,13 @@ export class Renderer{
    gl.drawElements(gl.TRIANGLES,geo.len,gl.UNSIGNED_INT,0)
   }
   const worldPerPixel=opt.fixedMesh?0:(opt.pitch??1.22)*2/(this.main.h*view.proj[5])
-  function drawSet(geo,matrix,u,i,clip,background){
-   const tier=background?geo.model.compact:geo.model.select(level)
+  function drawSet(geo,matrix,u,i,clip,background,reflected=false){
+   const tier=reflected?geo.model.mirror:background?geo.model.compact:geo.model.select(level)
    if(!background&&!i&&!S.def.macro&&!S.def.mini)stats.level=tier.mode
    gl.uniformMatrix4fv(u.model,false,matrix)
    const masks=lists[i].g.screens
    const gate=(!background&&masks.length&&!opt.noMasks)?projectScreens(place(c,i),masks):undefined
-   drawPartition(gl,tier,clip,i?-1:1,u.refine||null,stats,background,worldPerPixel,gate)
+   drawPartition(gl,tier,clip,i?-1:1,u.refine||null,stats,background,worldPerPixel,gate,reflected)
   }
   if(shadow){
    let u=this.use(this.shadows,this.shadow)
@@ -563,6 +575,7 @@ export class Renderer{
     gl.uniform3f(u.fxTime,t,g.def.drift?(i?-1:1):0,g.id==='pier'||g.id==='tower'||g.id==='waiting'?2:g.id==='harbor'||g.id==='refuge'||g.id==='choir'?1:g.id==='festival'||g.id==='shore'?.25:0)
     gl.uniform1i(u.dollHouse,g.id==='basin'?1:0)
     gl.uniform1i(u.reef,g.id==='tower'?1:0)
+    gl.uniform1i(u.morning,g.id==='choir'?1:0)
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
@@ -607,7 +620,7 @@ export class Renderer{
     this.texture(3,tex)
     this.texture(2,marks||this.surfaces[2],true)
     gl.uniform1i(u.dynamic,0);gl.uniform1i(u.kind,0)
-    drawSet(geo,mat,u,i,limit?.matrix||vp,!!pass)
+    drawSet(geo,mat,u,i,limit?.matrix||vp,!!pass,!!pass)
     if(!pass)stats.parts+=actors.reduce((sum,[a])=>sum+a.len/3,0)
     if(actors.length)this.texture(2,this.surfaces[2],true)
     gl.uniform1i(u.dynamic,1)
@@ -641,7 +654,7 @@ export class Renderer{
     gl.uniform1f(a.turn,horizon.i?-1:1)
     gl.uniform1f(a.tick,t)
     gl.uniform1f(a.flash,flash)
-    this.texture(6,this.daylight);gl.uniform1i(a.atlas,6)
+    this.texture(6,weather.sky[3]>2.5?this.dawn:this.daylight);gl.uniform1i(a.atlas,6)
     gl.drawArrays(gl.TRIANGLES,0,3)
     if(fair){
      const h=this.use(this.hanabi,surface,false)

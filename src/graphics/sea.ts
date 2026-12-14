@@ -243,11 +243,11 @@ void main(){
 
 export const oceanFetch = `
 uniform sampler2D wavesMap,wavesDir;
-uniform bool reef;
+uniform bool reef,morning;
 vec2 oceanUV(vec2 p){return reef?.5+(p-vec2(${gridFrame[0]}.,${gridFrame[1]}.))/${gridFrame[2]}.:.5+(p-vec2(.0,27.))/60.;}
 float pastBreakwater(vec2 uv){
  vec2 d=abs(uv-.5);
- return reef?smoothstep(.451,.507,max(d.x,d.y)):0.;
+ return reef||morning?smoothstep(.433,.499,max(d.x,d.y)):0.;
 }
 vec3 seaOffset(vec2 p){
  vec2 uv=oceanUV(p);

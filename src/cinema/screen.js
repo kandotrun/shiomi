@@ -1,7 +1,7 @@
 import {filmMemory,handset14,insert14} from './history.ts'
 import {reels,movieWords,movieShot} from './film.js'
 import {lookAt,min,max,clamp,round,PI} from '../core/math.ts'
-import {camera} from '../graphics/render.js'
+import {camera,seaClip} from '../graphics/render.js'
 import {$,popup,esc,displayTime,shotButton as btn} from '../interface/common.js'
 import * as slots from '../play/save.js'
 
@@ -183,7 +183,7 @@ export class Cinema {
   let q=movieShot(this.film.id,this.elapsed,g.options.noMotion?1:0,this.memories)
   let A=[q.x,q.y,q.z]
   let [y,x]=lookAt(A,q.target)
-  const v=camera(A,y,x,q.fov*PI/180,l.aspect,.036,q.a==='tower'||q.b==='tower'?194:67,q.roll)
+  const v=camera(A,y,x,q.fov*PI/180,l.aspect,.036,seaClip(q.a,q.b),q.roll)
   q.temporal=g.options.temporal&&this.cut===q.cutIndex&&!this.paused
   if(this.cut!==q.cutIndex)r.historyFrame=0
   q.exposure*=g.options.light;this.cut=q.cutIndex

@@ -1,4 +1,4 @@
-import {camera} from '../src/graphics/render.js'
+import {camera,seaClip} from '../src/graphics/render.js'
 import {lookAt,PI} from '../src/core/math.ts'
 // Readback occurs once, outside the cadence test. Input route is a slow camera move through the level.
 export async function pace({width=1920,height=width*9/16,a='bunks',b=null,n=148,frames=34,points,opts={},sync=false,burst=false,capture=false,fov=65}){
@@ -16,7 +16,7 @@ export async function pace({width=1920,height=width*9/16,a='bunks',b=null,n=148,
   let pose=points[k].map((v,j)=>v+(points[k+1][j]-v)*f)
   let pos=pose.slice(0,3),[ry,rx]=lookAt(pos,pose.slice(3,6))
   pos[1]+=Math.sin(i*.253)*.026
-  const view=camera(pos,ry,rx,fov*PI/180,width/height)
+  const view=camera(pos,ry,rx,fov*PI/180,width/height,.036,seaClip(a,b))
   let start=performance.now()
   r.draw(view,g,h,o)
   if(i>=0)submission.push(r.stats.submitted)

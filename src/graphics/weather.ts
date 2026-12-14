@@ -1,4 +1,5 @@
 import { roomRain } from './quay.ts'
+import { townLight } from './townLight.ts'
 import { beacon } from './beacon.ts'
 // Sky is sampled along the same rays in the main view and the planar
 // reflection. Distant water is a world-plane intersection, independent of
@@ -26,7 +27,36 @@ float noise(vec2 p){
  return mix(mix(hash(q),hash(q+vec2(1,0)),a.x),mix(hash(q+vec2(0,1)),hash(q+1.),a.x),a.y);
 }
 ${beacon}
+${townLight}
+// Marching the cloud volume at full resolution is unnecessary at
+// sea level. The offline integrator stores angular radiance after
+// extinction. The sun, wet reflections and small drift remain live.
+vec3 firstLight(vec3 v){
+ vec3 sun=normalize(vec3(sin(dome.x),.119,cos(dome.x)));
+ float elevation=max(v.y,0.);
+ float r=length(v-sun);
+ vec3 ray=v;
+ vec2 advection=vec2(.048*sin(.0173*tick),.023*sin(.023*tick+.71));
+ ray.xz-=elevation*advection;
+ ray=normalize(ray);
+ vec2 st=vec2((atan(ray.x,ray.z)-dome.x)/(2.*PI)+.5,1.-asin(clamp(ray.y,.0,1.))*2./PI);
+ // Keep dFdx/dFdy finite on the seam. The sky texture repeats in azimuth.
+ vec2 dx=dFdx(st),dy=dFdy(st);
+ dx.x-=round(dx.x);dy.x-=round(dy.x);
+ vec3 rgb=textureGrad(atlas,st,dx,dy).rgb;
+ vec3 c=4.*rgb*rgb*rgb;
+ float haze=exp(-elevation*5.461);
+ float warm=smoothstep(.57,1.937,c.r);
+ c*=mix(vec3(.844,.783,.833),vec3(.948,.883,.861),haze);
+ c+=.013*vec3(.96,.541,.37)*haze;
+ float edge=clamp(fwidth(r),.00041,.0055);
+ float disc=1.-smoothstep(.00697-edge,.00697+edge,r);
+ c+=vec3(19.31,11.164,5.241)*warm*disc;
+ c+=vec3(1.367,.482,.197)*warm*exp(-44.8*r);
+ return c+flash*vec3(.91,.92,1.267)*(.11+.482*c.g);
+}
 vec3 dusk(vec3 v){
+ if(dome.w>2.5)return firstLight(v);
  float bearing=atan(v.x,v.z)-dome.x;
  float night=dome.y;
  float y=asin(clamp(v.y,-1.,1.));
@@ -87,36 +117,6 @@ vec3 dusk(vec3 v){
   float spot=length(fract(v.xz*427.)-.5);
   color+=vec3(.442,.615,.688)*smoothstep(.9984,1.,stars)*(1.-smoothstep(.011,.31,spot))*smoothstep(.173,.615,y)*(1.-bank);
  }
- if(dome.w>2.5){
-  // A gap in a receding front. Two advection speeds give the low scud
-  // parallax against the banks without moving any baked architecture.
-  vec3 sun=normalize(vec3(sin(dome.x),.119,cos(dome.x)));
-  float r=length(v-sun);
-  float peak=max(.0,y);
-  float strip=exp(-abs(y-.083)*5.94);
-  float horizon=exp(-peak*2.639);
-  vec2 wind=vec2(.0052,-.0017)*tick;
-  vec2 lo=v.xz/(.161+.62*abs(v.y)) + vec2(.148,.717)-wind;
-  vec2 hi=v.xz/(.36+.32*abs(v.y))+wind*.447;
-  float scud=noise(lo*vec2(2.041,4.632))*.454
-    +noise(lo*vec2(5.365,11.132)+4.12)*.294
-    +noise(lo*vec2(13.87,26.17)+.311)*.169
-    +noise(lo*vec2(26.3,64.33))*.083;
-  float veil=.573*noise(hi*vec2(4.7,9.17))+.391*noise(hi*vec2(10.3,22.12)+.719);
-  float glare=exp(-3.861*r), core=exp(-13.31*r);
-  float cover=smoothstep(.31,.714,.872*scud+.149*veil+.214*peak-.346*glare);
-  vec3 Rayleigh=mix(vec3(.013,.026,.062),vec3(.17,.338,.462),horizon);
-  vec3 strata=mix(vec3(.008,.021,.053),vec3(.213,.198,.211),horizon*horizon);
-  strata*=.482+.46*cloud+.57*pow(veil,2.);
-  vec3 beams=vec3(1.83,.746,.242)*glare+vec3(2.264,1.163,.611)*core;
-  vec3 rim=vec3(.772,.241,.123)*horizon*(.26+.665*veil)*(.129+glare);
-  vec3 sunrise=Rayleigh+vec3(.578,.244,.137)*strip*(.34+.57*veil);
-  float penumbra=1.-abs(cover*2.-1.);
-  color=mix(sunrise,strata,cover)+rim*(1.+.81*penumbra);
-  color+=beams*(1.-.874*cover)*(.68+.457*veil);
-  color+=vec3(9.14,5.112,1.871)*(1.-smoothstep(.022,.0247,r))*(1.-cover);
-  color*=.89+.231*cloud;
- }
  color+=flash*vec3(.89,.94,1.265)*(.17+.865*cloud*cloud);
  return color;
 }
@@ -125,7 +125,7 @@ void main(){
  vec3 view=normalize(x.xyz/x.w-pos);
  view.xz*=turn;
  vec3 c=dusk(view);
- if(view.y<-.00006&&dome.w>.5&&dome.z<pos.y){
+ if(view.y<-.00006&&dome.w>.5&&dome.w<2.5&&dome.z<pos.y){
   float r=(dome.z-pos.y)/view.y;
   vec2 s=pos.xz*turn+view.xz*r;
   float t=tick*.72;
@@ -140,6 +140,10 @@ void main(){
   vec3 pool=mix(vec3(.028,.079,.084),vec3(.012,.021,.052),dome.y);
   vec3 water=mix(pool,refl,.086+.39*decay*flag+eff);
   c=mix(c,water,.33+decay*.67);
+ }
+ if(dome.w>2.5){
+  // The water under the hills tends to this colour at the far clip.
+  c=mix(seaAir(view),c,smoothstep(.0,.098,view.y));
  }
  if(optics.z>.5){
   float farClip=view.y<-.00006&&dome.z<pos.y?(dome.z-pos.y)/view.y:240.;

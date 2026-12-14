@@ -1,7 +1,7 @@
 import {coralInsert} from '../place/morning.ts'
 import {Cadence} from './cadence.ts'
 import {inspect,propStage} from './closeup.js'
-import {Renderer,camera} from './render.js'
+import {Renderer,camera,seaClip} from './render.js'
 import {clamp,PI,sin,cos,lookDir,lookAt,smooth,angleDiff,blend,mix,floor,round,min,max,abs,sqrt,hypot} from '../core/math.ts'
 import {playerAt,layout,side,farSide} from '../play/space.js'
 import {$,popup} from '../interface/common.js'
@@ -137,7 +137,7 @@ export class Lens{
   let tall=smooth(1.25,.422,this.aspect)
   let bank=weight*((m?.lean||0)*.61+sin(walk*PI+.373)*.0065*amp)
   let nod=weight*(-.221*(m?.land||0)-.029*(m?.hand||0)+.0027*cos(walk*PI*2)*amp)
-  let cam=camera([x,y,z],p.yaw,p.pitch+nod,radians(f+tall*21),this.aspect,.036,s.room==='tower'||s.link==='tower'?194:67,bank)
+  let cam=camera([x,y,z],p.yaw,p.pitch+nod,radians(f+tall*21),this.aspect,.036,seaClip(s.room,s.link),bank)
   let fear=g.fear||0,lights={},wet=s.tide
   if(!flags.powerOn)lights.night=.79
   if(flags.firstCall&&!flags.ship)lights.night=.871+.044*cos(t*.711)

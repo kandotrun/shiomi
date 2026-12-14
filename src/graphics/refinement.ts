@@ -13,6 +13,8 @@ export type Bound = { x: number; y: number; z: number; r: number; s: number; t: 
 export type Tile = Bound & {
   start: number
   count: number
+  water?: boolean
+  relief?: number
   stepU: number
   stepV: number
   instances: number
@@ -193,7 +195,7 @@ function steps(n: number) {
   if (n < 90.51) return 64
   return 128
 }
-export function partition(rows: Item[], mode: Level, rate: number) {
+export function partition(rows: Item[], mode: Level, rate: number, mirror = false) {
   let triangles = 0,
     atoms = 0,
     collapsed = 0,
@@ -228,6 +230,23 @@ export function partition(rows: Item[], mode: Level, rate: number) {
     } else if (quality) {
       stepU = steps(w * quality * rate)
       stepV = steps(h * quality * rate)
+    }
+    if (mirror) {
+      // The planar water and the wet deck are rough, low-resolution
+      // receivers. Keep the silhouette, the lips of the fog horns, and
+      // all authored end points, not their full radial tessellation.
+      if (effect === 12 || effect === 6) continue
+      if (item.chart.rim && effect === 0) {
+        stepU = -nx
+        stepV = -ny
+      } else if (!item.chart.rim && (effect === 0 || effect === 1 || effect === 18 || effect === 22)) {
+        const u = nx >= 192 ? 3 : min(6, floor(nx / 10))
+        const v = ny >= 18 ? 2 : 1
+        if (u >= 2 || v >= 2) {
+          stepU = -max(u, 1)
+          stepV = -v
+        }
+      }
     }
     if (stepU > 1 || stepV > 1) {
       let n = item.chart.rim ? 1 : nx * ny
@@ -314,6 +333,27 @@ function packPatch(raw: Float32Array, dst: Float32Array, at: number, w: Work) {
   }
   return at
 }
+// If changing from the source quad to the displaced surface would
+// move it by less than a fraction of a pixel, draw its four corners.
+// Bilinear interpolation differs from the diagonal split by at most
+// one quarter of the mixed derivative. The tangent correction in the
+// surface shader vanishes on flat faces and is bounded by its fade.
+function reliefBound(buf: Float32Array, at: number, end: number) {
+  let maximum = 0
+  for (; at < end; at += patchWords) {
+    let twist = 0,
+      normalChange = 0
+    for (let k = at; k < at + 3; k++) {
+      const mixed = buf[k] + buf[k + 12] - buf[k + 4] - buf[k + 8]
+      twist += mixed * mixed
+      const base = buf[k + 16]
+      normalChange += abs(buf[k + 20] - base) + abs(buf[k + 24] - base) + abs(buf[k + 28] - base)
+    }
+    const curved = normalChange > 0.0001 ? 0.00272 : 0.00001
+    maximum = max(maximum, curved + 0.25 * sqrt(twist) + 0.5 * buf[at + 44])
+  }
+  return maximum
+}
 function makeTile(start: number, stepU: number, stepV: number): Tile {
   return { start, count: 0, stepU, stepV, du: 0, dv: 0, instances: 0, x: 0, y: 0, z: 0, r: -1, s: 0, t: 0 }
 }
@@ -379,18 +419,88 @@ function coarseCells(g: Stage, w: Work, dst: Uint32Array, at: number) {
   dst.set(g.indices.subarray(skip + 6, end), at + skip - first)
   return at + end - first - 6
 }
+// A complete sea patch spans the camera in every direction. Tile the
+// index buffer only: the original vertices, winding and normals are shared
+// across tile boundaries. The compact step must line up even at an odd edge.
+function waterCells(g: Stage, w: Work, dst: Uint32Array, at: number, tiles: Tile[]) {
+  const { b, nx, ny } = w.item.chart
+  const step = Math.abs(w.stepU)
+  const pitch = nx + 1
+  const data = g.buf
+  const cells = 64 * step
+  for (let row = 0; row < ny; row += cells) {
+    const endY = min(row + cells, ny)
+    for (let col = 0; col < nx; col += cells) {
+      const endX = min(col + cells, nx)
+      const start = at
+      let lx = Infinity,
+        ly = Infinity,
+        lz = Infinity,
+        hx = -Infinity,
+        hy = -Infinity,
+        hz = -Infinity
+      for (let j = row; ; j = min(j + step, endY)) {
+        const dy = min(step, endY - j) * pitch
+        for (let i = col; ; i = min(i + step, endX)) {
+          const A = b + j * pitch + i,
+            a = A * stride
+          lx = min(lx, data[a])
+          hx = max(hx, data[a])
+          ly = min(ly, data[a + 1])
+          hy = max(hy, data[a + 1])
+          lz = min(lz, data[a + 2])
+          hz = max(hz, data[a + 2])
+          if (i === endX) break
+          if (!dy) continue
+          const B = A + min(step, endX - i)
+          dst[at++] = A
+          dst[at++] = B
+          dst[at++] = B + dy
+          dst[at++] = A
+          dst[at++] = B + dy
+          dst[at++] = A + dy
+        }
+        if (j === endY) break
+      }
+      // Include displacements, including breaking crests on the storm coast.
+      tiles.push({
+        ...makeTile(start, 0, 0),
+        water: true,
+        count: at - start,
+        x: (lx + hx) * 0.5,
+        y: (ly + hy) * 0.5,
+        z: (lz + hz) * 0.5,
+        r: (hx - lx) * 0.5 + 1.97,
+        s: (hy - ly) * 0.5 + 1.97,
+        t: (hz - lz) * 0.5 + 1.97
+      })
+    }
+  }
+  return at
+}
 // Cluster once on room load. The camera and both reflection matrices can
 // independently cull each cluster; no readback from GPU is necessary.
 // Broad roofs and long seabed strips occupy many more square metres than
 // the pier. Limit their detail density before tiling. Close objects retain
 // the hand-authored silhouette and radius constraints in every view.
 const sceneRates: Readonly<Record<string, Partial<Record<Level, number>>>> = {
+  choir: { cinema: 116.7, epic: 165, archive: 389 },
   post: { fine: 27.6, cinema: 67.1, epic: 99.1, archive: 398.9 },
   ocean: { fine: 72, cinema: 151.7, epic: 184.4, archive: 373.6 },
   air: { archive: 519 }
 }
-export function plan(g: Stage, rows: Item[], mode: Level, rate = sceneRates[g.id]?.[mode] ?? spacing[mode]): Plan {
-  const { items, triangles, atoms, high } = partition(rows, mode, rate)
+export function reflectionPlan(g: Stage, rows: Item[]) {
+  if (g.id !== 'choir') return
+  return plan(g, rows, 'compact', 0, true)
+}
+export function plan(
+  g: Stage,
+  rows: Item[],
+  mode: Level,
+  rate = sceneRates[g.id]?.[mode] ?? spacing[mode],
+  mirror = false
+): Plan {
+  const { items, triangles, atoms, high } = partition(rows, mode, rate, mirror)
   const coarse = new Uint32Array((triangles - high) * 3)
   const payload = new Float32Array(atoms * patchWords)
   const tiles: Tile[] = []
@@ -399,6 +509,11 @@ export function plan(g: Stage, rows: Item[], mode: Level, rate = sceneRates[g.id
     at = 0,
     k = 0
   for (const w of items) {
+    if (w.item.effect === 12 && w.item.chart.nx >= 96 && w.item.chart.ny >= 96) {
+      at = waterCells(g, w, coarse, at, tiles)
+      prev = undefined
+      continue
+    }
     const start = at
     at = coarseCells(g, w, coarse, at)
     if (at > start) {
@@ -430,6 +545,7 @@ export function plan(g: Stage, rows: Item[], mode: Level, rate = sceneRates[g.id
       prev.dv = max(prev.dv, w.item.edge / stepV)
       const before = k
       k = packPatch(g.buf, payload, k, w)
+      prev.relief = max(prev.relief ?? 0, reliefBound(payload, before, k))
       prev.instances += (k - before) / patchWords
     }
   }
@@ -590,6 +706,7 @@ export function sampling(t: Tile, clip: mat4, flip: number, worldPerPixel: numbe
     abs(clip[11]) * t.t
   if (depth <= 0) return 0
   const minStep = worldPerPixel * depth
+  if (t.relief !== undefined && t.relief < 0.207 * minStep) return log2(t.stepU) + 8 * log2(t.stepV)
   return shifts(t.stepU, t.du, minStep) + 8 * shifts(t.stepV, t.dv, minStep)
 }
 export function drawPartition(
@@ -601,7 +718,8 @@ export function drawPartition(
   stats: MeshStats,
   background = false,
   worldPerPixel = 0,
-  gate?: Occlusion
+  gate?: Occlusion,
+  reflected = false
 ) {
   if (!background) stats.total += program.faces
   let last: WebGLVertexArrayObject | null = null
@@ -620,6 +738,8 @@ export function drawPartition(
     }
   }
   for (const { job: t, vao, runs } of program.calls) {
+    // The reflected shader would discard every fragment of the receiver.
+    if (reflected && t.water) continue
     if (!visible(clip, t, flip) || (gate && hidden(t, gate))) continue
     if (last !== vao) {
       flush()
@@ -662,6 +782,15 @@ export function uploadStage(
   const spatial = prepared ? undefined : measureSorted(g)
   const vertices = createBuffer(gl, gl.ARRAY_BUFFER, prepared?.vertices ?? (g.finish().buf as Float32Array<ArrayBuffer>))
   const compact = uploadPlan(gl, vertices, prepared?.support ?? plan(g, spatial!, 'compact'))
+  const bounce = prepared ? prepared.bounce : reflectionPlan(g, spatial!)
+  let mirror: Partitions | undefined
+  if (bounce) {
+    try {
+      mirror = uploadPlan(gl, vertices, bounce)
+    } catch {
+      console.warn('Using the standard geometry for reflections in ' + g.id)
+    }
+  }
   let main: Partitions | undefined
   const skip = !!(g.def.macro || g.def.mini)
   let failed: Level | undefined
@@ -695,9 +824,11 @@ export function uploadStage(
   prepared = undefined
   return {
     compact,
+    mirror: mirror ?? compact,
     select,
     dispose() {
       main?.destroy()
+      mirror?.destroy()
       compact.destroy()
       gl.deleteBuffer(vertices)
     }

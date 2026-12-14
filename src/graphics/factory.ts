@@ -6,7 +6,7 @@ import { localize, sources } from './pages.ts'
 import { volumes } from '../place/lightfield.ts'
 import { probeCells } from './probecells.ts'
 import { Stage, type SetDesign } from '../place/stage.ts'
-import { levels, measureSorted, plan, type Level, type Plan } from './refinement.ts'
+import { levels, measureSorted, plan, reflectionPlan, type Level, type Plan } from './refinement.ts'
 export type Layout = Pick<
   Stage,
   | 'id'
@@ -27,6 +27,7 @@ export type Product = {
   layout: Layout
   vertices: Float32Array<ArrayBuffer>
   support: Plan
+  bounce?: Plan
   detail?: Plan
   candidates?: Uint8Array<ArrayBuffer>
 }
@@ -50,6 +51,7 @@ export function prepare(g: Stage, level: Level): Product {
     vertices,
     candidates,
     support,
+    bounce: reflectionPlan(g, rows),
     detail
   }
 }
@@ -57,6 +59,7 @@ export function transfer(product: Product) {
   const { vertices, support, detail } = product
   const views: ArrayBufferView<ArrayBuffer>[] = [vertices, support.coarse, support.payload]
   if (product.candidates) views.push(product.candidates)
+  if (product.bounce) views.push(product.bounce.coarse, product.bounce.payload)
   if (detail) views.push(detail.coarse, detail.payload)
   return [...new Set(views.map((v) => v.buffer))]
 }
