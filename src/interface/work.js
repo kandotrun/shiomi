@@ -1,3 +1,4 @@
+import {artwork} from '../core/edition.ts'
 import {esc,ib,icon,pane,shotButton as btn,doc,page,choice} from './common.js'
 import {coins,plaster,purseY,fareField,fareHeight,ticketX,pocketZ,dishZ} from '../play/fare.ts'
 import {P} from '../place/type.ts'
@@ -7,7 +8,7 @@ import {phoneId,roomName,roomLine} from '../story/places.js'
 import {contactsFor,phoneList} from '../play/director.js'
 import {chart} from '../audio/chart.js'
 const lazyPaint=new Map()
-export const tag=(id,style='')=>`<img class="${style}" src="./assets/prints/${id}.webp" alt="">`
+export const tag=(id,style='')=>`<img class="${style}" src="${artwork('prints/'+id)}" alt="">`
 export const ctl=(a,n,txt,cls='workctl',arg='',extra='')=>`<button class="${cls}" type="button" data-do="tool" data-command="${a}" data-index="${n}" data-arg="${arg}" ${extra}>${txt}</button>`
 function wave(d){
  let r=rand(113),cols=[]

@@ -1,3 +1,4 @@
+import {download} from './download.ts'
 import {thaw} from './frost.js'
 import {filmPage} from '../cinema/screen.js'
 import {turnKnob} from '../graphics/closeup.js'
@@ -31,6 +32,7 @@ export class Panels{
   switch(what){
    case 'reels':page=filmPage();break
    case 'more':page=views.more();break
+   case 'lastPage':page=views.lastPage();break
    case 'main':page=views.title(o);break
    case 'pause':page=views.pause(s);break
    case 'new':page=views.introduction(slots.slot('auto'));break
@@ -103,10 +105,10 @@ export class Panels{
   switch(name){
    case 'screen':this.cinema.begin(data.key,true);break
    case 'reels':this.menu('reels');break
-   case 'short':window.open('./short/','_blank','noopener');break
+   case 'short':window.open(location.protocol==='file:'?'https://shiomi.2-38.com/short/':'./short/','_blank','noopener');break
    case 'more':case 'new':case 'help':case 'load':case 'save':case 'pause':case 'prefs':case 'credits':case 'book':case 'download':case 'ends':this.menu(name);break
    case 'switchHelp':this.touchHelp=!this.touchHelp;this.view();break
-   case 'getGame':this.download(button);break
+   case 'getGame':void download(button);break
    case 'continue':this.slotKey='auto';this.read();break
    case 'title':if(s&&!this.ended)this.menu('toscreen');else this.home();break
    case 'goTitle':this.home();break

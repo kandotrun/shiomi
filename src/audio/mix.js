@@ -85,6 +85,12 @@ export class Sound {
   if(typeof __CAST__!=='undefined'&&!__CAST__&&/^(lines\/|index-)|-cast$/.test(k))return Promise.resolve(null)
   const audio=this.ctx
   return this.cache.request(k,async()=>{
+   if(typeof location!=='undefined'&&location.protocol==='file:'&&globalThis.__shiomiAudio?.[k]){
+    const raw=atob(globalThis.__shiomiAudio[k])
+    const bytes=new Uint8Array(raw.length)
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+    return audio.decodeAudioData(bytes.buffer)
+   }
    const r=await fetch('./assets/sounds/'+k+'.mp3')
    if(!r.ok)throw Error(k)
    return audio.decodeAudioData(await r.arrayBuffer())

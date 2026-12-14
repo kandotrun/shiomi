@@ -1,3 +1,4 @@
+import {artwork} from '../core/edition.ts'
 export const $=id=>document.getElementById(id)
 export const esc=t=>String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 export const displayTime=n=>String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')
@@ -28,7 +29,7 @@ const glyphs={
 export const icon=id=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(glyphs[id]||'')+'</svg>'
 export const ib=(action,label,symbol=action,extra='')=>shotButton(action,icon(symbol),'icon '+extra,`aria-label="${label}" title="${label}"`)
 export function doc(item,review=false){
- let art=item.illustration?`<img src="./assets/images/${item.illustration}.webp" alt="${esc(item.title)}" class="snapshot" draggable="false">`:''
+ let art=item.illustration?`<img src="${artwork('images/'+item.illustration)}" alt="${esc(item.title)}" class="snapshot" draggable="false">`:''
  return `<article class="evidence ${item.style||'memo'}"><span class="source">${esc(item.source)}</span><h2>${esc(item.title)}</h2>${art}<p>${esc(item.text)}</p><i class="pin"></i></article>`
 }
 export function page(content,cl=''){

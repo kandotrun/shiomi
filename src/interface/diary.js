@@ -1,9 +1,10 @@
+import {artwork} from '../core/edition.ts'
 import {esc,ib,icon,shotButton as btn,displayTime} from './common.js'
 import {side} from '../play/space.js'
 import {currentJobs,objective} from '../play/director.js'
 import {roomName,roomLine,numbers,places,titles} from '../story/places.js'
 const tabs=[['now','覚え書き'],['docs','資料'],['bag','持ち物'],['contacts','電話帳'],['heard','会話']]
-const snap=(url,caption='')=>`<figure class="mounted"><img alt="${esc(caption)}" src="./assets/images/${url}.webp" draggable="false"><figcaption>${esc(caption)}</figcaption></figure>`
+const snap=(url,caption='')=>`<figure class="mounted"><img alt="${esc(caption)}" src="${artwork('images/'+url)}" draggable="false"><figcaption>${esc(caption)}</figcaption></figure>`
 const headline=(x,n='')=>`<header><h2>${esc(x)}</h2><span>${esc(n)}</span></header>`
 const pencil=(cmd,label,extra='')=>btn(cmd,esc(label),'pencil',extra)
 const ink=(text)=>`<p>${esc(text)}</p>`

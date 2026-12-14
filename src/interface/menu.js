@@ -11,7 +11,7 @@ export function title(options){
 export function more(){
  let opt=slots.gallery().length?[['ends','結末の記録']]:[]
  if(slots.unlocked().length)opt.push(['reels','映像記録'])
- return pauseMenu('その他',[['help','操作方法'],...opt,['credits','制作記録'],['full','全画面'],['download','ダウンロード'],['short','旧短編を遊ぶ'],['back','戻る']])
+ return pauseMenu('その他',[['help','操作方法'],...opt,['credits','制作記録'],['full','全画面'],...(location.protocol==='file:'?[]:[['download','ダウンロード']]),['short','旧短編を遊ぶ'],['back','戻る']])
 }
 export function pauseMenu(name,items,location='',desc=''){
  let list=items.map(([k,v,w],i)=>btn(k,v+(w?'<small>'+w+'</small>':''),'reel'+(!i?' chosen':''))).join('')
@@ -55,7 +55,7 @@ export function helpPage(){
 }
 export function introduction(cont){
  if(cont)return choice('はじめから','自動セーブを上書きして、最初から始めますか。',btn('back','やめる')+btn('begin','開始する'))
- return '<section class="warningSlate full"><div>音のする方に、耳を澄ませてください。</div><p>本作には暗所での追跡や急な物音があります。<br>画面の揺れと追跡の難しさは設定で調整できます。</p><nav class="reelList">'+btn('begin','始める','reel chosen')+btn('back','戻る','reel')+'</nav></section>'
+ return '<section class="warningSlate full"><div>音のする方に、耳を澄ませてください。</div><p>長編の先行公開版です。第六章の途中まで遊べます。<br>本作には暗所での追跡や急な物音があります。<br>画面の揺れと追跡の難しさは設定で調整できます。</p><nav class="reelList">'+btn('begin','始める','reel chosen')+btn('back','戻る','reel')+'</nav></section>'
 }
 export function slotsPage(save,inside){
  let list=save?['manual1','manual2','manual3']:['auto','manual1','manual2','manual3']
@@ -77,5 +77,10 @@ export function credits(){
  <div class="bookItem"><h3>映像</h3><p>空間、人物、家具、電話、小道具は本作専用の3Dモデルです。照明計算に Intel Embree、描画に WebGL 2 を使用。家族写真などの一部には生成AIを使用しました。\n\n素材　<a href="https://ambientcg.com/" rel="noreferrer" target="_blank">ambientCG</a>  CC0 1.0\n文字　ヒラギノ明朝・角ゴ（搭載端末のみ）／ Noto Serif CJK JP / Noto Sans CJK JP / Klee One / Yomogi　<a href="./assets/fonts/NOTICE.txt" target="_blank" rel="noopener">ライセンス</a>\n<a href="./credits.txt" target="_blank" rel="noopener">制作素材とライセンス一覧</a></p></div>`,btn('back','戻る','plain'),'menuWindow')
 }
 export function downloadPage(){
- return pane('保存版',`<p class="desc">本編をパソコンに保存して、オフラインで遊べます。\n\n通信量が大きいので、安定した回線での保存をおすすめします。ダウンロード後にファイルを開いてください。セーブは端末とブラウザごとに分かれます。</p><div class="bookItem" id="saveGameStatus" role="status"></div>`,`<div class="spread">${btn('back','戻る','ghost')}${btn('getGame',icon('down')+' 本編を保存','solid')}</div>`,'menuWindow')
+ return pane('保存版',`<p class="desc">本編をパソコンに保存して、オフラインで遊べます。\n\n通信量が大きいので、安定した回線での保存をおすすめします。ZIPをすべて解凍し、index.html を開いてください。セーブは端末とブラウザごとに分かれます。</p><div class="bookItem" id="saveGameStatus" role="status"></div>`,`<div class="spread">${btn('back','戻る','ghost')}${btn('getGame',icon('down')+' 本編を保存','solid')}</div>`,'menuWindow')
+}
+
+export function lastPage(){
+ const note=slots.fault?'この端末には自動保存できません。手動の記録から書き出してください。':'ここまでの記録を自動保存しました。次の区間を公開したら、ページを開き直して「つづきから」を選んでください。'
+ return pane('放送は、まだ続いている。',`<p class="desc">先行公開版で遊べるのは、ここまでです。\n\n${note}</p>`,`<div class="spread">${btn('back','もう少し調べる','ghost')}${btn('goTitle','タイトルに戻る','solid')}</div>`,'menuWindow')
 }

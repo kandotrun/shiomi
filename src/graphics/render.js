@@ -36,12 +36,12 @@ function shaderProgram(gl,vsrc,fsrc){
  return {prog,u}
 }
 const pattern=[[-.375,.125],[.125,-.375],[.375,.375],[-.125,-.125],[.125,.375],[-.375,-.375],[-.125,.125],[.375,-.125]]
-const resources='./assets/'
+import {artwork} from '../core/edition.ts'
 function picture(path){
  return new Promise((res,rej)=>{
   let i=new Image()
   i.onload=()=>res(i);i.onerror=()=>rej(Error('画像を読み込めません　'+path))
-  i.src=resources+path+'.webp'
+  i.src=artwork(path)
  })
 }
 function target(gl,w,h,hdr,depth=false,isShadow=false){
