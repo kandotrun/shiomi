@@ -8,6 +8,45 @@ import { timing } from '../src/audio/timing.js'
 import { bindPhases } from '../src/play/phase.js'
 import { layout } from '../src/play/space.js'
 
+// Loading a kitchen save resets the lens and can hide a missing fade-in.
+// Step across the actual receiver transition without restoring in between.
+for (const callBig00 of [false, true]) {
+  const s = fresh()
+  s.chapter = 6
+  s.flags = { adult: true, reach57: true, callBig00 }
+  move(s, { room: 'lastline', point: [0.068, -0.44, 65.773], look: [-0.43, -1.078, 67.263] })
+  assert(respond(s, 'lastline', 'ringback57'))
+  // An earlier release saved the remaining script without a fade-in.
+  const legacy = structuredClone(s)
+  legacy.q = legacy.q.filter((e) => e.id !== 'daybreak59')
+  const repaired = restore(persistent(legacy).payload)
+  assert.deepEqual(JSON.parse(JSON.stringify(repaired.q)), JSON.parse(JSON.stringify(s.q)))
+  assert.equal(restore(repaired).q.filter((e) => e.id === 'daybreak59').length, 1)
+  let black = false,
+    title = false,
+    mother = false
+  while (s.q.length) {
+    const e = pump(s, (cue) => {
+      if (cue.op !== 'event') return
+      if (cue.id === 'black') black = true
+      if (cue.id === 'daybreak59' || cue.id === 'past') black = false
+    })
+    if (!e) break
+    if (e.op === 'slate') {
+      assert.equal(s.room, 'table58')
+      assert(black, 'the breakfast title opens on black')
+      title = true
+    }
+    if (e.key === (callBig00 ? 'hungry00' : 'riceTime')) {
+      assert(title)
+      assert(!black, 'daylight must return before the mother speaks')
+      mother = true
+    }
+    done(s)
+  }
+  assert(mother && s.flags.morning58 && !black)
+}
+
 const early = 'locked59',
   one = 'dad59',
   late = 'both59'

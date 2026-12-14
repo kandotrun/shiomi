@@ -3,7 +3,7 @@ import {park14} from './gantry14.ts'
 import {layout,side,player,playerAt,rotatePlayer,farSide,nearest,walkAt,canStand} from './space.js'
 import {chapters} from '../story/index.js'
 import {titles,places,roomLine,roomName,phoneId} from '../story/places.js'
-import {has,mark,door,cut,tell,call,sound,entry,freeze} from '../story/language.js'
+import {has,mark,door,cut,tell,call,sound,entry,freeze,event} from '../story/language.js'
 import {outsideBeam52} from './shadow52.ts'
 import {PI,min,max,clamp,dist} from '../core/math.ts'
 import {distract} from './hunt.js'
@@ -161,6 +161,12 @@ export function serial(s){
 export function restore(v){
  let s=typeof v==='string'?JSON.parse(v):structuredClone(v)
  if(s.v!==SCHEMA||!chapters[s.chapter]||!s.player||!places[s.room]||!Array.isArray(s.q)||s.link&&!places[s.link])throw Error('この記録は読み込めません。')
+ // A save made while answering the last phone contains its own copy of
+ // the old script. Repair only the unplayed breakfast transition.
+ if(s.active==='morning58'){
+  const title=s.q.findIndex(e=>e.op==='slate')
+  if(title>=0&&!s.q.some(e=>e.op==='event'&&e.id==='daybreak59'))s.q.splice(title+1,0,event('daybreak59'))
+ }
  return s
 }
 export function contactsFor(s,to){

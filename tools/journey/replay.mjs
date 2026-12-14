@@ -438,6 +438,8 @@ export async function boot({
           else if (g.s && !g.paused && !g.busy) g.play(1 / 60, 1 / 60)
           if (pending.size || g.busy || g.waitVoice) await settle()
           check(!g.stopped, 'Game stopped')
+          if (g.s && !g.ended && !g.paused && !g.current && !g.cinema.active && !g.busy)
+            check(!g.black, 'Control returned to the player under a blackout')
           traceCaption()
           if (g.current !== old) {
             const q = g.current

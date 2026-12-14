@@ -332,7 +332,7 @@ try {
       }
       log('sampled steps', offsets.join(' '))
     }
-    if (process.env.WALK_BOOTH || process.env.WALK_TOWER || process.env.WALK_STUDIO) {
+    if (process.env.WALK_BOOTH || process.env.WALK_TOWER || process.env.WALK_STUDIO || process.env.WALK_BREAKFAST) {
       // This path uses the visible E prompt, keyboard controls and the
       // same persisted record that a player can import. No debug camera.
       const auto = async () => JSON.parse(await p.evaluate(() => localStorage.getItem('shiomi:deep:v4:auto')))
@@ -386,7 +386,35 @@ try {
         fs.writeFileSync('.work/' + prefix + '-' + id + '.json', JSON.stringify(save))
         await p.waitForTimeout(521)
       }
-      if (process.env.WALK_STUDIO) {
+      const breakfast = async () => {
+        assert(state.flags.reach57 && !state.flags.morning58)
+        await aim(target(-0.43, -1.078, 67.263))
+        await activate('左手で')
+        await finish('morning58', 57500)
+        assert.equal(state.room, 'table58')
+        // A HUD can be fully operational while the world under it stays black.
+        // Sample the composited image, away from captions and the reticle.
+        const frame = await p.screenshot({ path: dir + '/' + prefix + '-breakfast.jpg', quality: 95 })
+        const visible = await p.evaluate(async (encoded) => {
+          const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0))
+          const image = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }))
+          const c = document.createElement('canvas')
+          c.width = 64
+          c.height = 36
+          const ctx = c.getContext('2d')
+          ctx.drawImage(image, 0, 0, c.width, c.height)
+          image.close()
+          const { data } = ctx.getImageData(6, 6, 20, 22)
+          let count = 0
+          for (let i = 0; i < data.length; i += 4) if (data[i] + data[i + 1] + data[i + 2] > 67) count++
+          return count
+        }, frame.toString('base64'))
+        log('lit breakfast samples', visible, '/ 440')
+        assert(visible > 44, 'Kitchen still dark after the breakfast slate')
+      }
+      if (process.env.WALK_BREAKFAST) {
+        await breakfast()
+      } else if (process.env.WALK_STUDIO) {
         const look = async () => {
           await p.evaluate(() => window.dispatchEvent(new Event('pagehide')))
           state = JSON.parse((await auto()).payload)
@@ -585,11 +613,7 @@ try {
           assert.equal(state.safe?.lastline, 5)
           log('home call, chase, white circle, last kitchen verified')
           if (process.env.WALK_END) {
-            if (!state.flags.morning58) {
-              await face(-0.43, -1.078, 67.263)
-              await activate('左手で')
-              await finish('morning58', 57500)
-            }
+            if (!state.flags.morning58) await breakfast()
             if (!state.flags.sameEyes58) {
               await face(1.873, 0.354, 2.438)
               await snap('bunny')
