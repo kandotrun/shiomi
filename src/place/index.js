@@ -1,3 +1,4 @@
+import {negatives60} from './negatives60.ts'
 import {walkway} from './walkway.ts'
 import {table58} from './table58.ts'
 import {lastline} from './lastline57.ts'
@@ -61,6 +62,7 @@ import {basin} from './basin.ts'
 import {bathroom} from './ofuro.ts'
 import {shore00} from './beach.ts'
 export const sets={
+ negatives60:{build:negatives60,macro:true,mini:true,precise:true,reflections:false,density:643,width:3584,amb:[.045,.04,.042],fog:[.083,.077,.086,.016]},
  basin:{build:basin,density:39,width:4096,precise:true,reflections:true,water:-2.864,route:{kill:-3.099},headroom:48,amb:[.026,.037,.044],fog:[.025,.044,.052,.019]},
  bathroom:{build:bathroom,macro:true,density:175,width:3584,reflections:true,water:.601,amb:[.035,.055,.061],fog:[.041,.072,.082,.078]},
  walkway:{build:walkway,outdoor:true,precise:true,density:53,width:4096,sky:[-.451,.983,-4.626,3],water:-4.626,headroom:32,amb:[.057,.081,.104],fog:[.153,.166,.183,.0256],spill:[.226,.108,.039]},

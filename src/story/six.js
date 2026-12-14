@@ -1,3 +1,4 @@
+import {atHome60} from './return60.js'
 import {morning59} from './home59.js'
 import {family58} from './table58.js'
 import {inside57} from './inside57.js'
@@ -853,4 +854,4 @@ function underscoring(s,room){
  }
  return ''
 }
-export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft','choir','lantern','aloft','onair','lastline','table58','walkway'],intro:[],jobs:[...exchange,...archive,...waiting,...house,...shift14,...lastCall,...seaCall,...interval47,...signalTest,...window49,...assembly50,...door51,...seating52,...outside53,...together54,...overhead55,...live56,...inside57,...family58,...morning59],music:underscoring}
+export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft','choir','lantern','aloft','onair','lastline','table58','walkway'],intro:[],jobs:[...exchange,...archive,...waiting,...house,...shift14,...lastCall,...seaCall,...interval47,...signalTest,...window49,...assembly50,...door51,...seating52,...outside53,...together54,...overhead55,...live56,...inside57,...family58,...morning59,...atHome60],music:underscoring}

@@ -657,6 +657,104 @@ try {
                 await finish('street59')
               }
               log('porch decisions and arrival', cast)
+              if (process.env.WALK_FINAL && (state.flags.both59 || state.flags.stayHome59)) {
+                const stay = state.flags.stayHome59,
+                  id = stay ? 'candles' : 'filing'
+                if (stay) {
+                  if (!state.flags.soup60) {
+                    await face(-2.521, 1.405, 1.564)
+                    await pass('x', -0.982, -1)
+                    await face(-1.373, 1.023, 4.146)
+                    await pass('z', 2.938)
+                    await face(-1.395, 0.991, 3.855)
+                    await activate('温め直す')
+                    await finish('soup60', 66600)
+                  }
+                  await face(2.437, 1.37, 3.221)
+                  await pass('x', 0.435)
+                  await face(1.619, 1.448, 3.471)
+                  await activate('窓')
+                } else {
+                  if (!state.flags.ring60) {
+                    await face(2.236, 1.197, 1.154)
+                    await pass('x', 1.686)
+                    await face(2.529, 1.266, 2.45)
+                    await activate('呼び出し')
+                    const choice = p.getByText(process.env.SILENT60 ? '息を止める' : '小さな声で「お母さん」と呼ぶ', {
+                      exact: true
+                    })
+                    await choice.waitFor({ timeout: 31000 })
+                    await snap('breath')
+                    await choice.click()
+                    await finish('ring60', 62000)
+                    assert(state.flags[process.env.SILENT60 ? 'still60' : 'name60'])
+                  }
+                  await face(1.867, 0.367, 2.439)
+                  await activate('寄せる')
+                  await dismiss()
+                }
+                const movie = p.locator('#pauseMovie')
+                await movie.waitFor({ state: 'attached', timeout: 45000 })
+                await p.waitForTimeout(4791)
+                await snap('lastFilm')
+                if (process.env.SKIP60) {
+                  await p.keyboard.down('Space')
+                  await p.waitForTimeout(1098)
+                  await p.keyboard.up('Space')
+                }
+                const names = p.locator('#credit60')
+                await names.waitFor({ state: 'visible', timeout: 99500 })
+                await p.waitForTimeout(2325)
+                await snap('endTitle')
+                assert.equal((await auto()).ending, id)
+                const records = await p.evaluate(() => JSON.parse(localStorage.getItem('shiomi:deep:v4:endings')))
+                assert.equal(records.at(-1).id, id)
+                assert.equal(records.filter((a) => a.id === id).length, 1)
+                if (process.env.SKIP60) await p.keyboard.press('Escape')
+                else {
+                  await names.getByText('Ishibashi').waitFor({ timeout: 11000 })
+                  await p.waitForTimeout(1413)
+                  await snap('credits')
+                }
+                const post = p.locator('.farewell60')
+                await post.waitFor({ timeout: 43750 })
+                await p.waitForTimeout(891)
+                await snap('record')
+                assert(await post.locator('img').evaluate((img) => img.complete && img.naturalWidth > 600))
+                await click('ends')
+                const album = p.locator('.collection60')
+                await album.waitFor({ timeout: 5000 })
+                await p.waitForTimeout(931)
+                await snap('album')
+                const fits = await album.evaluate((node) => {
+                  const h = node.querySelector('h2').getBoundingClientRect()
+                  const a = node.querySelector('ul').getBoundingClientRect()
+                  const menu = node.querySelector('nav').getBoundingClientRect()
+                  return h.bottom < a.top && a.bottom < menu.top && node.scrollWidth <= node.clientWidth
+                })
+                assert(fits, 'the title, negatives and controls must occupy three separate rows')
+                await album.locator('[data-key="' + id + '"]').click()
+                await movie.waitFor({ state: 'attached', timeout: 18000 })
+                await p.waitForTimeout(2751)
+                await p.keyboard.down('Space')
+                await p.waitForTimeout(1213)
+                await p.keyboard.up('Space')
+                await movie.waitFor({ state: 'detached', timeout: 3700 })
+                await album.waitFor({ timeout: 7000 })
+                await click('back')
+                await click('goTitle')
+                await p
+                  .locator('[data-do="continue"]')
+                  .getByText('結末をひらく', { exact: true })
+                  .or(p.getByText('結末をひらく', { exact: true }))
+                  .first()
+                  .waitFor({ timeout: 14700 })
+                await click('continue')
+                await post.waitFor({ timeout: 15300 })
+                assert.equal(JSON.parse((await auto()).payload).ending, id)
+                assert.equal(await p.evaluate(() => document.pointerLockElement?.id || null), null)
+                log('ending, album, projector and persisted record verified', id)
+              }
             }
           }
         }

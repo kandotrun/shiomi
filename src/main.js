@@ -17,6 +17,7 @@ import {Swash,shelterAt} from './audio/shore.ts'
 import {Sound} from './audio/mix.js'
 import {timing} from './audio/timing.js'
 import {side,rot,layout,walk,playerAt,walkAt,farSide} from './play/space.js'
+import {outcome} from './story/remains.ts'
 import {pump,done,connect,automatic,posOf,objective,respond,arrive,canAbort,disconnectReason,flag,afford} from './play/director.js'
 import {startTrial,tickTrial,endTrial} from './play/trials.js'
 import {hush} from './play/lullaby.ts'
@@ -51,6 +52,7 @@ class Game extends Panels{
  reset(){
   if(this.cinema.active)this.cinema.clear()
   this.huntText=''
+  this.rolling=0
   this.s=this.current=this.tool=this.trial=this.target=null
   this.busy=this.modal=this.ended=this.interrupted=this.pendingSave=this.ringing=false
   this.lastFrame=this.duration=this.walked=this.bounce=this.fear=this.stride=this.swing=this.under=0
@@ -77,7 +79,8 @@ class Game extends Panels{
      this.lens.performance(d)
      let dt=min(.273,d)
      if(this.cinema.active){this.cinema.update(d);this.cinema.paint()}
-     else if(this.s&&!this.paused&&!this.busy&&!this.ended)this.play(dt,d)
+     else if(this.ended)this.tickEnd(dt)
+     else if(this.s&&!this.paused&&!this.busy)this.play(dt,d)
      if(!this.cinema.active)this.lens.render(dt,false,stamp)
     }
    }catch(e){this.fatal(e)}
@@ -119,7 +122,9 @@ class Game extends Panels{
   this.reset();this.atLastPage=false;this.s=s;this.enableSound()
   this.input.capture(true)
   this.load(s.room,s.link,()=>{
-   this.lens.select(s);this.hud.mount();this.view()
+   this.lens.select(s);this.hud.mount()
+   if(s.ending&&outcome(s.ending)){this.finish(s.ending,true);return}
+   this.view()
    this.updateQueue()
    // The retained side of a call is already resident during normal play.
    // After a restore it has to be rebuilt before a mid-jump redial.
@@ -164,6 +169,30 @@ class Game extends Panels{
    this.waitVoice=true
    this.audio.speak(e.key,e.filter,e.pan??0).finally(()=>{if(this.current===e)this.waitVoice=false})
   }
+ }
+ finish(id,restored=false){
+  const s=this.s
+  if(!outcome(id))throw Error('Unknown ending')
+  if(!restored){
+   // Commit the final interaction before the credits. Closing the tab,
+   // replaying a film or returning to the porch must never lose the entry.
+   done(s)
+   if(pump(s)!==null)throw Error('A line after the end')
+   s.ending=id
+   s.active=s.source=s.guidance=null
+   slots.remember(s,id)
+   slots.save(s)
+  }
+  this.ended=this.black=true;this.current=null;this.rolling=0
+  this.pendingSave=this.interrupted=this.modal=false
+  this.input.reset();this.input.release()
+  this.audio.stopVoice()
+  this.audio.playMusic('daybreak',.261)
+  this.alpha=0
+  $('action').replaceChildren();$('caption').replaceChildren();$('hud').hidden=true
+  $('frame').className=''
+  this.pages=[restored?'farewell':'reelEnd']
+  this.view()
  }
  updateQueue(){
   if(this.busy||!this.s)return
@@ -245,7 +274,7 @@ class Game extends Panels{
     this.tool=freshPuzzle(e.id);content=work(this.tool);break
    }
    case 'trial':startTrial(this,e);break
-   case 'end':this.finish();return
+   case 'end':this.finish(e.id);return
    default:throw Error('unhandled action '+e.op)
   }
   this.modal=!!content
@@ -523,7 +552,7 @@ class Game extends Panels{
  }
  ambience(dt){
   let s=this.s,a=this.audio,h=side(s),g=layout(h),f=s.flags,r=s.q.length===0,old=s.time-this.lastRing
-  let ring=(h==='table58'&&f.served58&&!f.kitchenCall58)||((!f.runIn||f.secondShift14&&!f.atHook14)&&h==='shaft')||(!f.adult&&f.keepsake&&!f.learnHook&&!f.up)||(f.replay&&!f.firstCall)
+  let ring=(h==='table58'&&(f.served58&&!f.kitchenCall58||f.both59&&f.finalWire58&&!f.ring60))||((!f.runIn||f.secondShift14&&!f.atHook14)&&h==='shaft')||(!f.adult&&f.keepsake&&!f.learnHook&&!f.up)||(f.replay&&!f.firstCall)
   if(ring&&r&&old>(h==='shaft'?4.87:6.1)){
    this.lastRing=s.time
    let pos=posOf(s,h+'.'+phoneId(h))

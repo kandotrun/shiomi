@@ -1,3 +1,4 @@
+import {after,goodbye,album,roll} from './goodbye.js'
 import {download} from './download.ts'
 import {thaw} from './frost.js'
 import {filmPage} from '../cinema/screen.js'
@@ -43,7 +44,9 @@ export class Panels{
    case 'book':page=views.notebook(s,this.tab,this.depth,this.leaf);break
    case 'credits':page=views.credits();break
    case 'download':page=views.downloadPage();break
-   case 'ends':page=this.endList();break
+   case 'ends':page=album();break
+   case 'farewell':page=goodbye(s);break
+   case 'reelEnd':page=after();break
    case 'overwrite':page=choice('記録を書き替える','ここにある手動の記録は消えます。',btn('back','やめる')+btn('write','上書きする','solid'));break
    case 'toscreen':page=choice('タイトルに戻る','今の場所から再開できます。',btn('back','まだ調べる')+btn('goTitle','戻る','solid'));break
    case 'confirmload':page=choice('記録から再開','今遊んでいるところから先は書き替わります。',btn('back','やめる')+btn('read','再開する','solid'));break
@@ -62,6 +65,8 @@ export class Panels{
  }
  back(){
   if(this.busy)return
+  if(this.screen==='reelEnd'){this.showRecord();return}
+  if(this.screen==='farewell'){this.home();return}
   if(this.paused){
    if(this.screen==='book')this.audio.stopVoice()
    this.pages.pop();this.view();this.audio.play('folio',0,.44);return
@@ -69,6 +74,15 @@ export class Panels{
   if(!this.s||this.ended)return
   if(canAbort(this.s))this.cancel()
   else this.menu('pause')
+ }
+ tickEnd(dt){
+  if(this.screen!=='reelEnd')return
+  this.rolling+=dt
+  if(!roll(this.s.ending,this.rolling))this.showRecord()
+ }
+ showRecord(){
+  if(this.screen!=='reelEnd')return
+  this.pages=['farewell'];this.view()
  }
  toggleBook(){
   if(this.screen==='book')this.back()
@@ -106,6 +120,7 @@ export class Panels{
   switch(name){
    case 'screen':this.cinema.begin(data.key,true);break
    case 'reels':this.menu('reels');break
+   case 'rollEnd':this.showRecord();break
    case 'short':window.open(location.protocol==='file:'?'https://shiomi.2-38.com/short/':'./short/','_blank','noopener');break
    case 'more':case 'new':case 'help':case 'load':case 'save':case 'pause':case 'prefs':case 'credits':case 'book':case 'download':case 'ends':this.menu(name);break
    case 'switchHelp':this.touchHelp=!this.touchHelp;this.view();break

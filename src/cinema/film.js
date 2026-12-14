@@ -229,3 +229,5 @@ import {secondEar} from './upstream.ts'
 secondEar(reel)
 import {knockTwice} from './outside.ts'
 knockTwice(reel,reels.bird)
+import {whatRemains} from './answer60.ts'
+whatRemains(reel)

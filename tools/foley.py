@@ -827,5 +827,124 @@ def outside():
   d.score(t+.069,piano(n-12,.318),g*.74,.16,.481)
  d.end(.985)
 
+def street_sound(which):
+ # Render the actual deterministic in-game prop at the music bus rate.
+ script="""
+ import {street58} from './src/audio/street58.ts'
+ const audio={sampleRate:+process.argv[1],createBuffer(n,N,h){const v=new Float32Array(N);return {sampleRate:h,getChannelData(){return v}}},createBufferSource(){return {connect(){},start(){process.stdout.write(Buffer.from(this.buffer.getChannelData(0).buffer))}}}}
+ street58(audio,process.argv[2],null)
+ """
+ wave=subprocess.check_output(['node','--input-type=module','-e',script,str(S),which])
+ return np.frombuffer(wave,dtype='<f4')
+
+def candles():
+ L=75.5
+ d=Dub('candles',L,217155)
+ fx=d.put
+ # The life of the shutter is shorter than one trip around the kitchen.
+ # No pitch effects on the birthday calls; distance comes from the landing.
+ for t,key,pan,wire,echo in [
+   (2.828,'smallGlass60',-.156,.02,.162),(7.624,'smile60',.081,.03,.173),
+   (24.08,'hereCake60',.217,.339,.391),(29.286,'nineteen60',.121,.029,.213),
+   (42.381,'newChair60',.08,.055,.247),(50.247,'sameAge60',-.038,.032,.251),
+   (61.746,'closeSmile60',-.129,.285,.279),(65.686,'hearsBell60',.077,.137,.192)]:
+  d.vocal(t,key,.978,pan,wire,echo)
+ bell=norm(street_sound('handlebar58'))
+ dog=norm(street_sound('yard58'))
+ for when,g,j in [(17.061,.117,-.431),(18.602,.077,-.313),(20.931,.086,.023),(36.044,.102,-.461),(40.968,.062,-.189),(58.42,.067,.032),(72.311,.098,-.431)]:
+  fx(when,bell,g,j,.55)
+ for when,v in [(21.132,.174),(58.655,.168)]:fx(when,dog,v,.446,.733)
+ for when in [.611,1.378,6.624,15.314,18.53,57.791,58.346]:
+  fx(when,metal(1495,1,2.859,.646),.055 if when in [.611,57.791] else .016,-.421,.454)
+ # Small clocks reflected from opposite walls fall out of step.
+ click=high(metal(3342,1,.063,.525),1218)
+ for a,b in [(0,11),(13,23),(33.73,43.681),(56.2,71.21)]:
+  for t in np.arange(a,b,1.036):
+   fx(t,click,.019,.312,.11)
+   fx(t+.118+.16*np.sin(t*.323),click,.012,-.419,.31)
+ for at,f,v,j in [(1.982,314,.049,-.47),(3.772,418,.039,-.43),(10.732,477,.037,.2),(11.817,318,.364,.034),(11.949,717,.147,-.017),(12.002,138,.144,-.226),(16.661,276,.057,.33),(56.744,207,.051,-.167),(66.011,112,.045,-.137)]:
+  fx(at,metal(f,1,.173,.64),v,j,.284)
+ fx(11.835,gear(.171),.221,-.03,.13)
+ fx(11.85,boom(1.696,51),.101,.064,.42)
+ fx(12.396,grind(.309,267),.089,.197,.16)
+ for t,p,h,l in [(0,-.61,489,11.61),(13.058,.611,741,5.891),(17.893,-.73,1199,12.229),(26.61,.78,2187,9.008),(34.191,-.628,924,5.739),(38.616,.759,507,10.865),(44.523,-.69,448,12.513),(56.74,.531,762,11.123)]:
+  fx(t,air(l,h),.124,p,.318)
+ # Roof drip on the cake box. Make the rain distinct from station hiss.
+ for j in range(2):
+  g=times(14.582)
+  a=norm(rattle(g,1721,5482)*(.264+.072*np.sin(1.677*g)+.212*np.sin(1.229*g)**2))
+  a*=np.sin(np.pi*g/14.582)**.75
+  fx(21.492,a,.045,[-.669,.772][j],.223)
+ for t in [22.749,23.685,25.13,26.207,26.497,28.012,29.427,32.445,32.903]:
+  fx(t,metal(r(358,751),1,.187,.62),r(.022,.051),r(-.83,.61),.444)
+ fx(38.537,grind(.431,212),.056,-.257,.412)
+ fx(41.137,grind(.734,147),.036,-.437,.251)
+ # A half cadence: the last bar of the kitchen melody is missing.
+ for n,t,v in [(65,.173,.249),(72,.373,.206),(67,4.686,.161),(74,6.345,.144),(67,9.597,.154),(60,13.069,.294),(65,13.249,.182),(69,16.891,.178),(65,21.17,.133),(57,23.942,.316),(64,26.793,.181),(72,28.119,.17),(67,32.048,.131),(60,34.648,.193),(69,35.986,.147),(62,39.276,.173),(65,41.635,.229),(60,44.317,.219),(67,45.589,.184),(55,48.064,.329),(65,48.451,.231),(72,52.862,.161),(76,55.489,.162),(65,59.534,.184),(72,59.749,.206),(67,64.193,.161),(74,65.82,.144),(67,69.114,.154)]:
+  d.score(t,piano(n,.48),v,-.177,.452)
+  if n<68:d.score(t+.035,piano(n-12,.271),v*.86,.248,.537)
+ for t,notes,length,g in [(0,[41,48,57,60],11.822,.157),(12.096,[38,45,53,57],12.701,.173),(23.655,[33,48,52,60],13.94,.177),(34.412,[38,48,53,60],16.782,.158),(47.086,[31,46,50,53],11.615,.169),(57.483,[29,41,48,54],13.641,.171)]:
+  d.score(t,drone(notes,length),g,.051)
+ d.score(54.637,swell(4.127,73.41),.146,-.131)
+ d.score(66.833,swell(4.231,43.646),.122,.041)
+ d.end(.988)
+
+def filing():
+ L=60.25
+ d=Dub('filing',L,961437)
+ fx=d.put
+ for t,key,pn,wire,v,ech in [
+   (2.581,'witness60',-.244,.611,.964,.197),(9.177,'tableSide60',-.201,.697,.984,.214),
+   (14.431,'burned60',-.159,.41,.914,.276),(21.628,'first60',-.123,.357,.921,.209),
+   (26.451,'reject60',-.037,.134,.936,.13),(33.315,'signHere60',.215,.021,1,.237),
+   (37.214,'help60',-.041,.014,.97,.096)]:
+  d.vocal(t,key,v,pn,wire,ech)
+ # A dry, short repeat on the leader. The oxide shed from the cassette
+ # masks the room until the other, very close voice gets there.
+ for t,dur,f,g,w in [(.411,30.623,5098,.175,-.143),(.93,11.178,193,.074,.056),(11.695,11.733,418,.068,-.307),(22.57,8.527,677,.064,.333),(27.49,4.126,3981,.126,-.057)]:
+  a=times(dur)
+  static=.04*np.sin(a*p*120)+.031*np.sin(a*p*240)+.127*rattle(a,135,228)
+  hiss=.092*rattle(a,f,527)
+  hiss*=.673+.092*np.sin(a*37.89)
+  fx(t,norm((static+hiss)*np.linspace(1,.336,len(a))),g,w,.124)
+ for t,i in [(.413,1),(.567,.39),(1.021,.193),(30.841,.881)]:
+  fx(t,grind(.078,392),.172*i,-.303,.177)
+  fx(t+.018,metal(377,.937,.146,.665),.216*i,-.329,.19)
+ for sec,pn in [(3.932,-.402),(6.331,.354),(7.629,.474),(10.882,.237),(18.917,-.134),(20.508,-.618),(24.319,.52),(30.63,.017),(38.871,-.48),(54.179,.212)]:
+  fx(sec,air(1.16,1429),.048,pn,.265)
+  fx(sec+.423,metal(r(164,889),.428,.223,.68),.036,pn,.234)
+ fx(19.992,beads(.754,6),.091,-.213,.34)
+ fx(23.531,beads(.38,3),.099,-.274,.42)
+ fx(31.099,metal(202,1,.17,.517),.281,.163,.21)
+ fx(31.108,boom(2.039,81),.294,.14,.368)
+ fx(31.119,metal(371,1,.589,.343),.212,.18,.346)
+ fx(31.638,grind(.291,767),.115,.203,.314)
+ # Use the same arc lengths as the marks in the camera negative.
+ spec="import {nibTimings} from './src/cinema/hand60.ts';console.log(JSON.stringify(nibTimings))"
+ for start,end,pos in json.loads(subprocess.check_output(['node','--input-type=module','-e',spec])):
+  duration=max(end-start,.014)
+  x=times(duration)
+  energy=np.sin(p*x/duration)**.677
+  scrape=(.144*rattle(x,868,1116)+.057*rattle(x,2568,3421))*(.722+.161*np.sin(x*r(105,528))+.117*np.sin(x*42.6))
+  pan=-.364+(pos-.195)*5.66
+  fx(start,(scrape*energy),r(.233,.472),pan,.074)
+  fx(start,metal(r(220,610),.281,.047,.361),.216,pan,.197)
+ fx(53.471,metal(817,.288,.207,.437),.174,-.525,.121)
+ fx(53.619,metal(496,.187,.329,.632),.117,-.394,.163)
+ d.ring(56.976,1.568,.305,-.091,4691)
+ # The last third of the answer is in the applicant's own hand.
+ d.score(.427,drone([38,45,48,55],15.316),.172,-.246)
+ d.score(8.951,swell(8.351,97.999),.103,-.074)
+ d.score(13.812,drone([33,40,45,51],16.935,True),.17,.119)
+ d.score(21.531,drone([31,42,50],8.851),.22,-.181)
+ d.score(25.514,swell(5.603,77.78),.209,.059)
+ d.score(31.118,drone([31,38,51,60],9.264),.092,.138)
+ d.score(40.331,drone([27,39,47,49,55],16.396,True),.261,-.071)
+ d.score(46.276,swell(9.73,36.707),.209,.038)
+ for t,n,v in [(1.178,50,.032),(7.96,53,.061),(12.465,52,.061),(14.167,41,.053),(24.646,46,.061),(33.701,65,.043),(35.066,62,.048),(36.666,61,.045),(41.618,60,.068),(44.879,67,.056),(48.484,60,.074),(50.693,58,.091),(52.354,55,.068),(52.866,63,.064)]:
+  d.score(t,piano(n,.53),v*2.47,-.131,.475)
+  d.score(t+.083,chime(n+12,.639),v*.84,.242,.483)
+ d.end(.969)
+
 if __name__=='__main__':
  for n in sys.argv[1:] or ['eye']:globals()[n]()

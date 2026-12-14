@@ -6,7 +6,7 @@ import {currentJobs,objective,afford} from '../play/director.js'
 import {titles,numbers,roomName,roomLine,places,phoneId} from '../story/places.js'
 export function title(options){
  let cont=slots.slot('auto'),ends=slots.gallery().length
- let list=[...(cont?[['continue','つづきから']]:[]),['new','はじめから'],...(cont||ends||slots.slot('manual1')||slots.slot('manual2')||slots.slot('manual3')?[['load','ロード']]:[]),['prefs','設定'],['more','その他']]
+ let list=[...(cont?[['continue',cont.ending?'結末をひらく':'つづきから']]:[]),['new','はじめから'],...(cont||ends||slots.slot('manual1')||slots.slot('manual2')||slots.slot('manual3')?[['load','ロード']]:[]),['prefs','設定'],['more','その他']]
  return '<section class="cover full"><h1 class="inscription" aria-label="水底の声"><span>水</span><span>底</span><span>の</span><span>声</span></h1><nav class="reelList" aria-label="タイトルメニュー">'+list.map(([k,v],i)=>btn(k,v,'reel'+(!i?' chosen':''))).join('')+'</nav></section>'
 }
 export function more(){

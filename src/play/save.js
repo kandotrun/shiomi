@@ -17,10 +17,10 @@ export const options=()=>{
  o.look=gain(o.look);return o
 }
 export const saveOptions=o=>write('options',o)
-export const save=(s,key='auto')=>write(key,persistent(s))
+export const save=(s,key='auto')=>write(key,{...persistent(s),...(s.ending?{ending:s.ending}:{})})
 export const slot=key=>read(key)
 export const load=key=>restore(read(key).payload)
-export const gallery=()=>read('endings')||[]
+export const gallery=()=>{const a=read('endings');return Array.isArray(a)?a.filter(v=>v&&typeof v.id==='string'&&Number.isFinite(v.t)):[]}
 export const chaptersMade=()=>Array.from({length:6},(_,i)=>i+1).filter(i=>read('chapter'+i))
 export function remember(s,id){
  let book=gallery().filter(k=>k.id!==id)
