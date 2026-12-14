@@ -24,7 +24,7 @@ uniform sampler2DArray heights;
 uniform int refine;
 uniform mat4 model,vp;
 uniform vec2 atlas;
-uniform vec3 fxTime;
+uniform vec3 fxTime,salute;
 uniform float openDoor,stir,waveLift;
 out vec3 P,N;
 out vec2 U,T;
@@ -75,6 +75,40 @@ void main(){
  float tex=p5.x;
  vec4 params=p6;
  vec4 p=model*vec4(position,1);
+ if(params.w>66.97&&params.w<69.03){
+  // A school shirt is pinned by the collar. Rotate the cut of each arm
+  // around its own shoulder first, then billow the whole wet garment.
+  float n=round(position.x/1.41);
+  float c=1.41*n;
+  float hang=16.896+.021*n*n;
+  float wind=salute.y;
+  float phase=fxTime.x*3.91+1.46*n;
+  vec3 q=position-vec3(c,hang,53.88);
+  float a=.31*n;
+  mat2 seamBasis=mat2(cos(a),sin(a),-sin(a),cos(a));
+  q.xz=seamBasis*q.xz;normal.xz=seamBasis*normal.xz;
+  float wave=sin(phase+q.x*5.4-7.33*q.y)*.091+sin(phase*1.77-q.y*4.56)*.016;
+  float wt=smoothstep(.0,.56,-q.y);
+  if(params.w>67.5){
+   float hand=params.w<68.5?1.:-1.;
+   vec2 pivot=vec2(.178*hand,-.073);
+   float pick=hand>0.&&n==2.?salute.z:0.;
+   float u=clamp(length(q.xy-pivot)*3.91,.0,1.);
+   float reach=smoothstep(.013,.155,length(q.xy-pivot));
+   float bend=hand*reach*(.071+salute.x*(.53+.637*wind+.116*sin(phase))+.23*wind
+        +pick*(2.553-.344*(1.-u))+wave*.483);
+   mat2 rot=mat2(cos(bend),sin(bend),-sin(bend),cos(bend));
+   q.xy=pivot+rot*(q.xy-pivot);
+   normal.xy=rot*normal.xy;
+   wt=mix(wt,u*.89,reach);
+  }
+  q.xz=transpose(seamBasis)*q.xz;normal.xz=transpose(seamBasis)*normal.xz;
+  float billow=.222*wind+salute.x*.102+(.29+.73*wind)*wave;
+  q.z+=wt*billow;
+  q.y+=wt*billow*billow*.651;
+  normal=normalize(normal+vec3(-.277*wt*wave,1.23*billow*wt,0.));
+  p=model*vec4(q+vec3(c,hang,53.88),1.);
+ }
  if(params.w>65.97&&params.w<66.03){
   // The cords are tied around the middle of each curtain, so only
   // the loose hem catches the wind coming up through the works.

@@ -576,6 +576,7 @@ export class Renderer{
     gl.uniform1i(u.dollHouse,g.id==='basin'?1:0)
     gl.uniform1i(u.reef,g.id==='tower'?1:0)
     gl.uniform1i(u.morning,g.id==='choir'?1:0)
+    gl.uniform3fv(u.salute,opt.salute||[0,0,0])
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)

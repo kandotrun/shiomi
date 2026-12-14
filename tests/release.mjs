@@ -579,6 +579,102 @@ try {
             log('time test', idx, state.safe.choir, state.athletics.fall || 0)
           }
         }
+        if (process.env.ROLL_TEST) {
+          // Use only real keys and button-free mouse movements. The load
+          // point predates the bridge and has the dialogue option saved.
+          const waitOnDeck = async (axis, edge) => {
+            await p.waitForFunction(
+              ([a, stop]) => {
+                window.dispatchEvent(new Event('pagehide'))
+                const s = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                const b = s.player
+                return s.loss || (b[a] >= stop && b.legs.grounded && !b.legs.grip)
+              },
+              [axis, edge],
+              { polling: 'raf', timeout: 16500 }
+            )
+          }
+          const jump = async (axis, edge, land) => {
+            await p.keyboard.down('ShiftLeft')
+            await p.keyboard.down('KeyW')
+            try {
+              await waitOnDeck(axis, edge)
+              await p.keyboard.down('Space')
+              await waitOnDeck(axis, land)
+            } finally {
+              for (const key of ['Space', 'KeyW', 'ShiftLeft']) await p.keyboard.up(key)
+            }
+            await p.waitForTimeout(539)
+            await position()
+            assert(!state.loss)
+          }
+          assert(state.flags.loft49)
+          assert(state.room === 'choir' && !state.link)
+          if (!state.flags.timeboard50) {
+            if (state.player.x < -11.254) {
+              await aim(target(-9.133, 15.564, 49.963))
+              await walk(474)
+              await position()
+            }
+            await aim(target(-9.109, 15.453, 49.389))
+            await snap('bell')
+            await activate('ひも')
+            await finish('timeboard50')
+          }
+          if (!state.flags.front50) {
+            await position()
+            if (state.player.x < -8.2) {
+              await aim(target(-5.666, 14.641, 50.036))
+              await jump('x', -8.967, -6.714)
+            }
+            await aim(target(-5.666, 14.755, 54.773))
+            await jump('z', 50.735, 53.592)
+            await finish('front50')
+            assert.equal(state.safe.choir, 9)
+          }
+          if (!state.flags.duck50) {
+            await position()
+            await aim(target(6.211, 15.68, 54.773))
+            await p.keyboard.down('KeyC')
+            await p.waitForTimeout(353)
+            await snap('bend')
+            await p.keyboard.down('KeyW')
+            try {
+              await waitOnDeck('x', 5.671)
+            } finally {
+              await p.keyboard.up('KeyW')
+              await p.keyboard.up('KeyC')
+            }
+            await finish('duck50')
+          }
+          await position()
+          assert(!state.loss)
+          assert.equal(state.safe.choir, 10)
+          if (!state.flags.straight50) {
+            await aim(target(7.415, 16.046, 54.748))
+            await snap('reply')
+            await activate('直れ')
+            await p.waitForTimeout(16553)
+            await snap('question')
+            await p.getByRole('button', { name: 'しまう', exact: true }).waitFor({ timeout: 27300 })
+            await p.keyboard.press('KeyE')
+            await finish('straight50')
+          }
+          const free = p.getByText('もう少し調べる', { exact: true })
+          if (await free.isVisible()) {
+            assert(!(await p.evaluate(() => document.pointerLockElement)))
+            await free.click()
+            await p.waitForTimeout(637)
+          }
+          assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+          const start = await read()
+          await p.mouse.move(542, 312, { steps: 4 })
+          await p.waitForTimeout(493)
+          const after = await read()
+          assert(Math.abs(start.yaw - after.yaw) > 0.01 || Math.abs(start.pitch - after.pitch) > 0.01)
+          await snap('unbow')
+          log('class at sea', state.safe.choir, state.athletics.fall || 0)
+        }
         if (process.env.WINDOW_TEST) {
           assert(state.flags.lastBell48)
           if (!state.flags.whistle49) await finish('whistle49')

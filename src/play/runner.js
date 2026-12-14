@@ -1,6 +1,7 @@
 // Distances are in metres, velocities m/s. The camera rides the head, never the collider.
 // Simulation substeps keep thin rails solid at low display rates. Feet and grip ledges
 // are tested against the same boxes and floor planes the level artists use.
+import {drift50,period50} from './assembly50.ts'
 import {vertical49,pitch49,hoistId,unloaded49} from './hoist49.ts'
 import {handOver48,bellAt48} from './tread48.ts'
 import {cableHint} from './splice46.ts'
@@ -257,6 +258,12 @@ function step(s,dt,a,open,factor,assist,effects,belt){
   return true
  }
  let dx=m.vx*dt,dz=m.vz*dt
+ if(g.id==='choir'&&s.flags.front50&&!s.flags.quiet50){
+  const t=s.ambient.press50??0
+  if(!t||t+dt>=period50)effects.push({type:'gust50'})
+  s.ambient.press50=(t+dt)%period50
+  if(!assist&&!m.slide&&(!duck||!m.grounded))dz+=k*dt*drift50(x,z,m.base,t)
+ }
  let carried=0
  if(belt&&g.id==='archive'&&m.grounded&&onConveyor(x,z,oldY)){
   carried=belt*k

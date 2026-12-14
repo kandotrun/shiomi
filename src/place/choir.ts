@@ -27,6 +27,7 @@ import { bolt, threshold, poster, pipe, electricBox, valve, marking, back } from
 import { P } from './type.ts'
 import { marineLight, signal, floodTube } from './lamps.ts'
 import { waking50 } from './waking50.ts'
+import { roll50 } from './roll50.ts'
 import { liftStage49 } from './sheave49.ts'
 import { steps48 } from './timeBell.ts'
 import { cableRoute } from './seaReel.ts'
@@ -313,5 +314,6 @@ export function choir(g: Stage) {
   cabinet47(g)
   steps48(g)
   liftStage49(g)
+  roll50(g)
   if (!g.layoutOnly) waking50(g)
 }

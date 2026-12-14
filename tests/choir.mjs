@@ -11,7 +11,7 @@ const room = 'choir'
 const g = layout(room)
 const freq = [10, 12, 15, 20, 24, 30, 37, 48, 59, 60, 75, 90, 96, 120, 144, 240]
 const state = { taut46: true, port46: true }
-assert.equal(g.checks.length, 9)
+assert.equal(g.checks.length, 11)
 for (const p of [...pylons, ...spools.map(([x, , z]) => [x, z, 0.282])]) {
   assert.ok(lineSea.includes('vec3(' + p.map((x) => x.toFixed(4)).join(',') + ')'))
 }

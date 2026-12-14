@@ -453,6 +453,7 @@ class Game extends Panels{
   if(['jump','vault','climb','slide','fall','swing'].includes(e.type))s.athletics[e.type]=(s.athletics[e.type]||0)+1
   if(['jump','vault','climb','swing'].includes(e.type))this.input.buffer=0
   if(e.type==='slide')this.input.crouchPress=0
+  if(e.type==='gust50')a.play('gust50',0,.79)
   if(e.type==='pip48'){
    a.play('pip48',0,.91)
    if(s.flags.fatherHere572||s.flags.guestHere572)a.play(s.flags.guestHere572?'below14':'boot',-.46,.452)

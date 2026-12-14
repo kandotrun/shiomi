@@ -802,3 +802,14 @@ export const waking50={...wheel46,seq:[
  ['aim',2.12,39.196,8.396,39.57],['wait',.339], ...stepOut46,
  ['aim',1.66,21.615,7.267,77.391],['wait',1.127], ...runReels46, ...reachMast46
 ]}
+
+export const class50={job:'timeboard50',check:8,room:'choir',cap:118,seq:[
+ ['wait',.458],['aim',1.331,-9.094,15.44,49.381],['wait',.817],['use','bellCord50'],
+ ['wait',15.052],['stand',.54],['check','timeboard50'],
+ ['aim',.788,-5.666,14.489,50.036],['go','x',-8.894,1],['jump'],['wait',.53],
+ ['aim',.918,-5.666,15.685,49.024],['wait',1.071],
+ ['aim',1.39,-5.666,14.749,54.773],['wait',.319],['go','z',50.823,1],['jump'],['wait',7.25],['stand',.47],['check','front50'],
+ ['aim',1.264,-1.428,16.366,53.982],['wait',1.475],
+ ['aim',.706,6.129,15.688,54.773],['quiet',.427],['go','x',5.583,1,{duck:true}],['wait',.735],['stand',.539],['check','duck50'],
+ ['aim',.936,7.411,16.044,54.76],['wait',.791],['use','desk50'],['wait',23.55],['page','take'],['wait',6.792],['skip'],['stand',1.171],['check','straight50'],['wait',1.436]
+]}
