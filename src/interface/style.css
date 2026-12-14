@@ -5,6 +5,7 @@
 body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#020605;font:var(--ui)/1.65 var(--goth);color:var(--paper);touch-action:none;overscroll-behavior:none}
 html{height:100%;height:100dvh}
 #stage,#world,#frame,#flash,#hud,#caption,#toast,#action,#overlay,#loading{position:absolute;inset:0}
+#world.looking{cursor:none}
 #stage{isolation:isolate;overflow:hidden;background:#050a0c}
 #world{width:100%;height:100%;object-fit:cover;outline:none;touch-action:none;display:block}
 #hud,#caption,#toast,#action,#overlay,#frame,#flash{pointer-events:none;transition:opacity .17s}
@@ -151,6 +152,9 @@ kbd{display:inline-flex;min-width:1.9em;line-height:1.6;min-height:1.84em;paddin
 .wrap{flex-wrap:wrap}
 .settings label{display:flex;gap:1em;justify-content:space-between;align-items:center;min-height:3.401em;border-bottom:1px solid var(--line);padding:.43em .5em}
 .settings label small{display:block}
+.mouseGain output{color:#f7d59c;font-variant-numeric:tabular-nums}
+.settings .mouseGain{padding-block:.77em}
+.mouseGain input{cursor:ew-resize}
 input[type=range]{accent-color:#ecc584;width:100%;min-height:2.7em;outline-offset:0}
 .settings input[type=range],.settings select{max-width:40%;width:18em}
 select{background:#14201c;padding:.42em .96em;font-size:1em;border:1px solid var(--line);color:var(--paper);border-radius:0}
@@ -255,4 +259,3 @@ button.bookItem:hover,.bookItem summary:hover{background:#ffffff0c;color:var(--a
 #hud .hudcorner.right{background:linear-gradient(90deg,transparent,#06100c31 30% 91%,transparent)}
 @media (orientation:portrait){.trialBanner{top:calc(var(--top) + 4.75em);font-size:1.06em}}
 @media(max-height:475px) and (orientation:landscape){.trialBanner{top:var(--top);max-width:55vw;font-size:.981em}}
-

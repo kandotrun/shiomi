@@ -1,3 +1,4 @@
+import {limits,gain} from '../play/mouselook.ts'
 import {$,esc,ib,icon,shotButton as btn,doc,page,pane,choice,displayTime,popup} from './common.js'
 import * as slots from '../play/save.js'
 import {side,layout} from '../play/space.js'
@@ -28,15 +29,16 @@ export function optionsPage(o){
  const yes=(key,label,desc='')=>`<label><span>${label}<small>${desc}</small></span><input type="checkbox" data-opt="${key}" ${o[key]?'checked':''}></label>`
  const select=(key,label,entries)=>`<label><span>${label}</span><select data-opt="${key}">${entries.map(([value,text])=>`<option value="${value}" ${o[key]===value?'selected':''}>${text}</option>`).join('')}</select></label>`
  return pane('設定',`<div class="settings">
+ <label class="mouseGain"><span>マウス感度　<output data-val="look" for="gain">${Math.round(gain(o.look)*100)}%</output><small>プレイ中も「,」で下げ、「.」で上げる。0 で 100% に戻す。</small></span>
+ <input id="gain" aria-label="マウス感度" type="range" data-opt="look" min="${limits.low}" max="${limits.high}" step="${limits.step}" value="${gain(o.look)}"></label>
+ ${yes('invert','上下の視点を反転')}
  ${select('quality','画質',[['auto','自動'],['ultra','最高画質'],['high','高画質'],['normal','標準'],['low','軽量']])}
  ${select('geometry','形状の細かさ<small>渡船場全体の面数の目安。最高画質なら自動で約3,000万面。</small>',[['auto','自動'],['compact','標準　約170万面'],['fine','高精細　約600万面'],['cinema','超高精細　約2,000万面'],['epic','最高　約3,000万面'],['archive','実験　約1億面']])}
  ${select('cap','フレームレートの上限',[['native','制限なし'],['60','60 fps'],['30','30 fps']])}
  ${yes('performance','描画情報を表示','フレームレートと、描画する範囲に含まれる地形や建物の面数を表示。')}
  ${yes('temporal','輪郭のちらつきを抑える','高画質・最高画質で有効。動くものに残像が気になるときはオフ。')}
  ${vol('light','明るさ',.62,1.94)}
- ${vol('look','視点の感度',.3,2.4)}
  ${yes('autorun','いつも走る','Shift を押している間だけ歩く')}
- ${yes('invert','上下の視点を反転')}
  ${yes('noMotion','画面の揺れを抑える','歩く揺れや急な視点移動を減らす')}
  ${yes('assist','探索を優先する','追跡の危険を減らし、水位の変化をゆるやかにする。結末の条件は同じ。')}
  ${yes('showKeys','操作案内を表示')}
@@ -49,13 +51,13 @@ export function optionsPage(o){
 }
 export function helpPage(){
  let keys=[
- ['W A S D','歩く。Shift を押しながら走る。'],['Space','跳ぶ。縁や手すりの前では乗り越える。押し続けると空中で縁をつかむ。'],['C ／ Ctrl','かがむ。走りながら押すとスライディング。'],['マウス','視点を動かす。何もない場所をクリックするとマウスが画面に固定される。ドラッグ、矢印キーでも見回せる。'],['E ／ 左クリック','調べる。会話を進める。操作盤は直接クリックする。'],['Q ／ 右クリック','電話を切る。切った後は、同じ場所にかけ直す。'],['F ／ N','懐中電灯を使う。手帳を開く。'],['H ／ Esc','案内を切り替える。一時停止する。'],['映像の再生中','Esc で一時停止。Space を長押しすると映像を飛ばせる。']
+ ['W A S D','歩く。Shift を押しながら走る。'],['Space','跳ぶ。縁や手すりの前では乗り越える。押し続けると空中で縁をつかむ。'],['C ／ Ctrl','かがむ。走りながら押すとスライディング。'],['マウス','動かすだけで見回せる。矢印キーでも操作できる。'],[' ,　.　0','マウス感度を下げる、上げる、100% に戻す。設定でも調整できる。'],['E ／ 左クリック','調べる。会話を進める。操作盤は直接クリックする。'],['Q ／ 右クリック','電話を切る。切った後は、同じ場所にかけ直す。'],['F ／ N','懐中電灯を使う。手帳を開く。'],['H ／ Esc','案内を切り替える。一時停止する。'],['映像の再生中','Esc で一時停止。Space を長押しすると映像を飛ばせる。']
  ]
  return pane('操作方法','<div>'+keys.map(([k,v])=>'<div class="kv"><em>'+k+'</em><span>'+v+'</span></div>').join('')+'</div><p class="desc">受話器を上げている間は、扉の向こうへ渡れる。切ると、今いる側に残る。初めてかける番号は、部屋の電話で回す。</p>',btn('back','戻る','plain'),'menuWindow')
 }
 export function introduction(cont){
  if(cont)return choice('はじめから','自動セーブを上書きして、最初から始めますか。',btn('back','やめる')+btn('begin','開始する'))
- return '<section class="warningSlate full"><div>音のする方に、耳を澄ませてください。</div><p>長編の先行公開版です。第六章の途中まで遊べます。<br>本作には暗所での追跡や急な物音があります。<br>画面の揺れと追跡の難しさは設定で調整できます。</p><nav class="reelList">'+btn('begin','始める','reel chosen')+btn('back','戻る','reel')+'</nav></section>'
+ return '<section class="warningSlate full"><div>音のする方に、耳を澄ませてください。</div><p>長編の先行公開版です。第六章の途中まで遊べます。<br>本作には暗所での追跡や急な物音があります。<br>マウスを動かすと視点が変わります。<br>Esc で一時停止し、設定からマウス感度を調整できます。</p><nav class="reelList">'+btn('begin','始める','reel chosen')+btn('back','戻る','reel')+'</nav></section>'
 }
 export function slotsPage(save,inside){
  let list=save?['manual1','manual2','manual3']:['auto','manual1','manual2','manual3']

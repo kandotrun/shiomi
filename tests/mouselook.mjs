@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { gain, adjust, MouseLook } from '../src/play/mouselook.ts'
+for (const bad of [undefined, NaN, {}, null, Infinity, '0.5']) assert.equal(gain(bad), 1)
+for (const [value, code, expected] of [
+  [0.1, 'Comma', 0.1],
+  [0.66, 'Comma', 0.61],
+  [1.03, 'Period', 1.08],
+  [2.99, 'Period', 3],
+  [3, 'Digit0', 1],
+  [1, 'KeyP', undefined]
+])
+  assert.equal(adjust(value, code), expected)
+const doc = (globalThis.document = new EventTarget())
+let requests = 0,
+  releases = 0,
+  pauses = 0,
+  focused = true
+doc.hasFocus = () => focused
+doc.exitPointerLock = () => {
+  releases++
+}
+const css = new Set()
+const canvas = {
+  classList: { add: (k) => css.add(k), remove: (k) => css.delete(k) },
+  requestPointerLock() {
+    requests++
+  }
+}
+const mouse = new MouseLook(canvas, () => pauses++)
+const change = (el) => {
+  doc.pointerLockElement = el
+  doc.dispatchEvent(new Event('pointerlockchange'))
+}
+mouse.start()
+mouse.start(true)
+assert.equal(requests, 1)
+assert(mouse.accepts(canvas))
+assert(!mouse.accepts(doc))
+// A card appeared before the browser replied.
+mouse.stop()
+change(canvas)
+assert.equal(releases, 1)
+assert(!mouse.accepts(canvas))
+assert(!css.has('looking'))
+// The card closed, but the asynchronous release has yet to arrive.
+mouse.start()
+change(null)
+assert.equal(pauses, 0)
+assert.equal(requests, 2)
+change(canvas)
+assert(mouse.fixed)
+assert(mouse.accepts(doc))
+focused = false
+assert(!mouse.accepts(canvas))
+focused = true
+// External loss (Escape). The actual menu controls resumption.
+change(null)
+assert.equal(pauses, 1)
+assert.equal(requests, 2)
+assert(!mouse.accepts(canvas))
+mouse.start()
+doc.dispatchEvent(new Event('pointerlockerror'))
+assert(mouse.accepts(canvas))
+mouse.start()
+assert.equal(requests, 3)
+mouse.start(true)
+assert.equal(requests, 4)
+change(canvas)
+mouse.stop()
+mouse.stop()
+change(null)
+assert.equal(pauses, 1)
+assert.equal(releases, 2)
+canvas.requestPointerLock = undefined
+mouse.start()
+assert(mouse.accepts(canvas))
+mouse.stop()
+assert(!mouse.accepts(canvas))
+console.log('Mouse sensitivity, escape, capture races and no-lock controls verified')

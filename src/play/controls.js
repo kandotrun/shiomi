@@ -1,7 +1,8 @@
 import {holdCold} from '../interface/frost.js'
 import {travel} from '../graphics/closeup.js'
 import {clamp,cos,sin,sub,dot,norm,cross,add,mul,lookDir,mad,PI,Y,max,min,hypot} from '../core/math.ts'
-import {$} from '../interface/common.js'
+import {MouseLook,adjust,gain,radiansPerPixel} from './mouselook.ts'
+import {$,popup} from '../interface/common.js'
 export function directionAt(cam,x,y){
  let f=lookDir(cam.ry,cam.rx),right=norm(cross(f,Y)),up=cross(right,f)
  let k=Math.tan(cam.fov/2)
@@ -19,19 +20,21 @@ export class Input{
   this.canvas=$('world')
   this.touch=false;this.held=0;this.buffer=0
   this.reset()
-  this.pointers=new Map()
+  this.mouse=new MouseLook(this.canvas,()=>{
+   if(game.s&&!game.blocked)game.menu('pause')
+  })
   this.run=false
   this.bind()
  }
  reset(){
   this.keys={}
   this.dx=this.dy=this.padX=this.padZ=0
-  this.buffer=0;this.crouchPress=0;this.pointers?.clear()
+  this.buffer=0;this.crouchPress=0
   this.pad=null
   if($('stick'))$('stick').style.transform=''
  }
  motion(dt){
-  const k=this.keys,r=this.g.options,amount=r.look
+  const k=this.keys,r=this.g.options,amount=gain(r.look)
   const is=code=>Number(!!k[code])
   let yaw=this.dx*amount+(is('ArrowLeft')-is('ArrowRight'))*dt*1.84
   let pitch=(this.dy*amount+(is('ArrowUp')-is('ArrowDown'))*dt*1.431)*(r.invert?-1:1)
@@ -41,15 +44,12 @@ export class Input{
   this.buffer=max(0,this.buffer-dt);this.crouchPress=max(0,(this.crouchPress||0)-dt)
   return {yaw,pitch,x,z,jump,hold:!!k.Space,run:this.g.options.autorun?!k.ShiftLeft&&!k.ShiftRight:!!(k.ShiftLeft||k.ShiftRight),duck:!!(k.KeyC||k.ControlLeft||k.ControlRight),slide}
  }
- get fixed(){return document.pointerLockElement===this.canvas}
- release(){
-  if(!this.fixed)return
-  this.unlocking=true
-  document.exitPointerLock?.()
- }
- capture(){
-  if(this.fixed||this.touch||this.g.blocked||!this.canvas.requestPointerLock)return
-  try{this.canvas.requestPointerLock()?.catch(()=>{})}catch{}
+ get fixed(){return this.mouse.fixed}
+ release(){this.mouse.stop();this.dx=this.dy=0}
+ capture(gesture=false){
+  const g=this.g
+  if(!g.s||g.cinema?.active||g.paused||g.ended||g.modal||g.stopped||this.touch)return
+  this.mouse.start(gesture)
  }
  choose(button,focus=false){
   let menu=button?.closest('.reelList')
@@ -78,46 +78,15 @@ export class Input{
    if(e.pointerType==='touch')return
    if(e.button===2){g.hook();e.preventDefault();return}
    if(e.button!==0)return
-   if(this.fixed){g.activate();return}
-   let x=e.clientX,y=e.clientY
-   let p={x,y,px:x,py:y,t:performance.now(),travel:0}
-   this.pointers.set(e.pointerId,p)
-   try{c.setPointerCapture(e.pointerId)}catch{}
    e.preventDefault()
+   // Same reticle for mouse and keyboard, even without pointer lock.
+   this.capture(true)
+   g.activate()
   })
-  c.addEventListener('pointermove',e=>{
-   if(this.fixed||g.blocked)return
-   let p=this.pointers.get(e.pointerId)
-   if(!p)return
-   let dx=e.clientX-p.px,dy=e.clientY-p.py
-   p.px=e.clientX;p.py=e.clientY
-   p.travel+=hypot(dx,dy)
-   let factor=2.166/clamp(min(innerWidth,innerHeight),312,881)
-   this.dx-=dx*factor;this.dy-=dy*factor
-  })
-  const stop=e=>{
-   let p=this.pointers.get(e.pointerId)
-   if(!p)return
-   this.pointers.delete(e.pointerId)
-   if(g.blocked||e.type!=='pointerup')return
-   if(p.travel<6&&performance.now()-p.t<670){
-    if(!g.activate(p.x,p.y))this.capture()
-   }
-  }
-  for(let name of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(name,stop)
   document.addEventListener('mousemove',e=>{
-   if(!this.fixed||g.blocked)return
-   this.dx-=clamp(e.movementX,-211,211)*.00251
-   this.dy-=clamp(e.movementY,-173,173)*.00251
-  })
-  document.addEventListener('pointerlockchange',()=>{
-   if(this.fixed){
-    this.unlocking=false
-    if(g.blocked)this.release()
-    return
-   }
-   if(!this.unlocking&&g.s&&!g.blocked)g.menu('pause')
-   this.unlocking=false
+   if(g.blocked||!this.mouse.accepts(e.target))return
+   this.dx-=clamp(e.movementX,-211,211)*radiansPerPixel
+   this.dy-=clamp(e.movementY,-173,173)*radiansPerPixel
   })
   window.addEventListener('keydown',e=>{
    if(e.metaKey||e.ctrlKey&&!['ControlLeft','ControlRight','Space','KeyW','KeyA','KeyS','KeyD'].includes(e.code)||e.altKey)return
@@ -144,7 +113,19 @@ export class Input{
     return
    }
    if(focus?.matches('select,input,textarea,button,a,summary')&&(g.blocked||['Space','Enter'].includes(code))&&(!g.dial||!(/Digit|Numpad[0-9]|Backspace/.test(code)))&&!(g.s&&!g.paused&&['KeyN','KeyP'].includes(code)))return
-   if(!g.blocked)this.keys[code]=true
+   if(!g.blocked){
+    if(!e.repeat&&!this.fixed&&/^(Key[WASDEFQHC]|Space|Arrow)/.test(code))this.capture(true)
+    const look=adjust(g.options.look,code)
+    if(look!==undefined){
+     e.preventDefault()
+     if(!e.repeat){
+      g.options.look=look;g.applySettings(true)
+      popup('マウス感度　'+Math.round(100*look)+'%',1.41)
+     }
+     return
+    }
+    this.keys[code]=true
+   }
    if(e.repeat)return
    let used=true
    if(g.dial&&/^(Digit|Numpad)[0-9]$/.test(code))g.action('digit',{num:code.slice(-1)})

@@ -112,6 +112,7 @@ class Game extends Panels{
  }
  begin(s,first=false){
   this.reset();this.atLastPage=false;this.s=s;this.enableSound()
+  this.input.capture(true)
   this.load(s.room,s.link,()=>{
    this.lens.select(s);this.hud.mount();this.view()
    this.updateQueue()
@@ -171,6 +172,7 @@ class Game extends Panels{
    if(s.flags.farEnd14&&!objective(s)&&!this.atLastPage&&!this.paused){
     this.atLastPage=true;this.autosave();this.menu('lastPage');return
    }
+   this.input.capture()
    const soon=objective(s)?.program.find(v=>v.op==='puzzle'||v.op==='dial')
    if(soon)this.lens.anticipate(soon.op==='dial'?'dialclose':propStage(freshPuzzle(soon.id)))
    return
@@ -245,7 +247,7 @@ class Game extends Panels{
    $('action').className=propStage(this.tool)?'acquiring':''
    this.lens.examine(this.tool).then(()=>{if(target&&this.current===e)this.lens.anticipate(target.room||target.to)})
    $('hud').inert=true
-  }
+  }else this.input.capture()
  }
  advance(ans){
   if(!this.current||this.paused||this.busy)return

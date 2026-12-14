@@ -53,6 +53,7 @@ export class Panels{
   $('hud').inert=!!page||!!this.modal
   $('caption').hidden=!!page
   if(this.paused)this.input.release()
+  else this.input.capture()
   if(!page&&this.interrupted){
    this.interrupted=false
    if(this.current?.op==='say'){this.duration=0;this.voice(this.current)}

@@ -115,6 +115,11 @@ try {
       .first()
       .click({ timeout: 45000 })
   }
+  if (process.env.CHECK_LOOK === 'hover')
+    await p.addInitScript(() => {
+      HTMLCanvasElement.prototype.requestPointerLock = () =>
+        Promise.reject(new DOMException('Not allowed', 'NotAllowedError'))
+    })
   const boot = Date.now()
   await p.goto(url, { waitUntil: 'domcontentloaded' })
   await p.locator('[data-do="new"]').waitFor()
@@ -154,6 +159,92 @@ try {
     await p.waitForTimeout(5400)
     log('resumed', (await p.locator('body').innerText()).slice(-131))
     await p.screenshot({ path: dir + '/' + prefix + '-return.jpg', quality: 92 })
+    if (process.env.CHECK_LOOK) {
+      const fallback = process.env.CHECK_LOOK === 'hover'
+      const locked = () => p.evaluate(() => document.pointerLockElement?.id ?? '')
+      const sample = () =>
+        p.evaluate(() => {
+          window.dispatchEvent(new Event('pagehide'))
+          return JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload).player
+        })
+      const check = async (factor) => {
+        const a = await sample()
+        await p.evaluate(() => {
+          window.mouseSamples = []
+        })
+        // Browser input only. No button is down during either turn.
+        await p.mouse.move(476, 266, { steps: 6 })
+        await p.waitForTimeout(178)
+        const from = await sample()
+        await p.evaluate(() => {
+          window.mouseSamples = []
+        })
+        await p.mouse.move(578, 310, { steps: 6 })
+        await p.waitForTimeout(245)
+        const b = await sample()
+        const entries = await p.evaluate(() => window.mouseSamples)
+        assert(entries.length && entries.every((v) => !v[2]))
+        const dx = entries.reduce((n, v) => n + v[0], 0)
+        const dy = entries.reduce((n, v) => n + v[1], 0)
+        log('mouse', await locked(), factor, dx, dy, b.yaw - from.yaw, b.pitch - from.pitch)
+        assert(Math.abs(dx) > 65 && Math.abs(dy) > 20)
+        assert(Math.abs(b.yaw - from.yaw + dx * 0.00251 * factor) < 0.004)
+        assert(Math.abs(b.pitch - from.pitch + dy * 0.00251 * factor) < 0.004)
+        assert.equal(a.x, b.x)
+        assert.equal(a.z, b.z)
+      }
+      assert.equal(await locked(), fallback ? '' : 'world')
+      await p.evaluate(() => {
+        window.mouseSamples = []
+        document.addEventListener('mousemove', (e) => window.mouseSamples.push([e.movementX, e.movementY, e.buttons]))
+      })
+      await check(1)
+      // Externally losing capture is how the browser delivers Escape.
+      if (fallback) await p.keyboard.press('KeyP')
+      else await p.evaluate(() => document.exitPointerLock())
+      await p.waitForFunction(() => !document.pointerLockElement)
+      await click('prefs')
+      assert.equal(await p.locator('#gain').inputValue(), '1')
+      await p.waitForTimeout(610)
+      await p.screenshot({ path: dir + '/' + prefix + '-sensitivity.jpg', quality: 95 })
+      const initial = await sample()
+      await p.mouse.move(912, 116, { steps: 3 })
+      assert.equal((await sample()).yaw, initial.yaw)
+      await p.locator('#gain').focus()
+      await p.keyboard.press('Home')
+      assert.equal(await p.locator('#gain').inputValue(), '0.1')
+      await p.keyboard.press('End')
+      assert.equal(await p.locator('#gain').inputValue(), '3')
+      await p.locator('#gain').evaluate((el) => {
+        el.value = '0.5'
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+      assert.equal(await p.locator('[data-val="look"]').innerText(), '50%')
+      await click('back')
+      await click('resume')
+      await p.waitForTimeout(423)
+      assert.equal(await locked(), fallback ? '' : 'world')
+      await check(0.5)
+      await p.keyboard.press('KeyN')
+      await p.waitForFunction(() => !document.pointerLockElement)
+      await p.keyboard.press('KeyN')
+      await p.waitForTimeout(389)
+      assert.equal(await locked(), fallback ? '' : 'world')
+      const prefs = () => p.evaluate(() => JSON.parse(localStorage.getItem('shiomi:deep:v4:options')).look)
+      await p.keyboard.press('Period')
+      assert.equal(await prefs(), 0.55)
+      await p.keyboard.press('Comma')
+      assert.equal(await prefs(), 0.5)
+      await p.reload()
+      await click('prefs')
+      assert.equal(await p.locator('#gain').inputValue(), '0.5')
+      await click('back')
+      await click('continue')
+      await p.waitForTimeout(3894)
+      await p.keyboard.press('Digit0')
+      assert.equal(await prefs(), 1)
+      log('mouse verification ok', fallback ? 'unlocked' : 'captured')
+    }
     if (process.env.WALK_BOOTH) {
       // This path uses the visible E prompt, keyboard controls and the
       // same persisted record that a player can import. No debug camera.
@@ -169,14 +260,17 @@ try {
         return [Math.atan2(-dx, -dz), Math.atan2(y - a.y, Math.hypot(dx, dz))]
       }
       const turn = async (from, to) => {
-        const f = 576 / 2.166
-        const x = -yawTo(from[0], to[0]) * f,
-          y = -(to[1] - from[1]) * f
-        if (Math.hypot(x, y) < 6.5) return
-        await p.mouse.move(512 - x / 2, 288 - y / 2)
-        await p.mouse.down()
-        await p.mouse.move(512 + x / 2, 288 + y / 2, { steps: 6 })
-        await p.mouse.up()
+        assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+        if (Math.abs(yawTo(from[0], to[0])) + Math.abs(to[1] - from[1]) < 0.006) return
+        // Start each long turn at a known hardware position, reading back
+        // the saved camera after recentring. No button is required.
+        await p.mouse.move(512, 288, { steps: 5 })
+        await p.waitForTimeout(295)
+        await p.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+        const pos = JSON.parse((await auto()).payload).player
+        const x = -yawTo(pos.yaw, to[0]) / 0.00251,
+          y = -(to[1] - pos.pitch) / 0.00251
+        await p.mouse.move(512 + x, 288 + y, { steps: Math.ceil(Math.hypot(x, y) / 104) || 1 })
         await p.waitForTimeout(365)
       }
       const aim = async (to) => turn([state.player.yaw, state.player.pitch], to)
@@ -312,6 +406,27 @@ try {
     await p.waitForFunction(() => !document.getElementById('cinema').hidden)
     await p.waitForTimeout(2700)
     await p.screenshot({ path: dir + '/' + prefix + '-film.jpg', quality: 92 })
+    if (process.env.WATCH_OPENING) {
+      assert(!(await p.evaluate(() => document.pointerLockElement)))
+      await p.waitForFunction(() => document.getElementById('cinema').hidden, undefined, { timeout: 156000 })
+      await p.waitForTimeout(5630)
+      log('after film', await p.evaluate(() => document.pointerLockElement?.id ?? 'free'))
+      await p.screenshot({ path: dir + '/' + prefix + '-player.jpg', quality: 94 })
+      const head = () =>
+        p.evaluate(() => {
+          window.dispatchEvent(new Event('pagehide'))
+          return JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload).player
+        })
+      const a = await head()
+      await p.mouse.move(770, 230, { steps: 9 })
+      await p.waitForTimeout(470)
+      const b = await head()
+      log('first turn', a.yaw, b.yaw, a.pitch, b.pitch)
+      assert(Math.abs(b.yaw - a.yaw) > 0.1)
+      await p.keyboard.press('KeyW')
+      await p.waitForTimeout(381)
+      assert.equal(await p.evaluate(() => document.pointerLockElement?.id), 'world')
+    }
     log('opening', await p.evaluate(() => Object.keys(localStorage).filter((t) => t.includes('shiomi:deep'))))
   }
   assert.deepEqual(issues, [])

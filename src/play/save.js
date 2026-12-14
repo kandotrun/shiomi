@@ -1,3 +1,4 @@
+import {gain} from './mouselook.ts'
 import {persistent,restore,SCHEMA} from './director.js'
 const prefix='shiomi:deep:v'+SCHEMA+':'
 const store=new Map()
@@ -11,7 +12,10 @@ function write(key,value){
  try{localStorage.setItem(prefix+key,JSON.stringify(value));return true}
  catch{fault=true;return false}
 }
-export const options=()=>Object.assign({quality:'auto',geometry:'auto',cap:'native',performance:false,volume:.78,voices:1,score:.64,effects:.843,mute:false,speed:1,look:1,caption:1,light:1,assist:false,film:true,temporal:true,noMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,showKeys:true,autorun:false,subtitles:true,invert:false,ring:true},read('options'))
+export const options=()=>{
+ const o=Object.assign({quality:'auto',geometry:'auto',cap:'native',performance:false,volume:.78,voices:1,score:.64,effects:.843,mute:false,speed:1,look:1,caption:1,light:1,assist:false,film:true,temporal:true,noMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,showKeys:true,autorun:false,subtitles:true,invert:false,ring:true},read('options'))
+ o.look=gain(o.look);return o
+}
 export const saveOptions=o=>write('options',o)
 export const save=(s,key='auto')=>write(key,persistent(s))
 export const slot=key=>read(key)
