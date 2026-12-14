@@ -250,7 +250,7 @@ export function pump(s,events=()=>{}){
      const p=s.player
      if(Math.abs(p.x-1.073)<.586&&Math.abs(p.z-5.805)<.89)p.x=p.x<1.073?.485:1.661
     }
-    if(e.id==='receipt53'||e.id==='hall53'||e.id==='down52'||e.id==='borrow52'||e.id==='pair52'||e.id==='motor51'||e.id==='carry51'||e.id==='runout51')s.ambient[e.id]=s.time
+    if(e.id==='right54'||e.id==='three54'||e.id==='live54'||e.id==='receipt53'||e.id==='hall53'||e.id==='down52'||e.id==='borrow52'||e.id==='pair52'||e.id==='motor51'||e.id==='carry51'||e.id==='runout51')s.ambient[e.id]=s.time
     if(e.id==='lift50'||e.id==='lower50'||e.id==='oneSleeve50')s.ambient[e.id]=s.time
     if(e.id==='hoisting49')s.ambient.raising49=s.time
     if(e.id==='rattle49'||e.id==='close49')s.ambient[e.id]=s.time

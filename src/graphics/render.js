@@ -586,6 +586,8 @@ export class Renderer{
     gl.uniform4fv(u.adult52,opt.adult52||[20,1,1,0])
     gl.uniform4fv(u.friend52,opt.friend52||[0,0,0,0])
     gl.uniform4fv(u.hall53,opt.hall53||[0,0,0,0])
+    gl.uniform4fv(u.parent54,opt.parent54||[0,0,0,0])
+    gl.uniform4fv(u.pupil54,opt.pupil54||[0,0,0,0])
     gl.uniform3fv(u.optics,g.id==='tower'?shaftLight(t):[0,0,0])
     gl.uniform4fv(u.air,opt.survey?[.039,.072,.093,.0042]:g.fog)
     const cones=pass||Q>=2?[]:visibleBeams(view,g.hazeLights.filter(a=>!a.until||!opt.flags?.[a.until]),i,Q===1?4:8)
@@ -593,7 +595,7 @@ export class Renderer{
     if(cones.length){
      gl.uniform4fv(u.lampStart,cones.flatMap(o=>[...place(o.a,i),o.w]))
      gl.uniform4fv(u.lampEnd,cones.flatMap(o=>[...place(o.b,i),o.h]))
-     gl.uniform4fv(u.lampBleed,cones.flatMap(o=>[...o.c,o.film?-Math.max(.0001,o.ripple*(slide?.[0]??1)):o.ripple]))
+     gl.uniform4fv(u.lampBleed,cones.flatMap(o=>[...o.c,o.film?-Math.max(.0001,o.ripple*Math.abs(slide?.[0]??1)):o.ripple]))
     }
     gl.uniform1i(u.sea,g.isSea?1:0)
     gl.uniform3fv(u.spill,other?.def.spill||(other?.isSea?[.173,.256,.33]:[1.527,.662,.214]))

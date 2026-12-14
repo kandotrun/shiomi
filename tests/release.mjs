@@ -720,9 +720,62 @@ try {
                 await p.keyboard.press('KeyE')
                 await finish('hand53')
               }
-              assert(state.flags.receipt53 && state.flags.dark52 && state.flags.hall53)
+              assert(state.flags.receipt53 && (state.flags.dark52 || state.flags.leader54) && state.flags.hall53)
               assert(state.items.some((x) => x.id === 'extra53'))
               log('glass and visitor verified')
+              if (process.env.PAIR_TEST) {
+                if (!state.flags.letIn54) {
+                  await position()
+                  await aim(target(3.381, 1.435, 11.413))
+                  await activate('お客さん')
+                  await finish('letIn54')
+                }
+                if (!state.flags.pair54) {
+                  await position()
+                  await aim(target(3.119, 1.341, 5.852))
+                  if (state.player.z > 6.32) await step('z', 6.087, -1)
+                  await aim(target(4.088, 1.389, 5.805))
+                  await activate('白いところ')
+                  await p.waitForTimeout(4380)
+                  await snap('walking')
+                  await p.waitForTimeout(5112)
+                  await snap('hands')
+                  await finish('pair54')
+                  assert(state.flags.joined54)
+                }
+                if (!state.flags.third54) {
+                  await position()
+                  await aim(target(2.684, 1.341, 4.184))
+                  if (state.player.z > 4.84) await step('z', 4.41, -1)
+                  await aim(target(-1.873, 1.036, 4.118))
+                  await step('x', -0.921, -1)
+                  await aim(target(-3.151, 1.625, state.player.z))
+                  await snap('newPrint')
+                  await step('z', 4.499, 1, 'KeyA')
+                  await p.waitForTimeout(1486)
+                  await snap('three')
+                  await finish('third54')
+                  assert(state.flags.live54)
+                }
+                if (!state.flags.carry54) {
+                  await position()
+                  await aim(target(-0.466, 1.169, 3.935))
+                  if (state.player.z > 4.395) await step('z', 4.182, -1)
+                  await aim(target(3.463, 1.333, 4.371))
+                  await step('x', 2.973)
+                  await aim(target(4.11, 1.381, 5.811))
+                  if (state.player.z < 4.852) await step('z', 4.721)
+                  await aim(target(4.088, 1.377, 5.805))
+                  await snap('tally')
+                  await activate('五秒を外す')
+                  await p.getByRole('button', { name: 'しまう', exact: true }).waitFor({ timeout: 16000 })
+                  await p.keyboard.press('KeyE')
+                  await finish('carry54')
+                }
+                assert(state.flags.dark52 && !state.flags.live54)
+                assert(state.items.some((x) => x.id === 'five54'))
+                log('projection, contact and five seconds verified')
+              }
             }
             const free = p.getByText('もう少し調べる', { exact: true })
             if (await free.isVisible()) {

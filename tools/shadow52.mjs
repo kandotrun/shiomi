@@ -1,6 +1,7 @@
 // Material atlas for one 16 mm gate. The four masks are hand-drawn in
 // metre space (one metre = 500 texels), with the crown at y=20.
 import sharp from 'sharp'
+import { profiles54 } from './cutouts54.mjs'
 const grown = `
 M207 95 C195 62 211 16 251 20 C284 16 308 38 308 73 Q314 92 305 105
 C313 136 304 145 312 160 Q295 149 296 136 L300 171 Q290 168 285 150
@@ -93,8 +94,9 @@ const panel = await sharp(glass, { raw: { width: 512, height: 896, channels: 3 }
   .png()
   .toBuffer()
 const frame = await sharp('art/roll-two.png').resize(1536, 1152, { fit: 'fill' }).toBuffer()
-await sharp({ create: { width: 2048, height: 2048, channels: 3, background: '#000' } })
+await sharp({ create: { width: 4096, height: 2048, channels: 3, background: '#000' } })
   .composite([
+    { input: await profiles54(), left: 2048, top: 0 },
     { input: panel, left: 1024, top: 1152 },
     { input: frame, left: 0, top: 0 },
     { input: mask(child, 896), left: 1536, top: 0 },

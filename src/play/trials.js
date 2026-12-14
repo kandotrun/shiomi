@@ -1,3 +1,4 @@
+import {pace54,seconds54} from './leader54.ts'
 import {axis51,floor51,wall51,rotor51,circle51,cut51,play51} from './project51.ts'
 import {windUp47,voiceAt47,firstRed47,lastRed47,speech47,return47,strike47,afterStrike47,scoreTime47,clockwork47,cabinetPoint} from './clap47.ts'
 import {watchFeet572,blank572,readFeet572,stopRed572,meter572} from './visitor.ts'
@@ -34,6 +35,13 @@ export function startTrial(g,e){
   delete s.ambient.clock47
   g.audio.preload(['psaAfter','psaNoreturn'])
   g.audio.play('crank47',-.285,.461)
+ }else if(q.kind==='pair54'){
+  g.hookText=''
+  g.trialInfo=''
+  q.prints=s.reply572?.prints||[]
+  q.gait54=pace54(q.prints)
+  q.nextPrint=0
+  g.audio.preload(['comeToo572'])
  }else if(q.kind==='pace572'){
   Object.assign(q,blank572())
   g.hookText='録音を止める'
@@ -215,6 +223,23 @@ export function tickTrial(g,dt){
    for(const [j,t] of [2.357,2.816,3.223,3.581,3.974,4.331,4.821,5.411].entries())
     if(beat(q,'step'+j,t))g.audio.play('wood',.59*pose.x,.574)
    if(q.t>=q.stop)return endTrial(g,true)
+   break
+  }
+  case 'pair54':{
+   panTo(g,q,[-3.16,1.768,5.805],1.058)
+   const zoom=g.options.noMotion?1:smooth(.05,1.492,q.t)
+   const dist=Math.hypot(s.player.x+3.16,s.player.z-5.805)
+   g.lens.fov=mix(64,clamp(2*Math.atan(1.815/dist)*180/PI,24,49),zoom)
+   if(beat(q,'voice',1.286))live(g,q,pulses.comeToo572)
+   while(q.nextPrint<q.prints.length&&q.prints[q.nextPrint].at+1.286<=q.t){
+    const p=q.prints[q.nextPrint++]
+    g.audio.play(p.land?'wood':'bare',-p.pan,.317+p.weight*.436)
+    if(p.paper)g.audio.play('paper',-p.pan,.374)
+   }
+   if(beat(q,'shoe',6.417))g.audio.play('bare',-.137,.67)
+   if(beat(q,'hem',6.941))g.audio.play('paper',.039,.25)
+   if(beat(q,'meet',7.815))g.audio.play('seatRock52',.236,.424)
+   if(q.t>seconds54)endTrial(g,true)
    break
   }
   case 'pace572':{
@@ -475,7 +500,12 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='still51'){
+ if(q.kind==='pair54'){
+  if(!timeout)return
+  g.lens.fov=64
+  g.s.ambient.held54=g.s.time
+  result={outcome:'joined54',ids:['joined54']}
+ }else if(q.kind==='still51'){
   if(cut51(q.gate,!!g.options.assist,g.s.time)){
    g.audio.play('clackHigh',0,.814)
    result={outcome:'still',cut:true,ids:['keyFrame51']}

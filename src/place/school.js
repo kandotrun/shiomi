@@ -386,7 +386,9 @@ function gym(g){
  }
  g.box(0,6.889,.009,12.044,6.131,.256,oldWall)
  g.box(0,-2.661,.053,12.043,5.314,.364,walnut)
- g.block(0,.034,12.011,.221,5.084,B)
+ // The backstage wall ends just below the gallery. The previous collision
+ // box protruded 63 mm through the walkable boards at *both* classroom doors.
+ g.block(0,.034,12.011,.221,-B-.004,B)
  g.box(0,1.994,D,2*R+.13,16.044,.228,post)
  g.block(0,D,R*2,.264,16.443,B)
  g.push(0,0,D-.15,PI)

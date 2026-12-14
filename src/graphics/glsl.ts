@@ -306,7 +306,8 @@ uniform int wetPass;
 uniform vec4 lightPos[8],energy[8],air,hand,waterA,waterB;
 uniform int lanterns;
 uniform sampler2D filmGate;
-uniform vec4 slide51,adult52,friend52,hall53;
+uniform vec4 slide51,adult52,friend52,hall53,parent54,pupil54;
+const vec2 rollSize52=vec2(4096.,2048.);
 uniform vec4 lampStart[8],lampEnd[8],lampBleed[8];
 uniform vec3 eye,fxTime,spill,flashColor,cameraDir;
 uniform vec2 size;
@@ -387,13 +388,14 @@ vec3 glowPath(vec3 origin,vec3 direction,float D,vec4 A,vec4 B,vec4 F){
   if(film){
    vec2 card=vec2(dot(q,side),dot(q,up)*1.3333333);
    vec2 uv=card*vec2(-.5,-.5)+.5;
-   vec3 projected=textureLod(filmGate,clamp(uv,.025,.975)*vec2(.75,.5625),5.41).rgb;
+   vec3 projected=textureLod(filmGate,clamp(uv,.025,.975)*vec2(.375,.5625),5.41).rgb;
+   if(slide51.x<0.)projected=vec3(.841,.771,.635);
    float blur=smoothstep(.84,1.,max(abs(card.x),abs(card.y)));
    float blocked=0.;
    if(h*adult52.z>=.98&&abs(adult52.x)<10.){
     vec2 coord=vec2(-card.x*1.891,1.873+card.y*1.41825);
     vec2 px=(coord-adult52.xy)*vec2(500.,-500.)/max(1.,adult52.z)+vec2(256.,20.);
-    if(px.x>10.&&px.x<502.&&px.y>12.&&px.y<880.)blocked=textureLod(filmGate,(px+vec2(.0,1152.))/2048.,3.62).r;
+    if(px.x>10.&&px.x<502.&&px.y>12.&&px.y<880.)blocked=textureLod(filmGate,(px+vec2(.0,1152.))/rollSize52,3.62).r;
    }
    profile=(.16+.89*projected)*(1.-blur)*(1.-.843*blocked);
   }else profile=vec3(1.-smoothstep(.337,1.237,dot(q,q)));
@@ -433,7 +435,17 @@ uniform sampler2D envAtlas,lightMoment,candidates;
 float mask52(vec2 at, vec2 sheet, float lod) {
  vec2 clip=abs(at-vec2(256.,448.))-vec2(256.,448.);
  vec2 uv=clamp(at,vec2(12.),vec2(500.,884.));
- return textureLod(filmGate,(sheet+uv)/2048.,lod).r*(1.-smoothstep(-8.,0.,max(clip.x,clip.y)));
+ return textureLod(filmGate,(sheet+uv)/rollSize52,lod).r*(1.-smoothstep(-8.,0.,max(clip.x,clip.y)));
+}
+// Registered 16 mm cells. Do not sample the next frame when filtering
+// an outstretched arm at a grazing angle.
+float profile54(vec2 p,vec4 at,float hand,float row){
+ vec2 uv=(p-at.xy)*vec2(hand,-1.)*(450./at.z)+vec2(112.,483.);
+ vec2 d=abs(uv-vec2(128.,256.))-vec2(128.,256.);
+ if(max(d.x,d.y)>0.)return 0.;
+ vec2 cell=vec2(2048.+256.*mod(at.w,8.),512.*(row+floor(at.w/8.)));
+ float grain=textureLod(filmGate,(cell+clamp(uv,vec2(4.),vec2(252.,508.)))/rollSize52,1.316).r;
+ return smoothstep(.047,.856,grain)*(1.-smoothstep(-4.,.0,max(d.x,d.y)));
 }
 float shade52(vec2 p){
  float mag=max(1.,adult52.z);
@@ -448,6 +460,7 @@ float shade52(vec2 p){
    float b=mask52(vec2(mat.x*(direction<0.?-1.:1.),mat.y)+vec2(256.,20.),vec2(512.,1152.),depth);
    actor=smoothstep(.027,.842,mix(a,b,turn));
  }
+ if(adult52.w>1.5)actor=profile54(p,vec4(.989,.706,1.838,15.),-1.,0.);
  if(friend52.x>.0001) {
    vec2 offset=p-vec2(-.173,1.49+friend52.z);
    vec2 little=offset*vec2(314.,-314.)+vec2(256.,20.);
@@ -458,6 +471,10 @@ float shade52(vec2 p){
    float hand=mask52(wave,vec2(1536.,896.),2.374);
    float pupil=friend52.x*max(hand,friendBody);
    actor=max(actor,pupil);
+ }
+ if(parent54.z>.02){
+   actor=max(actor,profile54(p,parent54,1.,0.));
+   actor=max(actor,profile54(p,pupil54,-1.,2.));
  }
  return actor;
 }
@@ -1674,9 +1691,9 @@ void main(){
   wrist=vec2(258.,347.)+mat2(cos(r),sin(r),-sin(r),cos(r))*(wrist-vec2(258.,347.));
   vec2 pane=vec2(1024.,1152.);
   float lod=clamp(log2(max(.001,length(footprint)*3.38)),.0,4.7);
-  vec3 here=textureLod(filmGate,(pane+clamp(texel,9.,503.))/2048.,max(lod,1.)).rgb;
-  float head=textureLod(filmGate,(pane+clamp(torso,11.,501.))/2048.,max(lod,3.75-visit)).r;
-  float hand=textureLod(filmGate,(pane+clamp(wrist,12.,500.))/2048.,max(lod,4.67-1.78*visit-2.03*press)).g;
+  vec3 here=textureLod(filmGate,(pane+clamp(texel,9.,503.))/rollSize52,max(lod,1.)).rgb;
+  float head=textureLod(filmGate,(pane+clamp(torso,11.,501.))/rollSize52,max(lod,3.75-visit)).r;
+  float hand=textureLod(filmGate,(pane+clamp(wrist,12.,500.))/rollSize52,max(lod,4.67-1.78*visit-2.03*press)).g;
   head*=smoothstep(1.,18.,torso.x)*(1.-smoothstep(480.,511.,torso.x));
   hand*=smoothstep(150.,179.,wrist.x)*(1.-smoothstep(470.,501.,wrist.x));
   float blocked=visit*max(head*.938,hand*(.828+.169*press));
@@ -1700,7 +1717,7 @@ void main(){
   vec2 cover=abs(card-.5);
   float inside=1.-smoothstep(.491,.501,max(cover.x,cover.y));
   float oval=1.-.617*dot(cover,cover);
-  vec2 edge=clamp(card,.002,.998)*vec2(.75,.5625);
+  vec2 edge=clamp(card,.002,.998)*vec2(.375,.5625);
   vec3 print52=texture(filmGate,edge).rgb;
   float noise52=hash(floor(card*vec2(1015.,813.))+vec2(mod(ticking,191.),303.21));
   float occlusion=shade52(plane);

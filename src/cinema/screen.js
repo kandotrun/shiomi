@@ -20,7 +20,7 @@ export class Cinema {
    if(!e.repeat){
     if(e.code==='Escape'||e.code==='KeyP')this.pause(!this.paused)
     if(filmKeys.includes(e.code)){
-     if(e.target?.matches('button[data-film]')&&e.code!=='KeyE'){e.target.click();e.target.blur()}
+     if(e.target?.matches?.('button[data-film]')&&e.code!=='KeyE'){e.target.click();e.target.blur()}
      else if(this.paused)this.pause(false)
      else if(!this.hold)this.hold={key:e.code,start:performance.now()}
     }

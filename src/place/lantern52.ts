@@ -118,6 +118,7 @@ function linenScreen(g: Stage) {
   g.block(0, 0.0, 4.064, 0.214, 3.58, 0.018)
   g.item('figure52', -0.172, 1.491, 0.06, 0.529, 2.869)
   g.pin('slide52', 0, t.cy, 0.01)
+  g.pin('right54', 0.618, 1.496, 0.013)
   g.pin('low52', -0.174, 1.091, 0.048)
   g.pin('top52', 0.144, 2.471, 0.016)
   g.pin('light52', 0, 1.657, -0.298)
@@ -247,6 +248,19 @@ function trolley(g: Stage) {
   g.phase('!dark52', 'arc53', [0, 0, 0], 0)
   g.pop()
   g.pin('sun52', 0, 0.246, 0.318)
+  // A separate tally on the plinth, wired upstream of the local switch.
+  g.push(0.402, 0, 0.205)
+  g.cyl(0, 0.024, 0, 0.089, 0.046, gun, 48, 0.009)
+  g.cyl(0, 0.055, 0, 0.076, 0.023, chrome, 56, 0.005)
+  g.ball(0, 0.08, 0, 0.065, 0.073, 0.065, M(2, 0x822513, 0.41, 0.16), 48, 24)
+  g.phase('live54', 'cue54', [0, 0.08, 0], 0)
+  g.pin('signal54', 0, 0.098, 0)
+  for (let k = 0; k < 6; k++) {
+    const a = (TAU * k) / 6
+    g.rod([0.075 * cos(a), 0.052, 0.075 * sin(a)], [0.055 * cos(a), 0.153, 0.055 * sin(a)], 0.0026, zinc, 10)
+  }
+  g.cyl(0, 0.15, 0, 0.059, 0.006, brass, 48, 0.002)
+  g.pop()
   g.item('machine52', 0, 0.283, 0.158, 0.315, 2.194)
   plate(g, 0, -0.074, 0.451, 0.353, 0.112, P.memo52)
   spoolCan(g, -0.339, 0.015, 0.089, 1, 0.143, -0.17)
@@ -304,6 +318,8 @@ function trolley(g: Stage) {
 
 function chalk(g: Stage) {
   const [x, z] = chalk52
+  g.pin('third54', -0.994, 0.017, 5.001)
+  g.phase('pair54 !three54', 'step54', [-0.994, 0.006, 5.001], half)
   g.pin('shadow52', x, 0.014, z)
   for (const Z0 of seats52) {
     g.phase('twoSeats52', 'seat52', [seatX, 0.0, Z0], -half + 0.011 * (Z0 < z ? 1 : -1), (p) =>
@@ -496,7 +512,20 @@ function till53(g: Stage) {
 function arc53(g: Mesh) {
   g.cyl(0, 0, 0, 0.044, 0.002, lamp(0xfff6d1, 9.421), 37)
 }
-export const lanternParts = { arc53, price53, seat52: seat, slip52: envelope }
+function step54(g: Mesh) {
+  // Two streaks of spilled light at the right end of the chalk mark.
+  for (const h of [-1, 1]) {
+    g.push(0.099 * h, 0, 0.016 * h, 0.157 * h)
+    g.ball(0, 0, -0.034, 0.046, 0.0026, 0.086, lamp(0xffdf92, 0.689), 32, 9)
+    g.ball(0, 0, 0.082, 0.032, 0.0021, 0.036, lamp(0xffd268, 0.654), 28, 8)
+    g.pop()
+  }
+}
+function cue54(g: Mesh) {
+  g.ball(0, 0, 0, 0.066, 0.074, 0.066, lamp(0xff1c06, 9.1), 48, 24)
+  g.ball(0, 0, 0.053, 0.023, 0.047, 0.019, lamp(0xffc444, 12), 36, 24)
+}
+export const lanternParts = { cue54, step54, arc53, price53, seat52: seat, slip52: envelope }
 export function lantern(g: Stage) {
   classroom(g, true)
   blinds(g)

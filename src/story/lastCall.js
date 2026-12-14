@@ -1,3 +1,4 @@
+import {pulses} from './pulses.js'
 import {film,job as J,sidejob as E,say as V,tell as L,cue as C,note as N,take as I,mark as F,door as D,cut as H,entry as M,know as K,event as X,hazard as Z,freeze as T,option as Q,iff as If,play as P,next as Next,call as Call,show as S,trial as R,sound as B} from './language.js'
 // Back on the other side of the glass. All cuts, including a refusal, are final for this crossing.
 export const lastCall=[
@@ -139,7 +140,7 @@ export const lastCall=[
   ]),
   V('oneMoreStep572','磯辺さん','もう一歩、いいですか。','m','仕事の合図を待つ。','もういっぽ、いいですか。'),
   B('relay'),C('今度はマイクのすぐそばで、ぺたん、と鳴った。','bare'),
-  V('comeToo572','磯辺さん','すず。お母ちゃんも行く。ちいと、ゆっくり歩いてえや。','m','五秒だけの録音。娘と並んで、家に帰ろうとする。最後に笑みがこぼれる。','すず。おかあちゃんもいく。ちいと、ゆっくりあるいてえや。','tape'),
+  pulses.comeToo572,
   If('wetPaper572',[L('しゃがんで、新聞をめくる。「当たり」。')]),
   S('studio.phone',1.711,'ring',54),
   I('followHer572','帰りの足','磯辺さんの返事。映画の音は元のまま、五秒だけ、一緒に歩いた。')

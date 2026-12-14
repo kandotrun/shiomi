@@ -1,3 +1,4 @@
+import {contact54,picture54,early54,seconds54} from '../play/leader54.ts'
 import {shadow52,pupil52,hide52,window53} from '../play/shadow52.ts'
 import {dresser51} from '../play/project51.ts'
 import {sleeveMotion} from '../play/assembly50.ts'
@@ -155,6 +156,16 @@ export class Lens{
    desk.adult52=r==='lantern'?shadow52(p.x*d,y,p.z*d,p.yaw):hide52
    if(a.borrow52!=null&&!flags.dark52)desk.friend52=pupil52(s.time-a.borrow52,o.noMotion,a.down52==null?(flags.down52?2:-1):s.time-a.down52)
    desk.slide52=[+!o.noMotion,flags.twoSeats52?smooth(.3,1.167,s.time-(a.pair52??0)):0,flags.dark52 ? .031 : 1,o.noMotion?0:Math.floor(s.time*24)]
+   if(flags.leader54){
+    const q=g.trial?.kind==='pair54'?g.trial:null
+    const play=q?q.t:seconds54+s.time-(a.held54??s.time)
+    const reaching=a.right54==null?-1:s.time-a.right54
+    Object.assign(desk,picture54(play,q?.gait54??early54,o.noMotion,reaching))
+    desk.slide52[0]=o.noMotion?-.0001:-1
+    if(!q)desk.adult52=contact54(desk.adult52,a.three54==null?-1:s.time-a.three54,o.noMotion)
+    else desk.adult52=hide52
+    if(flags.live54)desk.live54=s.time-(a.live54??s.time)
+   }
    if(flags.hall53){
     const age=s.time-(a.hall53??-3)
     const away=a.receipt53!=null?smooth(.528,2.461,s.time-a.receipt53):0

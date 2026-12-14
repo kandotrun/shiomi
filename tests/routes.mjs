@@ -43,6 +43,19 @@ a5.34,22 z+11.88 j z+16.48 j z+19.26 j z+26.41 j z+28.88 w
 a-9.25,29.434 x-3.33 j x--.059 c dx--2.179 x--3.41 j x--8.31 w
 a-8.818,10.41 z-27.28 j z-22.23 j z-19.327 j z-15.451 j z-10.72 w
 `,10)
+// Both doors sit on the seam between the music room and the gym.
+// Walk out unassisted. The raised return path requires crouching at the lintel.
+for(const [name,x,start,end] of [['exit',3.36,10.54,13.17],['return',-4.09,13.17,10.54]]){
+ routes['school_'+name]=(fps=60,assist=false)=>{
+  const a=tester('school',0,fps,assist)
+  Object.assign(a.s.flags,{playedChime:true,pickedUp:name==='return'})
+  Object.assign(a.P,{x,y:name==='return'?2.792:1.574,z:start})
+  a.aim(x,end)
+  a.go(p=>Math.sign(end-start)*(p.z-end)>=0,{run:false,duck:name==='return'},3)
+  assert.ok(!a.s.loss)
+  return a
+ }
+}
 walk('school',`
 :playedChime #post a3.362,38 z+14.002 j z+20.583 j z+25.203 j z+27.081 j z+29.507 w
 # a3.11,37 z+31.829 j z+36.013 w a-4.206,36.455 x--3.651 w
