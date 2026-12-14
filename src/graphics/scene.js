@@ -1,3 +1,4 @@
+import {mechanismParts47,carousel47} from '../place/clockCase47.ts'
 import {choirParts} from '../place/seaReel.ts'
 import {lowerParts} from '../place/underpass.ts'
 import {farParts14,receiver14} from '../place/handset.ts'
@@ -72,7 +73,7 @@ import {trunkParts,trunkMotion} from '../place/trunk.ts'
 import {westRoomParts} from '../place/quay.ts'
 import {toyParts} from '../place/diverToy.ts'
 import {foamParts,drips41} from '../place/basin.ts'
-export const parts={...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
+export const parts={...mechanismParts47,...choirParts,...lowerParts,...farParts14,window14:kelpBass14,...post14Parts,...wear41,...bathMechanism41,...eyeletParts,...analysisParts,...delayParts,...foamParts,...toyParts,...latchParts,...homeParts,tee00:pair00,...streetParts,...mailParts,...tillParts,...westRoomParts,...deckParts,...vaultParts,...trunkParts,...exchangeParts,...threadParts,...towerParts,...refugeParts,...reservoirParts,...guestParts,...petitionParts,...wardParts,...copyingParts,...wristParts,...bearingParts,...chartParts,...pierParts,...proofParts,...twilightParts,...pondParts,...festivalParts,...darkroomParts,...darkActors,...memoryParts,...scaleParts,...winchParts,...bunkParts,...passageParts,...driftParts,...gaugeParts,...relayParts,...airParts,pendant,...tallyParts,...studioParts,...editMeshes,...theatreParts,...puppetMeshes,...boardingParts,...harborParts,...schoolParts,...instrumentParts,...diverMeshes,...hands,...closeMeshes,
  bulkhead:g=>doorLeaf(g,true),shutter:g=>doorLeaf(g,false),
  receiver,boat,stool,
  sheet:g=>g.plane(0,0,0,1,1,M(0,0x314c53,2.13,.271,.414,0,6),X,[0,0,-1]),
@@ -423,6 +424,7 @@ export function animate(g,i,opt){
  pistonShow(g,obj,opt)
  haul(g,obj,opt)
  puppetShow(g,obj,opt)
+ carousel47(g,obj,opt)
  castDolls(g,obj,opt)
  if(!i&&!g.def.mini&&g.id!=='night'&&!g.actors.some(q=>q.id==='hatch')&&open<.999)obj(g.isSea?'bulkhead':'shutter',pose([0,2.48*open,.021]))
  if(opt.boat&&g.id==='night'){

@@ -132,7 +132,7 @@ export class Hud{
 
   let call=$('callStatus')
   let reachable=free&&afford(s,here,'@hook')
-  call.hidden=!(trial||free&&(reachable||line))
+  call.hidden=!(trial?g.hookText:free&&(reachable||line))
   if(!call.hidden){
    let text=trial?g.hookText:line?'切る　'+roomName(line):reachable?.label
    call.className=(line||trial?'live':'')+(g.ringing?' bell':'')

@@ -27,6 +27,7 @@ import { bolt, threshold, poster, pipe, electricBox, valve, marking, back } from
 import { P } from './type.ts'
 import { marineLight, signal, floodTube } from './lamps.ts'
 import { cableRoute } from './seaReel.ts'
+import { cabinet47 } from './clockCase47.ts'
 import { offshore46, insulator, voiceHorn, wire } from './mast46.ts'
 
 const pillar = M(3, [1.125, 1.279, 1.338], 1.233, 0.343, 0.512)
@@ -299,4 +300,5 @@ export function choir(g: Stage) {
   turntable(g, 2.083, 0.014, 17.849, true)
   turntable(g, -2.072, 0.278, 35.819, false)
   offshore46(g)
+  cabinet47(g)
 }

@@ -1,3 +1,4 @@
+import {windUp47,voiceAt47,firstRed47,lastRed47,speech47,return47,strike47,afterStrike47,scoreTime47,clockwork47,cabinetPoint} from './clap47.ts'
 import {watchFeet572,blank572,readFeet572,stopRed572,meter572} from './visitor.ts'
 import {gangway,shutAt,watchGate,sawBoth} from './gangway.ts'
 import {listening14,play14,reply14} from './ear.ts'
@@ -17,7 +18,14 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='pace572'){
+ if(q.kind==='marionette47'){
+  Object.assign(q,windUp47(!!g.options.assist))
+  g.hookText='テープを切る'
+  g.trialInfo='赤い灯りが点いたら、Ｑ。'
+  delete s.ambient.clock47
+  g.audio.preload(['psaAfter','psaNoreturn'])
+  g.audio.play('crank47',-.285,.461)
+ }else if(q.kind==='pace572'){
   Object.assign(q,blank572())
   g.hookText='録音を止める'
   g.trialInfo=meter572(q)
@@ -142,6 +150,48 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'marionette47':{
+   const mark=scoreTime47(q),after=afterStrike47(q)
+   const pose=clockwork47(mark,after,q.outcome)
+   const k=smooth(.224,1.578,q.t)
+   const target=cabinetPoint(.713*pose.x,1.449+pose.hop*.51,.211)
+   panTo(g,q,g.options.noMotion?cabinetPoint(0,1.448,.221):target,.853)
+   g.lens.fov=g.options.noMotion?32:31-6.9*k+3.66*smooth(.231,1.846,after)
+   if(q.outcome){
+    if(q.outcome!=='noClap47'){
+     if(beat(q,'clap',q.cutAt+.192))g.audio.play('clap47',-.063,1.046)
+     if(beat(q,'catch',q.cutAt+.346))showLine(cue('ぱん、と手を打つ音。'),g.options,true)
+     for(const [j,t] of [.992,1.28,1.526,1.821,2.193].entries()){
+      if(beat(q,'return'+j,q.cutAt+t))g.audio.play('wood',.37*pose.x,.312+j*.029)
+     }
+     if(beat(q,'slot',q.cutAt+2.267))g.audio.play('click',.395,.326)
+    }
+    if(after>(q.outcome==='noClap47'?.427:2.787))return endTrial(g,true)
+    break
+   }
+   if(beat(q,'swing',.718))g.audio.play('clackHigh',.37,.483)
+   if(beat(q,'read',voiceAt47))g.audio.speak('psaAfter','mast')
+   if(mark>=return47&&beat(q,'empty',0))g.audio.speak('psaNoreturn','mast')
+   // Never add the unheard end of the sentence to the log after a cut.
+   for(const [i,[at,text]] of speech47.entries()){
+    if(mark<at||!beat(q,'caption'+i,0))continue
+    showLine(text?{text,who:'町内放送'}:null,g.options,true)
+    if(text){
+     if(i===0||i===5){
+      s.log.unshift({chapter:s.chapter,who:'町内放送',text})
+      s.log.length=Math.min(210,s.log.length)
+     }else s.log[0].text+=text
+    }
+   }
+   const pin=mark>=firstRed47&&(mark<lastRed47||q.assist&&mark<return47)
+   if(pin&&!q.red)g.audio.play('ready14',-.145,.347)
+   q.red=pin
+   g.trialInfo=pin?'Ｑ　磯辺さんへ':mark<firstRed47?'赤い灯りが点いたら、Ｑ。':''
+   for(const [j,t] of [2.357,2.816,3.223,3.581,3.974,4.331,4.821,5.411].entries())
+    if(beat(q,'step'+j,t))g.audio.play('wood',.59*pose.x,.574)
+   if(q.t>=q.stop)return endTrial(g,true)
+   break
+  }
   case 'pace572':{
    if(q.begin!==null&&q.t-q.begin>=5&&q.replay===null)endTrial(g)
    if(q.replay!==null){
@@ -400,7 +450,18 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='pace572'){
+ if(q.kind==='marionette47'){
+  if(strike47(q,timeout)){
+   g.audio.stopVoice()
+   g.audio.play('hook',-.307,.781)
+   showLine(null)
+   g.trialInfo='';g.hookText=''
+   return
+  }
+  if(!timeout)return
+  g.s.ambient.clock47={at:q.held,result:q.outcome,when:g.s.time-afterStrike47(q)}
+  result={outcome:q.outcome,ids:[q.outcome]}
+ }else if(q.kind==='pace572'){
   if(!timeout){
    if(q.replay!==null){
     if(q.t-q.replay>.264)endTrial(g,true)

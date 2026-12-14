@@ -1,3 +1,4 @@
+import {afterStrike47,scoreTime47,stop47} from './clap47.ts'
 import {gangway,onTheMat,inTheDoor,gateLight} from './gangway.ts'
 import {roll14,freight14,park14} from './gantry14.ts'
 import {lever14,fromBelow14} from './ear.ts'
@@ -339,6 +340,15 @@ export function tickWorld(g,dt,m,axes){
 const gateAtRest=gangway()
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
+ if(s.room==='choir'||s.link==='choir'){
+  const q=g.trial?.kind==='marionette47'?g.trial:null
+  const done=a.clock47
+  const old=f.atWindow47||f.noClap47||f.firstClap47||f.called47||f.lastClap47
+  const u=desk.clock47=q?{at:scoreTime47(q),after:afterStrike47(q),result:q.outcome,red:q.red}
+   :done?{at:done.at,after:s.time-done.when,result:done.result}
+   :old?{at:f.noClap47?stop47:3.15,after:6,result:f.noClap47?'noClap47':'called47'}:undefined
+  if(s.room==='choir'&&u&&u.after<0&&u.red)desk.lighting=[[[3.367,1.81,45.704],[1.98,.18,.011],.314,.873]]
+ }
  if(g.trial?.kind==='turn14'){
   const q=g.trial
   const suit=atBack(q,q.t)

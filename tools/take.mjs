@@ -170,6 +170,7 @@ try{
     control={z:1,hold:true,jump:n===0,run:true}
     return n>0&&P.legs.grounded&&!P.legs.grip
    }
+   if(cmd==='page')return g.current?.op===h&&!g.busy
    if(cmd==='trial')return g.trial?.kind===h&&g.trial.t>=(x||0)
    if(cmd==='stand')return !g.current&&!g.busy&&!g.s.q.length&&n>=wait-1
    if(cmd==='quiet'){control.duck=true;return n>=wait-1}

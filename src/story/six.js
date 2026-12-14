@@ -1,3 +1,4 @@
+import {interval47} from './marionette.js'
 import {seaCall} from './broadcast.js'
 import {lastCall} from './lastCall.js'
 import {shift14} from './fourteen.js'
@@ -840,4 +841,4 @@ function underscoring(s,room){
  }
  return ''
 }
-export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft','choir'],intro:[],jobs:[...exchange,...archive,...waiting,...house,...shift14,...lastCall,...seaCall],music:underscoring}
+export const six={chapter:6,rooms:['deep','archive','waiting','shore','basin','shaft','choir'],intro:[],jobs:[...exchange,...archive,...waiting,...house,...shift14,...lastCall,...seaCall,...interval47],music:underscoring}

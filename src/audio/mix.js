@@ -593,6 +593,43 @@ export class Sound {
     hit(.192,.099,4701,.006,.477,.26)
     tone(816,.055,.219,.016,668,.715)
     break
+   case 'clap47':{
+    // A single two-palm transient in the booth and two shoreline returns.
+    // Spread the fingers by a few milliseconds, not a stadium applause loop.
+    for(const [offset,a,lr] of [[0,1,pan],[.108,.236,-.73],[.294,.156,.49]]){
+     for(let [j,hz] of [973,1856,3970,5693,2779].entries()){
+      this.noise((j===0?.698:.483)*gain*a,.049+.009*j,offset+j*.00237,hz,lr,.413,.842,.00089)
+     }
+     this.tone(681,.176*gain*a,.054,offset+.007,508,lr,'sine',.0017,.316)
+     this.noise(.243*gain*a,.154,offset+.009,871,lr,.671,1.321,.003)
+    }
+    break
+   }
+   case 'crank47':{
+    for(let j=0;j<13;j++){
+     const t=j*.044+.00183*j*j
+     hit(.154,.042,1460+47*(j%2),t,.321,2.61,.001)
+     tone(1467,.034,.091,t+.008,1256,.123)
+     hit(.114,.079,319,t+.017,.316,1.41)
+    }
+    tone(153,.082,.259,.771,91)
+    break
+   }
+   case 'tapGlass47':{
+    for(const d of [0,.276,.495]){
+     hit(.189,.09,2824,d,.449,1.341)
+     for(const [i,f] of [662,1483,2519,3986].entries())tone(f,.072/(1+i*.512),.234/(1+i*.14),d+.003,f+.73,.491)
+    }
+    break
+   }
+   case 'till47':{
+    hit(.217,.113,512,.011,.44)
+    hit(.244,.232,732,.102,.413,1.739)
+    for(const [i,f] of [1142,1144.2,2173,2717,3821,4334].entries()){
+     tone(f,.059/(1+i*.383),1.262/(1+i*.231),.129+i*.0011,f+.133,.617)
+    }
+    break
+   }
    case 'shut14':
     hit(.486,.087,921,.019,.832,.361)
     tone(118,.143,.211,.017,92,.83)

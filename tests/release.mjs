@@ -363,6 +363,154 @@ try {
           assert.equal(state.link, null)
         }
         await position()
+        if (process.env.LEAPS) {
+          // Watch the same save data as a reload. Movement, yaw and hangups
+          // go through the browser's real input pipeline, not a fixed clock.
+          const closed = () => p.evaluate(() => document.pointerLockElement?.id === 'world')
+          const toward = async (x, z) => {
+            const cam = await read()
+            const a = Math.atan2(cam.x - x, cam.z - z)
+            const dx = -yawTo(cam.yaw, a) / 0.00251
+            mouseX += dx
+            await p.mouse.move(mouseX, 288, { steps: Math.ceil(Math.abs(dx) / 104) || 1 })
+          }
+          let mouseX = 512
+          const waitAt = async (z, n, ground = false) => {
+            await p.waitForFunction(
+              ([z, on]) => {
+                window.dispatchEvent(new Event('pagehide'))
+                const next = JSON.parse(JSON.parse(localStorage.getItem('shiomi:deep:v4:auto')).payload)
+                return next.loss || (next.player.z >= z && (!on || next.player.legs?.grounded))
+              },
+              [z, ground],
+              { timeout: 2700 }
+            )
+            const a = await read()
+            log('run', n, a.x.toFixed(2), a.z.toFixed(2), a.legs.base.toFixed(2), state.link)
+            assert(!state.loss)
+          }
+          const cross = async (path, done) => {
+            assert(await closed())
+            await p.mouse.move(512, 288, { steps: 8 })
+            mouseX = 512
+            await p.waitForTimeout(346)
+            const first = path[0]
+            await toward(first[1], first[2])
+            await p.waitForTimeout(327)
+            await p.keyboard.down('ShiftLeft')
+            await p.keyboard.down('KeyW')
+            let count = 0
+            try {
+              for (const [from, x, z, flip] of path) {
+                if (count !== 0) await toward(x, z)
+                await waitAt(from, ++count)
+                await p.keyboard.down('Space')
+                if (flip) {
+                  await p.waitForTimeout(188)
+                  await p.keyboard.press('KeyQ')
+                }
+                await waitAt(z - 1.062, count, true)
+                await p.keyboard.up('Space')
+              }
+            } finally {
+              for (const code of ['Space', 'KeyW', 'ShiftLeft']) await p.keyboard.up(code)
+            }
+            await finish(done)
+            assert(!state.loss)
+            log('crossed', done, state.safe.choir, await closed())
+            await snap(done)
+          }
+          if (!state.flags.port46)
+            await cross(
+              [
+                [4.06, -0.591, 8.301],
+                [8.779, 0.991, 12.644],
+                [13.381, 2.083, 17.849]
+              ],
+              'port46'
+            )
+          if (!state.flags.reverse46)
+            await cross(
+              [
+                [19.208, 1.455, 22.844],
+                [23.425, -0.344, 27.043, true],
+                [27.545, -1.867, 31.17, true],
+                [31.724, -2.072, 35.819]
+              ],
+              'reverse46'
+            )
+          if (!state.flags.reach46)
+            await cross(
+              [
+                [37.014, -0.571, 40.418],
+                [41.029, 0.792, 44.184]
+              ],
+              'reach46'
+            )
+          assert.equal(state.safe.choir, 4)
+        }
+
+        if (process.env.CHECK_RADIO) {
+          // On the customer build, inspect what's actually printed on the three
+          // knobs, first clicking their left/right halves then using A and D.
+          const awaitControl = async () =>
+            p.waitForFunction(() => document.pointerLockElement?.id === 'world', undefined, { timeout: 4700 })
+          const button = async (index) => {
+            const b = p.locator('[data-do="answer"][data-index="' + index + '"]')
+            await b.waitFor({ timeout: 67400 })
+            await b.click()
+          }
+          assert(state.flags.reach46)
+          if (!state.flags.tune46) {
+            await aim(target(0.86, 2.169, 47.018))
+            if (state.player.z < 45.1) await walk(365)
+            await position()
+            await aim(target(0.86, 2.169, 47.018))
+            await activate('つまみ')
+            const face = p.locator('.knob46.cw46[data-index="0"]')
+            await face.waitFor({ timeout: 47400 })
+            await p.waitForTimeout(717)
+            assert(!(await p.evaluate(() => document.pointerLockElement)))
+            await snap('align')
+            await face.click()
+            for (const n of ['D', 'D', 'D', '2', 'A', 'A', 'A', 'A', 'A', 'A', '3', 'A', 'A', 'A', 'F']) {
+              await p.keyboard.press(/[0-9]/.test(n) ? 'Digit' + n : 'Key' + n)
+              await p.waitForTimeout(116)
+            }
+            await p.getByText('一度だけ、鐘が鳴った。', { exact: false }).first().waitFor({ timeout: 2400 })
+            await snap('heard')
+            await p.locator('[data-command="submit"]').first().click()
+            await awaitControl()
+            await button(0)
+            await finish('tune46')
+            await awaitControl()
+            await snap('back')
+          }
+          if (!state.flags.atWindow47) {
+            await position()
+            await aim(target(3.447, 2.122, 45.361))
+            await activate('ぜんまい')
+            await p.locator('[data-do="forward"]').waitFor({ timeout: 56800 })
+            await snap('clock')
+            await click('forward')
+            await awaitControl()
+            if (process.env.CHECK_RADIO !== 'hold') {
+              await p.waitForFunction(
+                () => document.querySelector('#trialInfo')?.innerText.includes('磯辺さんへ'),
+                undefined,
+                { timeout: 12200 }
+              )
+              await p.keyboard.press('KeyQ')
+            }
+            const chosen = process.env.CHECK_RADIO === 'hold' ? 0 : 1
+            await button(chosen)
+            await finish('atWindow47')
+            assert.equal(state.outcomes.marionette47, chosen ? 'called47' : 'noClap47')
+            assert(state.flags[chosen ? 'hand47' : 'sweet47'])
+            log('on air', state.outcomes.marionette47, state.puzzles.echo46.won)
+            await snap('clock47')
+          }
+        }
       }
       if (!state.flags.visitor572) {
         await aim([1.511, -0.709])

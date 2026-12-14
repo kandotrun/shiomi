@@ -750,3 +750,17 @@ export const align46={job:'tune46',check:4,room:'choir',cap:84,seq:[...testTune4
 export const counterCall46={job:'tune46',check:4,room:'choir',cap:157,seq:[
  ...testTune46,['wait',35.147],['press','[data-do="answer"][data-index="0"]'],['wait',39.194],['stand',1.361],['check','tune46'],['wait',.631]
 ]}
+
+const crank47=[
+ ['wait',.619],['aim',.848,3.457,2.121,45.361],['wait',.521],['use','box47'],['wait',34.037],
+ ['press','[data-do="forward"]']
+]
+const atRed47=(moment,id,hold,pick=1)=>({
+ job:'atWindow47',check:4,room:'choir',cap:127,seq:[
+ ...crank47,['trial','marionette47',moment],...(moment<10?[['q']]:[]),['wait',2.114],['page','option'],['wait',hold],
+ ['press','[data-do="answer"][data-index="'+pick+'"]'],['wait',23.965],['stand',1.759],['check','atWindow47'],['check',id],['wait',.861]
+]})
+export const cut47=atRed47(2.53,'called47',3.38)
+export const miss47=atRed47(10.286,'noClap47',2.817,0)
+export const soon47=atRed47(1.23,'firstClap47',3.113)
+export const late47=atRed47(6.48,'lastClap47',3.227,0)
