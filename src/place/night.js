@@ -41,7 +41,10 @@ export function night(g){
  bundle(g,[[-1.558,.02,.148],[-1.55,1.92,.145],[-1.535,2.23,.15],[-1.47,2.434,.15],[-1.301,2.591,.15,.7,.71],[-1.029,2.714,.15,0,1],[1.448,2.71,.15,0,1],[1.651,2.63,.15,-.8,.7],[1.765,2.515,.15],[1.827,2.236,.15],[1.826,1.8,.15]],5,.017,[gun,ink,ink,copper,ink])
  for(let y of [.52,1.991])panel(g,-1.55,y,.17,.236,.051,.07,hull,.011)
  g.block(-1.971,.305,1.002,.665)
- g.block(1.971,.23,1.324,.561)
+ // Keep the player clear of the wiring without occluding the lever
+ // inside the same broad collision proxy. The pipe still blocks sight.
+ g.block(1.971,.23,1.324,.561,3,0,'soft')
+ g.block(2.316,.286,.207,.207)
  g.push(1.803,1.531,.103);marking(g,.61,.189,P.station,gun);g.pop()
  electricBox(g,1.78,1.128,.089,.381,.431,green,1)
  pipe(g,2.316,1.51,.286,3,.103,zinc,3)

@@ -49,7 +49,8 @@ export interface SetDesign {
   reflections?: boolean
   outdoor?: boolean
 }
-export type Barrier = 'solid' | 'climb' | 'traverse' | 'vault' | 'stair' | 'rail' | 'glass'
+// 'soft' blocks the player's body, but is transparent to interaction rays.
+export type Barrier = 'soft' | 'solid' | 'climb' | 'traverse' | 'vault' | 'stair' | 'rail' | 'glass'
 export type Footing = 'rim' | 'wood' | 'wet' | 'hard' | 'vinyl'
 export type Surface = { x: number; z: number; w: number; d: number; y: number; tag: Footing; slope?: number }
 export type Block = {
