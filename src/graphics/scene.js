@@ -91,6 +91,14 @@ export function animate(g,i,opt){
     obj(l.mesh,offset(l.matrix,genkanSlide(opt.sliding00??(opt.flags?.openHouse00?4:-1))))
     continue
   }
+  if(l.mesh==='passScreen14'){
+   const h=opt.east14??(opt.flags?.stopAbove14?8:0)
+   const lift=smooth(.04,1.713,h)
+   const wobble=lift===1?0:sin(43*h)*.0069
+   // Shutter winds up onto the hidden spool below the visitor's feet.
+   obj(l.mesh,offset(l.matrix,[0,-lift*2.021+wobble,0]))
+   continue
+  }
   if(l.mesh==='lift14'){
     const t=opt.liftTime14??(opt.flags?.westGate14?4:0)
     const angle=smooth(.081,1.573,t)*(1.629+.012*sin(14*t)*Math.exp(-max(0,t-1.474)*5))
@@ -121,6 +129,25 @@ export function animate(g,i,opt){
    continue
   }
   if(n>.001)obj(l.mesh,n>=1?l.matrix:offset(l.matrix,l.drop.map(x=>x*(1-n))))
+ }
+ if(g.id==='shaft'){
+  const h=opt.east14??(opt.flags?.stopAbove14?8:-1)
+  if(h>=0){
+   const pace=[[.196,26.618,-1.253],[.633,26.483,-1.31],[1.143,26.365,-1.28],[1.613,26.131,-1.119],[2.151,26.057,-.945],[2.596,25.737,-.45],[2.748,25.316,-.202],[2.777,24.96,.037]]
+   let n=0
+   for(let [x,z,yaw]of pace){
+    const progress=smooth(0,.239,h-.588-n*.313)
+    if(progress>.009)obj('foot1',pose([x,-.753,z],yaw,0,0,[.73*progress,.71,.765*progress]))
+    n++
+   }
+  }
+  const c=opt.car14
+  if(c){
+   const [x,y,z]=c.slot
+   obj('tram14',pose(c.slot,0,0,0))
+   obj('shackle14',pose(c.hook,0,0,0))
+   for(const i of [-1,1])obj('chain14',pose([x+i*.061,y-.338,z],0,0,0,[1,.255+c.drop,1]))
+  }
  }
  if(g.id==='post14'){contacts14(obj,opt.trip14??-1);return a}
  if(g.def.macro){hand41(g,obj,opt);openingMotion(g,obj,opt);exchangeMoney(g,obj,opt);mixMotion(g,obj,opt);trunkMotion(g,obj,opt);lightMotion(g,obj,opt);wristMotion(g,obj,opt);bearingMotion(g,obj,opt);chartMotion(g,obj,opt);proofMotion(g,obj,opt);pondMotion(g,obj,opt);developMotion(g,obj,opt);scaleMotion(g,obj,opt);traceMotion(g,obj,opt);gaugeMotion(g,obj,opt);tallyMotion(g,obj,opt);editMotion(g,obj,opt);closeParts(g,obj,opt);instrumentMotion(g,obj,opt);boardingMotion(g,obj,opt);return a}

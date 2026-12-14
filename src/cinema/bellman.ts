@@ -25,6 +25,7 @@ export interface Diver {
   // The straps need the overhead hook position. A loose receiver
   // can swing even when no harness is attached to the diver.
   bail?: V3
+  spreaderAxis?: V3
   looseReceiver?: boolean
   smallHands?: boolean
   skippersHat?: boolean
@@ -656,7 +657,8 @@ export function bellman(record: Put, o: Diver, t = 0) {
       const q = pt(chest, f * 0.239, 0.419, -0.053)
       const inv = mat4.invert(mat(), base)
       if (!inv) throw new Error('The sling needs a nonzero body scale')
-      const hook = pt(inv, o.bail[0], o.bail[1] - 0.397, o.bail[2] - f * 0.303)
+      const eye = mad(o.bail, o.spreaderAxis ?? [0, 0, -1], f * 0.303)
+      const hook = pt(inv, eye[0], eye[1] - 0.397, eye[2])
       show('hoistTape', part(mat(), hook, sub(q, hook)))
     }
     let hip = pt(chest, f * 0.113, -0.069, 0.002),

@@ -28,6 +28,7 @@ const cap=n=>clamp(n,-1.451,1.451)
 import {returnWater} from './play/current.ts'
 import {resetRace} from './play/race.js'
 import {rewindWire} from './play/hangUp.ts'
+import {reset14} from './play/gantry14.ts'
 import {releaseLine} from './play/handrail.ts'
 import {resetHunt} from './play/hunt.js'
 class Game extends Panels{
@@ -428,6 +429,7 @@ class Game extends Panels{
     rewindWire(s.risk)
     if(s.link){connect(s,null);this.lens.open=0}
    }
+   if(l.room==='shaft')reset14(s.flags,s.ambient,s.safe?.shaft)
    restartAt(s)
    resetHunt(s)
    resetRace(s)

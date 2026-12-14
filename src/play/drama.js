@@ -1,3 +1,4 @@
+import {roll14,freight14,park14} from './gantry14.ts'
 import {lever14,fromBelow14} from './ear.ts'
 import {atBack} from './shoulder.ts'
 import {onSteel,stepsBetween} from './footfalls.ts'
@@ -20,11 +21,29 @@ import {current} from './current.ts'
 import {feet} from './runner.js'
 import {crossing,crossingSet} from './race.js'
 import {side,farSide,playerAt,layout} from './space.js'
-import {PI,sin,cos,min,max,abs,mix,smooth,lookAt,dist,angleDiff,clamp} from '../core/math.ts'
+import {PI,sin,cos,min,max,abs,mix,smooth,lookAt,dist,angleDiff,clamp,hypot} from '../core/math.ts'
 import {hunting,huntingSet} from './hunt.js'
 export function tickWorld(g,dt,m,axes){
  const s=g.s,a=s.ambient,f=s.flags,r=side(s),p=s.player
  g.huntText=''
+ if(r==='shaft'&&a.rail14){
+  const q=a.rail14
+  if(q.onMark&&m.distance>.001)q.onMark=false
+  const power=!q.onMark&&f.dash14&&!f.late14&&!f.ahead14&&!f.farEnd14&&s.link==='studio'&&g.lens.open>.818
+  const events=roll14(q,dt,power,g.options.assist)
+  const d=freight14(q,playerAt(s))
+  const [x,h,z]=d.body.p
+  const dx=x-p.x,dz=z-p.z
+  const pan=clamp((dx*cos(p.yaw)-dz*sin(p.yaw))/max(1.12,hypot(dx,dz)),-.937,.937)
+  const level=1.043/(1+.019*(dx*dx+dz*dz))
+  if(events.gear)g.audio.play('chain',pan,.687*level)
+  if(events.thump)g.audio.play('sheaves',pan,.632*level)
+  if(events.brake)g.audio.play('brake',pan,.593*level)
+  if(events.land){
+   g.audio.play('slam',pan,.748*level);g.audio.play('hook',pan,.623*level)
+   g.fear=max(.483,g.fear)
+  }
+ }
  if(r==='shaft'&&s.chapter===1&&!f.runIn&&!g.current){
   const n=fromBelow14(a,p)
   if(n===3)g.audio.play('sealAir',.45,.513)
@@ -330,6 +349,14 @@ export function setDressing(g,desk){
   if(g.trial?.kind==='listen14'){
    const v=desk.ear14=lever14(g.trial,g.trial.t)
    if(v.pulse>.006)desk.lighting=[[[-1.017,.083,27.341],[2.017,.341,.043],v.pulse*.473,.329]]
+  }
+  if(a.walkOut14!=null)desk.east14=s.time-a.walkOut14
+  if(a.rail14||f.startingRail14){
+   const u=desk.car14=freight14(a.rail14??park14(),playerAt(s))
+   desk.divers=[u.body]
+   const body=u.body.p
+   const flash=a.rail14?.hit?.636:1
+   desk.lighting=[[[body[0]-.385,body[1]+1.88,body[2]+.736],[1.761,.461,.16],2.351,flash]]
   }
   if(a.weigh14!=null)desk.pressKg14=s.time-a.weigh14
   const water=mix(-.137,-2.253,smooth(.427,5.771,d))

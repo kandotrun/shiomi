@@ -43,6 +43,10 @@ function blocks(g,x,z,y,h,open,except=null,lip=stepHeight){
 export function respawnPoint(s,route,k,n){
  let a=route.checks[n]
  if(!a)return null
+ if(route.id==='shaft'&&n===11&&s.flags?.dash14){
+  // Start facing the first jump when the winch is already unlocked.
+  a={...a,p:[2.876,-.762,25.03],target:[2.832,-.381,18.333]}
+ }
  if(route.id==='basin'&&s.flags?.dry41){
   // The wheel is on the far end of this rim. Resume facing nine at the
   // lip, not facing the controls, which are now permanently disarmed.
@@ -71,6 +75,7 @@ function handleCheck(s,g,p,m,k,effects){
  if(!m.grounded||!g.checks.length)return
  let x=p.x*k,z=p.z*k,n=0
  for(let v of g.checks){
+  if(g.id==='shaft'&&n===12&&!s.flags.dash14)return
   if(abs(m.base-v.p[1])<.321&&hypot(x-v.p[0],z-v.p[2])<v.r){
    if(s.safe?.[g.id]!==n){
     rememberSpot(s,n,g.id)

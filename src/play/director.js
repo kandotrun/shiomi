@@ -1,3 +1,4 @@
+import {park14} from './gantry14.ts'
 import {layout,side,player,playerAt,rotatePlayer,farSide,nearest,walkAt,canStand} from './space.js'
 import {chapters} from '../story/index.js'
 import {titles,places,roomLine,roomName,phoneId} from '../story/places.js'
@@ -228,6 +229,9 @@ export function pump(s,events=()=>{}){
     s.risk=e.id?{id:e.id,...e.data}:null
     events(e);break
    case 'event':
+    if(e.id==='walkOut14')s.ambient.walkOut14=s.time
+    if(e.id==='startRail14')s.ambient.rail14=park14()
+    if(e.id==='time14')s.flags[s.ambient.rail14?.hit?'late14':'ahead14']=true
     if(e.id==='weigh14')s.ambient.weigh14=s.time
     if(e.id==='westGate14'){s.ambient.valve14=s.time}
     if(e.id==='return14'){s.safe??={};s.safe.shaft=0}

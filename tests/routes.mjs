@@ -203,6 +203,12 @@ walk('shaft',`
 walk('shaft',`
 :westGate14 :weight14 :dripping14 a-1.332,20.912 z+20.704 w.289 a-1.381,26.517 z+21.894 c dz+23.74 z+25.754 w
 `,10,9)
+walk('shaft',`
+:westGate14 :weight14 :dripping14 :steelEar14 :stopAbove14 a2.871,26.228 x+2.524 w a2.917,22.221 z-25.172 w
+`,11,10)
+walk('shaft',`
+:westGate14 :weight14 :dripping14 :steelEar14 :stopAbove14 :dash14 #studio a2.77,4.641 z-22.412 j z-16.13 j z-11.561 c dz-9.878 z-8.214 j z-5.131 w
+`,12,11)
 // end routes
 export {routes}
 if(process.argv[1]?.endsWith('/routes.mjs')){

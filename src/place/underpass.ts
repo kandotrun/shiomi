@@ -1,5 +1,6 @@
 // The maintenance walk appears under the training route when the pilot
 // valve opens. Its upper lip never clears the water on the first pass.
+import {east14,eastParts14} from './east14.ts'
 import {
   type Stage,
   gun,
@@ -80,7 +81,7 @@ function suspended(g: Mesh) {
     for (let j = -4; j <= 4; j++) g.cyl(j * 0.193, 0.008, z, 0.012, 0.016, chrome, 6)
   }
 }
-export const lowerParts = { lift14: lift, suspended14: suspended, tongue14, strike14, plateBell14 }
+export const lowerParts = { ...eastParts14, lift14: lift, suspended14: suspended, tongue14, strike14, plateBell14 }
 function railGap(g: Stage) {
   rails(g, -3.25, 0, 2.239, 3.586, half)
   for (let z of [4.021, 5.879]) {
@@ -219,6 +220,7 @@ export function underpass(g: Stage) {
   rails(g, -4.071, -0.762, 19.388, 3.61, half, 0.811)
   pipeCorridor(g)
   sounder(g)
+  east14(g)
 }
 
 // The stairs above sit on girders. Clear width between their inside faces

@@ -621,6 +621,36 @@ const earTake=(two=false)=>({job:'steelEar14',room:'shaft',mode:two?2:0,check:9,
  ['use','knock14'],['stand',1.417],['check','steelEar14'],
  ['aim',.664,-.511,.37,27.659],['wait',.932],
  ['use','knock14'],...restTimes14(two),['wait',10.417],['stand',6.118],
- ['check',two?'fourOfUs14':'waited14'],['check','stopAbove14'],['wait',1.61]
+ ['check',two?'fourOfUs14':'waited14'],['check','stopAbove14'],['wait',.922],
+ ['aim',1.731,2.153,-.49,26.271],['wait',2.401]
 ]})
 export const listen14=earTake(),interrupt14=earTake(true)
+
+export const spin14=turn14
+
+
+const toStrip14=[
+ ['wait',1.138],['aim',1.058,2.878,-.535,26.231],
+ ['go','x',2.438,1,{slow:true}],['wait',.508],['aim',1.461,2.741,-.65,24.736],
+ ['go','z',25.499,-1,{slow:true}],['wait',.532]
+]
+const shoeScene14=[
+ ['aim',1.077,3.529,.374,24.391],['wait',.781],['use','heelLift14'],['wait',20.517],['skip'],['stand',.758],['check','yellow14']
+]
+const toeCall14=[
+ ['aim',1.237,2.731,-.659,24.602],['wait',.866],['use','disc14'],['wait',18.873],['stand',1.096],['check','sole14']
+]
+const point14=[
+ ['aim',1.938,2.465,.351,24.244],['wait',.696],['use','black14'],['stand',1.061],['check','dash14']
+]
+const jump14=[
+ ['aim',.747,2.868,-.391,6.995],['go','z',22.423,-1],['jump'],
+ ['go','z',16.228,-1],['jump'],['go','z',11.721,-1],
+ ['go','z',9.873,-1,{duck:true,slide:true}],['go','z',8.267,-1],['jump'],
+ ['wait',.608],['aim',1.339,3.434,1.987,5.367],['aim',.985,2.891,4.104,10.851],['wait',6.995],['stand',.572],['check','farEnd14']
+]
+export const sole14={job:'sole14',room:'shaft',check:10,mode:0,cap:75,seq:[...toStrip14,...shoeScene14,...toeCall14,['wait',1.067]]}
+export const dash14={job:'dash14',room:'shaft',check:11,mode:0,cap:71,
+ seq:[['wait',.807],...point14,...jump14,['check','ahead14'],['wait',1.017]]}
+export const after14={job:'dash14',room:'shaft',check:11,mode:2,cap:71,
+ seq:[['wait',.798],...point14,['aim',1.103,2.712,4.416,16.19],['wait',2.292],['q'],['wait',2.114],['aim',1.256,2.78,-.386,17.521],['q'],['wait',1.816],...jump14.slice(0,9),['wait',8.1],['stand',.972],['check','late14'],['wait',1.017]]}
