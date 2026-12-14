@@ -13,7 +13,7 @@ import * as tests from './takes.mjs'
 const {env}=process
 const title=process.argv[2],take=tests[title]
 if(!take?.job&&!take?.start)throw Error('unknown take '+title)
-const fps=Number(env.FPS)||30,m=60/fps,W=Number(env.W)||1536,H=Number(env.H)||W*9/16
+const fps=Number(env.FPS)||30,m=60/fps,W=Number(env.W)||1536,H=Number(env.H)||2*Math.round(W*9/32)
 const out='.work/takes/'+title+'-'+W+'/'
 const target=env.FILE||'releases/shiomi-'+title+'.mp4'
 fs.mkdirSync(out,{recursive:true})

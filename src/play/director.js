@@ -229,6 +229,11 @@ export function pump(s,events=()=>{}){
     s.risk=e.id?{id:e.id,...e.data}:null
     events(e);break
    case 'event':
+    if(e.id==='hand572'){
+     if(s.room!=='shaft'&&s.link!=='shaft')s.q.splice(1,0,door('shaft'))
+     s.flags.atMat572=true
+    }
+    if(e.id==='around572')s.flags.turned572=true
     if(e.id==='walkOut14')s.ambient.walkOut14=s.time
     if(e.id==='startRail14')s.ambient.rail14=park14()
     if(e.id==='time14')s.flags[s.ambient.rail14?.hit?'late14':'ahead14']=true

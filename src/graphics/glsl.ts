@@ -1279,7 +1279,9 @@ void main(){
   light+=rad*rim*visible*clear;
  }
  light+=sp;
- if(spheres>0&&dynamic==0)light*=objectShadow(n,incident);
+ // An open call is a single contiguous floor. Let shoes occlude wet
+ // newsprint and rugs as well as the baked boards under them.
+ if(spheres>0&&(dynamic==0||kind==53))light*=objectShadow(n,incident);
  if(mode==25){
   float facing=.54+.46*dot(n,vec3(.601,.687,.44));
   float rim=pow(1.-nv,2.18);

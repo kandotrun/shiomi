@@ -33,7 +33,17 @@ export interface Diver {
   unseal?: number
   wash?: number
 }
-type Put = (name: string, transform: mat4, flags: { kind: number; translucent: boolean; noShadow: boolean }) => void
+type Put = (
+  name: string,
+  transform: mat4,
+  flags: {
+    kind: number
+    translucent: boolean
+    noShadow: boolean
+    occluder?: [number, number, number, number]
+    crossThreshold?: boolean
+  }
+) => void
 type DrapeLevel = [number, number, number, number?, number?, number?]
 import { M, decal, solid, lamp, trace, tint } from '../graphics/mesh.ts'
 import {
@@ -596,7 +606,16 @@ export function suitPose(o: Diver, t = 0) {
 export function bellman(record: Put, o: Diver, t = 0) {
   const { base, chest, mask, walk, cycle, s, c } = suitPose(o, t)
   const show = (id: string, m: mat4) =>
-    record(id, mat4.multiply(mat(), base, m), { kind: 6, translucent: id === 'bubble', noShadow: id === 'bubble' })
+    record(id, mat4.multiply(mat(), base, m), {
+      kind: 6,
+      translucent: id === 'bubble',
+      noShadow: id === 'bubble',
+      // Feet and the bulk of the dress cast soft contact shadows, including
+      // in the second room. The camera may be on either side of the join.
+      ...(id === 'sole' || id === 'load'
+        ? { occluder: id === 'sole' ? [0, -0.004, 0.029, 0.142] : [0, 0.112, 0, 0.424], crossThreshold: true }
+        : {})
+    })
   if (o.unseal != null) {
     show('hollow', mask)
     let frame = offset(mask, [-0.143, 0.174, 0.201], -clamp(o.unseal) * 1.878)

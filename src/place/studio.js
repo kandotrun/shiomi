@@ -1,3 +1,4 @@
+import {morningParts,wetPaper} from './morning.ts'
 import {M,decal,solid,lamp,trace,tint} from '../graphics/mesh.ts'
 import {PI,TAU,sin,cos,half,max,min,ceil,abs,atan2,hypot,rand,add,mul,mad,cross,norm,sub,blend,X,Y,Z} from '../core/math.ts'
 import {ink,rubber,gun,brass,chrome,fuse,rust,zinc,copper,coal,red,cream,ivory,fire,chalk,enamel,wood,bark,walnut,green,marine,hull,rail,paper,cloth,blue,bakelite,ochre,tide,glass} from './stage.ts'
@@ -247,6 +248,10 @@ function transmitter(g){
   g.block(k*6.693,5.888,.969,.177,2.557)
   g.box(k*4.811,.019,5.953,2.584,.051,.19,yellow)
  }
+ g.pin('mat572',.0,.034,.954)
+ g.pin('glass572',.0,1.611,.103)
+ g.pin('guest572',1.119,1.649,1.321)
+ g.pin('father572',-1.124,1.604,1.329)
  // Akai lamp above door.
  g.box(.0,2.769,.201,1.437,.376,.199,blackPaint,.027)
  g.print(0,2.768,.302,1.344,.327,P.redAir,X,Y,1.516)
@@ -530,7 +535,7 @@ function closed(g){
  g.box(0,1.26,-.146,1.408,.448,.132,ink)
  g.print(0,1.26,-.219,1.33,.39,P.redAir,left,Y,.81)
 }
-export const studioParts={safetyGate:closed,flyScreen:flyer,flyFloor:flybox}
+export const studioParts={...morningParts,safetyGate:closed,flyScreen:flyer,flyFloor:flybox}
 function catwalk(g){
  let x=4.82
  g.phase('!lightsOn','safetyGate',[x,-.039,5.79],.0,w=>w.block(0,0,2.712,.176,2.666),[.0,3.768,0])
@@ -697,6 +702,7 @@ function workshops(g){
 }
 export function castDolls(g,obj,o){
  if(g.id!=='studio')return
+ wetPaper(obj,o)
  let t=o.time,peek=o.flags?.redThread||false,shift=peek?smooth(.0,1,o.pulled??0):0
  let hand,head,loose
  let traceHands=(mesh,m)=>{

@@ -1,3 +1,4 @@
+import {gangway,shutAt,watchGate,sawBoth} from './gangway.ts'
 import {listening14,play14,reply14} from './ear.ts'
 import {offered,atBack,listenBehind,behindOutcome} from './shoulder.ts'
 import {runoff,landingCueIds,floodY,fareResult,aboveStairs} from './secondLanding.ts'
@@ -15,7 +16,12 @@ export function startTrial(g,e){
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}
  g.hookText=trialName(e.id)
  g.trialInfo='';g.ringing=false
- if(q.kind==='listen14'){
+ if(q.kind==='gangway572'){
+  Object.assign(q,gangway(g.options.assist))
+  g.audio.preload(sawBoth)
+  g.hookText='戸を閉める'
+  g.trialInfo='ひとり通したら、Ｑで切る。'
+ }else if(q.kind==='listen14'){
   Object.assign(q,listening14(s.steps14,!!g.options.assist))
   g.hookText='たたく'
  }else if(q.kind==='turn14'){
@@ -130,6 +136,17 @@ export function tickTrial(g,dt){
  q.t+=dt
  if(q.talk&&q.t>=q.talk){showLine(null);q.talk=0}
  switch(q.kind){
+  case 'gangway572':{
+   const target=watchGate(q,q.t)
+   panTo(g,q,s.link==='studio'?farSide(target):target,.921)
+   const approach=smooth(.055,2.61,q.t)-smooth(q.early.second,q.one-.107,q.t)
+   g.lens.fov=g.options.noMotion?57:56-12.1*approach
+   for(let [name,time] of q.voice)if(beat(q,name,time))live(g,q,pulses[name])
+   for(let [i,b] of q.beats572.entries())if(beat(q,i,b.at))g.audio.play(b.name,b.pan,b.level)
+   g.trialInfo=q.t<q.one?'ひとり通したら、Ｑで切る。':q.t<q.two?'ひとり　　Ｑで切る':''
+   if(q.t>q.stop)return endTrial(g,true)
+   break
+  }
   case 'listen14':{
    panTo(g,q,[-.463,.281,27.725],.734)
    const {hit,open,done}=play14(q,q.t)
@@ -362,7 +379,12 @@ export function endTrial(g,timeout=false){
  let q=g.trial
  if(!q||q.t<.259)return
  let result
- if(q.kind==='listen14'){
+ if(q.kind==='gangway572'){
+  const {early,late,one,two,stop,voice,beats572}=q
+  const outcome=shutAt(q,q.t)
+  g.s.ambient.cut572={gate:{early,late,one,two,stop,voice,beats572},at:g.s.time,cut:q.t,result:outcome}
+  result={outcome,ids:[outcome],cut:true}
+ }else if(q.kind==='listen14'){
   if(!timeout){
    const contact=reply14(q,q.t)
    if(!contact)return

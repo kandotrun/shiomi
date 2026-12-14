@@ -654,3 +654,15 @@ export const dash14={job:'dash14',room:'shaft',check:11,mode:0,cap:71,
  seq:[['wait',.807],...point14,...jump14,['check','ahead14'],['wait',1.017]]}
 export const after14={job:'dash14',room:'shaft',check:11,mode:2,cap:71,
  seq:[['wait',.798],...point14,['aim',1.103,2.712,4.416,16.19],['wait',2.292],['q'],['wait',2.114],['aim',1.256,2.78,-.386,17.521],['q'],['wait',1.816],...jump14.slice(0,9),['wait',8.1],['stand',.972],['check','late14'],['wait',1.017]]}
+const into572=[
+ ['wait',1.172],['aim',.671,-.124,.867,2.233],['go','x',.612,-1,{slow:true}],['wait',.417],
+ ['aim',.811,.023,1.277,-1.914],['go','z',-1.048,-1,{slow:true}],['trial','gangway572',.985]
+]
+function faceDoor572(at,outcome){
+ return {job:'near572',room:'shaft',single:false,check:12,mode:0,cap:86,seq:[
+  ...into572,['trial','gangway572',at],['q'],['wait',10.917],['stand',1.156],['check','near572'],['check',outcome],['wait',1.388]
+ ]}
+}
+export const one572=faceDoor572(10.18,'fatherHere572')
+export const both572=faceDoor572(14.219,'guestHere572')
+export const zero572=faceDoor572(6.507,'leftOutside572')

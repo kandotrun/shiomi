@@ -1,3 +1,4 @@
+import {gangway,onTheMat,inTheDoor,gateLight} from './gangway.ts'
 import {roll14,freight14,park14} from './gantry14.ts'
 import {lever14,fromBelow14} from './ear.ts'
 import {atBack} from './shoulder.ts'
@@ -335,6 +336,7 @@ export function tickWorld(g,dt,m,axes){
   if(a.nightfall<1)g.fear=max(g.fear,.32*sin(a.nightfall*PI))
  }
 }
+const gateAtRest=gangway()
 export function setDressing(g,desk){
  const s=g.s,a=s.ambient,f=s.flags
  if(g.trial?.kind==='turn14'){
@@ -353,7 +355,7 @@ export function setDressing(g,desk){
   if(a.walkOut14!=null)desk.east14=s.time-a.walkOut14
   if(a.rail14||f.startingRail14){
    const u=desk.car14=freight14(a.rail14??park14(),playerAt(s))
-   desk.divers=[u.body]
+   if(!f.atMat572)desk.divers=[u.body]
    const body=u.body.p
    const flash=a.rail14?.hit?.636:1
    desk.lighting=[[[body[0]-.385,body[1]+1.88,body[2]+.736],[1.761,.461,.16],2.351,flash]]
@@ -606,8 +608,21 @@ export function setDressing(g,desk){
   if(f.turnedTag)desk.light.bell=.848+.021*cos(s.time*7.777)
  }
  if(s.link==='studio'||s.room==='studio'){
-  desk.pulled=a.pulled??0
   if(f.lightsOn)desk.light.studio=.84+.0171*sin(s.time*21.126)
+  if(f.atMat572&&!f.turned572){
+   const playing=g.trial?.kind==='gangway572'?g.trial:null
+   const cut=a.cut572
+   const t=playing?.t??cut?.cut??0
+   const q=playing??cut?.gate??gateAtRest
+   const k=s.room==='studio'?1:-1
+   desk.divers=onTheMat(q,t,cut,cut?Math.max(0,s.time-cut.at):0)
+   if(cut&&cut.result!=='leftOutside572')inTheDoor(desk.divers,g.current?.key,g.duration,g.until,s.time-cut.at)
+   desk.lighting=gateLight(k,t)
+   if(g.current?.op==='say'&&g.current.key==='heardMe572')desk.light.studio=.612
+   desk.mark572=t
+   desk.two572=q.two;desk.one572=q.one
+  }
+  desk.pulled=a.pulled??0
  }
  if(s.room==='pier'||s.link==='pier'){
   const height=.229-4.03*(1-phaseTravel('poleDropped linked',f,g.lens?.open||0))

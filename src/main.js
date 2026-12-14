@@ -1,3 +1,4 @@
+import {startOnPaper} from './play/gangway.ts'
 import {mark41,bottom41} from './play/lid.ts'
 import {cartPath} from './play/proof.ts'
 import {thaw} from './interface/frost.js'
@@ -283,6 +284,13 @@ class Game extends Panels{
    return
   }
   if(this.options.noMotion)k=t>.4?1:0
+  if(e.where==='studio.mat572'&&e.beat==='bare'){
+   const sign=this.s.link==='studio'?-1:1
+   p.x=mix(a[5],startOnPaper[0]*sign,k)
+   p.z=mix(a[6],startOnPaper[2]*sign,k)
+   const [y,x]=lookAt(playerAt(this.s),posOf(this.s,e.where))
+   a[2]=angleDiff(y,a[0]);a[3]=x
+  }
   const back=e.where==='basin.returnEye41'
   if(back||e.where==='basin.chain41'&&e.beat==='scrape'){
    // Step up to the lip. At the crank the rim occludes the plug when

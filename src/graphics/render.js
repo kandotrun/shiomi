@@ -602,6 +602,11 @@ export class Renderer{
      gl.uniform3fv(u.boxHi,e.hi)
     }
     const shadows=actors.filter(v=>v[2].occluder).slice(0,6)
+    if(sideB&&shadows.length<6){
+     for(const other of lists[1-i].actors){
+      if(other[2].crossThreshold&&shadows.length<6)shadows.push(other)
+     }
+    }
     gl.uniform1i(u.spheres,shadows.length)
     if(shadows.length)gl.uniform4fv(u.occluder,shadows.flatMap(([,m,o])=>[...pt(m,...o.occluder.slice(0,3)),o.occluder[3]]))
     this.texture(3,tex)

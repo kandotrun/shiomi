@@ -65,6 +65,7 @@ export function goThere(s,r,spot,reach){
  p.x=cp[0]*k;p.y=cp[1];p.z=cp[2]*k;delete p.legs;arrive(s,r)
 }
 const outcomeKeys={
+ gangway572:[['fatherHere572'],['guestHere572'],['leftOutside572']],
  listen14:[['waited14'],['fourOfUs14'],['waited14']],
  turn14:[['facedHome14'],['seen14'],['rider14']],
  carryVoice:[['earlyExit40'],['stillOn40','topDeck40','askedHome40'],['namedPort40','topDeck40','askedHome40','twelve40']],
@@ -99,7 +100,7 @@ export function punchThrough(id,mode=0){
  a(result?.win,'puzzle unsolved '+id+' '+JSON.stringify(u.values))
  return result
 }
-export function runStory({mode=0,max=2600,optional=false,until,take=()=>{},resave=false,unready=false}={}){
+export function runStory({mode=0,max=5200,optional=false,until,take=()=>{},resave=false,unready=false}={}){
  let s=firstState(),history=[],n=0,tag='',data={},puzzles=0,elapsed=0
  let measure=()=>data[s.chapter]||={main:0,side:0,puzzles:0,radio:0,voices:0,read:0,seconds:0}
  while(n++<max){
@@ -129,7 +130,7 @@ export function runStory({mode=0,max=2600,optional=false,until,take=()=>{},resav
   let reply={},d=measure()
   if(e.op==='puzzle'){reply=punchThrough(e.id,mode);puzzles++;d.puzzles++}
   if(e.op==='trial'){
-   reply={ids:outcomeKeys[e.id]?.[mode%3]||[],cut:e.id==='feet',outcome:'m'+mode}
+   reply={ids:outcomeKeys[e.id]?.[mode%3]||[],cut:e.id==='feet'||e.id==='gangway572',outcome:'m'+mode}
   }
   if(e.op==='option')reply.index=mode%e.choices.length
   if(e.op==='dial')d.radio++

@@ -1,0 +1,41 @@
+import {film,job as J,sidejob as E,say as V,tell as L,cue as C,note as N,take as I,mark as F,door as D,cut as H,entry as M,know as K,event as X,hazard as Z,freeze as T,option as Q,iff as If,play as P,next as Next,call as Call,show as S,trial as R,sound as B} from './language.js'
+// Back on the other side of the glass. All cuts, including a refusal, are final for this crossing.
+export const lastCall=[
+ J('near572','farEnd14','studio.@booth','長靴を脱ぐところまで','すずの手を引いて、町内放送室に入る','歩いて鉄の扉をくぐる。切れたらＱで放送室を呼び直す。|町内放送室は５７２。向こうに見える映写機の手前まで。',[
+  X('hand572'),B('wet'),S('studio.mat572',1.204,'bare',62),
+  V('atDoor572','k','ここ、足ふくんよ。','k','小さい子を案内する得意げなお姉さん。','ここ、あし、ふくんよ。','room'),
+  C('背中のほうで、二人分の足音がした。','boot'),
+  S('studio.glass572',1.42,'chain',48),
+  V('twoOfThem572','n','……お父さんが、ふたりいる。','n','矛盾に気づいて怖い声。息を吸って。','おとうさんが、ふたりいる。','room'),
+  V('holdForOne572','k','ひとり通ったら、すぐ切って。うち、数えとく。','k','息をひそめて、つないだ手を強く握る。','ひとり、とおったら、すぐきって。うち、かぞえとく。','room'),
+  R('gangway572'),H('direct'),
+  If('leftOutside572',[
+   S('studio.mat572',1.537,'hook',49),
+   V('none572','k','……ゼロ。','k','受話器を置いた手を見て、あまりに小さい声でひとこと。','ゼロ。','room'),
+   B('wet'),C('二人分の足音が、止まった。'),
+   V('notComing572','n','私は、まだ、迎えに来てほしかった。','n','初めて自分で戸を閉めてしまい、初めて認める。ひとりごと。','わたしは、まだ、むかえにきてほしかった。','room'),
+   S('studio.glass572',1.319,'boot',55),B('boot'),
+   V('outside572','父','新聞、そこ、敷いとけよ。','f','閉めた戸の外から。最後まで床が気にかかる。','しんぶん、そこ、しーとけよ。','deep')
+  ],[
+   If('guestHere572',[
+    S('studio.guest572',.83,'relay',42),
+    V('heardMe572','x','お母さんも、いるよ。','k','六歳。学校で練習した応答を言って、褒めてもらえるのを待つ。','おかあさんも、いるよ。','room'),
+    S('studio.father572',1.151,'wet',48),
+    V('shutUp572','f','黙れ。','f','子供の声を遮る。歯を食いしばって、高い、切実な声で。','だまれ。','room'),
+    S('studio.guest572',.936,'relay',53),
+    V('whatMio572','x','……お父さん、私、なんか悪いこと言った？','k','六歳の娘。まだそんなことを言われたことがない。泣く一歩手前。','おとうさん。わたし、なんか、わるいこといった？','room'),
+    C('私の声だ。あの、山ほど練習した、私の声だ。')
+   ],[
+    B('bare'),S('studio.father572',1.184,'boot',44),
+    V('isItYou572','n','お父さん。ほんとに、そっちで、よかった？','n','目の前に来てしまった人の胸元に問いかける。','おとうさん。ほんとに、そっちで、よかった？','room'),
+    V('wouldAsk572','f','……お前、あっち通したって、同じこと聞くじゃろ。','f','少し困って、でも皮肉ではなく、あたたかく笑う。','おまえ、あっちとおしたって、おんなじこときくじゃろ。','room')
+   ]),
+   S('studio.mat572',.957,'wet',47),
+   V('newspaper572','f','悪いな。床、濡らして。','f','家の玄関の床が濡れた。心底すまないと思っている。','わるいな。ゆか、ぬらして。','room')
+  ]),
+  C('足拭きの新聞紙は、八月三十一日の朝刊だ。'),
+  S('studio.mic',1.526,'relay',58),X('around572'),
+  V('standBy572','s','……お待たせしました。マイクの高さ、これでいいですか。','s','スタジオ。受話器を通して、今まで言えなかった一言をようやく言う。','おまたせしました。マイクのたかさ、これでいいですか。'),
+  B('paper')
+ ],{reach:[0,1.574,1.731,2.12,.534],zRange:[.975,3.57]})
+]
