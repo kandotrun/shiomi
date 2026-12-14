@@ -5,7 +5,7 @@ import {bolt,archPath,panel,bulb,dial,threshold,porthole,pipe,valve,bundle,elect
 import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.js'
 import {P} from './type.ts'
 import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,toll,drum,ropeDrop,festoon,routeSign} from './routes.js'
-import {diverMeshes} from '../cinema/bellman.js'
+import {diverMeshes} from '../cinema/bellman.ts'
 export const aqua=M(16,[.664,.821,.819],1.849,.326,.091),bare=M(9,[1.143,1.124,1.032],2.63,.381,.094)
 export const oxide=M(4,[.831,.719,.581],.966,.464,.518),chalky=M(11,[1.281,1.231,1.087],1.87,.526,.093)
 export const contact=M(1,[1.06,.77,.428],.384,.318,.776),creamCord=M(17,[.826,.701,.533],.217,.619)

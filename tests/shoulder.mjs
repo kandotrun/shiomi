@@ -2,7 +2,7 @@ import { strict as a } from 'node:assert'
 import { onSteel, stepsBetween, leaveStep, openingSteps } from '../src/play/footfalls.ts'
 import { offered, atBack, listenBehind, behindOutcome } from '../src/play/shoulder.ts'
 import { lookAt, dist } from '../src/core/math.ts'
-import { suitPose } from '../src/cinema/bellman.js'
+import { suitPose, bellman } from '../src/cinema/bellman.ts'
 import { restore, serial, pump } from '../src/play/director.js'
 import { shaftTest } from './move.mjs'
 import { timing } from '../src/audio/timing.js'
@@ -77,6 +77,23 @@ for (const fps of rates)
       }
     }
   }
+// A loose receiver used to be mistaken for the position of the hoist.
+const surprise = offered({ x: -1.2, y: 1.574, z: 2.8, yaw: 1, pitch: 0 })
+surprise.turn = 4
+let childFrames = 0
+for (let frame = 0; frame < 720; frame++) {
+  let t = frame / 60
+  bellman(
+    (name, matrix) => {
+      a(matrix.every(Number.isFinite), name + ' at ' + t)
+      a.notEqual(name, 'hoistTape')
+      if (name === 'guestHand') childFrames++
+    },
+    atBack(surprise, t),
+    t
+  )
+}
+a(childFrames > 600)
 let veryLong = openingSteps()
 for (let i = 0; i < 20000; i++)
   leaveStep(veryLong, { x: (i % 12) * 0.72, yaw: 0, z: 0 }, { x: 4, z: 0, y: 1, w: 10, d: 3 }, 0.4, 0.781, true, false)

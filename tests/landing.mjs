@@ -1,6 +1,6 @@
 import a from 'node:assert/strict'
 import { startTrial, endTrial, tickTrial } from '../src/play/trials.js'
-import { bellman } from '../src/cinema/bellman.js'
+import { bellman } from '../src/cinema/bellman.ts'
 import { runoff, landingCueIds, floodY, ebb, atTheRail, hullCut } from '../src/play/secondLanding.ts'
 import { cutwater } from '../src/graphics/quay.ts'
 import { timing } from '../src/audio/timing.js'

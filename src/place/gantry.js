@@ -8,7 +8,7 @@ import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,to
 import {aqua,bare,oxide,chalky,contact,creamCord,tin,jar,vinyl,cementGreen,rind,signed,cage,coil,chain,wallSeam,handwheel,switches,breaker,snare,toolbox,boots,glassBottle,gasBottle,shipLocker} from './deepsea.js'
 import {pose,smooth} from '../core/math.ts'
 import {panelFloor,sluice} from './surfaces.ts'
-import {bellman} from '../cinema/bellman.js'
+import {bellman} from '../cinema/bellman.ts'
 const shale=M(11,[.583,.743,.754],3.543,.435,.03),oxblood=M(2,[.642,.197,.118],1.359,.362,.411),marineIron=M(5,[.536,.631,.613],1.361,.319,.491)
 const persimmon=M(2,[1.801,.994,.237],.572,.36,.133,.072),fogBlue=M(10,[.251,.34,.353],3.211,.491,.126)
 const cold=0x63c2e8,hot=0xff9d40,salt=0xc7edf4

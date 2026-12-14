@@ -1,3 +1,4 @@
+import type { Diver } from '../cinema/bellman.ts'
 import { type V3, cos, sin, mix, PI, atan2, hypot, clamp, smooth, lookDir, norm, dot, sub } from '../core/math.ts'
 
 // He descends the six steps, turns at the bottom, and stops clear
@@ -56,7 +57,7 @@ function stairBoots(z: number, h: number, cycle: number, walk: number) {
   }
   return { 1: boot(1), '-1': boot(-1) }
 }
-export function atBack(q: Carry, t: number) {
+export function atBack(q: Carry, t: number): Diver & { room: 'shaft'; cycle: number; walk: number } {
   const [x1, z1] = approach(q)
   const z0 = 8.571
   const a = clamp(t / 2.374)
@@ -99,7 +100,7 @@ export function atBack(q: Carry, t: number) {
       1: [0.287, 1.244 - 0.229 * drop - 0.236 * show, 0.414],
       '-1': [-0.268, 1.219 - 0.216 * drop - 0.176 * show, 0.39]
     },
-    ...(show > 0.003 ? { unseal: show, bail: true, child14: smooth(0.462, 1.113, show) } : {})
+    ...(show > 0.003 ? { unseal: show, looseReceiver: true, child14: smooth(0.462, 1.113, show) } : {})
   }
 }
 export function listenBehind(q: Carry, t: number, dt: number, p: Listener, kneel: boolean) {

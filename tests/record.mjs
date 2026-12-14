@@ -1,7 +1,7 @@
 import { strict as a } from 'node:assert'
 import { recorder, onAir, figure, punchLight } from '../src/play/record.ts'
 import { timing } from '../src/audio/timing.js'
-import { suitPose } from '../src/cinema/bellman.js'
+import { suitPose } from '../src/cinema/bellman.ts'
 import { runStory } from './narrative.mjs'
 const q = recorder(timing),
   long = recorder(timing, true)

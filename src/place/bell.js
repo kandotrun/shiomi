@@ -6,7 +6,7 @@ import {phone,desk,deskLamp,book,cassette,mug,rack,chair,photo} from './objects.
 import {P} from './type.ts'
 import {cement,pool,yellow,faded,pedal,cat,edge,warn,arrow,rails,deck,shutter,toll,drum,ropeDrop,festoon,routeSign} from './routes.js'
 import {aqua,bare,oxide,chalky,contact,creamCord,tin,jar,vinyl,cementGreen,rind,signed,cage,coil,chain,wallSeam,handwheel,switches,breaker,snare,toolbox,boots,glassBottle,gasBottle,shipLocker} from './deepsea.js'
-import {helmet} from '../cinema/bellman.js'
+import {helmet} from '../cinema/bellman.ts'
 import {frame} from './fittings.js'
 const H=5.212,W=6.929,D=21.211
 const skirting=M(16,[.37,.58,.56],1.834,.267,.14),timber=M(14,[1.382,1.11,.828],.933,.317)
