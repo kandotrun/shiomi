@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { timing } from '../src/audio/timing.js'
 import { floors, pairs, cell } from '../src/audio/treads.ts'
-import { reels } from '../src/cinema/film.js'
+import { movieWords, reels } from '../src/cinema/film.js'
 import { games } from '../src/story/cases.js'
 import { chapters } from '../src/story/index.js'
 import { performances } from '../src/story/performances.js'
@@ -87,11 +87,21 @@ for (const film of Object.values(reels)) {
   const cuesInFilm = film.lines.filter(([, key]) => Object.hasOwn(timing, key))
   for (const [i, [at, key]] of cuesInFilm.entries()) {
     const next = cuesInFilm[i + 1]?.[0] ?? film.duration
+    // A lingering caption for props must never mask the first syllable.
+    for (const t of [at, at + timing[key] - 1 / 60]) {
+      assert.equal(movieWords(film.id, t), performances[key].text, film.id + ' caption for ' + key + ' at ' + t)
+      assert.equal(movieWords(film.id, t, true, false), performances[key].text)
+      assert.equal(movieWords(film.id, t, false, false), '')
+    }
     assert(next - at - timing[key] >= 0.15, film.id + ' needs breathing room after ' + key)
   }
   const stems = ['cast', 'play', 'scene'].map((ch) => track('reel-' + film.score + '-' + ch, film.duration))
   assert(Math.max(...stems) - Math.min(...stems) < 0.03, film.score + ' desynchronised')
 }
+// When dialogue subtitles are off, keep the full duration of the paper cue.
+assert.equal(movieWords('star', 6.31), '（紙をめくる音）')
+assert.equal(movieWords('star', 6.34, false, true), '（紙をめくる音）')
+assert.equal(movieWords('star', 6.91, false, true), '')
 for (const [k, d] of Object.entries(games)) if (d.type === 'splice') track('index-' + k, d.window * d.options.length)
 track('reel-upstream-hook', 1.667)
 for (const file of readdirSync(root)) if (file.endsWith('.mp3') && !files.has(file.slice(0, -4))) track(file.slice(0, -4))

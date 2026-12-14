@@ -35,13 +35,15 @@ export function movieShot(id,t,reduce=0,flags={}){
   cine:{focus:focus??dist(A,B),iris,sun,curve,tide,edge,halo,red,chroma,mist,stain},...props,cutIndex:i}
 }
 export function movieWords(id,t,subtitles=true,cc=true){
+ // Leave sound captions at their intended length unless speech starts.
+ let sound=''
  for(let [start,key,duration] of reels[id].lines){
   let v=speech[key]
   if(t<start||t>=start+(duration??((timing[key]||1.77)+.22)))continue
-  if(v&&!subtitles||!v&&!cc)continue
-  return v?v.text:key
+  if(v&&subtitles)return v.text
+  if(!v&&cc&&!sound)sound=key
  }
- return ''
+ return sound
 }
 const outFocus=(id,level)=>({[id]:level})
 const soft=[.883,1.71,2.317],cold=[.656,1.29,1.946],warm=[1.818,1.133,.436]
