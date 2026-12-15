@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { boot, clock } from './replay.mjs'
 import { pictures, captureDetail } from './picture.mjs'
+import { frameReader } from './viewport.ts'
 import { parsePickups } from './pickups.mjs'
 import { programme } from './route.ts'
 import { after } from './after.ts'
@@ -85,7 +86,7 @@ let abnormal = [],
   job
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo' })
-  const c = await page.context().newCDPSession(page)
+  const read = await frameReader(page, W, H, !!env.QUICK, Number(env.JPEG || 94))
   page.setDefaultTimeout(120000)
   page.on('pageerror', (e) => {
     console.log('page error', e.message)
@@ -177,17 +178,7 @@ try {
     seq.length,
     'instructions'
   )
-  const pixels = async (format = 'jpeg') => {
-    const r = await c.send('Page.captureScreenshot', {
-      format,
-      ...(format === 'jpeg' ? { quality: Number(env.JPEG || 94) } : {}),
-      clip: { x: 0, y: 0, width: W, height: H, scale: 1 },
-      fromSurface: true,
-      captureBeyondViewport: !env.QUICK,
-      optimizeForSpeed: !!env.QUICK
-    })
-    return Buffer.from(r.data, 'base64')
-  }
+  const pixels = async () => Buffer.from(await read(), 'base64')
   let windowIndex = 0,
     rendered = 0
   if (video && !pickups.length) job = pictures(out, first, speed, W, H, env)
