@@ -1,8 +1,17 @@
 # 水底の声　The Line Below
 
+<a href="https://shiomi.2-38.com/trailer/#play">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="trailer/poster.jpg">
+    <img src="trailer/preview.webp" width="100%" alt="『水底の声』の予告編を再生（36秒、音声あり）">
+  </picture>
+</a>
+
+[予告編を見る（36秒）](https://shiomi.2-38.com/trailer/#play)　[本編を遊ぶ](https://shiomi.2-38.com/)　[短編を遊ぶ](https://shiomi.2-38.com/short/)
+
 水深46メートルの放送局で、十二年前に行方不明になった父から電話がかかってくる。受話器を上げると、扉の向こうに昔の台所が現れる。向こうから足音が近づく。父が渡りきるまで、待てるだろうか。
 
-[本編を遊ぶ](https://shiomi.2-38.com/)　[短編を遊ぶ](https://shiomi.2-38.com/short/)
+予告編ではゲームのプレイ映像と新たに制作したCGを組み合わせました。日本語と英語の字幕を選べます。
 
 ## 本編
 

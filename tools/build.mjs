@@ -6,6 +6,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { build } from 'esbuild'
 import { sheets } from './initial.mjs'
+import { trailerFiles } from './trailer.mjs'
 import { zipSync } from 'fflate'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
@@ -142,6 +143,8 @@ emit(
   html.replace('<meta charset="utf-8">', (match) => match + '<script>' + guard + '</script>')
 )
 emit('version.json', JSON.stringify({ version }))
+// The trailer belongs to the site only. Leave offline saves and the game ZIP alone.
+for (const [name, data] of trailerFiles('.')) emit('trailer/' + name, data)
 const shortDir = process.env.SHIOMI_SHORT || 'short'
 const legacy = ['index.html', 'depths.webp', 'patina.webp', 'prints.webp', 'submerged.webp', 'shiomi-offline.zip']
 const hasShort = legacy.every((n) => fs.existsSync(path.join(shortDir, n)))

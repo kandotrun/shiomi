@@ -16,6 +16,8 @@ __pycache__/
 *.pcm
 *.mov
 *.mp4
+!/trailer/shiomi.mp4
+!/trailer/compact.mp4
 *.tmp
 *.key
 *.pem
