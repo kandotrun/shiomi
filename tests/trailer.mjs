@@ -27,6 +27,10 @@ const seconds = stamp => stamp.split(':').reduce((n, field) => n * 60 + Number(f
 const html = files.get('index.html').toString()
 assert(html.includes('src="compact.mp4"') && html.includes('href="shiomi.mp4"'))
 assert(html.includes('src="index.m3u8"'))
+const secondsOnCover = Number(html.match(/<time datetime="PT(\d+)S">/)?.[1])
+const secondsWhileLoading = Number(files.get('play.js').toString().match(/stream\.duration = (\d+)/)?.[1])
+assert.equal(secondsOnCover, Math.round(duration))
+assert.equal(secondsWhileLoading, secondsOnCover, 'scrubber and title card disagree')
 for (const language of ['ja', 'en']) {
   assert(html.includes('src="' + language + '.vtt"'))
   const [header, ...cues] = files.get(language + '.vtt').toString().trim().split(/\n\n+/)

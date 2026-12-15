@@ -53,6 +53,9 @@ let request
 // in a single request keeps fast seeks local, including on desktop Chromium.
 async function streamMp4(stream) {
   const track = stream.addSourceBuffer(mime)
+  // Without a finite duration, a fragmented MP4 looks like a live broadcast
+  // until the last byte arrives. Keep the scrubber available from the start.
+  stream.duration = 36
   const response = await fetch(file, { signal: request.signal })
   if (!response.ok) throw new Error('MP4 unavailable')
   await response.body.pipeTo(new WritableStream({
