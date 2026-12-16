@@ -57,7 +57,7 @@ export class Cinema {
    if(ctx?.state==='running')d=ctx.currentTime
    else{
     // A permission or device interruption should never hang a story scene.
-    this.sync=false;this.zero=d-this.elapsed;this.stopAudio()
+    this.sync=false;this.forceCaptions=true;this.zero=d-this.elapsed;this.stopAudio()
    }
   }
   return d
@@ -86,7 +86,8 @@ export class Cinema {
   let a=this.g.audio
   const ctx=a.ctx
   this.sync=!!(ctx&&ctx.state==='running'&&this.track.some(v=>v))
-  if(!this.sync){this.zero=performance.now()/1000-this.elapsed;return}
+  if(!this.sync){this.forceCaptions=true;this.zero=performance.now()/1000-this.elapsed;return}
+  this.forceCaptions=!this.track[2]
   const start=ctx.currentTime+.061
   this.zero=start-this.elapsed
   this.nodes=[]
@@ -207,9 +208,9 @@ export class Cinema {
  finish(){
   if(!this.active)return
   const g=this.g,id=this.film.id,again=this.replay
-  slots.unlock(id)
+  try{slots.unlock(id)}catch{}
   this.clear()
-  if(again){g.audio.playMusic(this.previousMusic||'depths',.378);g.view()}
+  if(again){g.audio.playMusic(this.previousMusic||(g.s?null:'depths'),.378);g.view()}
   else{
    g.alpha=.001;g.advance();g.autosave()
   }

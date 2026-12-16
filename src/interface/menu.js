@@ -1,3 +1,4 @@
+import {isOffline} from '../core/edition.ts'
 import {limits,gain} from '../play/mouselook.ts'
 import {$,esc,ib,icon,shotButton as btn,doc,page,pane,choice,displayTime,popup} from './common.js'
 import * as slots from '../play/save.js'
@@ -6,13 +7,13 @@ import {currentJobs,objective,afford} from '../play/director.js'
 import {titles,numbers,roomName,roomLine,places,phoneId} from '../story/places.js'
 export function title(options){
  let cont=slots.slot('auto'),ends=slots.gallery().length
- let list=[...(cont?[['continue',cont.ending?'結末をひらく':'つづきから']]:[]),['new','はじめから'],...(cont||ends||slots.slot('manual1')||slots.slot('manual2')||slots.slot('manual3')?[['load','ロード']]:[]),['prefs','設定'],['more','その他']]
+ let list=[...(cont?[['continue',cont.ending?'結末をひらく':'つづきから']]:[]),['new','はじめから'],...(cont||ends||slots.slot('manual1')||slots.slot('manual2')||slots.slot('manual3')||slots.slot('threshold59')||slots.chaptersMade().length?[['load','ロード']]:[]),['prefs','設定'],['more','その他']]
  return '<section class="cover full"><h1 class="inscription" aria-label="水底の声"><span>水</span><span>底</span><span>の</span><span>声</span></h1><nav class="reelList" aria-label="タイトルメニュー">'+list.map(([k,v],i)=>btn(k,v,'reel'+(!i?' chosen':''))).join('')+'</nav></section>'
 }
 export function more(){
  let opt=slots.gallery().length?[['ends','結末の記録']]:[]
  if(slots.unlocked().length)opt.push(['reels','映像記録'])
- return pauseMenu('その他',[['help','操作方法'],...opt,['credits','制作記録'],['full','全画面'],...(location.protocol==='file:'?[]:[['download','ダウンロード']]),['short','旧短編を遊ぶ'],['back','戻る']])
+ return pauseMenu('その他',[['help','操作方法'],...opt,['import','記録を読み込む'],['credits','制作記録'],['full','全画面'],...(location.protocol==='file:'||isOffline()?[]:[['download','ダウンロード']]),['short','旧短編を遊ぶ'],['back','戻る']])
 }
 export function pauseMenu(name,items,location='',desc=''){
  let list=items.map(([k,v,w],i)=>btn(k,v+(w?'<small>'+w+'</small>':''),'reel'+(!i?' chosen':''))).join('')
@@ -64,14 +65,15 @@ export function slotsPage(save,inside){
  let cells=list.map(key=>{
   let value=slots.slot(key)
   let title=key==='auto'?'自動の記録':'記録　0'+key.slice(-1)
-  let label=value?`<strong>第${numbers[value.chapter-1]}章　${titles[value.chapter-1]}</strong><span>${roomName(value.room)}</span><small>${displayTime(value.play)}　${new Date(value.at).toLocaleString('ja-JP')}</small>`:'<strong>空き</strong>'
+  let date=value&&Number.isFinite(value.at)?'　'+new Date(value.at).toLocaleString('ja-JP'):''
+  let label=value?`<strong>第${numbers[value.chapter-1]||''}章　${titles[value.chapter-1]||''}</strong><span>${roomName(value.room)}</span><small>${displayTime(value.play)}${date}</small>`:'<strong>空き</strong>'
   return btn(save?'slotSave':'slotLoad','<div class="tag">'+title+'</div>'+label,'slot',`data-key="${key}" ${!save&&!value?'disabled':''}`)
  })
  let ch=slots.chaptersMade()
  let area=`<div class="slots">${cells.join('')}</div>`
  if(!save&&slots.slot('threshold59'))area+=`<div class="menuList">${btn('slotLoad','玄関の戸を開ける前から<span>第六章</span>','','data-key="threshold59"')}</div>`
  if(!save&&ch.length)area+=`<div class="tag" style="margin:1.39em 0 .8em">章の冒頭から</div><div class="menuList">${ch.map(i=>btn('slotLoad','第'+numbers[i-1]+'章　'+titles[i-1]+'<span>再開</span>','',`data-key="chapter${i}"`)).join('')}</div>`
- return pane(save?'記録を残す':'記録を開く',area,`<div class="spread">${!save?btn('export','記録を書き出す','ghost'):'<small>手動で記録した箇所は自動保存で上書きされません。</small>'}${btn('back','戻る')}</div>`)
+ return pane(save?'記録を残す':'記録を開く',area,`<div class="spread">${!save?`<div class="row">${btn('export','記録を書き出す','ghost')}${btn('import','記録を読み込む','ghost')}</div>`:'<small>手動で記録した箇所は自動保存で上書きされません。</small>'}${btn('back','戻る')}</div>`)
 }
 export {notebook} from './diary.js'
 export function credits(){

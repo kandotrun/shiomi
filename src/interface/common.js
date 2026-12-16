@@ -1,7 +1,7 @@
 import {artwork} from '../core/edition.ts'
 export const $=id=>document.getElementById(id)
 export const esc=t=>String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
-export const displayTime=n=>String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')
+export const displayTime=n=>{const s=Number.isFinite(n)&&n>0?Math.floor(n):0;return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 export const shotButton=(name,title,style='plain',extra='')=>`<button type="button" data-do="${name}" class="${style}" ${extra}>${title}</button>`
 const glyphs={
  pause:'<path d="M7 5v14M17 5v14" stroke-width="2.8"/>',

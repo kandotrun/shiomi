@@ -1,3 +1,4 @@
+import {isOffline} from '../core/edition.ts'
 import {after,goodbye,album,roll} from './goodbye.js'
 import {download} from './download.ts'
 import {thaw} from './frost.js'
@@ -20,8 +21,9 @@ export class Panels{
  menu(name,init=true){
   if(this.busy||this.ended&&name==='pause')return
   this.input.reset();this.input.release()
-  if(!this.paused&&this.s&&this.current?.op==='say'){
-   this.audio.stopVoice();this.interrupted=!!this.current.key
+  if(!this.paused&&this.s){
+   this.audio.stopVoice()
+   if(this.current?.op==='say')this.interrupted=!!this.current.key
   }
   if(name==='book'&&init){this.tab='now';this.depth=0;this.leaf=0}
   if(name==='help'&&init)this.touchHelp=this.input.touch
@@ -57,6 +59,10 @@ export class Panels{
   $('caption').hidden=!!page
   if(this.paused)this.input.release()
   else this.input.capture()
+  if(!this.cinema?.active){
+   if(this.audio?.bed)this.audio.level(this.audio.bed,!page&&this.s?.player?.y!==undefined?.72:0,.08)
+   if(!page&&this.audio?.paused&&!document.hidden)this.audio.pause(false)
+  }
   if(!page&&this.interrupted){
    this.interrupted=false
    if(this.current?.op==='say'){this.duration=0;this.voice(this.current)}
@@ -113,6 +119,28 @@ export class Panels{
   try{let s=slots.load(this.slotKey);this.begin(s)}
   catch{popup('この記録を開けません。')}
  }
+ pickImport(){
+  const input=document.createElement('input')
+  input.type='file'
+  input.accept='.json,application/json'
+  input.onchange=async()=>{
+   const file=input.files?.[0]
+   if(!file)return
+   if(file.size>16*1024*1024){popup('ファイルが大きすぎます。');return}
+   let text
+   try{text=await file.text()}
+   catch{popup('記録を読み込めませんでした。');return}
+   const res=slots.importData(text)
+   if(!res.ok){
+    popup(res.reason==='empty'?'読み込める記録が見つかりませんでした。':'この記録ファイルは読み込めません。')
+    return
+   }
+   popup(res.saved?'記録を読み込んだ。':'記録を読み込んだ（保存できないため画面を閉じるまで有効です）。',res.saved?2.713:4.4)
+   if(this.screen==='more')this.pages=['load']
+   this.view()
+  }
+  input.click()
+ }
  action(name,data={},button){
   if(this.busy)return
   this.enableSound()
@@ -121,7 +149,7 @@ export class Panels{
    case 'screen':this.cinema.begin(data.key,true);break
    case 'reels':this.menu('reels');break
    case 'rollEnd':this.showRecord();break
-   case 'short':window.open(location.protocol==='file:'?'https://shiomi.2-38.com/short/':'./short/','_blank','noopener');break
+   case 'short':window.open(location.protocol==='file:'||isOffline()?'https://shiomi.2-38.com/short/':'./short/','_blank','noopener');break
    case 'more':case 'new':case 'help':case 'load':case 'save':case 'pause':case 'prefs':case 'credits':case 'book':case 'download':case 'ends':this.menu(name);break
    case 'switchHelp':this.touchHelp=!this.touchHelp;this.view();break
    case 'getGame':void download(button);break
@@ -129,6 +157,7 @@ export class Panels{
    case 'title':if(s&&!this.ended)this.menu('toscreen');else this.home();break
    case 'goTitle':this.home();break
    case 'export':slots.exportData();break
+   case 'import':this.pickImport();break
    case 'mute':o.mute=!o.mute;this.applySettings(true);this.view();break
    case 'full':{
     if(document.fullscreenElement){document.exitFullscreen?.();break}
@@ -235,7 +264,7 @@ export class Panels{
  }
  hook(){
   if(this.blocked)return
-  if(this.current?.op==='trial')return this.stopTrial()
+  if(this.current?.op==='trial')return this.trial?.kind==='rollers61'?undefined:this.stopTrial()
   if(this.current)return
   let s=this.s,where=side(s),why=s.link&&disconnectReason(s)
   if(why){popup(why);return}

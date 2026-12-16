@@ -80,7 +80,9 @@ export class Input{
    if(e.button!==0)return
    e.preventDefault()
    // Same reticle for mouse and keyboard, even without pointer lock.
+   const locked=this.fixed
    this.capture(true)
+   if(g.current?.op==='trial'&&!locked)return
    g.activate()
   })
   document.addEventListener('mousemove',e=>{
