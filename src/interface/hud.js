@@ -9,7 +9,7 @@ export function insert(elem,value){
  if(elem&&elem._content!==value){elem._content=value;elem.innerHTML=value}
 }
 export function showLine(e,o,trial=false,waiting=false){
- if(!e||!e.text||!o.subtitles&&e.key&&!trial&&!o.mute&&o.voices>0){$('caption').replaceChildren();return}
+ if(!e||!e.text||!o.subtitles&&e.key&&!trial&&!o.mute&&o.volume>0&&o.voices>0){$('caption').replaceChildren();return}
  let m=e.who?'<span class="speaker">'+esc(e.who)+'</span>':''
  let next=''
  $('caption').innerHTML=`<div class="speech">${m}<div class="${e.effect?'effect':''}">${esc(e.text)}</div>${next}</div>`

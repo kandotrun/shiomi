@@ -35,11 +35,11 @@ async function reconnect(node: Entry, url: URL) {
   }
   const loading = document.getElementById('loading')
   const stylesheet = node instanceof HTMLLinkElement
-  if (!loading || document.getElementById('redial') || (!stylesheet && (loading.hidden || loading.className))) return
+  if (document.getElementById('redial') || (!stylesheet && (!loading || loading.hidden || loading.className))) return
   // A permanently missing style sheet leaves the game menu invisible or
   // unpositioned even when the renderer booted. Keep this recovery control
   // usable without any of our regular CSS or fonts.
-  const panel = stylesheet ? document.createElement('section') : loading
+  const panel = stylesheet ? document.createElement('section') : loading!
   if (stylesheet) {
     panel.style.cssText =
       'position:fixed;inset:0;z-index:1000;background:#080f10;color:#efe7d7;display:grid;place-content:center;gap:20px;text-align:center'
@@ -61,9 +61,11 @@ function missed(event: Event) {
   const node = event.target
   if (!(node instanceof HTMLScriptElement || node instanceof HTMLLinkElement) || retrying.has(node)) return
   const url = new URL(node instanceof HTMLScriptElement ? node.src : node.href, location.href)
+  const base = new URL('./', location.href).pathname
+  const rel = url.pathname.startsWith(base) ? url.pathname.slice(base.length) : ''
   if (
     url.origin !== location.origin ||
-    !/^\/(?:bin\/(?:connect|line)\.[0-9a-f]{14}\.js|ui\/pc\/line\.[0-9a-f]{14}\.css)$/.test(url.pathname)
+    !/^(?:bin\/(?:connect|line)\.[0-9a-f]{14}\.js|ui\/pc\/line\.[0-9a-f]{14}\.css)$/.test(rel)
   )
     return
   retrying.add(node)

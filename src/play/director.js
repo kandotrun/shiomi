@@ -122,7 +122,7 @@ export function afford(s,room,id){
   if(other)return other
  }
  let ref=s.touched[room+'.'+id]
- if(ref&&s.book.some(a=>a.id===ref))return {label:'もう一度読む',ref}
+ if(ref&&s.book.some(doc=>doc.id===ref))return {label:'もう一度読む',ref}
 }
 export function respond(s,room,id){
  if(s.q.length||room!==side(s))return false
@@ -134,8 +134,9 @@ export function respond(s,room,id){
   if(j.id==='secondAnswer')s.touchedSeat=id==='gift'?8:0
   s.q=[...j.program,{op:'done',id:j.id,optional:!!j.optional}]
  }else if(a.ref){
-  let doc=s.book.find(a=>a.id===a.ref)
-  s.q=[{...doc,revisit:true}]
+  let doc=s.book.find(item=>item.id===a.ref)
+  if(!doc)return false
+  s.q=[{...doc,op:doc.op||'note',revisit:true}]
  }else if(a.script)s.q=a.script.slice()
  else if(s.link){
   let key=side(s)
@@ -160,7 +161,7 @@ export function serial(s){
 }
 export function restore(v){
  let s=typeof v==='string'?JSON.parse(v):structuredClone(v)
- if(s.v!==SCHEMA||!chapters[s.chapter]||!s.player||!places[s.room]||!Array.isArray(s.q)||s.link&&!places[s.link])throw Error('この記録は読み込めません。')
+ if(!s||typeof s!=='object'||Array.isArray(s)||s.v!==SCHEMA||!chapters[s.chapter]||!s.player||typeof s.player!=='object'||!places[s.room]||!Array.isArray(s.q)||s.link&&!places[s.link])throw Error('この記録は読み込めません。')
  // A save made while answering the last phone contains its own copy of
  // the old script. Repair only the unplayed breakfast transition.
  if(s.active==='morning58'){

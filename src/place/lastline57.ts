@@ -247,16 +247,16 @@ function ringWalk(g: Stage) {
   for (let s of [-1, 1]) rails(g, post + s * 2.026, bar, end, 5.261, half, 1.001, 'rail', brass)
   // An adult handset at a child's scale. The centre sags lower than the
   // mouth and the ear. The clearance below its shell demands a crouch.
-  g.push(post, bar + 1.462, end, 0.027, PI, -0.023, 18.444)
+  g.push(post, bar + 1.502, end, 0.027, PI, -0.023, 18.444)
   receiver(g, bakelite, true)
   g.pop()
   for (const k of [-1, 1]) {
-    g.cyl(post + 2.266 * k, bar + 0.854, end, 0.21, 1.829, brass, 48, 0.04)
-    g.cyl(post + 2.266 * k, bar + 1.731, end, 0.251, 0.126, cola, 48, 0.037)
+    g.cyl(post + 2.266 * k, bar + 0.874, end, 0.21, 1.869, brass, 48, 0.04)
+    g.cyl(post + 2.266 * k, bar + 1.771, end, 0.251, 0.126, cola, 48, 0.037)
   }
   g.block(post, end, 5.272, 0.781, 1.667, bar + 1.033, 'soft')
   for (const k of [-1, 1]) g.block(post + k * 1.925, end, 1.527, 1.315, 2.53, bar, 'rail')
-  cradleCable(g, [post - 2.832, bar + 2.104, end + 0.239], [-17.162, 16.465, 38.534], 5.61, 0.083, 17, curl57)
+  cradleCable(g, [post - 2.832, bar + 2.144, end + 0.239], [-17.162, 16.465, 38.534], 5.61, 0.083, 17, curl57)
   g.pin('bar57', post, bar + 1.63, end)
   g.lesson(-5.931, 26.89, 4.672, 9.494, 'Ｃでかがんで、受話器の下をくぐる。', '!zero57', bar)
   arrow(g, post + 0.706, bar + 0.019, end + 1.892, 0.562, 0.789)
@@ -265,7 +265,7 @@ function ringWalk(g: Stage) {
     bz = 37.33
   deck(g, bx, by, bz, 4.482, 4.66, { surface: 'plate', m: cola, support: 5.634, edgePaint: 1 })
   badge(g, 0, bx, by, bz)
-  mast(g, bx - 1.451, by, bz - 2.084, P.rise57, -0.075, 2.392, 1.402)
+  mast(g, bx - 1.5, by, bz + 1.96, P.rise57, PI - 0.18, 2.392, 1.402)
   g.pin('zero57', bx, 0.173, bz)
   g.safe(bx, by, bz, 0.343, 0.919, 43.373, 2.211, '０の足場')
   g.pin('black57', -7.81, 3.816, 24.112)

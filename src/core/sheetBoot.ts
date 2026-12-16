@@ -2,7 +2,8 @@
 // the main bundle downloads; consume the WebP files in their original form.
 import type { OpeningPack } from './opening.ts'
 import { openPictures } from './opening.ts'
+import { isOffline } from './edition.ts'
 declare const __START_PICTURES__: OpeningPack[]
-if (location.protocol === 'https:' || location.protocol === 'http:') {
+if (!isOffline() && (location.protocol === 'https:' || location.protocol === 'http:')) {
   openPictures(__START_PICTURES__)
 }

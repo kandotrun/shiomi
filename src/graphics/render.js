@@ -533,7 +533,11 @@ export class Renderer{
   const wet=shore&&!tower&&(!waiting||rY<.24||c[1]>=5.06)&&Q===0&&c[1]>.061&&here===shore
   const wetLine=still?(abs(c[2])>28?.094:0):waiting?(c[1]>=5.06?3.82:.19*clamp((abs(c[2])-21.)*.4)):gale?clamp((abs(c[2])-8.4)*.224)*((c[0]*(shore.i?-1:1)>1)?.644:.113):shore&&!fair?-.119*(1-clamp((abs(c[2])-21.8)/2.14))*clamp((abs(c[2])-15.71)/2.08)*clamp(c[0]*(shore.i?-1:1)*.7):0
   const mirror=wet?mat4.multiply(mat(),view.vp,pose([0,2*wetLine,0],0,0,0,[1,-1,1])):null
-  if(wet&&!this.quay)this.quay=target(gl,max(4,round(this.main.w*.59)),max(4,round(this.main.h*.59)),this.hdr,true)
+  if(wet){
+   if(!this.quay)this.quay=target(gl,max(4,round(this.main.w*.59)),max(4,round(this.main.h*.59)),this.hdr,true)
+  }else if(this.quay){
+   this.quay.dispose();this.quay=null
+  }
   // target() binds its depth texture on the active unit. Bind the shadow
   // after every lazy allocation, including the very first wet frame.
   this.texture(5,this.shadow.z)
@@ -808,6 +812,9 @@ export class Renderer{
    gl.uniformMatrix4fv(u.toPrevious,false,xform)
    gl.drawArrays(gl.TRIANGLES,0,3)
    this.prevVP=unjittered;this.historyFrame++
+  }else if(this.history.length){
+   for(let b of this.history)b.dispose()
+   this.history=[];this.historyFrame=0
   }
   for(let [i,rt,img,x,y] of [[1,this.b1,source,1.21,1.21],[0,this.b2,this.b1,1,0],[0,this.b1,this.b2,0,1]]){
    let u=this.use(this.bloom,rt,false)

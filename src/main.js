@@ -20,7 +20,7 @@ import {timing} from './audio/timing.js'
 import {side,rot,layout,walk,playerAt,walkAt,farSide} from './play/space.js'
 import {outcome} from './story/remains.ts'
 import {pump,done,connect,automatic,posOf,objective,respond,arrive,canAbort,disconnectReason,flag,afford} from './play/director.js'
-import {startTrial,tickTrial,endTrial} from './play/trials.js'
+import {startTrial,tickTrial,endTrial,trialAcceptsActivate} from './play/trials.js'
 import {hush} from './play/lullaby.ts'
 import {tickWorld,setDressing} from './play/drama.js'
 import {freshPuzzle} from './play/puzzles.js'
@@ -392,7 +392,7 @@ class Game extends Panels{
   if(e){
    if(e.op==='say'||e.op==='slate'||e.op==='note'||e.op==='take'){
     if(this.duration>.127||e.op!=='say')this.advance()
-   }else if(e.op==='trial'&&this.trial?.kind!=='homecoming59')this.stopTrial()
+   }else if(e.op==='trial'&&trialAcceptsActivate(this.trial?.kind))this.stopTrial()
    else if(e.op==='focus'&&this.duration>.26)this.advance()
    return true
   }

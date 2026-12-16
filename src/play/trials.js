@@ -17,6 +17,7 @@ import {timing} from '../audio/timing.js'
 import {newLift61,caption61,wind61,help61} from './rollers61.ts'
 import {porchCues,homecoming59,arrival59,caption59} from './porch59.ts'
 export function trialName(id){return id==='count'?'三つで切る':'受話器を置く'}
+export function trialAcceptsActivate(kind){return kind==='rollers61'}
 export function startTrial(g,e){
  const s=g.s,p=s.player
  let q=g.trial={kind:e.id,t:0,last:-1,cleared:-1,beats:{},first:[p.yaw,p.pitch],talk:0,move:false}

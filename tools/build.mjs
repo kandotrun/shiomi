@@ -246,6 +246,12 @@ emit(
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()',
     '  Content-Security-Policy: ' + policy,
     '  Cache-Control: no-cache, no-transform',
+    '/bin/*',
+    '  ! Cache-Control',
+    '  Cache-Control: public, max-age=31536000, immutable, no-transform',
+    '/ui/pc/*',
+    '  ! Cache-Control',
+    '  Cache-Control: public, max-age=31536000, immutable, no-transform',
     '/shiomi-offline.zip',
     '  Content-Disposition: attachment; filename="shiomi-offline.zip"',
     ''

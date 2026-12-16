@@ -72,11 +72,17 @@ export class Sound {
   return b
  }
  level(node,value,t=.053){
+  if(!node||!this.ctx||!Number.isFinite(value))return
   let p=node.gain,c=this.ctx.currentTime
-  p.cancelScheduledValues(c);p.setTargetAtTime(value,c,t)
+  p.cancelScheduledValues(c);p.setTargetAtTime(value,c,Number.isFinite(t)&&t>0?t:.053)
  }
  set(opts={}){
-  Object.assign(this.options,opts)
+  if(opts&&typeof opts==='object'){
+   for(const k of ['volume','score','voices','effects']){
+    if(typeof opts[k]==='number'&&Number.isFinite(opts[k]))this.options[k]=clamp(opts[k],0,1)
+   }
+   if(typeof opts.mute==='boolean')this.options.mute=opts.mute
+  }
   if(!this.ctx)return
   let o=this.options
   this.level(this.master,o.mute?0:o.volume)
@@ -107,7 +113,7 @@ export class Sound {
   if(typeof __CAST__!=='undefined'&&!__CAST__&&/^(lines\/|index-)|-cast$/.test(k))return Promise.resolve(null)
   const audio=this.ctx
   return this.cache.request(k,async()=>{
-   if(typeof location!=='undefined'&&location.protocol==='file:'&&globalThis.__shiomiAudio?.[k]){
+   if(globalThis.__shiomiAudio?.[k]){
     const raw=atob(globalThis.__shiomiAudio[k])
     const bytes=new Uint8Array(raw.length)
     for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
@@ -180,6 +186,10 @@ export class Sound {
   this.id++
   if(this.v){
    this.level(this.v.amp,0,.018)
+   for(const extra of this.v.extras||[]){
+    this.level(extra.amp,0,.018)
+    try{extra.node.stop(this.ctx.currentTime+.098)}catch{}
+   }
    for(const source of [this.v.node,...(this.v.town||[])]){
     try{source.stop(this.ctx.currentTime+.098)}catch{}
    }
@@ -218,6 +228,7 @@ export class Sound {
   let l=this.filter('lowpass',pa?4660:phone?3270:filter==='tape'?5830:9691,.79)
   let amp=this.bus(phone?.967:.847,this.pos(pan,this.voice,filter==='room'?.384:.107))
   n.connect(h);h.connect(l)
+  const extras=[]
   if(overWater){
    h.frequency.value=148
    l.frequency.value=solo?3829:4550
@@ -236,19 +247,24 @@ export class Sound {
     const distant=this.filter('lowpass',cut,.563)
     cone.connect(distant);distant.connect(d);d.connect(side);side.connect(this.bus(level,amp))
    }
-   this.noise(.018,buffer.duration+.327,0,1561,pan,.091,.932)
+   const hiss=this.noise(.018,buffer.duration+.327,0,1561,pan,.091,.932)
+   if(hiss)extras.push(hiss)
   }else l.connect(amp)
   if(phone){
    let delay=this.ctx.createDelay(.5);delay.delayTime.value=filter==='deep'?.217:.039
    l.connect(delay);delay.connect(this.bus(filter==='deep'?.416:.102,amp))
-   this.noise(.023,buffer.duration/pitch,0,1663,pan,.15,.72)
+   const hiss=this.noise(.023,buffer.duration/pitch,0,1663,pan,.15,.72)
+   if(hiss)extras.push(hiss)
   }
-  if(filter==='tape')this.noise(.028,buffer.duration,0,3920,pan,.12,.46)
+  if(filter==='tape'){
+   const hiss=this.noise(.028,buffer.duration,0,3920,pan,.12,.46)
+   if(hiss)extras.push(hiss)
+  }
   if(this.music)this.level(this.music.volume,.19,.21)
   const at=this.ctx.currentTime
-  this.v={node:n,amp,town:overWater?acrossBay(this.ctx,amp,takes,solo,at):null}
+  this.v={node:n,amp,town:overWater?acrossBay(this.ctx,amp,takes,solo,at):null,extras}
   n.start(at)
-  n.onended=()=>{if(this.id===id&&this.music)this.level(this.music.volume,.64,.7)}
+  n.onended=()=>{if(this.id===id){this.v=null;if(this.music)this.level(this.music.volume,.64,.7)}}
  }
  tone(f,A,D,t=0,end=f,pan=0,shape='sine',attack=.005,verb=.36){
   if(!this.ctx)return
@@ -271,6 +287,7 @@ export class Sound {
   if(!fall)b.gain.setValueAtTime(A,start+D*.91)
   b.gain.exponentialRampToValueAtTime(.00001,start+D)
   n.connect(fil);fil.connect(b);n.start(start,r(.01,3.02));n.stop(start+D+.01)
+  return {node:n,amp:b}
  }
  field(which,out,vol,freq,whichWave='bandpass',q=.78){
   let c=this.ctx,b=this.bus(.0001,out)
@@ -1202,17 +1219,24 @@ export class Sound {
     hit(.034,.418,1131,1.045,.336,.349,.077)
     break
    case 'tapGlass':for(let j=0;j<3;j++){let t=[0,.35,1.17][j];hit(.16,.095,472,t);tone(851,.049,.447,t,721,2);tone(298,.081,.251,t,214)}break
-   case 'brake':{
-    hit(.127,.734,398,.013,1,.638,.267)
-    for(let j=0;j<5;j++){
-     const t=.078*j+.01*j*j,f=1943+181*sin(j*1.23)
-     tone(f,.056,.167,t,f*.816,.719,'sine',.022)
-     tone(.513*f,.044,.211,t,.521*f,.719,'sine',.033)
-     hit(.078,.115,2355,t,.546,.888,.013)
-    }
-    for(let i=0;i<23;i++)hit(r(.017,.067),r(.08,.201),r(1711,6716),r(.618,1.38),.173,.697)
-    click(1.434,.409);click(1.711,.419)
-   }break
+   case 'bang':
+    tone(118,.19,.46,0,54,1.12,'triangle',.003)
+    tone(389,.088,.34,.005,291,.89,'sine',.002)
+    tone(912,.047,.21,.008,743,.74,'sine',.002)
+    hit(.26,.19,432,0,.78,.86)
+    hit(.14,.11,1840,.012,.45,1.42)
+    click(.018,.52)
+    break
+   case 'pencil':
+    hit(.092,.14,3420,0,.18,2.14,.014)
+    hit(.074,.11,4280,.112,.16,2.48,.012)
+    tone(1680,.018,.09,.014,1420,.14,'triangle',.015)
+    break
+   case 'case':
+    click(0,.62)
+    hit(.108,.11,1240,.014,.28,.96)
+    tone(312,.054,.14,.008,218,.34,'triangle',.004)
+    break
    case 'cotWheel':
     for(let [j,t]of [.0,.117,.243,.519,.737,1.057,1.413].entries()){
      let f=1-.047*j
@@ -1272,6 +1296,7 @@ export class Sound {
     hit(.336,.522,815,.015,2.001,.51,.032);tone(134,.194,1.19,0,42,.97)
     tone(1143,.047,1.41,.089,839,1.1,'sine',.086);break
    case 'ok':tone(587,.057,.659);tone(880,.046,.889,.097);click(0,.34);break
+   case 'click':case 'switch':click(0,.69);break
    default:click(0,.69)
   }
  }
