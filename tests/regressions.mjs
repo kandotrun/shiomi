@@ -342,11 +342,33 @@ function makeMockAudioContext(state = 'running') {
       JSON.stringify({ type: 'shiomi-tide', v: 4 }),
       JSON.stringify({ type: 'shiomi-tide', v: 4, manual1: {} }),
       JSON.stringify({ type: 'shiomi-tide', v: 4, films: {} }),
-      JSON.stringify({ type: 'shiomi-tide', v: 4, endings: [{ id: 123, t: 'bad' }] })
+      JSON.stringify({ type: 'shiomi-tide', v: 4, endings: [{ id: 123, t: 'bad' }] }),
+      JSON.stringify({ type: 'shiomi-tide', v: 4, endings: [{ id: 'dawn', t: -1 }] })
     ]) {
       const r = slots.importData(bad)
       assert.equal(r.ok, false, 'Expected import failure for ' + bad)
     }
+    // Deduplicate duplicate ending IDs in imported data (keeping the last entry per id)
+    const dupRes = slots.importData(
+      JSON.stringify({
+        type: 'shiomi-tide',
+        v: 4,
+        endings: [
+          { id: 'dawn', t: 100 },
+          { id: 'dawn', t: 250 },
+          { id: 'dusk', t: 400 }
+        ]
+      })
+    )
+    assert.equal(dupRes.ok, true)
+    assert.equal(dupRes.endings, 2)
+    assert.deepEqual(
+      slots.gallery().map((e) => [e.id, e.t]),
+      [
+        ['dawn', 250],
+        ['dusk', 400]
+      ]
+    )
     // Existing manual1 is intact after all failed imports
     assert.equal(slots.load('manual1').room, 'studio')
   } finally {

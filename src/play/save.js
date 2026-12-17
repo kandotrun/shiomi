@@ -87,7 +87,7 @@ export const load=key=>{
 }
 export const gallery=()=>{
  const a=read('endings')
- return Array.isArray(a)?a.filter(v=>v&&typeof v==='object'&&typeof v.id==='string'&&v.id&&Number.isFinite(v.t)):[]
+ return Array.isArray(a)?a.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.id==='string'&&v.id&&Number.isFinite(v.t)&&v.t>=0):[]
 }
 export const chaptersMade=()=>Array.from({length:6},(_,i)=>i+1).filter(i=>slot('chapter'+i))
 export function remember(s,id){
@@ -130,8 +130,11 @@ export function importData(raw){
  let endingsToWrite=null
  if(data.endings!==undefined){
   if(!Array.isArray(data.endings))return {ok:false,reason:'corrupt'}
-  endingsToWrite=data.endings.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.id==='string'&&v.id&&Number.isFinite(v.t))
+  endingsToWrite=data.endings.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.id==='string'&&v.id&&Number.isFinite(v.t)&&v.t>=0)
   if(endingsToWrite.length!==data.endings.length)return {ok:false,reason:'corrupt'}
+  const byId=new Map()
+  for(const e of endingsToWrite)byId.set(e.id,e)
+  endingsToWrite=Array.from(byId.values())
  }
  let filmsToWrite=null
  if(data.films!==undefined){
