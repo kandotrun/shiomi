@@ -53,6 +53,7 @@ npm run dev
 ## 配信用ファイルを作る
 
 `npm run build` で、配信用のファイルを `dist/` に、ダウンロード用のZIPを `releases/` に作ります。`dist/` をそのまま配信すると、ゲーム内のメニューからもZIPをダウンロードできます。
+正常にビルドした後、`node tests/distribution.mjs` で配信用の各断片の長さと SHA-256、並び順を検査し、全体が配布用 ZIP と一致することを確認できます。
 
 短編は別作品です。短編も同じサイトで配信するときは、環境変数 `SHIOMI_SHORT` に短編のビルド先を指定します。`npm run build -- --required-short` を実行すると、必要なファイルが欠けていればビルドを中止します。
 
