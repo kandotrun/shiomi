@@ -98,6 +98,20 @@ change(canvas)
 assert(mouse.fixed)
 mouse.stop()
 change(null)
+// Returning to a visible tab should not capture until another gesture.
+doc.hidden = true
+mouse.start(true)
+assert.equal(attempts, 3)
+doc.hidden = false
+mouse.start()
+assert.equal(attempts, 3)
+mouse.start(true)
+assert.equal(attempts, 4)
+change(canvas)
+assert(mouse.accepts(doc))
+mouse.stop()
+change(null)
+assert.equal(pauses, 1)
 canvas.requestPointerLock = undefined
 mouse.start()
 assert(mouse.accepts(canvas))
