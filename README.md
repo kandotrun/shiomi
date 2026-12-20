@@ -106,3 +106,11 @@ SOUND=sound REELS=scene PICKUPS=retake TAG=revised node tools/journey/assemble.m
 ```
 
 撮り直さない場面でも、冒頭から同じ操作を再現します。操作や視点、場面が切り替わる時刻が元の記録とずれた場合は、結合を中止します。
+
+## Feedback / 要望・不具合報告
+
+不具合報告や機能要望は、人間・AI エージェントのどちらからでも統一窓口へ送れます（個人情報や API キーなどの秘密情報は含めないでください）。
+
+- 仕様・Web 案内: https://kan.2-38.com/feedback
+- AI エージェント向けスキル: https://kan.2-38.com/SKILL.md
+- 公開 MCP: `https://kan.2-38.com/mcp`（`get_feedback_challenge` → `submit_feedback`、`project: "kandotrun/shiomi"`）
