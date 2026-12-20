@@ -12,13 +12,34 @@ const sha256 = async (b: ArrayBuffer) =>
 // this edge. Keep prior chunks, wait for propagation and verify each retry.
 // Never assemble pieces from two different catalogs.
 const backoff = [0, 640, 2200, 5500, 10800, 18200] as const
-const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-async function transfer<T>(path: string, signal: AbortSignal, decode: (r: Response) => Promise<T>, wait = pause) {
+const pause = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason)
+      return
+    }
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(signal!.reason)
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+async function transfer<T>(
+  path: string,
+  signal: AbortSignal,
+  decode: (r: Response) => Promise<T>,
+  wait: (ms: number, signal: AbortSignal) => Promise<void> = pause
+) {
   let last: unknown
   for (const [i, delay] of backoff.entries()) {
-    if (i && !signal.aborted) {
+    if (i) {
+      signal.throwIfAborted()
       display('もう一度つないでいます。')
-      await wait(delay)
+      await wait(delay, signal)
     }
     signal.throwIfAborted()
     const request = new AbortController()
@@ -52,7 +73,11 @@ function checkPart(p: Part) {
   )
     throw Error('catalog')
 }
-export function downloadPart(p: Part, signal: AbortSignal, wait = pause) {
+export function downloadPart(
+  p: Part,
+  signal: AbortSignal,
+  wait: (ms: number, signal: AbortSignal) => Promise<void> = pause
+) {
   checkPart(p)
   return transfer(
     p.path,

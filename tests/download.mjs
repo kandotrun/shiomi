@@ -67,6 +67,20 @@ try {
   const request = downloadPart(part, inFlight.signal)
   inFlight.abort()
   await assert.rejects(request, { name: 'AbortError' })
+  // Aborting during the default retry backoff must cancel the timer immediately
+  const duringBackoff = new AbortController()
+  let backoffTries = 0
+  globalThis.fetch = async () => {
+    backoffTries++
+    return new Response('unavailable', { status: 404 })
+  }
+  const startedAt = performance.now()
+  const backoffReq = downloadPart(part, duringBackoff.signal)
+  setTimeout(() => duringBackoff.abort(), 20)
+  await assert.rejects(backoffReq, { name: 'AbortError' })
+  const elapsed = performance.now() - startedAt
+  assert.equal(backoffTries, 1)
+  assert(elapsed < 250, `abort during retry backoff waited ${elapsed.toFixed(1)}ms instead of cancelling immediately`)
   console.log('ZIP: temporary 404, short file, wrong digest, network loss, cancellation and recovery')
 } finally {
   globalThis.fetch = undo
