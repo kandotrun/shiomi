@@ -79,6 +79,18 @@ function write(key,value){
 export const options=()=>sanitizeOptions(read('options'))
 export const saveOptions=o=>write('options',sanitizeOptions(o))
 export const save=(s,key='auto')=>write(key,{...persistent(s),...(s.ending?{ending:s.ending}:{})})
+export function occupied(key){
+ if(store.has(key)){
+  const v=store.get(key)
+  if(v!==null&&v!==undefined)return true
+ }
+ try{
+  const raw=typeof localStorage!=='undefined'?localStorage.getItem(prefix+key):null
+  if(raw===null)return false
+  try{return JSON.parse(raw)!==null}catch{return true}
+ }catch{return false}
+}
+export const unreadableSlots=()=>SLOT_KEYS.filter(k=>occupied(k)&&!slot(k))
 export const slot=key=>validSlot(read(key))
 export const load=key=>{
  const rec=slot(key)
@@ -109,9 +121,11 @@ export function snapshotData(){
 }
 export function exportData(){
  let snapshot=snapshotData()
+ let skipped=unreadableSlots()
  let a=document.createElement('a')
  let url=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}))
  a.download='shiomi-saves.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+ return {snapshot,skipped}
 }
 export function importData(raw){
  let data

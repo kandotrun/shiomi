@@ -577,6 +577,22 @@ function makeMockAudioContext(state = 'running') {
       { ...valid, contacts: 'home' },
       { ...valid, q: [null] },
       { ...valid, q: [{}] },
+      { ...valid, q: [{ op: 'unknownOp' }] },
+      { ...valid, q: [{ op: 'know' }] },
+      { ...valid, q: [{ op: 'know', ids: 'home' }] },
+      { ...valid, q: [{ op: 'mark', ids: [123] }] },
+      { ...valid, q: [{ op: 'done' }] },
+      { ...valid, q: [{ op: 'if', test: 'adult', yes: 'bad', no: [] }] },
+      { ...valid, q: [{ op: 'if', test: 'adult', yes: [{ op: 'know' }], no: [] }] },
+      { ...valid, q: [{ op: 'option', title: 't', text: 'x', choices: [] }] },
+      { ...valid, q: [{ op: 'option', title: 't', text: 'x', choices: [['A', [{ op: 'know' }]]] }] },
+      { ...valid, q: [{ op: 'move', room: 'constructor' }] },
+      { ...valid, q: [{ op: 'door', to: 'toString' }] },
+      { ...valid, q: [{ op: 'next', number: 0 }] },
+      { ...valid, q: [{ op: 'focus', where: 'toString.p', len: 1 }] },
+      { ...valid, q: [{ op: 'slate', time: NaN }] },
+      { ...valid, q: [{ op: 'event', id: 'bait', data: null }] },
+      { ...valid, q: [{ op: 'event', id: 'face', data: 'toString.p' }] },
     ]
     for (const bad of malformed) {
       assert.throws(() => restore(bad), /読み込めません/, 'restore must reject malformed save ' + JSON.stringify(bad.chapter ?? bad.room ?? bad.link))
@@ -598,6 +614,18 @@ function makeMockAudioContext(state = 'running') {
     }))
     assert.equal(safeImport.ok, true)
     assert.equal(slots.slot('manual1').room, base.room)
+
+    // Unreadable occupied slot is still recognized as occupied (not empty) and reported on export
+    localStorage.setItem('shiomi:deep:v4:manual2', JSON.stringify({
+      chapter: 1,
+      room: 'home',
+      payload: JSON.stringify({ ...valid, q: [{ op: 'know' }] })
+    }))
+    assert.equal(slots.slot('manual2'), null)
+    assert.equal(slots.occupied('manual2'), true)
+    assert.equal(slots.occupied('manual3'), false)
+    assert.deepEqual(slots.unreadableSlots(), ['manual2'])
+    assert(slotsPage(true, true).includes('読み込めない記録'))
   } finally {
     globalThis.localStorage = prevLS
     slots.resetStore()

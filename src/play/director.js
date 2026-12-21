@@ -162,16 +162,49 @@ export function serial(s){
 const plainObject=v=>Boolean(v&&typeof v==='object'&&!Array.isArray(v))
 const finiteNum=v=>typeof v==='number'&&Number.isFinite(v)
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)
+const validPlace=id=>typeof id==='string'&&own(places,id)&&Boolean(places[id])
+const strArray=a=>Array.isArray(a)&&a.every(v=>typeof v==='string')
+function validQueueItem(e,depth=0){
+ if(depth>16||!plainObject(e)||typeof e.op!=='string')return false
+ switch(e.op){
+  case 'bookcall':return true
+  case 'know':case 'mark':return strArray(e.ids)
+  case 'done':case 'sound':case 'puzzle':case 'trial':case 'end':case 'film':
+   return typeof e.id==='string'&&e.id.length>0
+  case 'note':case 'take':
+   return typeof e.id==='string'&&e.id.length>0&&(e.title===undefined||typeof e.title==='string')&&(e.text===undefined||typeof e.text==='string')
+  case 'say':
+   return (e.text===undefined||typeof e.text==='string')&&(e.who===undefined||typeof e.who==='string')
+  case 'slate':
+   return finiteNum(e.time)&&(e.title===undefined||typeof e.title==='string')&&(e.place===undefined||typeof e.place==='string')
+  case 'move':return validPlace(e.room)
+  case 'door':case 'dial':return e.to===''||e.to==null||validPlace(e.to)
+  case 'focus':return typeof e.where==='string'&&validPlace(e.where.split('.')[0])&&finiteNum(e.len)
+  case 'next':return Number.isInteger(e.number)&&own(chapters,e.number)&&Boolean(chapters[e.number])
+  case 'hazard':return (e.id===''||e.id==null||typeof e.id==='string')&&(e.data==null||plainObject(e.data))
+  case 'event':
+   if(typeof e.id!=='string'||!e.id)return false
+   if(e.id==='bait')return plainObject(e.data)&&(typeof e.data.point==='string'||Array.isArray(e.data.point))&&(e.data.seconds===undefined||finiteNum(e.data.seconds))
+   if(e.id==='face')return typeof e.data==='string'&&validPlace(e.data.split('.')[0])
+   if(e.id==='tide'||e.id==='hunt')return plainObject(e.data)
+   return true
+  case 'if':
+   return typeof e.test==='string'&&Array.isArray(e.yes)&&Array.isArray(e.no)&&e.yes.every(v=>validQueueItem(v,depth+1))&&e.no.every(v=>validQueueItem(v,depth+1))
+  case 'option':
+   return Array.isArray(e.choices)&&e.choices.length>0&&e.choices.every(c=>Array.isArray(c)&&typeof c[0]==='string'&&Array.isArray(c[1])&&c[1].every(v=>validQueueItem(v,depth+1)))
+  default:return false
+ }
+}
 export function restore(v){
  let s=typeof v==='string'?JSON.parse(v):structuredClone(v)
  if(
   !plainObject(s)||
   s.v!==SCHEMA||
   !Number.isInteger(s.chapter)||!own(chapters,s.chapter)||!chapters[s.chapter]||
-  typeof s.room!=='string'||!own(places,s.room)||!places[s.room]||
-  (s.link!=null&&(typeof s.link!=='string'||s.link===s.room||!own(places,s.link)||!places[s.link]))||
+  !validPlace(s.room)||
+  (s.link!=null&&(s.link===s.room||!validPlace(s.link)))||
   !plainObject(s.player)||!['x','y','z','yaw','pitch'].every(k=>finiteNum(s.player[k]))||
-  !Array.isArray(s.q)||!s.q.every(e=>plainObject(e)&&typeof e.op==='string')||
+  !Array.isArray(s.q)||!s.q.every(e=>validQueueItem(e))||
   !plainObject(s.flags)||!plainObject(s.touched)||!plainObject(s.ambient)||!plainObject(s.puzzles)||!plainObject(s.outcomes)||
   !Array.isArray(s.contacts)||!Array.isArray(s.known)||!Array.isArray(s.visited)||!Array.isArray(s.book)||!Array.isArray(s.items)||!Array.isArray(s.survivors)||!Array.isArray(s.log)
  )throw Error('この記録は読み込めません。')
