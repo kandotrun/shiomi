@@ -38,7 +38,7 @@ export class Panels{
    case 'lastPage':page=views.lastPage();break
    case 'main':page=views.title(o);break
    case 'pause':page=views.pause(s);break
-   case 'new':page=views.introduction(slots.slot('auto'));break
+   case 'new':page=views.introduction(slots.slot('auto')||slots.occupied('auto'));break
    case 'load':page=views.slotsPage(false,!!s);break
    case 'save':page=views.slotsPage(true,true);break
    case 'help':page=views.helpPage(this.touchHelp);break
@@ -156,7 +156,11 @@ export class Panels{
    case 'continue':this.slotKey='auto';this.read();break
    case 'title':if(s&&!this.ended)this.menu('toscreen');else this.home();break
    case 'goTitle':this.home();break
-   case 'export':slots.exportData();break
+   case 'export':{
+    const res=slots.exportData()
+    if(res?.skipped?.length)popup('読み込めない記録は書き出しに含まれませんでした。',4.4)
+    break
+   }
    case 'import':this.pickImport();break
    case 'mute':o.mute=!o.mute;this.applySettings(true);this.view();break
    case 'full':{
@@ -170,7 +174,7 @@ export class Panels{
     break
    }
    case 'slotLoad':this.slotKey=data.key;if(s&&!this.ended)this.menu('confirmload');else this.read();break
-   case 'slotSave':this.slotKey=data.key;if(slots.slot(data.key))this.menu('overwrite');else this.write();break
+   case 'slotSave':this.slotKey=data.key;if(slots.slot(data.key)||slots.occupied(data.key))this.menu('overwrite');else this.write();break
    case 'write':this.write();break
    case 'read':this.read();break
    case 'begin':this.begin(firstState(),true);break

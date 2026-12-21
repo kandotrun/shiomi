@@ -55,7 +55,7 @@ function validSlot(record){
  let state
  try{state=restore(record.payload)}catch{return null}
  const chapter=Number.isInteger(record.chapter)&&record.chapter>=1&&record.chapter<=6?record.chapter:state.chapter
- const room=typeof record.room==='string'&&places[record.room]?record.room:state.room
+ const room=typeof record.room==='string'&&Object.prototype.hasOwnProperty.call(places,record.room)&&places[record.room]?record.room:state.room
  const play=typeof record.play==='number'&&Number.isFinite(record.play)&&record.play>=0?record.play:(typeof state.time==='number'&&Number.isFinite(state.time)&&state.time>=0?state.time:0)
  const at=typeof record.at==='number'&&Number.isFinite(record.at)?record.at:null
  const ending=typeof record.ending==='string'&&record.ending?record.ending:(typeof state.ending==='string'&&state.ending?state.ending:undefined)
@@ -79,6 +79,18 @@ function write(key,value){
 export const options=()=>sanitizeOptions(read('options'))
 export const saveOptions=o=>write('options',sanitizeOptions(o))
 export const save=(s,key='auto')=>write(key,{...persistent(s),...(s.ending?{ending:s.ending}:{})})
+export function occupied(key){
+ if(store.has(key)){
+  const v=store.get(key)
+  if(v!==null&&v!==undefined)return true
+ }
+ try{
+  const raw=typeof localStorage!=='undefined'?localStorage.getItem(prefix+key):null
+  if(raw===null)return false
+  try{return JSON.parse(raw)!==null}catch{return true}
+ }catch{return false}
+}
+export const unreadableSlots=()=>SLOT_KEYS.filter(k=>occupied(k)&&!slot(k))
 export const slot=key=>validSlot(read(key))
 export const load=key=>{
  const rec=slot(key)
@@ -109,9 +121,11 @@ export function snapshotData(){
 }
 export function exportData(){
  let snapshot=snapshotData()
+ let skipped=unreadableSlots()
  let a=document.createElement('a')
  let url=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}))
  a.download='shiomi-saves.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+ return {snapshot,skipped}
 }
 export function importData(raw){
  let data

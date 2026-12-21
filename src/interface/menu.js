@@ -64,9 +64,10 @@ export function slotsPage(save,inside){
  let list=save?['manual1','manual2','manual3']:['auto','manual1','manual2','manual3']
  let cells=list.map(key=>{
   let value=slots.slot(key)
+  let exists=!value&&slots.occupied(key)
   let title=key==='auto'?'自動の記録':'記録　0'+key.slice(-1)
   let date=value&&Number.isFinite(value.at)?'　'+new Date(value.at).toLocaleString('ja-JP'):''
-  let label=value?`<strong>第${numbers[value.chapter-1]||''}章　${titles[value.chapter-1]||''}</strong><span>${roomName(value.room)}</span><small>${displayTime(value.play)}${date}</small>`:'<strong>空き</strong>'
+  let label=value?`<strong>第${numbers[value.chapter-1]||''}章　${titles[value.chapter-1]||''}</strong><span>${roomName(value.room)}</span><small>${displayTime(value.play)}${date}</small>`:exists?'<strong>読み込めない記録</strong>':'<strong>空き</strong>'
   return btn(save?'slotSave':'slotLoad','<div class="tag">'+title+'</div>'+label,'slot',`data-key="${key}" ${!save&&!value?'disabled':''}`)
  })
  let ch=slots.chaptersMade()

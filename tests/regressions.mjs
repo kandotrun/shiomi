@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { firstState, afford, respond, done, move, flag } from '../src/play/director.js'
+import { firstState, afford, respond, done, move, flag, restore, serial } from '../src/play/director.js'
 import { isOffline, artwork } from '../src/core/edition.ts'
 import { trialAcceptsActivate } from '../src/play/trials.js'
 import * as slots from '../src/play/save.js'
@@ -552,4 +552,84 @@ function makeMockAudioContext(state = 'running') {
   )
 }
 
-console.log('All regression tests passed (#1, #3, #4, #5, #6, #7, #8, #9, #10, #11)')
+// ============================================================================
+// #12. Save restore rejects prototype keys, self-links, and malformed state containers
+// ============================================================================
+{
+  const prevLS = globalThis.localStorage
+  globalThis.localStorage = makeStorage()
+  slots.resetStore()
+  try {
+    const base = firstState()
+    const valid = JSON.parse(serial(base))
+    const malformed = [
+      { ...valid, chapter: 0 },
+      { ...valid, chapter: 'toString' },
+      { ...valid, chapter: 1.5 },
+      { ...valid, room: 'constructor' },
+      { ...valid, link: 'valueOf' },
+      { ...valid, link: valid.room },
+      { ...valid, link: '' },
+      { ...valid, player: [] },
+      { ...valid, player: { x: 0, y: 1.5, z: 1 } },
+      { ...valid, player: { ...valid.player, x: NaN } },
+      { ...valid, flags: null },
+      { ...valid, contacts: 'home' },
+      { ...valid, q: [null] },
+      { ...valid, q: [{}] },
+      { ...valid, q: [{ op: 'unknownOp' }] },
+      { ...valid, q: [{ op: 'know' }] },
+      { ...valid, q: [{ op: 'know', ids: 'home' }] },
+      { ...valid, q: [{ op: 'mark', ids: [123] }] },
+      { ...valid, q: [{ op: 'done' }] },
+      { ...valid, q: [{ op: 'if', test: 'adult', yes: 'bad', no: [] }] },
+      { ...valid, q: [{ op: 'if', test: 'adult', yes: [{ op: 'know' }], no: [] }] },
+      { ...valid, q: [{ op: 'option', title: 't', text: 'x', choices: [] }] },
+      { ...valid, q: [{ op: 'option', title: 't', text: 'x', choices: [['A', [{ op: 'know' }]]] }] },
+      { ...valid, q: [{ op: 'move', room: 'constructor' }] },
+      { ...valid, q: [{ op: 'door', to: 'toString' }] },
+      { ...valid, q: [{ op: 'next', number: 0 }] },
+      { ...valid, q: [{ op: 'focus', where: 'toString.p', len: 1 }] },
+      { ...valid, q: [{ op: 'slate', time: NaN }] },
+      { ...valid, q: [{ op: 'event', id: 'bait', data: null }] },
+      { ...valid, q: [{ op: 'event', id: 'face', data: 'toString.p' }] },
+    ]
+    for (const bad of malformed) {
+      assert.throws(() => restore(bad), /読み込めません/, 'restore must reject malformed save ' + JSON.stringify(bad.chapter ?? bad.room ?? bad.link))
+    }
+    const protoImport = slots.importData(JSON.stringify({
+      type: 'shiomi-tide',
+      v: 4,
+      manual1: { payload: JSON.stringify({ v: 4, chapter: 'toString', room: 'constructor', player: {}, q: [] }), room: 'toString' }
+    }))
+    assert.equal(protoImport.ok, false)
+    assert.equal(protoImport.reason, 'corrupt')
+    assert.equal(slots.slot('manual1'), null)
+
+    // Valid payload with prototype-key outer record.room falls back safely to state.room
+    const safeImport = slots.importData(JSON.stringify({
+      type: 'shiomi-tide',
+      v: 4,
+      manual1: { payload: serial(base), room: 'toString' }
+    }))
+    assert.equal(safeImport.ok, true)
+    assert.equal(slots.slot('manual1').room, base.room)
+
+    // Unreadable occupied slot is still recognized as occupied (not empty) and reported on export
+    localStorage.setItem('shiomi:deep:v4:manual2', JSON.stringify({
+      chapter: 1,
+      room: 'home',
+      payload: JSON.stringify({ ...valid, q: [{ op: 'know' }] })
+    }))
+    assert.equal(slots.slot('manual2'), null)
+    assert.equal(slots.occupied('manual2'), true)
+    assert.equal(slots.occupied('manual3'), false)
+    assert.deepEqual(slots.unreadableSlots(), ['manual2'])
+    assert(slotsPage(true, true).includes('読み込めない記録'))
+  } finally {
+    globalThis.localStorage = prevLS
+    slots.resetStore()
+  }
+}
+
+console.log('All regression tests passed (#1, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12)')
