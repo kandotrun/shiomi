@@ -159,9 +159,22 @@ export function firstState(mode='story'){
 export function serial(s){
  return JSON.stringify(s)
 }
+const plainObject=v=>Boolean(v&&typeof v==='object'&&!Array.isArray(v))
+const finiteNum=v=>typeof v==='number'&&Number.isFinite(v)
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)
 export function restore(v){
  let s=typeof v==='string'?JSON.parse(v):structuredClone(v)
- if(!s||typeof s!=='object'||Array.isArray(s)||s.v!==SCHEMA||!chapters[s.chapter]||!s.player||typeof s.player!=='object'||!places[s.room]||!Array.isArray(s.q)||s.link&&!places[s.link])throw Error('この記録は読み込めません。')
+ if(
+  !plainObject(s)||
+  s.v!==SCHEMA||
+  !Number.isInteger(s.chapter)||!own(chapters,s.chapter)||
+  typeof s.room!=='string'||!own(places,s.room)||
+  (s.link!=null&&(typeof s.link!=='string'||s.link===s.room||!own(places,s.link)))||
+  !plainObject(s.player)||!['x','y','z','yaw','pitch'].every(k=>finiteNum(s.player[k]))||
+  !Array.isArray(s.q)||!s.q.every(e=>plainObject(e)&&typeof e.op==='string')||
+  !plainObject(s.flags)||!plainObject(s.touched)||!plainObject(s.ambient)||!plainObject(s.puzzles)||!plainObject(s.outcomes)||
+  !Array.isArray(s.contacts)||!Array.isArray(s.known)||!Array.isArray(s.visited)||!Array.isArray(s.book)||!Array.isArray(s.items)||!Array.isArray(s.survivors)||!Array.isArray(s.log)
+ )throw Error('この記録は読み込めません。')
  // A save made while answering the last phone contains its own copy of
  // the old script. Repair only the unplayed breakfast transition.
  if(s.active==='morning58'){
