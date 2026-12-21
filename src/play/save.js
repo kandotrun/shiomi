@@ -55,7 +55,7 @@ function validSlot(record){
  let state
  try{state=restore(record.payload)}catch{return null}
  const chapter=Number.isInteger(record.chapter)&&record.chapter>=1&&record.chapter<=6?record.chapter:state.chapter
- const room=typeof record.room==='string'&&Object.prototype.hasOwnProperty.call(places,record.room)?record.room:state.room
+ const room=typeof record.room==='string'&&Object.prototype.hasOwnProperty.call(places,record.room)&&places[record.room]?record.room:state.room
  const play=typeof record.play==='number'&&Number.isFinite(record.play)&&record.play>=0?record.play:(typeof state.time==='number'&&Number.isFinite(state.time)&&state.time>=0?state.time:0)
  const at=typeof record.at==='number'&&Number.isFinite(record.at)?record.at:null
  const ending=typeof record.ending==='string'&&record.ending?record.ending:(typeof state.ending==='string'&&state.ending?state.ending:undefined)

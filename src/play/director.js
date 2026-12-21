@@ -167,9 +167,9 @@ export function restore(v){
  if(
   !plainObject(s)||
   s.v!==SCHEMA||
-  !Number.isInteger(s.chapter)||!own(chapters,s.chapter)||
-  typeof s.room!=='string'||!own(places,s.room)||
-  (s.link!=null&&(typeof s.link!=='string'||s.link===s.room||!own(places,s.link)))||
+  !Number.isInteger(s.chapter)||!own(chapters,s.chapter)||!chapters[s.chapter]||
+  typeof s.room!=='string'||!own(places,s.room)||!places[s.room]||
+  (s.link!=null&&(typeof s.link!=='string'||s.link===s.room||!own(places,s.link)||!places[s.link]))||
   !plainObject(s.player)||!['x','y','z','yaw','pitch'].every(k=>finiteNum(s.player[k]))||
   !Array.isArray(s.q)||!s.q.every(e=>plainObject(e)&&typeof e.op==='string')||
   !plainObject(s.flags)||!plainObject(s.touched)||!plainObject(s.ambient)||!plainObject(s.puzzles)||!plainObject(s.outcomes)||

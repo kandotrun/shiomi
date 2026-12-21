@@ -563,6 +563,7 @@ function makeMockAudioContext(state = 'running') {
     const base = firstState()
     const valid = JSON.parse(serial(base))
     const malformed = [
+      { ...valid, chapter: 0 },
       { ...valid, chapter: 'toString' },
       { ...valid, chapter: 1.5 },
       { ...valid, room: 'constructor' },
