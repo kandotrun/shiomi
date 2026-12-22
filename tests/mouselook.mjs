@@ -117,4 +117,77 @@ mouse.start()
 assert(mouse.accepts(canvas))
 mouse.stop()
 assert(!mouse.accepts(canvas))
+
+// Synchronous throws, missing API, or rejected promises from exitPointerLock
+// must never wedge `leaving`, and late exit rejections must not affect a newer stop().
+let exitReject
+let retryAttempts = 0
+let resolveSilent
+canvas.requestPointerLock = () => {
+  retryAttempts++
+  return new Promise((resolve) => {
+    resolveSilent = resolve
+  })
+}
+doc.pointerLockElement = canvas
+doc.exitPointerLock = () => {
+  throw new Error('SecurityError')
+}
+mouse.stop()
+doc.pointerLockElement = null
+mouse.start(true)
+assert(mouse.accepts(canvas))
+assert.equal(retryAttempts, 1)
+
+// A requestPointerLock promise that resolves without locking must clear requesting.
+resolveSilent()
+await Promise.resolve()
+mouse.start(true)
+assert.equal(retryAttempts, 2)
+change(canvas)
+
+// Missing exitPointerLock must not wedge leaving.
+doc.exitPointerLock = undefined
+mouse.stop()
+doc.pointerLockElement = null
+mouse.start(true)
+assert(mouse.accepts(canvas))
+assert.equal(retryAttempts, 3)
+change(canvas)
+
+// Rejected exitPointerLock promise clears leaving cleanly.
+doc.exitPointerLock = () =>
+  new Promise((_, reject) => {
+    exitReject = reject
+  })
+mouse.stop()
+assert(!mouse.accepts(canvas))
+exitReject(new Error('exit rejected'))
+await Promise.resolve()
+doc.pointerLockElement = null
+mouse.start(true)
+assert(mouse.accepts(canvas))
+assert.equal(retryAttempts, 4)
+change(canvas)
+
+// A stale exit rejection arriving after pointerlockchange + a second stop must not clear the new leaving state.
+let staleExitReject
+let exitCalls = 0
+doc.exitPointerLock = () => {
+  exitCalls++
+  return new Promise((_, reject) => {
+    if (exitCalls === 1) staleExitReject = reject
+  })
+}
+mouse.stop()
+change(null)
+mouse.start(true)
+change(canvas)
+mouse.stop()
+staleExitReject(new Error('stale exit'))
+await Promise.resolve()
+mouse.start()
+change(null)
+assert.equal(pauses, 1)
+
 console.log('Mouse sensitivity, escape, capture races and no-lock controls verified')
