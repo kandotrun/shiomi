@@ -18,6 +18,7 @@ export class MouseLook {
   private requesting = false
   private generation = 0
   private leaving = false
+  private exitGeneration = 0
   private ownLock = false
   private readonly canvas: HTMLCanvasElement
   private readonly onEscape: () => void
@@ -43,9 +44,19 @@ export class MouseLook {
   stop() {
     this.enabled = false
     this.canvas.classList.remove('looking')
-    if (!this.fixed || this.leaving) return
+    if (!this.fixed || this.leaving || !document.exitPointerLock) return
     this.leaving = true
-    document.exitPointerLock?.()
+    const ticket = ++this.exitGeneration
+    try {
+      const pending = document.exitPointerLock() as unknown as Promise<void> | undefined
+      if (pending && typeof pending.then === 'function') {
+        pending.then(undefined, () => {
+          if (ticket === this.exitGeneration) this.leaving = false
+        })
+      }
+    } catch {
+      this.leaving = false
+    }
   }
   private acquire() {
     if (
@@ -59,13 +70,18 @@ export class MouseLook {
     )
       return
     this.requesting = true
-    // Older implementations return void. A rejected Promise can also be the
-    // only failure signal. A late rejection must not cancel a newer attempt.
+    // Older implementations return void. A settled Promise (rejected or resolved
+    // without locking) can also be the only completion signal. A late settlement
+    // must not cancel a newer attempt.
     const ticket = ++this.generation
     try {
-      this.canvas.requestPointerLock()?.catch(() => {
-        if (ticket === this.generation) this.requesting = false
-      })
+      const pending = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined
+      if (pending && typeof pending.then === 'function') {
+        const clear = () => {
+          if (ticket === this.generation) this.requesting = false
+        }
+        pending.then(clear, clear)
+      }
     } catch {
       this.requesting = false
     }
@@ -79,7 +95,10 @@ export class MouseLook {
     }
     const user = this.ownLock && !this.leaving && this.enabled
     this.ownLock = false
-    this.leaving = false
+    if (this.leaving) {
+      this.leaving = false
+      this.exitGeneration++
+    }
     if (user) {
       this.stop()
       this.onEscape()
