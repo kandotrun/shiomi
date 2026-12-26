@@ -117,6 +117,6 @@ SOUND=sound REELS=scene PICKUPS=retake TAG=revised node tools/journey/assemble.m
 
 ## ライセンス
 
-このリポジトリは [MIT License](LICENSE) で公開しています。ただし、声、予告編、音楽、効果音、絵、題字と、[`src/story/`](src/story) の台詞と物語は対象外で、再利用は許諾していません。CC0素材とフォントには、それぞれの条件が適用されます。
+このリポジトリは [MIT License](LICENSE) で公開しています。ただし、台詞と物語（[`src/story/`](src/story) など）、声、音楽、効果音、絵、題字と、予告編の映像、音声、画像、字幕は対象外で、再利用は許諾していません。コードに書かれた台詞、物語の文、曲、絵、図柄も対象外です。CC0素材とフォントには、それぞれの条件が適用されます。
 
 対象外の物の一覧は [ASSETS.md](ASSETS.md) に、第三者のコードの著作権表示は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にまとめました。

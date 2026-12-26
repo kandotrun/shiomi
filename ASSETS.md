@@ -9,9 +9,14 @@
 | 場所 | 内容 |
 | --- | --- |
 | `src/story/` | 台詞と物語 |
+| `src/play/`、`src/cinema/` など、ほかのコード | コードに書かれた台詞と物語の文 |
 | `assets/sounds/`（`treads.mp3` を除く） | 台詞の音声、音楽、効果音 |
+| `tools/score.py`、`tools/undertone.py`、`tools/foley.py` | コードに書かれた曲 |
 | `assets/images/`、`assets/prints/`、`art/*.png`、`boat.svg` | 絵、題字、印刷物 |
+| `tools/prints.mjs`、`tools/ticket52.mjs`、`tools/shadow52.mjs`、`tools/cutouts54.mjs` | コードに書かれた絵、図柄、文面 |
 | `trailer/` の `*.mp4`、`*.webp`、`*.jpg`、`*.vtt` | 予告編の映像、音声、画像、字幕 |
+
+「コードに書かれた」とある行では、その文、曲、絵、図柄だけが対象外です。プログラムの部分は MIT License で公開しています。
 
 ## CC0の素材とフォント
 
