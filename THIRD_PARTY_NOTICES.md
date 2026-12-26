@@ -28,7 +28,7 @@ THE SOFTWARE.
 
 ## Hash without Sine
 
-`src/graphics/glsl.ts` と `src/graphics/weather.ts` のハッシュ関数に、[Hash without Sine](https://www.shadertoy.com/view/4djSRW) の式を変形して使用しています。
+`src/graphics/glsl.ts`、`src/graphics/weather.ts`、`src/graphics/bath.ts` のハッシュ関数に、[Hash without Sine](https://www.shadertoy.com/view/4djSRW) の式を変形して使用しています。
 
 ```text
 Copyright (c)2014 David Hoskins.
