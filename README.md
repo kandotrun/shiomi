@@ -36,7 +36,7 @@ npm run dev
 
 起動したら[ゲーム画面](http://127.0.0.1:46791/)を開いてください。台詞、音楽、効果音を同梱しているので、再生にAPIキーは必要ありません。
 
-台詞の音声は ElevenLabs の Eleven v4 で合成しました。父の修一には Ishibashi、澪にはもりおき、六歳の澪には Yui の声を使いました。東の声は提供者の許可を得て使っています。声の音量や字幕の表示は設定で変更できます。
+台詞の音声は ElevenLabs の Eleven v4 で合成しました。父の修一には Ishibashi、澪にはもりおき、六歳の澪には Yui の声を使いました。東の声は提供者の許可を得て使っています。音声ファイルは MIT License の対象外です。声の音量や字幕の表示は設定で変更できます。
 
 | 操作 | キー |
 | --- | --- |
@@ -114,3 +114,9 @@ SOUND=sound REELS=scene PICKUPS=retake TAG=revised node tools/journey/assemble.m
 - 仕様・Web 案内: https://kan.2-38.com/feedback
 - AI エージェント向けスキル: https://kan.2-38.com/SKILL.md
 - 公開 MCP: `https://kan.2-38.com/mcp`（`get_feedback_challenge` → `submit_feedback`、`project: "kandotrun/shiomi"`）
+
+## ライセンス
+
+このリポジトリは [MIT License](LICENSE) で公開しています。ただし、台詞と物語（[`src/story/`](src/story) など）、声、音楽、効果音、絵、題字と、予告編の映像、音声、画像、字幕は対象外で、再利用は許諾していません。コードに書かれた台詞、物語の文、曲、絵、図柄も対象外です。CC0素材とフォントには、それぞれの条件が適用されます。
+
+対象外の物の一覧は [ASSETS.md](ASSETS.md) に、第三者のコードの著作権表示は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にまとめました。
