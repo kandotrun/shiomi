@@ -19,8 +19,8 @@ vec3 scene(vec2 q,float z){
  return p.xyz/p.w;
 }
 float rand(vec2 q){
- vec3 n=fract(q.xyx*vec3(.1031,.11369,.13787));
- n+=dot(n,n.yzx+19.19);
+ vec3 n=fract(q.xyx*vec3(.1031,.1030,.0973));
+ n+=dot(n,n.yzx+33.33);
  return fract((n.x+n.y)*n.z);
 }
 float noise(vec2 q){

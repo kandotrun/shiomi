@@ -398,6 +398,21 @@ for (const file of files) {
   assert(storySfx.size > 100, 'Expected >100 story SFX IDs')
 }
 
+// Every shader that hashes a 2D point uses the same constants.
+{
+  const hash = /fract\(\w+\.xyx\*vec3\(([^)]+)\)\);\s*(\w+)\+=dot\(\2,\2\.yzx\+([\d.]+)\)/g
+  let count = 0
+  for (const name of fs.readdirSync('src/graphics').sort()) {
+    const text = fs.readFileSync(path.join('src/graphics', name), 'utf8')
+    for (const [, scale, , offset] of text.matchAll(hash)) {
+      count++
+      if (scale !== '.1031,.1030,.0973' || offset !== '33.33')
+        errors.push(`src/graphics/${name} shader hash uses vec3(${scale}) and ${offset}`)
+    }
+  }
+  assert(count > 0, 'Expected a shader hash in src/graphics')
+}
+
 if (errors.length) {
   console.error(errors.join('\n'))
   process.exit(1)
